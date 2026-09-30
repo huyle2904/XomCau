@@ -1,5 +1,5 @@
-/* Xóm Câu: token giao diện dùng chung cho mọi màn hình demo.
-   Thế giới game là pixel art (lưới 360x640), còn chữ và menu thì nét, mịn để dễ đọc. */
+/* Xóm Câu: token giao diện dùng chung cho thẻ share và trang chạy thử nhân vật.
+   Sprite là pixel art, còn chữ và menu thì nét, mịn để dễ đọc. */
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -33,37 +33,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { width: 360px; height: 640px; overflow: hidden; background: #000; }
+html, body { overflow: hidden; background: #000; }
 body { font-family: var(--font-chu); color: var(--chu); -webkit-font-smoothing: antialiased; }
 
 /* sprite pixel art: luôn hiển thị đúng bội số nguyên của cỡ gốc */
 .px { image-rendering: pixelated; }
-
-.man-hinh { position: relative; width: 360px; height: 640px; overflow: hidden; }
-
-/* khung giấy viền gỗ */
-.khung {
-  background: var(--giay);
-  border: 2px solid var(--vien);
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 2px var(--go-sang), 0 3px 0 var(--vien);
-}
-/* khung tối trong suốt nằm trên cảnh */
-.khung-toi {
-  background: rgba(26, 16, 12, 0.82);
-  border: 2px solid var(--vien);
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1px rgba(255, 220, 160, 0.25), 0 2px 0 rgba(0, 0, 0, 0.4);
-  color: var(--chu-sang);
-}
-.nut {
-  font-family: var(--font-tieu-de);
-  font-weight: 800;
-  border: 2px solid var(--vien);
-  border-radius: 8px;
-  box-shadow: 0 3px 0 var(--vien), inset 0 -3px 0 rgba(0, 0, 0, 0.18), inset 0 2px 0 rgba(255, 255, 255, 0.35);
-  color: var(--vien);
-}
-.nut-chinh { background: linear-gradient(#ffd66b, #f5a623); }
-.nut-phu { background: linear-gradient(#f6e7c8, #e3c893); }
-.nut-xanh { background: linear-gradient(#8fd97a, #4fa84a); }

@@ -149,8 +149,3 @@ def pack_atlas(sprites: dict[str, Image.Image], out_png: Path, out_json: Path, p
         atlas.paste(im, (px, py))
     atlas.save(out_png)
     out_json.write_text(json.dumps({"frames": frames, "meta": {"image": out_png.name, "size": {"w": atlas.width, "h": atlas.height}}}, indent=1), encoding="utf-8")
-
-
-def quantize_background(img: Image.Image, size: tuple[int, int], palette: np.ndarray) -> Image.Image:
-    small = img.convert("RGB").resize(size, Image.Resampling.BOX)
-    return Image.fromarray(_nearest_palette(np.array(small), palette), "RGB")
