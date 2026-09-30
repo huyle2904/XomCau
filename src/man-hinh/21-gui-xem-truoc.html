@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Xóm Câu - bản xem trước GUI</title>
+<!-- BẢN XEM TRƯỚC GUI: dựng nhanh để duyệt giao diện, số liệu là số mẫu. Duyệt xong sẽ làm lại cho game thật. -->
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="gui-xem-truoc.css">
+</head>
+<body>
+<div id="khung">
+  <div id="san"></div>
+  <!-- Mọi thứ trong #gui tính theo px của nền 1672x941; JS zoom #gui theo khung nên GUI luôn đúng chỗ so với nền. -->
+  <div id="gui">
+    <div id="the-gioi"></div>
+
+    <div id="hud">
+      <button class="the-nguoi-choi bang-giay" data-mo="ho-so" data-chu-thich="Hồ sơ, danh hiệu, bảng vàng (P)">
+        <span class="anh-dai-dien"><img id="anh-dai-dien" alt=""></span>
+        <span class="tt">
+          <span class="dong-ten"><b id="ten-toi">thuthu01</b><i class="nhan-cap">Cấp 7</i></span>
+          <small id="danh-hieu-toi">Người Dẫn Điện</small>
+          <span class="dong-kn"><span class="thanh"><i style="width: 64%"></i></span><small>320/500</small></span>
+        </span>
+      </button>
+      <div class="dong-cho-o">
+        <button class="chip" data-mo="ban-do" data-chu-thich="Đổi phòng, đổi khu câu (M)">Ao Làng · Phòng 3 <span class="nhat">14/20</span></button>
+        <button class="chip chip-loa" id="hieu-ung" data-mo="loa-phuong" data-chu-thich="Tin loa phường đang có hiệu lực (L)" hidden></button>
+      </div>
+
+      <nav class="bang-menu bang-giay">
+        <div class="tui-tien">
+          <span><b id="so-xu">12.450</b> xu</span>
+          <button data-mo="moi" data-chu-thich="Đổi mồi"><b id="so-moi-hud">24</b> giun</button>
+        </div>
+        <div class="luoi-menu">
+          <button class="chip" data-mo="gio-ca" data-chu-thich="Giỏ cá (B)">Giỏ cá<span class="dem" id="dem-gio"></span></button>
+          <button class="chip" data-mo="can-cau" data-chu-thich="Cần câu và skin (R)">Cần câu</button>
+          <button class="chip" data-mo="tu-do" data-chu-thich="Tủ đồ (T)">Tủ đồ</button>
+          <button class="chip" data-mo="so-ca" data-chu-thich="Sổ cá (F)">Sổ cá<span class="cham-do" id="moi-so-ca" hidden>!</span></button>
+          <button class="chip" data-mo="cho" data-chu-thich="Chợ cá Bà Năm (H)">Chợ cá</button>
+          <button class="chip" data-mo="ban-do" data-chu-thich="Bản đồ xóm (M)">Bản đồ</button>
+          <button class="chip" data-mo="loa-phuong" data-chu-thich="Tin loa phường (L)">Loa phường</button>
+          <button class="chip" data-mo="cai-dat" data-chu-thich="Cài đặt (Esc)">Cài đặt</button>
+        </div>
+      </nav>
+      <div class="bao-ca" id="bao-ca" hidden></div>
+
+      <div class="loa-bang" id="loa-bang" hidden></div>
+
+      <div class="goc-duoi-trai">
+        <div class="bang-tin" id="bang-tin"></div>
+        <form class="o-chat bang-giay" id="o-chat" hidden>
+          <input id="chat-vao" maxlength="80" placeholder="Nói gì đó với cả ao..." autocomplete="off">
+          <button class="chip bat" type="submit">Gửi</button>
+        </form>
+        <div class="goi-y" id="goi-y"></div>
+      </div>
+
+      <div class="bang-moi bang-giay" id="bang-moi" hidden></div>
+      <button class="nut-tron-phu" id="nut-moi" data-mo="moi" data-chu-thich="Chọn mồi câu">Mồi<span class="so" id="so-moi-nut">24</span></button>
+      <button id="nut">Câu</button>
+    </div>
+
+    <aside class="bang-ben bang-giay" id="bang-ben" hidden></aside>
+    <div class="lop-hop-thoai" id="lop-hop-thoai" hidden></div>
+  </div>
+</div>
+<div class="chu-thich" id="chu-thich" hidden></div>
+<nav id="xem-nhanh" class="thu-gon"></nav>
+<script type="module" src="gui-xem-truoc.js"></script>
+</body>
+</html>
