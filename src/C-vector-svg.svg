@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 640" width="1080" height="1920">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b2d5f"/>
+      <stop offset="0.45" stop-color="#b9546e"/>
+      <stop offset="0.8" stop-color="#ef8a4c"/>
+      <stop offset="1" stop-color="#f8c877"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#44bfae"/>
+      <stop offset="0.28" stop-color="#1f8a84"/>
+      <stop offset="0.66" stop-color="#0f5157"/>
+      <stop offset="1" stop-color="#06232a"/>
+    </linearGradient>
+    <linearGradient id="ray" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff6d5" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#fff6d5" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="sunGlow">
+      <stop offset="0" stop-color="#ffe9a8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#ffb35c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="carp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7b44f"/>
+      <stop offset="1" stop-color="#a86a22"/>
+    </linearGradient>
+    <linearGradient id="riverTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3a25b"/>
+      <stop offset="1" stop-color="#c9676a"/>
+    </linearGradient>
+    <g id="silver">
+      <path d="M0,0 C6,-6 18,-6 24,0 C18,6 6,6 0,0 Z" fill="#dfe8ec" stroke="#3d5561" stroke-width="1"/>
+      <path d="M24,0 L31,-5 L30,0 L31,5 Z" fill="#b8c7ce" stroke="#3d5561" stroke-width="1"/>
+      <circle cx="5" cy="-1" r="1.2" fill="#1b2a31"/>
+      <path d="M8,1 C13,2 18,2 22,0.5" stroke="#9fb3bc" stroke-width="1" fill="none"/>
+    </g>
+  </defs>
+
+  <!-- trời -->
+  <rect width="360" height="236" fill="url(#sky)"/>
+  <circle cx="266" cy="176" r="52" fill="url(#sunGlow)"/>
+  <circle cx="266" cy="176" r="22" fill="#ffe08a"/>
+  <g fill="#f4a57a" opacity="0.75">
+    <ellipse cx="60" cy="62" rx="34" ry="9"/><ellipse cx="84" cy="54" rx="20" ry="9"/>
+    <ellipse cx="210" cy="40" rx="30" ry="7"/><ellipse cx="232" cy="34" rx="16" ry="7"/>
+    <ellipse cx="318" cy="98" rx="30" ry="7"/>
+  </g>
+
+  <!-- bờ xa -->
+  <path d="M150,212 L150,204 L176,200 L200,203 L214,196 L236,201 L270,199 L300,194 L330,199 L360,197 L360,214 L150,214 Z" fill="#5b3a50"/>
+  <g fill="#4a2c42">
+    <rect x="300" y="186" width="18" height="12"/><path d="M296,188 L309,179 L322,188 Z"/>
+    <rect x="236" y="190" width="14" height="10"/><path d="M233,191 L243,183 L253,191 Z"/>
+    <rect x="212" y="170" width="2" height="28"/><path d="M213,170 C204,168 198,172 194,176 M213,170 C222,166 228,170 231,174 M213,170 C210,163 206,160 201,160 M213,170 C218,162 224,161 228,162" stroke="#4a2c42" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <rect x="336" y="174" width="2" height="24"/><path d="M337,174 C329,172 324,176 321,180 M337,174 C345,171 350,175 352,178 M337,174 C335,167 331,165 327,165" stroke="#4a2c42" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </g>
+  <rect x="0" y="210" width="360" height="26" fill="url(#riverTop)"/>
+  <g stroke="#ffe3a3" stroke-width="2" opacity="0.8" stroke-linecap="round">
+    <line x1="246" y1="216" x2="286" y2="216"/><line x1="254" y1="222" x2="280" y2="222"/><line x1="260" y1="228" x2="274" y2="228"/>
+  </g>
+
+  <!-- chòi lá + chuối -->
+  <rect x="96" y="110" width="7" height="92" fill="#6f8f3c"/>
+  <g fill="#4f9a4b" stroke="#2f6b34" stroke-width="1">
+    <path d="M100,112 C80,96 62,98 50,108 C66,108 84,110 100,116 Z"/>
+    <path d="M100,110 C114,90 134,88 146,96 C130,100 116,106 102,116 Z"/>
+    <path d="M100,112 C98,90 88,78 76,74 C84,88 92,100 98,114 Z"/>
+    <path d="M101,112 C112,98 126,98 136,106"/>
+  </g>
+  <rect x="8" y="140" width="80" height="60" fill="#a8733f"/>
+  <g stroke="#7d5129" stroke-width="1.2"><line x1="8" y1="152" x2="88" y2="152"/><line x1="8" y1="166" x2="88" y2="166"/><line x1="8" y1="180" x2="88" y2="180"/></g>
+  <rect x="44" y="160" width="18" height="40" fill="#5c3a22"/>
+  <path d="M-4,146 L48,106 L100,146 Z" fill="#d9b468" stroke="#a9803c" stroke-width="1.5"/>
+  <g stroke="#b88d46" stroke-width="1"><line x1="10" y1="140" x2="44" y2="112"/><line x1="24" y1="142" x2="50" y2="116"/><line x1="60" y1="118" x2="86" y2="142"/><line x1="54" y1="112" x2="74" y2="134"/></g>
+  <circle cx="24" cy="160" r="5" fill="#ffb703"/><circle cx="24" cy="160" r="10" fill="#ffd166" opacity="0.3"/>
+
+  <!-- bến gỗ -->
+  <g fill="#6b4028">
+    <rect x="18" y="200" width="7" height="68"/><rect x="72" y="200" width="7" height="68"/><rect x="126" y="200" width="7" height="68"/>
+    <rect x="180" y="200" width="7" height="68"/><rect x="234" y="200" width="7" height="60"/>
+  </g>
+  <rect x="0" y="196" width="246" height="10" fill="#94613f"/>
+  <g stroke="#6b4028" stroke-width="1"><line x1="30" y1="196" x2="30" y2="206"/><line x1="62" y1="196" x2="62" y2="206"/><line x1="94" y1="196" x2="94" y2="206"/><line x1="126" y1="196" x2="126" y2="206"/><line x1="158" y1="196" x2="158" y2="206"/><line x1="190" y1="196" x2="190" y2="206"/><line x1="222" y1="196" x2="222" y2="206"/></g>
+  <rect x="180" y="176" width="7" height="22" fill="#6b4028"/>
+  <path d="M168,180 L183.5,166 L199,180 Z" fill="#f0dca4" stroke="#b99a58" stroke-width="1"/>
+  <g fill="#e63946"><rect x="122" y="184" width="14" height="12" rx="1"/><rect x="206" y="184" width="14" height="12" rx="1"/></g>
+  <g fill="#b72b37"><rect x="124" y="190" width="10" height="2"/><rect x="208" y="190" width="10" height="2"/></g>
+
+  <!-- xuồng -->
+  <path d="M252,214 Q298,230 352,210 L348,204 Q298,218 256,206 Z" fill="#7a4a2c" stroke="#4d2d19" stroke-width="1"/>
+  <path d="M286,210 Q300,190 318,208" fill="#a67b4b" stroke="#6b4a2a" stroke-width="1"/>
+
+  <!-- mặt nước + dưới nước -->
+  <path d="M0,236 Q15,231 30,236 T60,236 T90,236 T120,236 T150,236 T180,236 T210,236 T240,236 T270,236 T300,236 T330,236 T360,236 L360,640 L0,640 Z" fill="url(#water)"/>
+  <path d="M0,236 Q15,231 30,236 T60,236 T90,236 T120,236 T150,236 T180,236 T210,236 T240,236 T270,236 T300,236 T330,236 T360,236" fill="none" stroke="#bff3e6" stroke-width="2" opacity="0.8"/>
+  <g fill="url(#ray)">
+    <polygon points="150,236 176,236 150,560 96,560"/>
+    <polygon points="206,236 222,236 236,520 196,520"/>
+    <polygon points="250,236 262,236 300,480 270,480"/>
+  </g>
+
+  <!-- sen -->
+  <g>
+    <line x1="316" y1="236" x2="322" y2="600" stroke="#2f7a55" stroke-width="2"/>
+    <line x1="292" y1="236" x2="284" y2="600" stroke="#2f7a55" stroke-width="2"/>
+    <ellipse cx="300" cy="235" rx="22" ry="4" fill="#4caf6e" stroke="#2c7a4a"/>
+    <ellipse cx="336" cy="236" rx="18" ry="3.5" fill="#56b877" stroke="#2c7a4a"/>
+    <path d="M318,226 C313,214 316,208 320,204 C324,208 327,214 322,226 Z" fill="#f28fb1" stroke="#c75b86"/>
+    <path d="M318,228 C308,222 306,216 307,212 C313,214 317,220 320,228 Z" fill="#f7a8c4" stroke="#c75b86"/>
+    <path d="M322,228 C332,222 334,216 333,212 C327,214 323,220 320,228 Z" fill="#f7a8c4" stroke="#c75b86"/>
+  </g>
+
+  <!-- rong, cỏ nước -->
+  <g fill="none" stroke="#2e7d5b" stroke-width="3" stroke-linecap="round">
+    <path d="M20,640 C10,590 34,560 22,520 C14,490 30,470 26,440"/>
+    <path d="M40,640 C52,600 36,570 48,540"/>
+    <path d="M338,640 C346,600 326,580 338,540 C346,515 334,500 340,480"/>
+  </g>
+  <g fill="#3b9b6a" opacity="0.9">
+    <ellipse cx="18" cy="520" rx="8" ry="3" transform="rotate(-30 18 520)"/><ellipse cx="30" cy="470" rx="8" ry="3" transform="rotate(25 30 470)"/>
+    <ellipse cx="44" cy="560" rx="7" ry="3" transform="rotate(-20 44 560)"/><ellipse cx="342" cy="520" rx="8" ry="3" transform="rotate(20 342 520)"/>
+  </g>
+
+  <!-- cá bạc gần mặt nước -->
+  <use href="#silver" transform="translate(70,286)"/>
+  <use href="#silver" transform="translate(112,300) scale(0.9)"/>
+  <use href="#silver" transform="translate(150,280) scale(0.8)"/>
+  <use href="#silver" transform="translate(196,296)"/>
+  <use href="#silver" transform="translate(236,284) scale(0.85)"/>
+
+  <!-- cá chép -->
+  <g transform="translate(96,392)">
+    <path d="M0,0 C18,-24 76,-26 100,0 C76,24 18,24 0,0 Z" fill="url(#carp)" stroke="#5e3a12" stroke-width="1.5"/>
+    <path d="M100,0 L124,-16 L118,0 L124,16 Z" fill="#c98a2e" stroke="#5e3a12" stroke-width="1.5"/>
+    <path d="M40,-18 L58,-30 L74,-17" fill="#c98a2e" stroke="#5e3a12" stroke-width="1.5"/>
+    <g fill="none" stroke="#b77c2a" stroke-width="1"><path d="M30,-6 q5,6 10,0 q5,6 10,0 q5,6 10,0 q5,6 10,0"/><path d="M34,6 q5,6 10,0 q5,6 10,0 q5,6 10,0"/></g>
+    <circle cx="16" cy="-4" r="3" fill="#fff"/><circle cx="16" cy="-4" r="1.6" fill="#1a1208"/>
+    <path d="M4,4 C0,8 -2,12 -4,14" stroke="#5e3a12" stroke-width="1" fill="none"/>
+  </g>
+
+  <!-- cá trê -->
+  <g transform="translate(150,512)">
+    <path d="M0,0 C10,-22 110,-26 150,-6 C168,2 168,12 150,16 C110,26 20,24 0,0 Z" fill="#2f3f45" stroke="#141d21" stroke-width="1.5"/>
+    <path d="M150,4 L180,-14 L174,6 L182,24 Z" fill="#26343a" stroke="#141d21" stroke-width="1.5"/>
+    <path d="M40,-18 C80,-26 120,-24 150,-8" fill="none" stroke="#3f555d" stroke-width="3"/>
+    <circle cx="20" cy="-4" r="2.4" fill="#d7e3e6"/>
+    <g stroke="#c9d4d7" stroke-width="1.2" fill="none" stroke-linecap="round">
+      <path d="M4,2 C-10,8 -20,20 -26,30"/><path d="M6,4 C-4,14 -10,26 -12,36"/><path d="M4,-2 C-12,-4 -22,0 -30,6"/>
+    </g>
+  </g>
+
+  <!-- đáy bùn + rác -->
+  <path d="M0,604 Q90,588 180,604 T360,600 L360,640 L0,640 Z" fill="#3a2a1f"/>
+  <g fill="#51402f"><ellipse cx="120" cy="612" rx="12" ry="5"/><ellipse cx="250" cy="616" rx="16" ry="6"/><ellipse cx="300" cy="620" rx="9" ry="4"/></g>
+  <g transform="translate(46,606) rotate(-12)">
+    <rect x="0" y="0" width="48" height="16" rx="8" fill="#e9dfc7" stroke="#8c7f65"/>
+    <path d="M10,8 L26,2 L36,8" stroke="#2b4c7e" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(206,592) rotate(18)">
+    <rect x="0" y="0" width="30" height="18" rx="2" fill="#a4432f" stroke="#5f2419"/>
+    <ellipse cx="30" cy="9" rx="4" ry="9" fill="#c7c2b8" stroke="#5f2419"/>
+    <rect x="6" y="4" width="16" height="4" fill="#d9a441"/>
+  </g>
+
+  <!-- bong bóng -->
+  <g fill="none" stroke="#dff7f2" stroke-width="1" opacity="0.7">
+    <circle cx="232" cy="470" r="3"/><circle cx="238" cy="452" r="2"/><circle cx="230" cy="436" r="2.5"/><circle cx="236" cy="418" r="1.5"/>
+    <circle cx="90" cy="360" r="2"/><circle cx="94" cy="344" r="1.5"/>
+  </g>
+</svg>

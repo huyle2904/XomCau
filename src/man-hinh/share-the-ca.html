@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Thẻ share: Thẻ cá</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  html, body { width: 360px; height: 450px; }
+  .the {
+    --mau: var(--r-quy); --mau-dam: #4b2a78; --mau-sang: #e4ccff;
+    position: relative; width: 360px; height: 450px; overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, var(--mau-sang) 0, var(--mau) 32%, var(--mau-dam) 78%);
+    border: 5px solid var(--vien);
+    color: var(--chu-sang);
+  }
+  .tia { position: absolute; left: 50%; top: 160px; width: 700px; height: 700px; margin: -350px 0 0 -350px; opacity: .28;
+    background: repeating-conic-gradient(from 0deg, #fff 0 8deg, transparent 8deg 22deg); border-radius: 50%;
+    -webkit-mask-image: radial-gradient(circle, #000 0, transparent 62%); mask-image: radial-gradient(circle, #000 0, transparent 62%); }
+  .dau { position: absolute; left: 14px; right: 14px; top: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .logo { font-family: var(--font-tieu-de); font-weight: 800; font-size: 18px; text-shadow: 0 2px 0 var(--vien); }
+  .nhan { font-family: var(--font-tieu-de); font-weight: 800; font-size: 12px; letter-spacing: 1px; padding: 3px 10px;
+    background: var(--vien); border-radius: 999px; color: var(--mau-sang); }
+  .ca { position: absolute; left: 50%; top: 160px; transform: translate(-50%, -50%); filter: drop-shadow(0 6px 0 rgba(0,0,0,.35)); }
+  .sao { position: absolute; width: 6px; height: 6px; background: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.35); }
+  .khoi { position: absolute; left: 16px; right: 16px; bottom: 16px; background: rgba(26,16,12,.86); border: 2px solid var(--vien);
+    border-radius: 8px; padding: 12px 14px 10px; box-shadow: inset 0 0 0 1px rgba(255,220,160,.25); }
+  .ten { font-family: var(--font-tieu-de); font-weight: 800; font-size: 25px; line-height: 1.05; color: #fff; }
+  .dong { display: flex; gap: 8px; margin-top: 6px; font-size: 12px; font-weight: 600; flex-wrap: wrap; }
+  .chip { padding: 2px 8px; border-radius: 4px; background: var(--mau); color: var(--vien); font-weight: 800; }
+  .chip.toi { background: rgba(255,255,255,.12); color: var(--chu-sang); }
+  .meme { margin-top: 8px; font-size: 12.5px; line-height: 1.4; color: #f4e6c9; font-style: italic; }
+  .chan { margin-top: 9px; padding-top: 7px; border-top: 1px dashed rgba(255,230,180,.3); display: flex; justify-content: space-between;
+    font-size: 10.5px; color: #d8c6a4; white-space: nowrap; }
+  .chan b { color: var(--vang); }
+</style>
+</head>
+<body>
+<div class="the" id="the">
+  <div class="tia"></div>
+  <div class="dau"><div class="logo">Xóm Câu</div><div class="nhan" id="nhan">THẺ CÁ</div></div>
+  <img class="ca px" id="ca" alt="">
+  <div class="khoi">
+    <div class="ten" id="ten"></div>
+    <div class="dong"><span class="chip" id="hiem"></span><span class="chip toi" id="kg"></span><span class="chip toi" id="noi"></span></div>
+    <div class="meme" id="meme"></div>
+    <div class="chan"><span>Người câu: <b>thuthu01</b> · 30/09</span><span>Chơi ngay trên trình duyệt</span></div>
+  </div>
+</div>
+<script>
+  const DATA = {
+    kraken: { src: "kraken-con", scale: 4, ten: "Kraken Con Chưa Cai Sữa", hiem: "QUÝ", kg: "0,8 kg", noi: "Vực Thẳm Lân Quang",
+      meme: "Hút sạch mồi trong thùng. Câu nhiều quá thì Kraken Mẹ lên đòi con.",
+      mau: "var(--r-quy)", dam: "#3f2168", sang: "#ead7ff" },
+    bong: { src: "ca-bong-cua-tam", scale: 4, ten: "Cá Bống Của Tấm", hiem: "HUYỀN THOẠI", kg: "0,3 kg", noi: "Giếng làng",
+      meme: "Chỉ hiện khi có người gõ \"bống bống bang bang\" cạnh giếng làng.",
+      mau: "var(--r-huyen-thoai)", dam: "#7a3b06", sang: "#fff0b8" },
+  };
+  const d = DATA[new URLSearchParams(location.search).get("the") || "kraken"];
+  const el = (id) => document.getElementById(id);
+  const card = el("the");
+  card.style.setProperty("--mau", d.mau); card.style.setProperty("--mau-dam", d.dam); card.style.setProperty("--mau-sang", d.sang);
+  const img = el("ca");
+  img.src = `../../03-asset-xu-ly/x1/${d.src}.png`;
+  img.onload = () => { img.style.width = img.naturalWidth * d.scale + "px"; };
+  el("ten").textContent = d.ten; el("hiem").textContent = d.hiem; el("kg").textContent = d.kg; el("noi").textContent = d.noi; el("meme").textContent = d.meme;
+  el("nhan").textContent = "THẺ CÁ · " + d.hiem;
+  for (const [x, y] of [[62, 92], [298, 70], [276, 214], [44, 214], [318, 150], [120, 60]]) {
+    const s = document.createElement("div"); s.className = "sao"; s.style.left = x + "px"; s.style.top = y + "px"; card.appendChild(s);
+  }
+</script>
+</body>
+</html>
