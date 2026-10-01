@@ -71,8 +71,8 @@ export function veChu(el) {
     }
   }
   g.putImageData(ra, 0, 0);
-  c.style.width = `${w * kieu.k}px`;
-  c.style.height = `${h * kieu.k}px`;
+  c.dataset.k = String(kieu.k);
+  datCo(c);
   c.setAttribute('aria-hidden', 'true');
   el.setAttribute('aria-label', chu);
   daVe.set(el, chu);
@@ -90,6 +90,22 @@ const quanSat = new MutationObserver((ds) => {
   }
 });
 
+// Tuỳ chọn cho trang zoom cả lớp GUI (game choi.html): đặt TI_LE.k bằng hệ số zoom thì cỡ chữ được làm tròn để mỗi
+// pixel chữ là số nguyên px thiết bị, n = round(k_chữ * TI_LE.k * DPR). Để null (mặc định) thì giữ cách cũ: k_chữ px CSS.
+export const TI_LE = { k: null };
+function datCo(c) {
+  let s = Number(c.dataset.k);
+  if (TI_LE.k) {
+    const dpr = window.devicePixelRatio || 1;
+    s = Math.max(1, Math.round(s * TI_LE.k * dpr)) / (TI_LE.k * dpr);
+  }
+  c.style.width = `${c.width * s}px`;
+  c.style.height = `${c.height * s}px`;
+}
+// Đặt lại cỡ mọi chữ pixel đã vẽ (sau khi đổi zoom hoặc DPR).
+export function khopChu(goc = document) {
+  for (const c of goc.querySelectorAll('[data-px] > canvas[data-k]')) datCo(c);
+}
 export function pixelHoa(goc = document) {
   return choFont().then(() => {
     const ds = goc.matches?.('[data-px]') ? [goc] : [];

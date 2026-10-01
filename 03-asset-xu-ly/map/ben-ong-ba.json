@@ -28,13 +28,13 @@
   "ghiChu": "Hợp Cần Tre, cá nhỏ và rác."
  },
  "diemDenNhanh": {
-  "x": 1300,
-  "y": 900,
+  "x": 800,
+  "y": 860,
   "huong": "xuong"
  },
  "spawn": {
-  "x": 1300,
-  "y": 900,
+  "x": 800,
+  "y": 860,
   "huong": "xuong"
  },
  "nen": [

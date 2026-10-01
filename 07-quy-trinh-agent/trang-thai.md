@@ -1,7 +1,22 @@
 # Trạng thái dự án (bàn giao giữa các phiên)
 
-Cập nhật lần cuối: 2026-10-01, máy cũ (Windows, `D:\Folder2\xom-cau-demo`).
+Cập nhật lần cuối: 2026-10-01 tối, máy mới (Windows, `D:\XomCau`, Orca 1.4.218, omp 18.4.4, màn 125%).
 Main cập nhật file này cuối mỗi phiên.
+
+## 0. Phiên 2026-10-01 tối: hai bản chạy song song, người dùng đang chơi so
+
+- Bản cũ ghép thành game: `choi.html` (code ở `src/game/`), 3 map qua cổng, HUD trang 21, chợ, sổ cá, tủ đồ, lưu tiến trình; báo cáo `06-thiet-ke/bao-cao-mvp.md`.
+- Bản mới thử hướng hình ảnh khác: `ban-moi/` (mở `http://127.0.0.1:8765/ban-moi/`), mọi luật, hợp đồng dữ liệu, ai sửa gì ở `ban-moi/README.md`.
+  - Cả game một lưới pixel 960x540 ô phóng nguyên lần (x2 ở 1080p); người dùng thử 640x360 trước rồi bỏ vì nhân vật 38 ô mất nét.
+  - Cách vẽ: AI (GPT Image 2) vẽ thẳng pixel rồi bắt lưới bằng `perfect_pixel`; không vẽ mịn rồi thu nhỏ như `pixelize` cũ.
+  - Nhân vật vẽ từng khung, không còn rig xoay mảnh; nhân vật A (40x55 ô, đầu và thân AI vẽ cùng một ảnh, giữ nguyên màu AI) người dùng duyệt "Bản A nhìn ổn"; khung đi, câu dựng bằng code từ ô của A.
+  - Map Bến Ông Ba v2 dựng ở 1504x864 ô theo phác thảo `06-thiet-ke/phac-thao-map/v2/`.
+  - Bản 640x360 bị chê cất ở `ban-moi/luu-640x360/`.
+- Luật câu mới cho cả hai bản (người dùng): đứng gần nước ở đâu cũng câu được, bỏ chỗ câu cố định.
+- Tốc độ đi tăng lên 220 px/giây (bản mới 126 ô/giây).
+- Thử vẽ pixel miễn phí: `06-thiet-ke/bao-cao-thu-pixel.md`, ảnh `04-man-hinh/25-thu-pixel.png`; công cụ `perfect-pixel`, `unfake` (cài theo `README.md` bước 2).
+- Meowa (meowa.ai): đã cài skill nhưng chưa có key, chưa dùng; người dùng hỏi cách free nên chuyển sang cách trên.
+- Cách làm người dùng muốn: mỗi thứ làm MỘT mẫu cho duyệt, ok rồi mới làm đủ bộ.
 
 ## 1. Đã xong
 
@@ -22,9 +37,13 @@ Main cập nhật file này cuối mỗi phiên.
 
 ## 2. Đang chờ người dùng chốt
 
-Nhân vật:
+Bản nào đi tiếp:
 
-- Duyệt nhân vật và đồ ở trang 16 sau khi vẽ lại họa tiết; duyệt xong mới làm map thật rồi GUI.
+- Người dùng đang chơi so `choi.html` (bản cũ) và `ban-moi/` (bản mới), chưa chọn.
+- Nếu chọn bản mới, phần nhân vật còn tạm: hướng trái và lên chưa vẽ (dùng dáng hướng xuống), mọi NPC dùng hình Ông Ba, giơ cá chỉ đặt cá trên đầu, chưa đổi đồ được (A chưa có màu khoá), cá trong cảnh ngoài Cá Rô Đồng còn cỡ cũ; làm theo cách mỗi thứ một mẫu.
+- Nếu chọn bản mới thì phải viết lại `AGENTS.md` mục 2, 3, 4, 6 theo `ban-moi/README.md` (lưới chung, vẽ thẳng pixel, khung hình thay rig, câu gần nước); hiện `AGENTS.md` vẫn là luật bản cũ.
+
+Câu hỏi phác thảo map v2: mục cuối của `06-thiet-ke/phac-thao-map/v2/*.md` (bản mới đã dựng Bến Ông Ba theo mặc định).
 
 Sinh vật đợt 3 (đề xuất map, độ hiếm, cỡ cm; chưa đưa vào dữ liệu):
 
@@ -38,36 +57,23 @@ Sinh vật đợt 3 (đề xuất map, độ hiếm, cỡ cm; chưa đưa vào d
 | Bờ Sông | Cá Chạch Lấu, Cá Bống Tượng | Hiếm | 30-70, 20-50 |
 | Bờ Sông | Cá Leo | Quý | 50-150 |
 
-Phác thảo Bến Ông Ba (`06-thiet-ke/phac-thao-map/ben-ong-ba.md` mục 5):
-
-1. Chỗ câu dồn ở bờ bắc và cầu gỗ chữ T có được không, hay rải đều quanh hồ, kể cả bờ nam và bãi cát?
-2. Giữ cỡ 4200x2100 hay thu còn khoảng 3600x1800? Main đề xuất thu, vì map tân thủ đang rộng hơn cả hai map sau.
-3. Mép dưới để mương chặn, hay đổi thành sông nhỏ có xuồng neo gợi ý đường sang Bờ Sông?
-
-Phác thảo Ao Làng và Bờ Sông (`ao-lang.md`, `bo-song.md` mục 5):
-
-1. Giữ cỡ 3600x2400 và 3600x2000, hay thu hẹp còn khoảng 3200 rộng?
-2. Chợ cá Bà Năm ở bờ đông ngay đường ra Bờ Sông, hay dời vào giữa làng sát đường chính?
-3. Vùng nước sâu Cá Hô chỉ 4 chỗ ở đầu bến, hay mở rộng để nhiều người cùng săn?
-4. Cầu khỉ là lối duy nhất vào Bờ Sông, hay thêm một lối vòng?
-5. Cổng làng mái ngói chỉ trang trí, hay để dành dẫn tới khu khác (đình làng)?
+Các câu phác thảo map đợt cũ (`06-thiet-ke/phac-thao-map/*.md` bản 1) đã được phác thảo v2 thay; chỉ hỏi lại nếu người dùng chọn bản cũ.
 
 Chuyển map (`06-thiet-ke/chuyen-map.md`): 4 câu chưa được trả lời rõ, đang làm theo mặc định (cổng đi bộ tự chuyển sau 0,35 giây, đi nhanh tới map đã đến miễn phí hồi 30 giây, Biển Khơi cần thuyền, không khoá theo cấp).
 
 ## 3. Bước tiếp theo (theo thứ tự)
 
-1. Người dùng duyệt nhân vật (trang 16) và layout 3 map.
-2. Dựng map thật theo layout đã duyệt, chuẩn pixel mới (`AGENTS.md` mục 2, 6): nền và vật dựng từ nguồn phân giải cao, bảng màu cảnh dùng chung khoảng 200 màu trở lên, phóng nguyên lần, màn rộng thì thấy thêm map.
-   Điểm yếu map đợt 1 cần tránh: cổng tre chỉ có 2 trụ, nhà ngói đỏ thấp, mương trơn, lá sen đứng yên, độ phóng mặc định trên điện thoại nên khoảng 115-125%.
-3. Sửa hiển thị trang 21 (GUI) và 22 (map) sang phóng nguyên lần như trang 16.
-4. GUI: khung và chữ nét hơn, vẫn giữ chất pixel.
-5. Dữ liệu GUI (`src/man-hinh/gui-xem-truoc-man.js`): thêm 40 sinh vật trong `SINH_VAT_MOI` vào `LOAI` và `CO_X1` (chưa con nào có), lấy độ hiếm, map, giá từ `src/man-hinh/sinh-vat-moi.js` sau khi người dùng duyệt; giá các món Ông Ba trong `GIA_DO` hoặc `KHONG_PHAT_HANH`.
-6. Màn Bản đồ cho 3 map; cập nhật `index.html`.
-7. Mượt hơn: HUD chạy theo khung hình dùng transform thay left/top, gợn nước làm sprite, bóng HUD bake sẵn.
-   Người dùng thấy giật là do trình duyệt (ben-dua cũng giật trên cùng trình duyệt, mượt trên điện thoại).
+1. Người dùng chọn bản (cũ hay mới) sau khi chơi so.
+2. Nếu bản mới: mẫu hướng trái của A (AI vẽ một khung đứng theo A, duyệt, rồi khung đi dựng bằng code), rồi hướng lên, NPC riêng, giơ cá bằng tay, màu khoá cho đổi đồ; sau đó Ao Làng, Bờ Sông theo phác thảo v2; cuối cùng sửa `AGENTS.md`.
+3. Nếu bản cũ: dựng lại map theo phác thảo v2 bằng cách vẽ thẳng pixel, giữ rig; nhân vật vẫn còn răng cưa khi cử động (rig xoay tay chân góc lẻ).
+4. Dữ liệu GUI: thêm 40 sinh vật trong `SINH_VAT_MOI` vào `LOAI`, `CO_X1` sau khi người dùng duyệt bảng sinh vật đợt 3 ở trên.
+5. Màn Bản đồ cho 3 map; mượt hơn trên trình duyệt máy tính.
+
+Terminal con (Orca, cùng một Run): Research (làm MVP `choi.html`), Vẽ sinh vật (nhân vật, cá), Vẽ map (map), Lập trình (bộ chạy `ban-moi/`); cả bốn đang rảnh, không làm dở việc nào.
 
 ## 4. Ghi chú
 
 - Đồ người nhện là bản quyền Marvel, chỉ để thử, không phát hành.
 - Đăng nhập ben-dua do người dùng tự gõ, không bao giờ ghi lại.
 - Ảnh chụp tạm để soi nằm ngoài repo (thư mục Temp của máy), không commit.
+- Máy mới: lệnh `python` trong terminal Orca có thể là stub Microsoft Store tới khi mở lại Orca; dùng `C:\Users\Administrator\AppData\Local\Programs\Python\Python312\python.exe`.

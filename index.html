@@ -39,6 +39,10 @@
 <div class="trang">
   <h1>Xóm Câu: bản demo hình ảnh</h1>
   <p class="mo">Game đi theo kiểu pixel 2D chibi, nhìn chéo từ trên xuống như phòng câu của Avatar. Hình do GPT Image 2 vẽ; Claude viết script xử lý ảnh, rig nhân vật, code đột biến và thẻ share.</p>
+  <div class="o" style="margin-top:14px"><b>Chơi thử (cần mở qua server tĩnh, ví dụ <code>python -m http.server 8765</code>)</b>
+    <span><a href="choi.html">Bản cũ: choi.html</a> - 3 map, giao diện đầy đủ, nhân vật rig ghép mảnh.</span>
+    <span><a href="ban-moi/">Bản mới: ban-moi/</a> - thử hướng hình mới: một lưới pixel 960x540, nhân vật vẽ từng khung, map Bến Ông Ba v2.</span>
+  </div>
 
   <h2>1. Quy trình: ảnh AI thành sprite pixel thật</h2>
   <p class="mo">AI vẽ cả tấm sheet. Script tách từng con, thu về đúng lưới pixel, ép về bảng màu chung 76 màu, làm viền tối 1px. Sprite dùng trong game chỉ vài chục pixel nên cực nhẹ.</p>

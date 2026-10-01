@@ -1,0 +1,471 @@
+{
+ "o": [
+  72,
+  84
+ ],
+ "neo": [
+  36,
+  81
+ ],
+ "dauLienThan": true,
+ "than": {
+  "file": "src/tam/asset/nhan-vat/than.png"
+ },
+ "huong": {
+  "xuong": {
+   "dung": {
+    "fps": 2,
+    "khung": [
+     {
+      "c": 0,
+      "r": 0,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 0,
+      "dau": [
+       36,
+       57
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     }
+    ]
+   },
+   "di": {
+    "fps": 8,
+    "khung": [
+     {
+      "c": 0,
+      "r": 1,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 1,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 2,
+      "r": 1,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 3,
+      "r": 1,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     }
+    ]
+   },
+   "quang": {
+    "fps": 8,
+    "khung": [
+     {
+      "c": 0,
+      "r": 2,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": [
+       57,
+       3
+      ],
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 2,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": [
+       69,
+       27
+      ],
+      "tayCa": null
+     },
+     {
+      "c": 2,
+      "r": 2,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": [
+       69,
+       75
+      ],
+      "tayCa": null
+     }
+    ]
+   },
+   "cho": {
+    "fps": 2,
+    "khung": [
+     {
+      "c": 0,
+      "r": 3,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": [
+       69,
+       75
+      ],
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 3,
+      "dau": [
+       36,
+       57
+      ],
+      "ngonCan": [
+       69,
+       75
+      ],
+      "tayCa": null
+     }
+    ]
+   },
+   "can": {
+    "fps": 8,
+    "khung": [
+     {
+      "c": 0,
+      "r": 4,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": [
+       68,
+       80
+      ],
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 4,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": [
+       70,
+       78
+      ],
+      "tayCa": null
+     }
+    ]
+   },
+   "keo": {
+    "fps": 6,
+    "khung": [
+     {
+      "c": 0,
+      "r": 5,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": [
+       63,
+       45
+      ],
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 5,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": [
+       66,
+       39
+      ],
+      "tayCa": null
+     }
+    ]
+   },
+   "gioCa": {
+    "fps": 3,
+    "khung": [
+     {
+      "c": 0,
+      "r": 6,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": [
+       36,
+       27
+      ]
+     },
+     {
+      "c": 1,
+      "r": 6,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": [
+       36,
+       26
+      ]
+     }
+    ]
+   }
+  },
+  "trai": {
+   "dung": {
+    "fps": 2,
+    "khung": [
+     {
+      "c": 0,
+      "r": 7,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 7,
+      "dau": [
+       36,
+       57
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     }
+    ]
+   },
+   "di": {
+    "fps": 8,
+    "khung": [
+     {
+      "c": 0,
+      "r": 8,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 8,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 2,
+      "r": 8,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 3,
+      "r": 8,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     }
+    ]
+   }
+  },
+  "len": {
+   "dung": {
+    "fps": 2,
+    "khung": [
+     {
+      "c": 0,
+      "r": 9,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 9,
+      "dau": [
+       36,
+       57
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     }
+    ]
+   },
+   "di": {
+    "fps": 8,
+    "khung": [
+     {
+      "c": 0,
+      "r": 10,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 1,
+      "r": 10,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 2,
+      "r": 10,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     },
+     {
+      "c": 3,
+      "r": 10,
+      "dau": [
+       36,
+       56
+      ],
+      "ngonCan": null,
+      "tayCa": null
+     }
+    ]
+   }
+  }
+ },
+ "non": {
+  "non-la": {
+   "file": "src/tam/asset/nhan-vat/non-la.png",
+   "o": [
+    60,
+    36
+   ],
+   "neo": [
+    30,
+    45
+   ],
+   "huong": {
+    "xuong": [
+     0,
+     0
+    ],
+    "trai": [
+     1,
+     0
+    ],
+    "len": [
+     2,
+     0
+    ]
+   }
+  }
+ },
+ "npc": {
+  "ong-ba": {
+   "file": "src/tam/asset/nhan-vat/than-ong-ba.png",
+   "o": [
+    72,
+    84
+   ],
+   "neo": [
+    36,
+    81
+   ],
+   "dauLienThan": true,
+   "non": "non-la",
+   "huong": {
+    "xuong": {
+     "dung": {
+      "fps": 2,
+      "khung": [
+       {
+        "c": 0,
+        "r": 0,
+        "dau": [
+         36,
+         56
+        ],
+        "ngonCan": null,
+        "tayCa": null
+       },
+       {
+        "c": 1,
+        "r": 0,
+        "dau": [
+         36,
+         57
+        ],
+        "ngonCan": null,
+        "tayCa": null
+       }
+      ]
+     }
+    }
+   }
+  }
+ }
+}

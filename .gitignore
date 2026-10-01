@@ -1,2 +1,4 @@
 __pycache__/
 *.pyc
+# khoá API (MEOWART_API_KEY...) chỉ để ở máy, không commit
+.env

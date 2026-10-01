@@ -15,9 +15,9 @@ Một terminal omp chính (main) nhận yêu cầu của bạn, chia việc cho 
 ## 1. Cài đặt máy mới (một lần)
 
 1. Cài Git, Python 3.12 trở lên, Node.js (cho `npx`).
-2. Cài thư viện Python cho các script trong `src/`:
+2. Cài thư viện Python cho các script trong `src/` (perfect-pixel, unfake: bắt đúng lưới cho ảnh AI vẽ thẳng pixel, đang thử):
    ```
-   pip install pillow numpy scipy
+   pip install pillow numpy scipy "perfect-pixel[opencv]" unfake
    ```
 3. Cài omp (máy cũ dùng omp 18.4.6) và Orca (máy cũ dùng Orca 1.4.216), đăng nhập các nhà cung cấp model như máy cũ.
 4. Chép luật chung và agent designer vào thư mục cấu hình omp của người dùng:
@@ -39,6 +39,13 @@ Một terminal omp chính (main) nhận yêu cầu của bạn, chia việc cho 
    Máy cũ còn đặt `browser.headless: true` để main kiểm trang bằng trình duyệt ẩn.
    Model cho các vai trò khác đặt theo tài khoản của bạn trên máy mới.
 7. Orca tự cài extension báo trạng thái agent (`~/.omp/agent/extensions/orca-agent-status.ts`) khi chạy omp trong Orca, không cần chép tay.
+8. Cài skill Meowa (vẽ pixel bằng API của meowa.ai, đang thử để làm ảnh pixel đẹp hơn):
+   ```
+   git clone --depth 1 https://github.com/Meowa-AI/meowa-skills.git
+   ```
+   Chép cả thư mục `meowa-skills/skills/game-assets/` thành `~/.agents/skills/game-assets/`, rồi `pip install requests`.
+   Tạo key ở https://meowa.ai/#/api-keys, ghi một dòng `MEOWART_API_KEY="ma_live_..."` vào file `~/.agents/skills/game-assets/.env` (runner đọc file này dù chạy ở thư mục nào; không dán key vào chat, không để key trong repo).
+   Kiểm: `python ~/.agents/skills/game-assets/meowart_api.py credits-balance` trả về số dư là xong.
 
 ## 2. Lấy mã nguồn
 

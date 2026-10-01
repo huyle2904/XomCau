@@ -1,7 +1,7 @@
 // BẢN XEM TRƯỚC GUI Xóm Câu: cảnh ao làng (lấy từ nhan-vat-ghep-manh.js) + bộ GUI mới đè lên.
 // Số liệu là số mẫu (gui-xem-truoc-man.js). Duyệt xong sẽ làm lại cho game thật.
 import { Application, Assets, Container, Graphics, Rectangle, Sprite, TextureStyle } from '../vendor/pixi-8.21.0.min.js';
-import { MOC_THA_PHAO, NhanVat, taiRig } from './rig-nhan-vat.js';
+import { MOC_THA_PHAO, NhanVat, TOC_DO, taiRig } from './rig-nhan-vat.js';
 import * as G from './gui-xem-truoc-man.js';
 import { pixelHoa } from './chu-pixel.js';
 
@@ -22,7 +22,6 @@ const VONG = [[278, 266], [1402, 266], [1402, 772], [278, 772]];
 const NUOC = { x0: 345, x1: 1335, y0: 322, y1: 704 };
 const MEP = { tren: 276, duoi: 760, trai: 292, phai: 1388 };
 const HUONG_RA_NUOC = { tren: 'xuong', duoi: 'len', trai: 'phai', phai: 'trai' };
-const TOC_DO = 135;
 const TAM_XA = 260;
 const CUA_SO_GIAT = 1.1;
 const LA_SEN = [{ x: 410, y: 375, r: 68 }, { x: 1272, y: 670, r: 64 }];

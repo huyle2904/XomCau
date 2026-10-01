@@ -4,7 +4,6 @@
 
 // ====================== PHẦN 1: HÀM THUẦN ======================
 
-export const TOC_DO = 135; // px/giây
 export const O_LUOI = 16; // cỡ ô lưới tìm đường
 export const KHUNG_GOC = { rong: 1672, cao: 941 }; // mặc định 100% thấy ít nhất cỡ này của thế giới
 export const kep = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -305,7 +304,7 @@ async function khoiDong() {
   const { Application, Assets, Container, Graphics, Rectangle, Sprite, Texture, TextureSource } = await import('../vendor/pixi-8.21.0.min.js');
   // cảnh là pixel khối 2x2 px thế giới: mọi texture lấy mẫu nearest, không làm mịn (đặt trước khi tải bất kỳ ảnh nào)
   TextureSource.defaultOptions.scaleMode = 'nearest';
-  const { MOC_THA_PHAO, NhanVat, taiRig } = await import('./rig-nhan-vat.js');
+  const { MOC_THA_PHAO, NhanVat, TOC_DO, taiRig } = await import('./rig-nhan-vat.js');
 
   // ---------- tham số ----------
   const query = new URLSearchParams(location.search);

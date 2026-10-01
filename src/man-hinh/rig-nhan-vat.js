@@ -13,6 +13,12 @@ import { Assets, Container, Graphics, Sprite } from '../vendor/pixi-8.21.0.min.j
 // Tuỳ chọn cho trang vẽ ở độ phân giải nghệ thuật: độ dày nét vẽ bằng code của cần câu (px thế giới). Mặc định 1 như cũ.
 export const TUY_CHON = { netVe: 1 };
 
+// Tốc độ đi của mọi nhân vật (px thế giới mỗi giây), dùng chung cho game và các trang chạy thử.
+export const TOC_DO = 220;
+// Nhịp bước tỉ lệ với tốc độ để chân không trượt: mỗi chu kỳ hai bước đi được DAI_CHU_KY px (đo ở bản 135 px/giây, 1,7 chu kỳ/giây).
+const DAI_CHU_KY = 135 / 1.7;
+const NHIP_DI = TOC_DO / DAI_CHU_KY; // chu kỳ mỗi giây
+
 const DO = Math.PI / 180;
 const HUONG_GOC = { xuong: 'xuong', len: 'len', trai: 'trai', phai: 'trai' };
 const DAI_CAN = 84; // px: chiều dài cần câu
@@ -280,7 +286,7 @@ export class NhanVat extends Container {
     const tc = TU_THE_CAN[hg];
     if (this.trangThai === 'di') {
       this.tDi += dt;
-      const ph = this.tDi * Math.PI * 2 * 1.7;
+      const ph = this.tDi * Math.PI * 2 * NHIP_DI;
       const s = Math.sin(ph);
       tt.than.dy = -1.1 * Math.abs(Math.cos(ph));
       tt.dau.dy = -0.2 * Math.abs(Math.cos(ph));

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Xóm Câu: bản mới</title>
+<!-- BẢN MỚI (thử hướng hình ảnh): cả game một lưới pixel 960x540 ô phóng nguyên lần, nhân vật khung hình.
+     Đi: WASD, mũi tên, bấm tới chỗ. Câu: Space hoặc nút tròn, bấm lên nước. Thêm ?dev=1 để hiện lớp gỡ lỗi. -->
+<link rel="stylesheet" href="../src/man-hinh/tokens.css">
+<link rel="stylesheet" href="../src/man-hinh/gui-pixel.css">
+<link rel="stylesheet" href="src/choi.css">
+</head>
+<body>
+<canvas id="san"></canvas>
+<div id="gui">
+  <div id="lop-chu"></div>
+
+  <header class="bang-map k-go-mong bat-chuot">
+    <span class="dong"><b id="ten-map" data-px="ten-vang">Bến Ông Ba</b><a class="chip" href="../choi.html">So với bản cũ</a></span>
+    <small>Bản mới thử nghiệm: lưới pixel chung</small>
+  </header>
+
+  <div class="goc-phai">
+    <span class="chip-thong-tin tien bat-chuot" title="Xu"><img class="px" src="../03-asset-xu-ly/gui/icon/xu-20.png" data-k="2" alt=""><b id="so-xu" data-px="so-vang">0</b></span>
+    <button class="nut-o" id="nut-gio" title="Giỏ cá (B)"><span class="o"><img class="px" src="../03-asset-xu-ly/gui/icon/gio-ca-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Giỏ cá</span><span class="dem" id="dem-gio"></span></button>
+    <button class="nut-o" id="nut-do" title="Đổi đồ (T)"><span class="o"><img class="px" src="../03-asset-xu-ly/gui/icon/tu-do-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Đổi đồ</span></button>
+    <button class="nut-o" id="nut-gioi" title="Đổi nam, nữ (G)"><span class="o"><img class="px" src="../03-asset-xu-ly/gui/icon/ho-so-20.png" data-k="2" alt=""></span><span class="ten vien-chu" id="ten-gioi">Nam</span></button>
+  </div>
+
+  <div class="goi-y k-toi" id="goi-y"></div>
+
+  <div class="goc-cau">
+    <div class="thanh-keo" id="thanh-keo" hidden><small class="vien-chu">Giữ để kéo</small><span class="thanh xanh"><i style="width: 0%"></i></span></div>
+    <button id="nut-cau" class="nut-cau" title="Câu (Space)">Câu</button>
+  </div>
+
+  <div class="lop-giua" id="lop-giua" hidden></div>
+  <div id="dev" class="k-toi" hidden></div>
+</div>
+<div id="dang-tai">Đang vào xóm câu...</div>
+<script type="module" src="src/choi.js"></script>
+</body>
+</html>
