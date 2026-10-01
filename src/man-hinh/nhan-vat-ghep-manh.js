@@ -1,10 +1,16 @@
 // Trang thử nhân vật ghép mảnh trên nền ao làng: đi 4 hướng trên lối đá, câu cá, đổi nón, đổi biểu cảm.
-import { Application, Assets, Container, Graphics, Sprite } from '../vendor/pixi-8.21.0.min.js';
+import { Application, Assets, Container, Graphics, Sprite, TextureStyle, UPDATE_PRIORITY } from '../vendor/pixi-8.21.0.min.js';
 import { MOC_THA_PHAO, NhanVat, taiRig } from './rig-nhan-vat.js';
+import * as RigMod from './rig-nhan-vat.js'; // TUY_CHON lấy qua namespace để bản rig cũ trong cache trình duyệt không làm hỏng trang
 
 const W = 1672;
 const H = 941;
-const NEN = '../../02-asset-goc/nen-avatar-style-goc.webp';
+
+// Hệ số pixel (HS = rig.pixel, mặc định 2) đọc sau khi tải rig: 1 pixel nghệ thuật = HS px thế giới (xem khối "dựng cảnh").
+// Nền mở rộng: khung chính 1672x941 (toạ độ thế giới 0..W, 0..H) ở giữa, quanh nó là cảnh nối tiếp (toạ độ âm và vượt W, H).
+// Sinh bằng src/nen_pixel.py từ 02-asset-goc/nen-avatar-style-goc.webp.
+const NEN = '../../03-asset-xu-ly/nen/nen-ao-lang-pixel-rong.webp';
+const MAU_NGOAI = '#3a9a40'; // cỏ đậm: tô phần ngoài cùng nếu khung trình duyệt dài hơn cả nền mở rộng
 const RIG = '../../03-asset-xu-ly/nhan-vat/manh/rig.json';
 
 // Lối đá quanh ao, tính theo điểm chân nhân vật (đo trên nen-avatar-style-goc.webp).
@@ -27,15 +33,72 @@ const kep = (v, a, b) => Math.max(a, Math.min(b, v));
 const ngauNhien = (a, b) => a + Math.random() * (b - a);
 
 // ---------- dựng cảnh ----------
-const app = new Application();
-await app.init({ width: W, height: H, background: '#6fbf4e', antialias: true, resolution: 1 });
-document.getElementById('san').appendChild(app.canvas);
+// Hiện kiểu giữ hạt (pixel): mọi texture Pixi tải sau dòng này dùng nearest, app không antialias, làm tròn đỉnh vẽ về px nguyên.
+TextureStyle.defaultOptions.scaleMode = 'nearest';
 const [texNen, rig] = await Promise.all([Assets.load(NEN), taiRig(RIG)]);
+
+// Vẽ ở độ phân giải nghệ thuật: 1 pixel nghệ thuật = HS px thế giới (rig.json "pixel", không có thì 2).
+// Khung chính SW x SH pixel nghệ thuật; canvas (cw x ch pixel nghệ thuật) x n, cảnh scale n/HS nên mỗi pixel nghệ thuật là khối n x n đều nhau;
+// canvas được kéo về cỡ phủ kín khung trình duyệt bằng lọc mượt của trình duyệt (datCoKhung).
+const HS = Number(rig.pixel) > 0 ? Number(rig.pixel) : 2;
+const SW = Math.round(W / HS);
+const SH = Math.round(H / HS);
+const chan = (v) => HS * Math.round(v / HS); // về lưới nghệ thuật: bội số của HS px thế giới
+if (RigMod.TUY_CHON) RigMod.TUY_CHON.netVe = HS; // nét vẽ bằng code của rig (cần câu) dày đúng 1 pixel nghệ thuật
+
+const khung = document.getElementById('khung'); // phủ kín khung trình duyệt; lớp HTML (tiêu đề, tủ đồ, gợi ý, nút) bám mép khung này
+const san = document.getElementById('san'); // chứa canvas phủ kín khung trình duyệt (dư tối đa 1 pixel nghệ thuật mỗi mép)
+// Lề nối tiếp của nền mở rộng quanh khung chính (px thế giới).
+const LE_X = (texNen.width - W) / 2;
+const LE_Y = (texNen.height - H) / 2;
+// "Sharp bilinear" kiểu contain theo KHUNG CHÍNH: s = px CSS cho mỗi pixel nghệ thuật sao cho khung chính vừa trọn trong khung trình duyệt,
+// n = ceil(s * dpr) = số pixel canvas cho mỗi pixel nghệ thuật. Phần dư của khung trình duyệt hiện cảnh nối tiếp: canvas rộng thêm
+// mx, my pixel nghệ thuật mỗi bên (số nguyên nên khung chính vẫn đúng lưới), hiện ở cỡ CSS cw*s x ch*s căn giữa, image-rendering auto.
+function tinhKhung() {
+  const dpr = window.devicePixelRatio || 1;
+  const s = Math.min(window.innerWidth / SW, window.innerHeight / SH);
+  const mx = Math.max(0, Math.ceil((window.innerWidth / s - SW) / 2 - 1e-6));
+  const my = Math.max(0, Math.ceil((window.innerHeight / s - SH) / 2 - 1e-6));
+  return { dpr, s, n: Math.max(1, Math.ceil(s * dpr - 1e-6)), mx, my, cw: SW + 2 * mx, ch: SH + 2 * my };
+}
+let { n, mx, my, cw, ch } = tinhKhung();
+const app = new Application();
+await app.init({ width: cw * n, height: ch * n, background: MAU_NGOAI, antialias: false, roundPixels: true, resolution: 1 });
+san.appendChild(app.canvas);
+
+// Đặt cỡ và vị trí canvas (căn giữa ở px thiết bị, độ lệch âm là phần dư bị cắt); đổi cỡ thì đổi cỡ canvas.
+// Gọi lại khi đổi cỡ cửa sổ, xoay màn hình, thu phóng.
+function datCoKhung() {
+  const k = tinhKhung();
+  const dpr = k.dpr;
+  const rongTb = k.cw * k.s * dpr;
+  const caoTb = k.ch * k.s * dpr;
+  san.style.width = `${rongTb / dpr}px`;
+  san.style.height = `${caoTb / dpr}px`;
+  // lệch trong [khung - canvas, 0] (px thiết bị) để canvas luôn phủ kín, gần căn giữa nhất
+  const lech = (khungTb, canvasTb) => kep(Math.round((khungTb - canvasTb) / 2), Math.min(0, khungTb - canvasTb), 0);
+  san.style.left = `${lech(window.innerWidth * dpr, rongTb) / dpr}px`;
+  san.style.top = `${lech(window.innerHeight * dpr, caoTb) / dpr}px`;
+  khung.dataset.n = String(k.n);
+  khung.dataset.pixel = String(HS);
+  if (k.n !== n || k.cw !== cw || k.ch !== ch) app.renderer.resize(k.cw * k.n, k.ch * k.n);
+  ({ n, mx, my, cw, ch } = k);
+}
+datCoKhung();
+window.addEventListener('resize', datCoKhung);
+window.addEventListener('orientationchange', datCoKhung);
+window.visualViewport?.addEventListener('resize', datCoKhung);
+// kéo cửa sổ sang màn hình khác DPR có thể không phát sự kiện resize: theo dõi riêng độ phân giải
+function theoDpr() {
+  matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`).addEventListener('change', () => { datCoKhung(); theoDpr(); }, { once: true });
+}
+theoDpr();
 
 const theGioi = new Container();
 theGioi.sortableChildren = true;
 app.stage.addChild(theGioi);
 const nen = new Sprite(texNen);
+nen.position.set(-LE_X, -LE_Y); // khung chính của nền nằm đúng toạ độ thế giới 0..W, 0..H
 nen.eventMode = 'static';
 theGioi.addChild(nen);
 const gonSong = new Graphics();
@@ -69,10 +132,12 @@ function taoEl(tag, lop, html) {
   return el;
 }
 
+// Điểm thế giới ra toạ độ trong khung trình duyệt (cùng hệ với lớp #phu): cộng độ lệch cắt của canvas.
 function raManHinh(p) {
   const g = theGioi.toGlobal(p);
   const r = app.canvas.getBoundingClientRect();
-  return { x: (g.x * r.width) / W, y: (g.y * r.height) / H };
+  const k = khung.getBoundingClientRect();
+  return { x: r.left - k.left + (g.x * r.width) / app.screen.width, y: r.top - k.top + (g.y * r.height) / app.screen.height };
 }
 
 function datCho(el, x, y) {
@@ -473,20 +538,22 @@ function veDay() {
   if (!['quang', 'cho', 'can', 'keo'].includes(cau.buoc)) return;
   const ngon = nv.ngonCan(theGioi);
   if (!ngon) return;
-  const cuoi = phao.visible ? { x: phao.x, y: phao.y - 3 } : ngon;
+  const dau = { x: chan(ngon.x), y: chan(ngon.y) };
+  const cuoi = phao.visible ? { x: chan(phao.x), y: chan(phao.y - 1.5 * HS) } : dau;
   const chung = cau.buoc === 'keo' ? 0 : cau.buoc === 'can' ? 4 : 16;
-  const giua = { x: (ngon.x + cuoi.x) / 2, y: (ngon.y + cuoi.y) / 2 + chung };
-  day.moveTo(ngon.x, ngon.y).quadraticCurveTo(giua.x, giua.y, cuoi.x, cuoi.y).stroke({ color: 0xfbf6e8, width: 1, alpha: 0.9 });
+  const giua = { x: (dau.x + cuoi.x) / 2, y: (dau.y + cuoi.y) / 2 + chung };
+  day.moveTo(dau.x, dau.y).quadraticCurveTo(giua.x, giua.y, cuoi.x, cuoi.y).stroke({ color: 0xfbf6e8, width: HS, alpha: 0.9 });
   day.zIndex = nv.huong === 'len' ? 4 : 12;
 }
 
 function veHinhPhao(g) {
   g.clear();
-  g.circle(0, 0, 4.4).fill({ color: 0xffffff }).stroke({ color: 0x5e3f28, width: 1 });
-  g.moveTo(-4.4, 0).arc(0, 0, 4.4, Math.PI, 0).closePath().fill({ color: 0xe8483c });
-  g.circle(0, 0, 4.4).stroke({ color: 0x5e3f28, width: 1 });
-  g.rect(-0.6, -8, 1.2, 4).fill({ color: 0x5e3f28 });
-  g.circle(-1.6, -1.8, 1).fill({ color: 0xffffff, alpha: 0.85 });
+  // hình phao dựng theo pixel nghệ thuật (HS px thế giới), mép nằm đúng lưới: thân đường kính 4, cần nhô 1 x 2, vệt sáng 1 x 1
+  g.circle(0, 0, 1.5 * HS).fill({ color: 0xffffff }).stroke({ color: 0x5e3f28, width: HS });
+  g.moveTo(-1.5 * HS, 0).arc(0, 0, 1.5 * HS, Math.PI, 0).closePath().fill({ color: 0xe8483c });
+  g.circle(0, 0, 1.5 * HS).stroke({ color: 0x5e3f28, width: HS });
+  g.rect(-HS, -4 * HS, HS, 2 * HS).fill({ color: 0x5e3f28 });
+  g.rect(-HS, -HS, HS, HS).fill({ color: 0xffffff, alpha: 0.85 });
 }
 
 function veSong(dt) {
@@ -500,7 +567,7 @@ function veSong(dt) {
       continue;
     }
     const r = (5 + 20 * k) * s.lon;
-    gonSong.ellipse(s.x, s.y + 2, r, r * 0.42).stroke({ color: 0xffffff, width: 1.2, alpha: 0.7 * (1 - k) });
+    gonSong.ellipse(chan(s.x), chan(s.y) + HS, r, r * 0.42).stroke({ color: 0xffffff, width: HS, alpha: 0.7 * (1 - k) });
   }
 }
 
@@ -564,12 +631,15 @@ function capNhatHtml() {
 }
 
 function camera() {
-  theGioi.scale.set(phongTo);
+  const s = (phongTo * n) / HS; // x1: mỗi pixel nghệ thuật là khối n x n pixel canvas
+  theGioi.scale.set(s);
   if (phongTo === 1) {
-    theGioi.position.set(0, 0);
+    theGioi.position.set(mx * n, my * n); // khung chính bắt đầu sau mx, my pixel nghệ thuật cảnh nối tiếp
     return;
   }
-  theGioi.position.set(kep(W / 2 - nv.x * phongTo, W - W * phongTo, 0), kep(H / 2 - (nv.y - 50) * phongTo, H - H * phongTo, 0));
+  // soi gần: bám nhân vật, không lộ quá mép nền mở rộng (nền hẹp hơn canvas thì căn giữa khung chính)
+  const theo = (canvas, giua, dau, cuoi) => (cuoi - dau) * s <= canvas ? Math.round(canvas / 2 - ((dau + cuoi) / 2) * s) : Math.round(kep(canvas / 2 - giua * s, canvas - cuoi * s, -dau * s));
+  theGioi.position.set(theo(cw * n, chan(nv.x), -LE_X, W + LE_X), theo(ch * n, chan(nv.y) - 50, -LE_Y, H + LE_Y));
 }
 
 app.ticker.add((tk) => {
@@ -582,3 +652,14 @@ app.ticker.add((tk) => {
   camera();
   capNhatHtml();
 });
+
+// Ngay trước khi vẽ: đưa nhân vật, phao, cá về lưới chẵn của thế giới (đúng lưới nghệ thuật); vẽ xong trả toạ độ thật để logic không bị trôi.
+const THEO_LUOI = [nv, phao, ca];
+let toaDoThat = [];
+app.ticker.add(() => {
+  toaDoThat = THEO_LUOI.map((o) => [o.x, o.y]);
+  for (const o of THEO_LUOI) o.position.set(chan(o.x), chan(o.y));
+}, undefined, UPDATE_PRIORITY.LOW + 5);
+app.ticker.add(() => {
+  THEO_LUOI.forEach((o, i) => o.position.set(toaDoThat[i][0], toaDoThat[i][1]));
+}, undefined, UPDATE_PRIORITY.UTILITY);

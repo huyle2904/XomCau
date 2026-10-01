@@ -1,14 +1,15 @@
 // BẢN XEM TRƯỚC GUI Xóm Câu: cảnh ao làng (lấy từ nhan-vat-ghep-manh.js) + bộ GUI mới đè lên.
 // Số liệu là số mẫu (gui-xem-truoc-man.js). Duyệt xong sẽ làm lại cho game thật.
-import { Application, Assets, Container, Graphics, Rectangle, Sprite } from '../vendor/pixi-8.21.0.min.js';
+import { Application, Assets, Container, Graphics, Rectangle, Sprite, TextureStyle } from '../vendor/pixi-8.21.0.min.js';
 import { MOC_THA_PHAO, NhanVat, taiRig } from './rig-nhan-vat.js';
 import * as G from './gui-xem-truoc-man.js';
+import { pixelHoa } from './chu-pixel.js';
 
 const W = 1672;
 const H = 941;
-const NEN = '../../02-asset-goc/nen-avatar-style-goc.webp';
+const NEN = '../../03-asset-xu-ly/nen/nen-ao-lang-pixel.webp'; // sinh bằng src/nen_pixel.py từ 02-asset-goc/nen-avatar-style-goc.webp
 const RIG = '../../03-asset-xu-ly/nhan-vat/manh/rig.json';
-const LOA = '../../03-asset-xu-ly/the-share/loa-phuong-32.png';
+const LOA = '../../03-asset-xu-ly/gui/icon/loa-phuong-20.png';
 
 // Lối đá quanh ao, tính theo điểm chân nhân vật (đo trên nen-avatar-style-goc.webp), như trang chạy thử.
 const BANG = {
@@ -35,8 +36,10 @@ const chon1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
 const $ = (s) => document.querySelector(s);
 
 // ---------- dựng cảnh ----------
+// Hiện kiểu giữ hạt (pixel): mọi texture Pixi tải sau dòng này dùng nearest, app không antialias, làm tròn đỉnh vẽ về px nguyên.
+TextureStyle.defaultOptions.scaleMode = 'nearest';
 const app = new Application();
-await app.init({ width: W, height: H, background: '#6fbf4e', antialias: true, resolution: 1 });
+await app.init({ width: W, height: H, background: '#6fbf4e', antialias: false, roundPixels: true, resolution: 1 });
 $('#san').appendChild(app.canvas);
 const [texNen, rig] = await Promise.all([Assets.load(NEN), taiRig(RIG)]);
 
@@ -203,7 +206,7 @@ const tenCa = (id, cm) => {
 };
 const loaBang = $('#loa-bang');
 function hienLoa(t) {
-  loaBang.innerHTML = `<img class="px" src="${LOA}" data-k="1" alt=""><span><span class="ten">LOA PHƯỜNG · ${t.luc}</span><br><span class="tin">${t.html}</span></span>${t.hieuLuc ? `<span class="choang">${t.hieuLuc}</span>` : ''}`;
+  loaBang.innerHTML = `<img class="px" src="${LOA}" data-k="2" alt=""><span><span class="ten">LOA PHƯỜNG · ${t.luc}</span><br><span class="tin">${t.html}</span></span>${t.hieuLuc ? `<span class="choang">${t.hieuLuc}</span>` : ''}`;
   loaBang.classList.remove('di');
   loaBang.hidden = false;
   khopPixel(loaBang);
@@ -447,6 +450,7 @@ function gioiHanDich(dung, bo, p) {
 
 function nhanNut() {
   cau.dangGiu = true;
+  cau.giu = false; // tình huống ép từ "Xem nhanh" đứng yên cho tới khi người chơi bấm nút, bấm rồi thì chạy thật
   $('#bang-moi').hidden = true;
   if (cau.buoc === 'khong') {
     const { bo, dung } = choDungCau(kepVaoNuocGan(nv.position));
@@ -584,7 +588,7 @@ function capNhatCau(dt) {
 }
 
 function layCa() {
-  const ds = Object.entries(rig.ca).map(([id, c]) => ({ id, ...c }));
+  const ds = Object.entries(rig.ca).filter(([id]) => G.loai(id)).map(([id, c]) => ({ id, ...c })); // rig có thể có con chưa nối dữ liệu GUI (LOAI)
   const c = ds.find((x) => x.id === xemTruoc.caTiepTheo) || chon1(ds);
   xemTruoc.caTiepTheo = null;
   cau.ca = c;
@@ -637,7 +641,7 @@ function veSong(dt) {
 }
 
 // người chơi khác: chờ, cá cắn, kéo, giơ cá khoe, quăng lại
-const CA_NPC = Object.entries(rig.ca).map(([id, c]) => ({ id, ...c }));
+const CA_NPC = Object.entries(rig.ca).filter(([id]) => G.loai(id)).map(([id, c]) => ({ id, ...c }));
 function capNhatNguoi(n, dt) {
   n.t += dt;
   if (n.buoc === 'cho') {
@@ -744,6 +748,7 @@ function capNhatHtml() {
   const nhan = NHAN_NUT[cau.buoc];
   if (nut.textContent !== nhan) nut.textContent = nhan;
   nut.classList.toggle('gap', cau.buoc === 'can');
+  nut.classList.toggle('keo', cau.buoc === 'keo');
   nut.classList.toggle('mo', ['quang', 'cho', 'len', 'khoe'].includes(cau.buoc));
   const gy = duong.length || phimGiu.length ? GOI_Y.khong : GOI_Y[cau.buoc];
   if (goiY.innerHTML !== gy) goiY.innerHTML = gy;
@@ -829,6 +834,7 @@ G.ket({
     },
   },
 });
+pixelHoa($('#hud'));
 
 // ---------- chú thích khi rê chuột ----------
 const chuThich = $('#chu-thich');

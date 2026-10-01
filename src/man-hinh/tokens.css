@@ -1,6 +1,7 @@
-/* Xóm Câu: token giao diện dùng chung cho thẻ share và trang chạy thử nhân vật.
-   Sprite là pixel art, còn chữ và menu thì nét, mịn để dễ đọc. */
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+/* Xóm Câu: token giao diện dùng chung cho GUI, thẻ share và trang chạy thử nhân vật.
+   Sprite, icon và khung GUI là pixel art (bộ ở gui-pixel.css); chữ dài vẫn nét, mịn để dễ đọc.
+   Nunito 900 cho tên và số, cả trên cảnh lẫn chữ pixel ở chu-pixel.js. */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap');
 
 :root {
   --go-dam: #6b4028;

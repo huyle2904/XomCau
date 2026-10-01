@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Xóm Câu - chạy thử map</title>
+<!-- TRANG CHẠY THỬ MAP: đi bộ, va chạm đa giác, camera cover, cổng chuyển map, quăng phao. API tự động hoá: window.xomMap. -->
+<link rel="stylesheet" href="tokens.css">
+<style>
+html, body { width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
+#san { position: fixed; inset: 0; }
+#san canvas { display: block; image-rendering: pixelated; }
+#hud { position: fixed; inset: 0; pointer-events: none; font-family: var(--font-chu); }
+#hud button, #hud input, #hud .bat-chuot { pointer-events: auto; }
+
+/* chữ trắng viền nâu dùng chung trên cảnh */
+.vien-chu { color: #fff; text-shadow: 2px 0 0 var(--vien), -2px 0 0 var(--vien), 0 2px 0 var(--vien), 0 -2px 0 var(--vien), 2px 2px 0 var(--vien), -2px 2px 0 var(--vien), 2px -2px 0 var(--vien), -2px -2px 0 var(--vien); }
+
+/* thẻ giấy trên gỗ */
+.the { background: var(--giay); color: var(--chu); border: 3px solid var(--go-dam); border-radius: 10px; box-shadow: 0 3px 0 var(--vien), inset 0 0 0 2px var(--giay-dam); }
+
+#the-map { position: absolute; left: 12px; top: 12px; padding: 7px 12px 8px; min-width: 150px; }
+#the-map b { display: block; font: 800 17px/1.15 var(--font-tieu-de); color: var(--go-dam); }
+#the-map small { display: block; margin-top: 2px; font: 600 12px/1.2 var(--font-chu); color: var(--chu-nhat); font-variant-numeric: tabular-nums; }
+
+#goc-nhin { position: absolute; left: 12px; top: 76px; padding: 6px 12px 7px; width: 190px; }
+#goc-nhin label { display: flex; justify-content: space-between; font: 800 12px/1.2 var(--font-tieu-de); color: var(--go-dam); }
+#goc-nhin input { width: 100%; margin-top: 4px; accent-color: var(--go); height: 18px; }
+
+#nut-go-loi { position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; padding: 0; border-radius: 50%; font: 800 14px/1 var(--font-tieu-de); color: var(--go-dam);
+  background: var(--giay); border: 3px solid var(--go-dam); box-shadow: 0 2px 0 var(--vien); cursor: pointer; }
+#nut-go-loi.bat { background: var(--vang); }
+
+#nut-cau { position: absolute; right: 22px; bottom: 56px; width: 84px; height: 84px; padding: 0; border-radius: 50%; cursor: pointer;
+  font: 900 16px/1 'Nunito', var(--font-tieu-de); color: #fff; background: radial-gradient(circle at 35% 30%, #ff8a5c, var(--do) 70%);
+  border: 4px solid var(--go-dam); box-shadow: 0 4px 0 var(--vien), inset 0 0 0 3px rgba(255, 255, 255, .25);
+  text-shadow: 2px 0 0 var(--vien), -2px 0 0 var(--vien), 0 2px 0 var(--vien), 0 -2px 0 var(--vien); transition: transform .08s; }
+#nut-cau:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--vien); }
+#nut-cau.cat { background: radial-gradient(circle at 35% 30%, #7fd6cf, var(--nuoc) 70%); }
+#nut-cau[hidden], #chu-giai[hidden], #fps[hidden], #bang-dang-lam[hidden], #thong-bao[hidden] { display: none; }
+
+#goi-y { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 24px); padding: 6px 14px; text-align: center;
+  font: 600 12px/1.4 var(--font-chu); color: var(--chu-nhat); }
+#goi-y b { font: 800 11px/1 var(--font-tieu-de); padding: 1px 5px; margin: 0 1px; color: var(--go-dam); background: #fff6e0; border: 2px solid var(--go); border-radius: 5px; }
+
+#thong-bao { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 8px 16px; font: 800 14px/1.2 var(--font-tieu-de); text-align: center; }
+
+#chu-giai { position: absolute; left: 12px; bottom: 56px; padding: 7px 10px; font: 600 11px/1.55 var(--font-chu); }
+#chu-giai i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; border: 1px solid var(--vien); }
+
+#fps { position: absolute; right: 54px; top: 18px; padding: 2px 8px; font: 800 12px/1.4 monospace; color: #fff; background: rgba(0, 0, 0, .55); border-radius: 6px; }
+
+#bang-dang-lam { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 22px 46px 24px; text-align: center;
+  background: repeating-linear-gradient(90deg, #b07a4a 0 22px, #a56f40 22px 24px); border: 6px solid var(--go-dam); border-radius: 14px; box-shadow: 0 6px 0 var(--vien); }
+#bang-dang-lam b { display: block; font: 800 38px/1.1 var(--font-tieu-de); }
+#bang-dang-lam small { display: block; margin-top: 6px; font: 700 14px/1.2 var(--font-chu); color: var(--chu-sang); }
+
+.nhan-npc, .nhan-bang { position: absolute; left: 0; top: 0; white-space: nowrap; font: 800 13px/1 'Nunito', var(--font-tieu-de); will-change: transform; }
+.nhan-bang { font-size: 11px; padding: 3px 7px; border-radius: 6px; background: rgba(42, 26, 20, .78); color: var(--chu-sang); font-weight: 700; }
+
+#phu { position: fixed; inset: 0; background: #120a06; opacity: 0; pointer-events: none; }
+
+@media (max-height: 460px), (max-width: 560px) {
+  #the-map { left: 8px; top: 8px; padding: 4px 9px 5px; min-width: 0; }
+  #the-map b { font-size: 14px; }
+  #the-map small { font-size: 11px; }
+  #goc-nhin { left: 8px; top: 56px; width: 150px; padding: 4px 9px 5px; }
+  #nut-cau { right: 16px; bottom: 34px; width: 70px; height: 70px; font-size: 14px; }
+  #nut-go-loi { right: 8px; top: 8px; }
+  #goi-y { font-size: 10.5px; padding: 3px 10px; bottom: 4px; }
+  #chu-giai { bottom: 34px; left: 8px; font-size: 10px; }
+  #bang-dang-lam { padding: 14px 28px 16px; }
+  #bang-dang-lam b { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+<div id="san"></div>
+<div id="hud">
+  <div id="the-map" class="the"><b id="ten-map">...</b><small id="toa-do">x 0 · y 0</small></div>
+  <div id="goc-nhin" class="the bat-chuot">
+    <label for="thanh-goc"><span>Góc nhìn</span><span id="so-goc">100%</span></label>
+    <input id="thanh-goc" type="range" min="75" max="200" step="5" value="100">
+  </div>
+  <button id="nut-go-loi" type="button" title="Lớp gỡ lỗi (G)" tabindex="-1">G</button>
+  <div id="chu-giai" class="the" hidden>
+    <div><i style="background:#3fbf3f"></i>Đi được</div>
+    <div><i style="background:#e02828"></i>Chặn / hộp chặn vật</div>
+    <div><i style="background:#2a7ae0"></i>Mặt nước</div>
+    <div><i style="background:#f2c418"></i>Chỗ câu</div>
+    <div><i style="background:#9b3fd8"></i>Cổng</div>
+  </div>
+  <div id="fps" hidden>0 fps</div>
+  <div id="nhan"></div>
+  <div id="thong-bao" class="the" hidden></div>
+  <button id="nut-cau" type="button" tabindex="-1" hidden>Quăng</button>
+  <div id="goi-y" class="the"><b>WASD</b>/<b>←↑↓→</b> đi · <b>bấm</b> để đi tới · <b>Space</b> quăng/cất cần · <b>G</b> gỡ lỗi</div>
+  <div id="bang-dang-lam" hidden><b class="vien-chu">Đang làm</b><small>Khu này chưa mở, quay lại sau nha</small></div>
+</div>
+<div id="phu"></div>
+<script type="module" src="map-chay-thu.js"></script>
+</body>
+</html>

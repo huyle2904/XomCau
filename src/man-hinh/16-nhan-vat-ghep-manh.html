@@ -6,18 +6,24 @@
 <title>Xóm Câu - thử nhân vật ghép mảnh</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
-  html, body { width: 100%; height: 100%; background: #15201a; }
+  html, body { width: 100%; height: 100%; background: #3a9a40; }
   body { display: grid; place-items: center; overflow: hidden; }
-  #khung { position: relative; width: min(100vw, calc(100vh * 1672 / 941)); aspect-ratio: 1672 / 941; overflow: hidden; user-select: none; -webkit-user-select: none; }
-  #san, #phu { position: absolute; inset: 0; }
-  #san canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  /* khung phủ kín khung trình duyệt; lớp HTML bám mép khung này. #san chứa canvas vẽ nền mở rộng: khung chính 1672x941 vừa trọn (contain),
+     phần dư của khung trình duyệt hiện cảnh nối tiếp; JS (datCoKhung) đặt left, top, width, height của #san */
+  #khung { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  #san { position: absolute; left: 0; top: 0; width: 1115px; height: 627px; }
+  #phu { position: absolute; inset: 0; }
+  #san canvas { width: 100%; height: 100%; display: block; touch-action: none; image-rendering: auto; }
   #phu { pointer-events: none; }
 
   .tieu-de { position: absolute; left: 14px; top: 12px; padding: 6px 12px 7px; background: rgba(246, 231, 200, .94); border: 2px solid var(--vien); border-radius: 12px; box-shadow: 0 3px 0 rgba(42, 26, 20, .35); }
   .tieu-de b { display: block; font: 800 20px/1 var(--font-tieu-de); color: var(--go-dam); }
   .tieu-de small { display: block; margin-top: 3px; font: 600 12px/1.2 var(--font-chu); color: var(--chu-nhat); }
 
-  .bang { position: absolute; right: 14px; top: 12px; display: grid; grid-template-columns: 360px; gap: 7px; padding: 9px 11px 10px; background: rgba(246, 231, 200, .94); border: 2px solid var(--vien); border-radius: 12px; box-shadow: 0 3px 0 rgba(42, 26, 20, .35); }
+  /* khung thấp (điện thoại ngang): bảng không vượt quá khung nhìn thấy, dừng trên nút Câu, cuộn bên trong */
+  .bang { position: absolute; right: 14px; top: 12px; display: grid; grid-template-columns: minmax(0, 360px); gap: 7px; padding: 9px 11px 10px; max-width: calc(100% - 28px); box-sizing: border-box; max-height: calc(100% - 136px); overflow-y: auto; background: rgba(246, 231, 200, .94); border: 2px solid var(--vien); border-radius: 12px; box-shadow: 0 3px 0 rgba(42, 26, 20, .35); }
+  /* khung hẹp (điện thoại dọc): bảng xuống dưới tiêu đề để không đè lên nhau */
+  @media (max-width: 600px) { .bang { top: 78px; max-height: calc(100% - 202px); } }
   .nhom { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 5px; padding-left: 43px; }
   .nhan { position: absolute; left: 0; top: 7px; width: 38px; font: 800 13px/1 var(--font-tieu-de); color: var(--go-dam); }
   .chip { font: 700 13px/1 var(--font-tieu-de); color: var(--chu); background: #fffaf0; border: 2px solid var(--vien); border-radius: 999px; padding: 5px 10px 4px; cursor: pointer; }
@@ -54,7 +60,7 @@
   .hai-nv { display: flex; gap: 16px; margin-top: 14px; justify-content: center; }
   .nv-chon { width: 150px; padding: 8px 8px 10px; background: #fffaf0; border: 3px solid var(--vien); border-radius: 14px; cursor: pointer; box-shadow: 0 4px 0 rgba(42, 26, 20, .35); }
   .nv-chon:hover { background: var(--vang); }
-  .nv-chon img { display: block; width: 130px; height: 140px; margin: 0 auto; }
+  .nv-chon img { display: block; width: 130px; height: 140px; margin: 0 auto; image-rendering: pixelated; }
   .nv-chon span { display: block; margin-top: 4px; font: 800 18px/1 var(--font-tieu-de); color: var(--chu); }
   [hidden] { display: none !important; }
 </style>

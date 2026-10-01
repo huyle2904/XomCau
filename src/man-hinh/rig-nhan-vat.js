@@ -6,7 +6,12 @@
 // sau hai chân (tà sau áo dài), che ô khác (`che`: đồ liền che quần và dép, mũ trùm che tóc và mặt) và ẩn
 // ảnh nền của xương (`anNen`: mũ trùm thay luôn cái đầu).
 // Toạ độ: gốc tại neo chân, đơn vị px trên nền 1672px, y hướng xuống. Hướng phải = lật hướng trái.
+// rig.json có trường "pixel" (px thế giới cho mỗi pixel nghệ thuật) thì ảnh mảnh ở cỡ nghệ thuật: sprite mảnh phóng
+// đúng chừng đó lần, texture nearest. Không có trường thì mảnh đã ở cỡ thế giới (scale 1).
 import { Assets, Container, Graphics, Sprite } from '../vendor/pixi-8.21.0.min.js';
+
+// Tuỳ chọn cho trang vẽ ở độ phân giải nghệ thuật: độ dày nét vẽ bằng code của cần câu (px thế giới). Mặc định 1 như cũ.
+export const TUY_CHON = { netVe: 1 };
 
 const DO = Math.PI / 180;
 const HUONG_GOC = { xuong: 'xuong', len: 'len', trai: 'trai', phai: 'trai' };
@@ -35,9 +40,11 @@ export async function taiRig(url) {
     for (const p of Object.values(h.mat)) ds.add(p.anh);
     for (const o of O_DO) for (const mon of Object.values(h.do[o])) for (const p of manhCua(mon)) ds.add(p[1].anh);
   }
+  const manh = [...ds];
   for (const c of Object.values(rig.ca)) ds.add(c.anh);
   const tex = await Assets.load([...ds].map((p) => new URL(p, goc).href));
   rig.anh = (p) => tex[new URL(p, goc).href];
+  if (rig.pixel) for (const p of manh) rig.anh(p).source.scaleMode = 'nearest';
   return rig;
 }
 
@@ -107,6 +114,7 @@ export class NhanVat extends Container {
       b.khopGoc = { x: p.khop[0], y: p.khop[1] };
       if (p.anh) {
         b.nen = new Sprite(anh(p.anh));
+        b.nen.scale.set(this.rig.pixel || 1);
         b.nen.position.set(p.x - p.khop[0], p.y - p.khop[1]);
         b.addChild(b.nen);
       }
@@ -114,6 +122,7 @@ export class NhanVat extends Container {
       for (const o of THU_TU_LOP) {
         if (!oTren[ten]?.has(o)) continue;
         const s = new Sprite();
+        s.scale.set(this.rig.pixel || 1);
         s.visible = false;
         b.addChild(s);
         b.lop[o] = s;
@@ -398,12 +407,12 @@ export class NhanVat extends Container {
       phai.unshift(p.x - nx * p.r, p.y - ny * p.r);
     }
     g.clear();
-    g.poly([...trai, ...phai]).fill({ color: 0xd8b068 }).stroke({ color: 0x5e3f28, width: 1 });
+    g.poly([...trai, ...phai]).fill({ color: 0xd8b068 }).stroke({ color: 0x5e3f28, width: TUY_CHON.netVe });
     for (const s of [0.25, 0.5, 0.75]) {
       const i = Math.round(s * n);
       const p = diem[i];
       const [nx, ny] = phap[i];
-      g.moveTo(p.x + nx * p.r, p.y + ny * p.r).lineTo(p.x - nx * p.r, p.y - ny * p.r).stroke({ color: 0x8e6a36, width: 1 });
+      g.moveTo(p.x + nx * p.r, p.y + ny * p.r).lineTo(p.x - nx * p.r, p.y - ny * p.r).stroke({ color: 0x8e6a36, width: TUY_CHON.netVe });
     }
     g.ngon = { x: diem[n].x, y: diem[n].y };
   }
