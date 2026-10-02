@@ -1,0 +1,12 @@
+# Chỉ đưa lên Vercel những gì game và trang thử nạp; nguồn AI, script dựng, tài liệu ở lại repo.
+.git
+**/nguon/
+**/cong-cu/
+cong-cu-chung/
+tai-lieu/thiet-ke/
+tai-lieu/tham-khao/
+tai-lieu/quy-trinh-agent/
+map/phac-thao/
+*.py
+*.npy
+*.md

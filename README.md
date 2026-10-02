@@ -19,6 +19,9 @@ python -m http.server 8765 --bind 127.0.0.1
 | `http://127.0.0.1:8765/gui/the-share/share-the-ca.html` | Mẫu thẻ share cá |
 | `http://127.0.0.1:8765/gui/the-share/share-loa-phuong.html` | Mẫu thẻ share tin loa phường |
 
+Bản chạy trên mạng (để thử bằng điện thoại): `https://xom-cau.vercel.app/`.
+Đưa bản mới lên: `npx vercel deploy --prod` ở gốc repo (cần đăng nhập Vercel); `.vercelignore` bỏ nguồn AI, script dựng, tài liệu.
+
 Sau khi đổi ảnh hoặc dữ liệu, bấm Ctrl+F5 một lần để bỏ bộ đệm.
 
 ## Cái gì ở đâu
