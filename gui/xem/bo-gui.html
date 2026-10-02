@@ -69,7 +69,11 @@
       <span class="anh-dai-dien"><i class="nhan-cap"><span class="tx-so">5</span></i></span>
       <span class="tt"><span class="dong-ten"><b class="tx-ten tx-vang">Ryan</b></span><small>Tay Câu Mới</small><span class="dong-kn"><span class="thanh"><i style="width:66%"></i></span><small>194/290</small></span></span>
     </button>
-    <div class="hang" style="position:absolute;left:0;top:112px"><button class="chip"><img class="px" src="../anh/icon-px/ban-do-24.png" alt="">Bến Ông Ba <span class="nhat">5 người câu</span></button><button class="chip chip-loa">Loa: <b>Cá Chép giá x2</b></button></div>
+    <div class="hang" style="position:absolute;left:0;top:112px"><button class="chip"><img class="px" src="../anh/icon-px/ban-do-24.png" alt="">Bến Ông Ba <span class="nhat">5 người câu</span></button></div>
+    <button class="bang-viec bang-giay" style="left:0;top:150px"><img class="px" src="../anh/icon-px/viec-40.png" alt=""><span class="tt"><small>Ông Ba nhờ · 2/5</small><b>Câu 3 con</b></span><span class="so">1/3</span></button>
+    <button class="nut-loa" style="left:280px;top:110px;transform:none"><img class="px" src="../anh/icon-px/loa-phuong-40.png" alt=""><span class="cham-do">2</span></button>
+    <img class="mui-ten" src="../anh/khung/mui-ten-xuong.png" alt="" style="left:262px;top:196px;width:30px;height:36px;transform:none">
+    <img class="mui-ten" src="../anh/khung/mui-ten-xuong-phai.png" alt="" style="left:302px;top:198px;width:32px;height:32px;transform:none">
     <nav class="bang-menu bang-giay" style="left:360px;right:auto;top:0">
       <div class="tui-tien"><span class="tien"><img class="px" src="../anh/icon-px/xu-40.png" alt=""><b class="tx-so tx-vang">12.480</b></span><span class="tien"><img class="px" src="../anh/icon-px/moi-giun-40.png" alt=""><b class="tx-so">22</b></span></div>
       <div class="luoi-menu" id="luoi-menu"></div>
@@ -93,8 +97,8 @@
   <div class="dat hop luoi-icon" style="left:640px;top:622px;padding:4px 6px" id="luoi-icon"></div>
 </div>
 <script>
-  const TEN = ['xu', 'ngoc-trai', 'loa-phuong', 'gio-ca', 'so-ca', 'cho', 'can-cau', 'thung-da', 'cai-dat', 'chat', 'moi-giun', 'cup', 'tu-do', 'ban-do', 'moi-cam', 'moi-tep', 'moi-banh-mi', 'vay-ca', 'day-cuoc', 'phieu-giam-gia', 'ho-so', 'khoe', 'sao', 'thu', 'tui'];
-  const NUT = [['gio-ca', 'Giỏ cá'], ['can-cau', 'Cần câu'], ['tu-do', 'Tủ đồ'], ['so-ca', 'Sổ cá'], ['cho', 'Chợ cá'], ['ban-do', 'Bản đồ'], ['loa-phuong', 'Loa'], ['cai-dat', 'Cài đặt']];
+  const TEN = ['xu', 'ngoc-trai', 'loa-phuong', 'gio-ca', 'so-ca', 'cho', 'can-cau', 'thung-da', 'cai-dat', 'chat', 'moi-giun', 'cup', 'tu-do', 'ban-do', 'moi-cam', 'moi-tep', 'moi-banh-mi', 'vay-ca', 'day-cuoc', 'phieu-giam-gia', 'ho-so', 'khoe', 'sao', 'thu', 'tui', 'viec'];
+  const NUT = [['gio-ca', 'Giỏ cá'], ['can-cau', 'Cần câu'], ['tu-do', 'Tủ đồ'], ['so-ca', 'Sổ cá'], ['cho', 'Chợ cá'], ['ban-do', 'Bản đồ'], ['viec', 'Việc'], ['cai-dat', 'Cài đặt']];
   document.getElementById('luoi-icon').innerHTML = TEN.map((t) => `<span><img class="px" src="../anh/icon-px/${t}-40.png" alt="">${t}</span>`).join('');
   document.getElementById('luoi-menu').innerHTML = NUT.map(([t, ten]) => `<span class="nut-icon"><span class="o"><img class="px" src="../anh/icon-px/${t}-40.png" alt=""></span><span class="ten vien-chu">${ten}</span></span>`).join('');
 </script>

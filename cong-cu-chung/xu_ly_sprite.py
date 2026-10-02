@@ -183,6 +183,13 @@ SHEET = {  # sheet sinh vật trong sinh-vat/nguon: (số cột, số hàng); ô
     "sheet-sinh-vat-12.webp": (2, 2),  # hường (ô 0 bỏ: vẽ thêm râu sai loài), ba ba, thát lát, chạch lấu (ô 2, 3 thân trơn)
     "sheet-sinh-vat-13.webp": (2, 1),  # bống tượng thân trơn, leo không râu; hoa văn, râu đặt tay trên x1 (SUA_X1)
     "sheet-sinh-vat-14.webp": (2, 1),  # ô 0 cá hường không râu, vây tách màu thân, mắt to; ô 1 bản cũ không dùng
+    # đợt 4: 3 con mới của Phố Cầu Son (nền trắng của ảnh AI đã xoá thành alpha, giữ nguyên bố cục)
+    "sheet-sinh-vat-15.webp": (3, 1),  # cá lau kiếng (loài thật, thân chiếm sang cả ô 1 nhưng tâm ở ô 0), đồng xu, vé số
+    # đợt 5: 10 con Đồi Thông Thác Bạc (nền trắng đã xoá thành alpha như đợt 4)
+    "sheet-sinh-vat-16.webp": (2, 2),  # cá hồi vân, cá tầm; ô 2 (trắm đen thân cao như cá chép), ô 3 (chình cong gập) bỏ
+    "sheet-sinh-vat-17.webp": (2, 2),  # trắm đen, chình hoa, cá mương, bống suối
+    "sheet-sinh-vat-18.webp": (2, 2),  # cua đá, bình nước quân dụng, dép tông; ô 3 (Thần Thác Bạc thiếu viền) bỏ
+    "sheet-sinh-vat-19.webp": (1, 1),  # Thần Thác Bạc (đã bóc dải sáng sát nền ngoài nét viền)
 }
 MIN_FRAC_SHEET_MOI = 0.05  # sheet AI mới có vài vệt nhiễu nhỏ ngoài vật; mảng dưới 5% mảng lớn nhất bị bỏ
 

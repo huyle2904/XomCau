@@ -1,0 +1,63 @@
+/* Chơi chung (game/choi-chung.js): chip phòng, nút và bảng biểu cảm, bóng biểu cảm trên cảnh, thẻ người khác, các phòng trong
+   Bản đồ. Khung, nút pixel kiểu bản cũ (gui-pixel.css), icon biểu cảm pixel gui/anh/icon-px/bc-*.png (lam_icon_px.py). */
+
+/* ---------- chip phòng (cạnh chip map, trên trái) ---------- */
+.chip-phong .nhat { margin-left: 2px; }
+.chip-phong.ngoai-tuyen { color: var(--chu-nhat); filter: grayscale(.35) var(--bong-cung); }
+
+/* ---------- nút biểu cảm: ô gỗ như nút chat điện thoại; máy tính ở góc dưới trái, bảng tin dời sang phải ---------- */
+.nut-bieu-cam { position: absolute; left: calc(var(--at) + 12px); bottom: calc(var(--ad) + 10px); display: grid; place-items: center; width: 56px; height: 60px; padding-bottom: 2px;
+  border-style: solid; border-color: transparent; border-width: 10px 10px 14px; image-rendering: pixelated;
+  border-image: url(../gui/anh/khung/o-go.png) 5 5 7 5 fill / 10px 10px 14px 10px stretch; filter: var(--bong-cung); }
+.nut-bieu-cam img.px { margin: -4px; }
+.nut-bieu-cam:hover { filter: brightness(1.06) var(--bong-cung); }
+.nut-bieu-cam:active { border-image-source: url(../gui/anh/khung/o-go-an.png); padding: 4px 0 0; }
+#gui:not(.dien-thoai) .goc-duoi-trai { left: calc(var(--at) + 76px); }
+.dien-thoai .nut-bieu-cam { left: calc(var(--at) + 6px); bottom: calc(var(--ad) + 72px); }
+
+/* bảng 6 biểu cảm: trên nút (máy tính), cạnh nút (điện thoại) */
+.bang-bieu-cam { position: absolute; z-index: 4; left: calc(var(--at) + 12px); bottom: calc(var(--ad) + 80px); display: grid; grid-template-columns: repeat(6, 64px); gap: 4px; padding: 2px; }
+.dien-thoai .bang-bieu-cam { left: calc(var(--at) + 68px); bottom: calc(var(--ad) + 6px); grid-template-columns: repeat(3, 64px); }
+.o-bieu-cam { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; height: 66px; padding: 0;
+  border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; background: none; }
+.o-bieu-cam:hover { border-image-source: url(../gui/anh/khung/khung-vang.png); }
+.o-bieu-cam:active { transform: translateY(2px); }
+.o-bieu-cam img.px { margin: -6px 0 -2px; }
+.o-bieu-cam .ten { font: 800 11.5px/1 var(--font-tieu-de); color: var(--chu); white-space: nowrap; }
+.o-bieu-cam .phim { position: absolute; left: -6px; top: -6px; min-width: 16px; padding: 1px 3px; font: 900 11px/1.1 'Nunito', var(--font-tieu-de); color: var(--chu-sang); text-shadow: 0 var(--w1) 0 var(--vien);
+  border: 4px solid transparent; border-image: url(../gui/anh/khung/nhan-go.png) 3 fill / 4px stretch; image-rendering: pixelated; }
+.dien-thoai .o-bieu-cam .phim { display: none; }
+
+/* ---------- bóng biểu cảm trên cảnh (cạnh đầu người), bóng nói pixel ---------- */
+#the-gioi > .bong-bieu-cam { position: absolute; left: 0; top: 0; will-change: transform; pointer-events: none; transform-origin: 50% 100%; animation: bc-hien .24s steps(3) both; }
+.bong-bieu-cam { display: grid; place-items: center; width: 56px; height: 54px; border-style: solid; border-color: transparent; border-width: 8px 8px 10px; image-rendering: pixelated;
+  border-image: url(../gui/anh/khung/bong-noi.png) 4 4 5 4 fill / 8px 8px 10px 8px stretch; }
+.bong-bieu-cam img.px { margin: -4px; }
+.bong-bieu-cam .anh-ca { width: 44px; height: 32px; object-fit: contain; }
+@keyframes bc-hien { from { scale: .5; } }
+
+/* ---------- thẻ người khác (bấm vào người) ---------- */
+.the-nguoi-khac { position: absolute; z-index: 6; left: 0; top: 0; width: 270px; display: grid; gap: 8px; padding: 6px 6px 8px; pointer-events: auto; }
+.the-nguoi-khac .nut-dong { right: -18px; top: -18px; }
+.the-nguoi-khac .dau-the { display: grid; grid-template-columns: 60px 1fr; gap: 8px; align-items: center; }
+.the-nguoi-khac .o-anh { display: grid; place-items: center; width: 60px; height: 64px; overflow: hidden; border-style: solid; border-color: transparent; border-width: 10px 10px 14px; image-rendering: pixelated;
+  border-image: url(../gui/anh/khung/o-go.png) 5 5 7 5 fill / 10px 10px 14px 10px stretch; }
+.the-nguoi-khac .o-anh img { width: 48px; height: 48px; object-fit: contain; image-rendering: auto; margin: -4px; }
+.the-nguoi-khac .tt { display: grid; gap: 3px; justify-items: start; min-width: 0; }
+.the-nguoi-khac .tt b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; }
+.the-nguoi-khac .tt small { font: 800 12px/1.1 var(--font-tieu-de); color: var(--go-dam); }
+.the-nguoi-khac .ca-dep { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; padding: 2px;
+  border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; }
+.the-nguoi-khac .ca-dep .khung-anh { --le-the: 3px; position: relative; display: block; width: 64px; height: 46px; border: 2px solid var(--vien); clip-path: var(--goc-px); background: color-mix(in srgb, var(--mau, var(--r-thuong)) 55%, #fffaf0); }
+.the-nguoi-khac .ca-dep span:last-child { display: grid; gap: 2px; }
+.the-nguoi-khac .ca-dep small { font: 600 12px/1.2 var(--font-chu); color: var(--chu-nhat); }
+.the-nguoi-khac .ca-dep b { font: 800 14px/1.1 var(--font-tieu-de); color: var(--chu); }
+.the-nguoi-khac .ca-dep.trong { display: block; padding: 2px 4px; font: 600 12.5px/1.3 var(--font-chu); color: var(--chu-nhat); }
+.the-nguoi-khac .nut-chinh { justify-self: center; font-size: 15px; }
+.the-nguoi-khac .nut-chinh img.px { margin: -4px 0; }
+
+/* ---------- Bản đồ: các phòng của map đang đứng (2 cột), mời bạn ---------- */
+.the-vung .phong { grid-template-columns: 1fr 1fr; }
+.the-vung .phong .chip { gap: 6px; font-size: 12px; }
+.the-vung .phong [data-moi-ban] { grid-column: 1 / -1; justify-content: center; }
+.the-vung .phong .chip.bat:disabled { filter: none; cursor: default; }

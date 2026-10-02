@@ -36,12 +36,70 @@
       "xung": "Ông",
       "nhom": ["ban", "moi", "can", "do"],
       "loi": {
-        "ban": "Câu được gì cứ đưa Ông, Ông trả <b>đúng giá chợ</b>, cá Chép cũng gấp đôi luôn.",
-        "moi": "Giun Ông đào sau vườn đó, mập lắm. Câu ở hồ nhà Ông là giun là đủ.",
-        "can": "Cần tre là đủ tập rồi. Ra Bờ Sông câu cá to thì sắm Cần Máy.",
-        "do": "Ông có gửi bán ít đồ của Bà Năm, con lựa đi."
+        "ban": "Câu được gì cứ đưa Ông, Ông trả <b>đúng giá chợ</b>. Rác Ông cũng mua, khỏi vứt bậy xuống sông.",
+        "moi": "Giun Ông đào sau vườn đó, mập lắm. Câu cá đồng ở bến này thì giun là đủ.",
+        "can": "Cần tre là đủ tập rồi. Đi xa câu cá to thì sắm Cần Máy.",
+        "do": "Ông có nhận bán giùm ít đồ mặc, con lựa đi."
       }
-    }
+    },
+    "nhiemVu": [
+      {
+        "id": "nm-chao", "loai": "nguoiMoi",
+        "ten": "Chào Ông Ba", "moTa": "Ra quán nước chào Ông Ba, Ông có quà cho người mới.",
+        "dieuKien": {"su": "noiChuyen", "npc": "ong-ba"}, "dich": {"npc": "ong-ba"},
+        "loi": "Chào con! Mới về xóm hả? Ông tặng con cây <b>Cần Tre</b> với <b>20 con giun</b>. Ra bến đá trước cây gạo câu thử coi, được 3 con thì đem lại Ông.",
+        "nut": "Cảm ơn Ông",
+        "thuong": {"can": "can-tre", "moi": {"giun": 20}}
+      },
+      {
+        "id": "nm-cau", "loai": "nguoiMoi",
+        "ten": "Câu 3 con", "moTa": "Ra bến đá trước cây gạo câu 3 con. Phao chìm hẳn mới giật.",
+        "dieuKien": {"su": "cauDuoc", "so": 3}, "dich": {"nuoc": true, "map": "ben-ong-ba", "diem": [805, 610]},
+        "xong": "Giỏi lắm! Đem cá lại quán nước, Ông mua cho.",
+        "thuong": {"xu": 20}
+      },
+      {
+        "id": "nm-ban", "loai": "nguoiMoi",
+        "ten": "Bán cá cho Ông Ba", "moTa": "Đem cá trong giỏ lại quán nước bán cho Ông Ba.",
+        "dieuKien": {"su": "ban", "npc": "ong-ba"}, "dich": {"npc": "ong-ba"},
+        "loi": "Cá đẹp đó con! Bấm <b>Xem hàng</b> rồi bán cho Ông, Ông trả đàng hoàng.",
+        "xong": "Có tiền rồi đó. Sắm thêm mồi đi con, hết mồi là chỉ câu được rác với cá Thường thôi.",
+        "thuong": {"xu": 30}
+      },
+      {
+        "id": "nm-moi", "loai": "nguoiMoi",
+        "ten": "Mua thêm mồi", "moTa": "Mua mồi ở quán Ông Ba (thẻ Mồi câu).",
+        "dieuKien": {"su": "muaMoi", "npc": "ong-ba"}, "dich": {"npc": "ong-ba"},
+        "loi": "Mồi Ông bán ở thẻ <b>Mồi câu</b>. Mua 10 con giun là đủ xài một buổi.",
+        "xong": "Ông tặng thêm 10 con giun nữa nè. Con nào câu được rồi đều ghi trong <b>Sổ cá</b>, mở ra coi thử.",
+        "thuong": {"moi": {"giun": 10}}
+      },
+      {
+        "id": "nm-so-ca", "loai": "nguoiMoi",
+        "ten": "Xem sổ cá", "moTa": "Mở Sổ cá coi mình đã câu được những con nào.",
+        "dieuKien": {"su": "moMan", "man": "so-ca"}, "dich": {"hud": "so-ca"},
+        "xong": "Giờ con là dân câu thiệt rồi! Mỗi ngày xóm có 3 việc nhỏ, bấm <b>Việc</b> để coi.",
+        "thuong": {"xu": 50, "kn": 20}
+      },
+      {
+        "id": "ngay-cau-5", "loai": "ngay",
+        "ten": "Câu 5 con cá", "moTa": "Câu 5 con cá cho Ông coi, rác không tính nghe con.",
+        "dieuKien": {"su": "cauDuoc", "so": 5, "khongRac": true},
+        "thuong": {"xu": 50}
+      },
+      {
+        "id": "ngay-ky-luc", "loai": "ngay",
+        "ten": "Phá kỷ lục", "moTa": "Câu được con nào to hơn kỷ lục cũ của con là Ông thưởng.",
+        "dieuKien": {"su": "cauDuoc", "kyLuc": true},
+        "thuong": {"xu": 60, "kn": 20}
+      },
+      {
+        "id": "ngay-ban-200", "loai": "ngay",
+        "ten": "Bán cá lấy 200 xu", "moTa": "Bán cá được 200 xu trong ngày là có lời đó con.",
+        "dieuKien": {"su": "ban", "dem": "xu", "so": 200},
+        "thuong": {"xu": 40}
+      }
+    ]
   },
   "chu-tu-luoi": {
     "ten": "Chú Tư Lưới",
@@ -50,8 +108,22 @@
     "noi": [
       "Lưới rách một lỗ là cá chạy cả bầy. Chú vá từ sáng tới giờ chưa xong nè.",
       "Câu cần thì thong thả, đánh lưới thì mỏi lưng. Mỗi nghề một cái sướng.",
-      "Mương sau ruộng có cá lóc to lắm, mà nó khôn, nghe tiếng chân là lặn mất.",
+      "Mương cạnh ruộng có cá Lia Thia, con nào cũng đòi đá nhau, câu được là hên lắm.",
       "Thấy chỗ nào nước sủi tăm thì thả mồi ngay đó, cá đang ăn đó con."
+    ],
+    "nhiemVu": [
+      {
+        "id": "ngay-rac-3", "loai": "ngay",
+        "ten": "Dọn rác dưới nước", "moTa": "Vớt giùm chú 3 món rác, nước sạch cá mới về.",
+        "dieuKien": {"su": "cauDuoc", "so": 3, "hiem": ["rac"]},
+        "thuong": {"xu": 20, "moi": {"giun": 10}}
+      },
+      {
+        "id": "ngay-mua-moi", "loai": "ngay",
+        "ten": "Sắm mồi", "moTa": "Sắm sẵn 20 mồi cho buổi câu sau nghe con.",
+        "dieuKien": {"su": "muaMoi", "dem": "so", "so": 20},
+        "thuong": {"xu": 30}
+      }
     ]
   },
   "cu-tam": {
@@ -63,6 +135,14 @@
       "Chè này cụ hái ở vườn nhà, chát chát mà ngọt hậu, như đời người vậy.",
       "Hồi trẻ cụ câu được con cá trê to bằng bắp chân, cả xóm kéo ra coi.",
       "Trời mát thế này cá ăn mồi khỏe lắm, đi câu đi cháu."
+    ],
+    "nhiemVu": [
+      {
+        "id": "ngay-kha", "loai": "ngay",
+        "ten": "Câu cá Khá", "moTa": "Cụ thèm coi một con cá Khá trở lên, câu giùm cụ nha.",
+        "dieuKien": {"su": "cauDuoc", "hiemTu": "kha"},
+        "thuong": {"xu": 80}
+      }
     ]
   },
   "cu-chin": {
@@ -73,7 +153,15 @@
       "Suỵt, cụ đang nghĩ nước cờ. Cụ Tám mà thắng ván này là cả tuần không cho cụ yên.",
       "Đánh cờ cũng như câu cá: phải nhìn trước vài nước, đừng ham ăn con tốt.",
       "Cháu biết chơi cờ tướng không? Lúc nào rảnh ngồi đây cụ chỉ cho.",
-      "Hôm qua cụ thua ván cờ vì mải nhìn thằng Bin kéo được con cá rô."
+      "Hôm qua cụ thua ván cờ vì mải nhìn thằng Bin kéo được con cá Mè Vinh."
+    ],
+    "nhiemVu": [
+      {
+        "id": "ngay-giat-5", "loai": "ngay",
+        "ten": "Giật đúng lúc", "moTa": "Giật trúng cá 5 lần cho cụ coi, giật hụt không tính.",
+        "dieuKien": {"su": "buoc", "buoc": "keo", "so": 5},
+        "thuong": {"xu": 40, "kn": 20}
+      }
     ]
   },
   "be-bin": {
@@ -82,9 +170,17 @@
     "vai": "Chăn trâu",
     "noi": [
       "Con trâu nhà em tên Mập, nó ăn cỏ cả ngày mà không chịu đi đâu hết.",
-      "Anh chị câu được cá to chưa? Em mới câu được con cá bống bằng ngón tay à.",
+      "Anh chị câu được cá to chưa? Em mới câu được con cá Lòng Tong bằng ngón tay à.",
       "Đừng nói với mẹ em nha, em trốn học đi câu đó.",
       "Hôm bữa em thấy con cá gì sáng sáng dưới mương, chắc là cá thần đó!"
+    ],
+    "nhiemVu": [
+      {
+        "id": "ngay-muong", "loai": "ngay",
+        "ten": "Cá mương cá ruộng", "moTa": "Câu 3 con ở mương hoặc ruộng lúa với em đi, rác không tính!",
+        "dieuKien": {"su": "cauDuoc", "so": 3, "nuoc": ["muong", "ruong"], "khongRac": true},
+        "thuong": {"xu": 50}
+      }
     ]
   },
   "chu-bay": {

@@ -1,0 +1,38 @@
+/* GUI vòng câu trên cảnh (game/gui-cau.js): thước lực lúc lấy đà, bảng kéo lúc cá cắn câu. Px thiết kế, #gui zoom nguyên lần
+   (gui-co.js); mảnh pixel bản cũ phóng x2 như gui-pixel.css: rãnh thanh.png cắt 3, vệt thanh-*.png lặp ngang, khung gỗ mỏng.
+   Vùng trong rãnh là khối màu đặc lấy từ dải màu của gui/cong-cu/gui_kit.py (vàng, đỏ, nước tối), mép trùng pixel nghệ thuật. */
+/* nằm trên chữ bay của người khác để bảng kéo luôn đọc được */
+#the-gioi > .thuoc-luc, #the-gioi > .bang-keo { position: absolute; left: 0; top: 0; z-index: 1; will-change: transform; pointer-events: none; }
+
+:is(.thuoc-luc, .bang-keo) .ranh { position: relative; display: block; height: 24px; border: 6px solid transparent; overflow: hidden;
+  border-image: url(../gui/anh/khung/thanh.png) 3 fill / 6px stretch; image-rendering: pixelated; }
+:is(.thuoc-luc, .bang-keo) .ranh > i { position: absolute; left: 0; top: 0; display: block; width: 0; height: 12px; image-rendering: pixelated;
+  background: url(../gui/anh/khung/thanh-xanh.png) 0 0 / 4px 12px repeat-x; }
+:is(.thuoc-luc, .bang-keo) .ranh > i.vang { background-image: url(../gui/anh/khung/thanh-vang.png); }
+:is(.thuoc-luc, .bang-keo) .ranh > i.do { background-image: url(../gui/anh/khung/thanh-do.png); }
+:is(.thuoc-luc, .bang-keo) .ranh > b { position: absolute; top: 0; height: 12px; }
+/* vùng quăng đẹp: vàng tối (VANG[0]); vùng dây chùng: nước tối; vùng nguy: đỏ sơn mài tối (DO[0]) */
+.thuoc-luc .vung-dep { background: #8a5a10; }
+.bang-keo .vung-chung { left: 0; background: #0f3c42; }
+.bang-keo .vung-nguy { background: #5a0f18; }
+.thuoc-luc { filter: var(--bong-cung); }
+
+.bang-keo .khung { display: grid; gap: 2px; padding: 0 2px; }
+.bang-keo .dong { display: flex; align-items: center; gap: 4px; }
+.bang-keo small { width: 26px; font: 800 12px/1 var(--font-tieu-de); color: var(--go-dam); text-align: right; }
+/* lời nhắc: chữ trên cảnh (viền cứng như chữ bay), nằm trên khung; bảng đặt dưới chân thì lời nhắc nằm dưới khung */
+.bang-keo .loi { position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); display: flex; justify-content: center; white-space: nowrap;
+  font: 900 15px/1 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: var(--tv1b); }
+.bang-keo.duoi .loi { bottom: auto; top: calc(100% + 4px); }
+.bang-keo[data-pha="giay"] .loi, .bang-keo[data-pha="nguy"] .loi { color: #ffb0a0; }
+.bang-keo[data-pha="bao"] .loi { color: #ffe08a; }
+.bang-keo[data-pha="chung"] .loi { color: #a8e0ff; }
+/* sắp đứt: khung rung 1 pixel nghệ thuật */
+.bang-keo[data-pha="nguy"] .khung { animation: rung-day .12s steps(1) infinite; }
+@keyframes rung-day { 50% { transform: translateX(2px); } }
+
+/* dấu "!" khi cá cắn (choi.js đặt data-hiem): cá Hiếm trở lên đổi màu theo bậc (tokens.css --r-*), còn lại giữ đỏ */
+.cham-than[data-hiem="hiem"] { color: var(--r-hiem); }
+.cham-than[data-hiem="quy"] { color: var(--r-quy); }
+.cham-than[data-hiem="huyen-thoai"] { color: var(--r-huyen-thoai); }
+.cham-than[data-hiem="than-thoai"] { color: var(--r-than-thoai); }

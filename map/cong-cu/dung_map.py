@@ -412,7 +412,7 @@ def bo_tri(vat_lib):
     dv("chuoi", 1396, 584)
     dv("bui-xanh", 1430, 470, True)
     dv("bang-go-doi", 1384, 454)  # bảng 3 trên lối ra
-    dv("bang-go", 1418, 340)      # bảng chỉ đường "Ao Làng"
+    dv("bang-go", 1418, 340)      # bảng chỉ đường "Phố Cầu Son" (chữ do GUI theo nhãn cổng)
     dv("tru-cong-tre", 1445, 344)
     dv("tru-cong-tre-2", 1445, 448)
     # dừa, cỏ lau ven sông ở hai rìa
@@ -623,7 +623,7 @@ def main():
         "npc": NPC,
         "conVat": CON_VAT,
         "cong": [{"id": "phai", "vung": [CONG[0] + 16, CONG[1], CONG[2] - CONG[0] - 16, CONG[3] - CONG[1]],
-                  "den": {"map": "ao-lang", "cong": "trai"}, "nhan": "Ao Làng", "spawn": {"x": 1400, "y": 390, "huong": "trai"}}],
+                  "den": {"map": "pho-cau-son", "cong": "trai"}, "nhan": "Phố Cầu Son", "spawn": {"x": 1400, "y": 390, "huong": "trai"}}],
     }
     (BEN_ONG_BA / "ben-ong-ba.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # ảnh duyệt

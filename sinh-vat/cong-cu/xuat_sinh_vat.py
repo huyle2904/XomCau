@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 from scipy import ndimage
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cong-cu-chung"))
@@ -26,7 +26,9 @@ DU_LIEU = SINH_VAT / "du-lieu.json"
 ANH = SINH_VAT / "anh"
 MAU_BONG = (22, 38, 44, 235)  # bóng một màu #16262C cho mục chưa mở trong sổ cá, gallery
 BANG_DOT3 = 104  # số màu `pixelize` dùng cho sheet đợt 3; màu nối sau đó chỉ để sửa tay (môi hồng đậm cá hường)
-SHEET_BANG_DU = {"sheet-sinh-vat-11.webp", "sheet-sinh-vat-12.webp", "sheet-sinh-vat-13.webp", "sheet-sinh-vat-14.webp"}
+SHEET_BANG_DU = {"sheet-sinh-vat-11.webp", "sheet-sinh-vat-12.webp", "sheet-sinh-vat-13.webp", "sheet-sinh-vat-14.webp",
+                 "sheet-sinh-vat-15.webp", "sheet-sinh-vat-16.webp", "sheet-sinh-vat-17.webp", "sheet-sinh-vat-18.webp",
+                 "sheet-sinh-vat-19.webp"}
 NGUON_KEO_DOC = {"ca-lim-kim": 1.15}  # kéo ảnh nguồn theo chiều đứng trước khi thu: thân lìm kìm đầy hơn một chút
 
 
@@ -36,8 +38,9 @@ class LuoiX1:
     """Sửa tay một sinh vật trên lưới x1 trước khi kẻ viền: tô lại ô, thêm ô, nới khung; `sau_vien` là nét vẽ sau
     khi đã kẻ viền (râu mảnh 1 ô không có viền bao). Màu nào cũng về màu gần nhất của bảng màu chung."""
 
-    def __init__(self, a: np.ndarray, bang: np.ndarray) -> None:
-        self.a, self.bang, self.sau = a.copy(), bang, []
+    def __init__(self, a: np.ndarray, bang: np.ndarray, nguon: Image.Image | None = None) -> None:
+        # nguon: ảnh ô sheet trước khi thu về x1 (để chia vùng theo màu gốc)
+        self.a, self.bang, self.sau, self.nguon = a.copy(), bang, [], nguon
 
     @property
     def dac(self) -> np.ndarray:
@@ -93,6 +96,8 @@ class LuoiX1:
         của ảnh gốc nhưng bỏ lốm đốm. `tong` là danh sách màu từ tối tới sáng, hoặc số bậc (màu mỗi bậc là màu
         trung vị của chính các ô thuộc bậc đó, giữ sắc gốc). `ti_le`: phần diện tích mỗi bậc (mặc định chia đều)."""
         m = m & self.dac
+        if not m.any():
+            return
         sang = self.a[..., :3].astype(np.float32) @ np.array([0.3, 0.59, 0.11], np.float32)
         mm = m.astype(np.float32)
         muot = ndimage.gaussian_filter(sang * mm, sigma) / np.maximum(ndimage.gaussian_filter(mm, sigma), 1e-6)
@@ -380,6 +385,467 @@ def sua_lim_kim(l: LuoiX1) -> None:
     _ve_mat(l, mx, my - 1)
 
 
+def _da_giac(l: LuoiX1, diem: list[tuple[float, float]]) -> np.ndarray:
+    """Mặt nạ đa giác, đỉnh tính bằng phần của khung (0..1)."""
+    h, w = l.a.shape[:2]
+    im = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(im).polygon([(round(px * (w - 1)), round(py * (h - 1))) for px, py in diem], fill=1)
+    return np.array(im, bool)
+
+
+def _hinh(l: LuoiX1, mau_ve: list[str], cx: int, cy: int) -> np.ndarray:
+    """Ô 'X' của mẫu (mỗi dòng một hàng) đặt giữa tại ô (cx, cy)."""
+    m = np.zeros(l.a.shape[:2], bool)
+    for dy, hang in enumerate(mau_ve):
+        for dx, c in enumerate(hang):
+            if c == "X":
+                m[cy - len(mau_ve) // 2 + dy, cx - len(hang) // 2 + dx] = True
+    return m
+
+
+def sua_lau_kieng(l: LuoiX1) -> None:
+    """Thân (đa giác tay theo dáng ảnh gốc) đổ bóng 3 tông nâu sô-cô-la, bụng sáng; vây (vây buồm, vây đuôi, vây ngực,
+    vây bụng, vây mỡ) nâu đậm một tông, ranh vây sát thân là nét nâu than 1 ô. Đốm báo vàng nâu so le: hàng cách 2,
+    cột cách 4, xê dịch ngẫu nhiên 1 ô (hạt cố định), trên thân có đốm 2 ô ngang, không đốm nào chạm nhau hay chạm mép.
+    Mắt nhỏ trên cao: vòng kem chữ thập, con ngươi nâu than; miệng giác hút và 2 râu ngắn dưới mõm giữ dáng ảnh gốc."""
+    tren, _ = l.bien_cot()
+    h, w = l.dac.shape
+    xf = int(np.nonzero(tren >= 0)[0].max())
+    than = _da_giac(l, [(0.19, 0.5), (0.4, 0.46), (0.72, 0.42), (0.85, 0.47), (0.94, 0.56), (1.0, 0.64), (1.0, 0.72),
+                        (0.9, 0.74), (0.72, 0.76), (0.42, 0.76), (0.19, 0.7)]) & l.dac
+    vay = l.dac & ~than
+    _do_bong(l, than, [(73, 50, 34), (111, 83, 58), (122, 94, 36)], [0.5, 0.82])
+    l.to(vay, (61, 47, 32))
+    ranh = vay & ndimage.binary_dilation(than, structure=[[0, 1, 0], [1, 1, 1], [0, 1, 0]])
+    l.to(ranh, (42, 26, 20))
+    xe = xf - 7
+    ye = int(tren[xe]) + 2
+    trong = ndimage.binary_erosion(l.dac) & ~ranh
+    rng = np.random.default_rng(7)
+    dom = np.zeros_like(l.dac)
+    for hang, gy in enumerate(range(1, h, 2)):
+        for gx in range((hang % 2) * 2, w, 4):
+            x = gx + int(rng.integers(-1, 2))
+            if not 0 <= x < w or abs(x - xe) + abs(gy - ye) <= 3:
+                continue
+            o = np.zeros_like(l.dac)
+            o[gy, x] = True
+            if than[gy, x] and rng.random() < 0.4 and x + 1 < w:
+                o[gy, x + 1] = True
+            if (o & ~trong).any() or not _cach_xa(dom, o):
+                continue
+            dom |= o
+    l.to(dom, (238, 171, 71))
+    l.to(_hinh(l, [".X.", "XXX", ".X."], xe, ye), (239, 209, 155))
+    l.to(_hinh(l, ["X"], xe, ye), (42, 26, 20))
+
+
+def sua_dong_xu(l: LuoiX1) -> None:
+    """Vẽ lại bằng hình tròn sạch cỡ khung ảnh gốc (mép ảnh gốc lổn nhổn vì sao lấp lánh và rêu): mặt xu lệch phải 1 ô
+    nên mép dày lộ bên trái (xu hơi nghiêng như ảnh gốc); vành nổi sáng nửa trên trái, tối nửa dưới phải; rãnh trong
+    vành; mặt xu 2 tông; hoa sen nổi giữa mặt có bóng dưới phải; hai đốm rêu xanh trên vành."""
+    h, w = l.dac.shape
+    yy, xx = l.luoi
+    r = min(h, w) / 2
+    cx, cy = (w - 1) / 2, (h - 1) / 2
+    xu = (xx - cx) ** 2 + (yy - cy) ** 2 <= (r - 0.3) ** 2
+    l.a[..., 3] = 0
+    l.them(xu, (205, 107, 18))
+    fx = cx + 1.0
+    kc = np.sqrt((xx - fx) ** 2 + (yy - cy) ** 2)
+    mat = xu & (kc <= r - 1.3)
+    sang = (xx - fx) + (yy - cy) < -1
+    l.to(mat & (kc > r - 3.3) & sang, (253, 230, 154))
+    l.to(mat & (kc > r - 3.3) & ~sang, (250, 162, 53))
+    l.to(mat & (kc > r - 4.3) & (kc <= r - 3.3), (205, 107, 18))
+    trong = mat & (kc <= r - 4.3)
+    sang_mat = (xx - fx) * 0.8 + (yy - cy) < -2
+    l.to(trong & sang_mat, (255, 214, 64))
+    l.to(trong & ~sang_mat, (250, 162, 53))
+    sen = _hinh(l, ["...X...", "..XXX..", "X.XXX.X", "XX.X.XX", ".XXXXX."], int(round(fx)), int(round(cy)) + 1)
+    bong = (np.roll(sen, (1, 1), (0, 1)) | np.roll(sen, 1, 1)) & ~sen & trong
+    l.to(bong, (205, 107, 18))
+    l.to(sen, (253, 230, 154))
+    reu = np.zeros_like(l.dac)
+    reu[int(cy - 0.62 * r), int(fx + 0.55 * r):int(fx + 0.55 * r) + 2] = True
+    reu[int(cy + 0.4 * r):int(cy + 0.4 * r) + 2, int(cx - r) + 1] = True
+    l.to(reu, (86, 154, 90))
+
+
+SO_3X5 = {"0": ["XXX", "X.X", "X.X", "X.X", "XXX"], "2": ["XXX", "..X", "XXX", "X..", "XXX"],
+          "3": ["XXX", "..X", "XXX", "..X", "XXX"], "5": ["XXX", "X..", "XXX", "..X", "XXX"],
+          "6": ["XXX", "X..", "XXX", "X.X", "XXX"], "8": ["XXX", "X.X", "XXX", "X.X", "XXX"]}
+
+
+def sua_ve_so(l: LuoiX1) -> None:
+    """Vẽ lại thẳng (ảnh gốc nghiêng chín độ, thu ra x1 thành mép bậc thang và số nhoè): tờ vé rộng như khung, cao 16 ô,
+    góc trên phải rách răng cưa. Giấy hồng phấn, mép trên trái sáng, mép dưới phải và chỗ rách tối; khung xanh trong
+    mép 1 ô (đứt ở chỗ rách); dải tiêu đề hồng đậm có hai vạch đỏ ("XỔ SỐ"); số 250683 như ảnh gốc, chữ số 3x5 ô
+    cách 1 ô; vài ô vệt nước loang."""
+    h, w = 16, l.a.shape[1]
+    l.a = np.zeros((h, w, 4), np.uint8)
+    yy, xx = l.luoi
+    ve = np.ones((h, w), bool)
+    for y in range(5):
+        ve[y, w - 6 + y + (y % 2):] = False
+    l.them(ve, (252, 188, 179))
+    rach = (xx >= w - 7) & (yy <= 5)
+    sat_rach = ve & ~ndimage.binary_erosion(ve, structure=np.ones((3, 3), bool), border_value=1)
+    trong_mep = (yy >= 1) & (yy <= h - 2) & (xx >= 1) & (xx <= w - 2)
+    khung = ve & trong_mep & ((yy == 1) | (yy == h - 2) | (xx == 1) | (xx == w - 2)) & ~sat_rach
+    l.to(khung, (91, 140, 226))
+    l.to(ve & (yy >= 3) & (yy <= 4) & (xx >= 3) & (xx <= w - 4), (247, 149, 151))
+    giua = w // 2
+    chu = np.zeros_like(ve)
+    chu[4, giua - 5:giua - 1] = chu[4, giua + 1:giua + 5] = True
+    l.to(chu, (197, 35, 46))
+    so = np.zeros_like(ve)
+    x0 = giua - (6 * 4 - 1) // 2
+    for k, ch in enumerate("250683"):
+        for dy, hang in enumerate(SO_3X5[ch]):
+            for dx, c in enumerate(hang):
+                so[7 + dy, x0 + 4 * k + dx] |= c == "X"
+    l.to(so, (197, 35, 46))
+    vet = np.zeros_like(ve)
+    vet[h - 4, 4:6] = vet[h - 5, 5] = vet[6, w - 7:w - 5] = True
+    l.to(vet & ~so & ~khung, (253, 228, 194))
+    mep = ve & ~ndimage.binary_erosion(ve, structure=np.ones((3, 3), bool))
+    l.to(mep & ((yy >= h - 1) | (xx >= w - 1) | rach), (247, 149, 151))
+    l.to(mep & ((yy == 0) | (xx == 0)) & ~rach, (253, 228, 194))
+
+
+# ---------- đợt 5: Đồi Thông Thác Bạc ----------
+
+_LUM = np.array([0.3, 0.59, 0.11], np.float32)
+
+
+def _lop_nguon(l: LuoiX1, phan_loai, k: int) -> np.ndarray:
+    """Phần diện tích (nhân alpha) của từng nhãn trong mỗi ô x1: phan_loai(rgb ảnh nguồn 0..255) cho nhãn 0..k-1 trên
+    từng px ảnh nguồn, thu về lưới x1 cùng cách `pixelize` (BOX). Trả mảng (h, w, k) 0..1."""
+    a = np.array(l.nguon.convert("RGBA")).astype(np.float32)
+    h, w = l.a.shape[:2]
+    al = a[..., 3] / 255
+    nhan = phan_loai(a[..., :3])
+
+    def thu(i: int) -> np.ndarray:
+        ch = Image.fromarray(((nhan == i) * al * 255).astype(np.uint8))
+        return np.array(ch.resize((w, h), Image.Resampling.BOX), np.float32) / 255
+
+    return np.stack([thu(i) for i in range(k)], -1)
+
+
+def _than_vay(l: LuoiX1, r: int = 3, duoi: tuple[float, float] = (0.05, 0.35)) -> tuple[np.ndarray, np.ndarray, int]:
+    """Thân = phần đặc còn lại sau phép mở bằng đĩa bán kính r (vây mỏng bị bỏ), lấy mảng lớn nhất, bỏ phần bên trái
+    cuống đuôi (cột thấp nhất trong khoảng `duoi` của chiều rộng). Trả (thân, vây, cột cuống đuôi)."""
+    m = l.dac
+    y, x = np.mgrid[-r:r + 1, -r:r + 1]
+    mo = ndimage.binary_opening(np.pad(m, r + 1), structure=x * x + y * y <= r * r + r)[r + 1:-r - 1, r + 1:-r - 1]
+    nhan, n = ndimage.label(mo)
+    than = nhan == 1 + int(np.argmax(ndimage.sum(mo, nhan, range(1, n + 1)))) if n else mo
+    tren, duoi_ = l.bien_cot()
+    cao = np.where(tren >= 0, duoi_ - tren + 1, 999)
+    a0, a1 = int(duoi[0] * m.shape[1]), int(duoi[1] * m.shape[1])
+    xt = a0 + int(np.argmin(cao[a0:a1]))
+    than[:, :xt] = False
+    than &= m
+    return than, m & ~than, xt
+
+
+def _t_doc(than: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Tỉ lệ độ cao trong thân của từng ô (0 ở lưng, 1 ở bụng) và hàng lưng, hàng bụng của từng cột."""
+    h = than.shape[0]
+    yy = np.mgrid[0:h, 0:than.shape[1]][0]
+    co = than.any(0)
+    t0 = np.where(co, np.argmax(than, 0), 0)
+    t1 = np.where(co, h - 1 - np.argmax(than[::-1], 0), 0)
+    return (yy - t0) / np.maximum(t1 - t0 + 1, 1), t0, t1
+
+
+def _mat_dau(l: LuoiX1, lui: int, ti_le: float, co: int = 2,
+             vong: tuple[int, int, int] | None = None) -> tuple[int, int, int]:
+    """Mắt cách mút mõm `lui` cột, ở tỉ lệ `ti_le` độ cao cột đó; `vong`: vòng tròng mắt (co + 2 ô, bỏ 4 góc)."""
+    tren, duoi = l.bien_cot()
+    xf = int(np.nonzero(tren >= 0)[0].max())
+    xe = xf - lui
+    ye = int(tren[xe] + round(ti_le * (duoi[xe] - tren[xe])))
+    if vong:
+        v = np.zeros_like(l.dac)
+        v[ye - 1:ye + co + 1, xe - 1:xe + co + 1] = True
+        for gx, gy in ((xe - 1, ye - 1), (xe + co, ye - 1), (xe - 1, ye + co), (xe + co, ye + co)):
+            v[gy, gx] = False
+        l.to(v, vong)
+    _ve_mat(l, xe, ye, co)
+    return xe, ye, xf
+
+
+def _dom_luoi(l: LuoiX1, vung: np.ndarray, bx: int, by: int, hat: int, mau: tuple[int, int, int],
+              tranh: tuple[tuple[int, int], ...] = (), lech: int = 1) -> None:
+    """Đốm 1 ô so le: hàng cách by, cột cách bx (hàng lẻ dời nửa bước), xê dịch ngẫu nhiên `lech` ô (hạt cố định), chỉ
+    trong `vung`, không chạm nhau (8 hướng), cách các điểm `tranh` (mắt) hơn 3 ô."""
+    h, w = l.dac.shape
+    rng = np.random.default_rng(hat)
+    dom = np.zeros_like(l.dac)
+    for hang, y in enumerate(range(0, h, by)):
+        for gx in range((hang % 2) * (bx // 2), w, bx):
+            x = gx + int(rng.integers(-lech, lech + 1))
+            if not 0 <= x < w or not vung[y, x] or any(abs(x - a) + abs(y - b) <= 3 for a, b in tranh):
+                continue
+            o = np.zeros_like(l.dac)
+            o[y, x] = True
+            if _cach_xa(dom, o):
+                dom |= o
+    l.to(dom, mau)
+
+
+def _luoi_vay(l: LuoiX1, buoc: int, hat: int) -> np.ndarray:
+    """Lưới thoi nét 1 ô (nút cách `buoc` ô, xê dịch ngẫu nhiên 1 ô): ranh vảy."""
+    h, w = l.dac.shape
+    rng = np.random.default_rng(hat)
+    nut = {(a, b): (buoc * a + int(rng.integers(0, 2)), buoc * b + int(rng.integers(0, 2)))
+           for a in range(-1, w // buoc + 2) for b in range(-1, h // buoc + 2) if (a + b) % 2 == 0}
+    luoi = np.zeros_like(l.dac)
+    for (a, b), p in nut.items():
+        for q in (nut.get((a + 1, b + 1)), nut.get((a + 1, b - 1))):
+            if q:
+                luoi |= l.duong([p, q])
+    return luoi
+
+
+def sua_hoi_van(l: LuoiX1) -> None:
+    """Thân đổ bóng 4 tông theo chiều dọc: lưng ô liu đậm, hông ô liu, dải hồng, bụng bạc. Vây lưng, vây mỡ, đuôi ô liu;
+    vây dưới hồng nâu. Chấm đen nhỏ so le (cột cách 3, hàng cách 2) trên lưng, vây lưng, đuôi; mắt đặt lại trên đầu."""
+    yy, xx = l.luoi
+    m = l.dac
+    than, vay, xt = _than_vay(l, 3)
+    _do_bong(l, than, [(95, 103, 39), (127, 128, 61), (212, 106, 126), (211, 208, 204)], [0.25, 0.42, 0.6])
+    t, t0, _ = _t_doc(than)
+    vay_tren = vay & ((xx < xt) | (yy < t0))
+    l.to(vay_tren, (127, 128, 61))
+    l.to(vay & ~vay_tren, (192, 109, 89))
+    tren, _ = l.bien_cot()
+    xe = int(np.nonzero(tren >= 0)[0].max()) - 6
+    vung = ndimage.binary_erosion(m) & ((than & (t < 0.42)) | vay_tren)
+    _dom_luoi(l, vung, 3, 2, 11, (46, 32, 22), ((xe, int(tren[xe]) + 3),))
+    _mat_dau(l, 6, 0.3)
+
+
+def sua_ca_tam(l: LuoiX1) -> None:
+    """Thân không vảy đổ bóng 4 tông: lưng nâu xám, hông xám, bụng kem; vây nâu xám. Hai hàng gai xương kem 1 ô cách 3
+    cột: dọc lưng và dọc hông (lệch 1 cột); mắt nhỏ 1 ô xa mút mõm dài; hai râu ngắn 2 ô dưới mõm."""
+    h, _ = l.dac.shape
+    m = l.dac
+    than, vay, xt = _than_vay(l, 2, (0.05, 0.3))
+    _do_bong(l, than, [(92, 79, 61), (120, 97, 82), (174, 165, 154), (211, 184, 146)], [0.3, 0.55, 0.8])
+    l.to(vay, (120, 97, 82))
+    _, t0, t1 = _t_doc(than)
+    tren, duoi = l.bien_cot()
+    xf = int(np.nonzero(tren >= 0)[0].max())
+    gai = np.zeros_like(m)
+    for x in range(xt + 2, xf - 12, 3):
+        if than[:, x].any():
+            gai[t0[x], x] = True
+            gai[t0[x] + int(round(0.45 * (t1[x] - t0[x]))), x + 1] = True
+    l.to(gai, (239, 209, 155))
+    _mat_dau(l, 10, 0.3, 1)
+    for x in (xf - 4, xf - 6):
+        l.sau_vien(l.duong([(x, duoi[x] + 2), (x, duoi[x] + 3)]), (174, 165, 154))
+    l.mo_rong(duoi=max(0, int(max(duoi[xf - 4], duoi[xf - 6])) + 4 - (h - 1)))
+
+
+def sua_than_thac_bac(l: LuoiX1) -> None:
+    """Thân (đa giác tay theo dáng ảnh gốc) đổ bóng 4 tông: lưng xanh thép, bạc, bạc sáng, bụng trắng lụa; vảy là ô
+    trắng lụa so le. Vây, đuôi, râu nước xanh lam 3 tông, mép ngoài là bọt xanh nhạt. Mắt to: tròng vàng 4x4 bỏ góc, con
+    ngươi xanh đậm 2x2 có điểm sáng, nét mày thẳng xanh thép phía trên (vẻ nghiêm, có khí chất); vạch miệng."""
+    yy, xx = l.luoi
+    m = l.dac
+    tren, _ = l.bien_cot()
+    xf = int(np.nonzero(tren >= 0)[0].max())
+    than = _da_giac(l, [(0.28, 0.5), (0.43, 0.27), (0.62, 0.2), (0.8, 0.3), (0.93, 0.42), (1.0, 0.55), (0.93, 0.66),
+                        (0.72, 0.7), (0.48, 0.7), (0.3, 0.62)]) & m
+    vay = m & ~than
+    _do_bong(l, than, [(91, 140, 226), (174, 165, 154), (211, 208, 204), (252, 248, 232)], [0.18, 0.45, 0.8])
+    l.to_bac(vay, [(53, 87, 183), (91, 140, 226), (110, 188, 192)], 1.4, (0.3, 0.45, 0.25))
+    l.to(vay & ~ndimage.binary_erosion(m, structure=[[0, 1, 0], [1, 1, 1], [0, 1, 0]]), (140, 236, 250))
+    t, _, _ = _t_doc(than)
+    vay_ca = ((xx + 2 * (yy // 2)) % 4 == 0) & (yy % 2 == 0) & (t > 0.25) & (t < 0.7) & (xx < xf - 9)
+    l.to(than & vay_ca, (252, 248, 232))
+    xe, ye = xf - 7, int(tren[xf - 7]) + 2
+    vong = np.zeros_like(m)
+    vong[ye - 1:ye + 3, xe - 1:xe + 3] = True
+    for gx, gy in ((xe - 1, ye - 1), (xe + 2, ye - 1), (xe - 1, ye + 2), (xe + 2, ye + 2)):
+        vong[gy, gx] = False
+    l.to(vong, (238, 171, 71))
+    con = np.zeros_like(m)
+    con[ye:ye + 2, xe:xe + 2] = True
+    l.to(con, (33, 55, 129))
+    con[:] = False
+    con[ye, xe + 1] = True
+    l.to(con, (252, 248, 232))
+    may = np.zeros_like(m)
+    may[ye - 2, xe - 2:xe + 3] = True
+    l.to(may & than, (50, 81, 100))
+    ys = np.nonzero(m[:, xf])[0]
+    ym = int(ys[len(ys) // 2]) + 1
+    l.to(l.duong([(xf, ym), (xf - 3, ym)]), (50, 81, 100))
+
+
+def sua_bong_suoi(l: LuoiX1) -> None:
+    """Thân vàng nâu 3 tông (lưng đậm, bụng kem); vây cam nâu có chấm nâu 1 ô cách 2; 4 mảng nâu đậm 2x2 dọc hông và yên
+    nhỏ trên lưng; mắt lồi trên đỉnh đầu (ô cao nhất của 30% cuối): tròng kem, con ngươi nâu than; đốm cam trên má."""
+    m = l.dac
+    w = m.shape[1]
+    than, vay, _ = _than_vay(l, 2)
+    _do_bong(l, than, [(153, 94, 28), (193, 139, 76), (211, 184, 146)], [0.35, 0.75])
+    l.to(vay, (197, 128, 61))
+    _dom_luoi(l, vay & ndimage.binary_erosion(m), 2, 2, 3, (104, 51, 33), lech=0)
+    _, t0, t1 = _t_doc(than)
+    tren, _ = l.bien_cot()
+    xf = int(np.nonzero(tren >= 0)[0].max())
+    dom = np.zeros_like(m)
+    for g in (0.3, 0.42, 0.54, 0.66):
+        x = round(g * w)
+        if than[:, x].any():
+            y = t0[x] + int(round(0.45 * (t1[x] - t0[x])))
+            dom[y:y + 2, x:x + 2] = True
+            dom[t0[x], x] = True
+    l.to(dom & than, (73, 50, 34))
+    ye, xe = min((int(tren[x]), x) for x in range(int(0.72 * w), xf) if tren[x] >= 0)
+    o = np.zeros_like(m)
+    o[ye:ye + 2, xe - 1:xe + 2] = True
+    l.to(o, (239, 209, 155))
+    o[:] = False
+    o[ye + 1, xe] = True
+    l.to(o, (46, 32, 22))
+    o[:] = False
+    o[ye + 3, xe - 1:xe + 1] = True
+    l.to(o & than, (234, 123, 81))
+
+
+def sua_cua_da(l: LuoiX1) -> None:
+    """Mai, chân nâu đỏ tím 3 tông theo khối sáng tối ảnh gốc; càng (ô có trên 45% điểm cam đỏ ở ảnh gốc, bỏ ô lẻ) cam
+    đỏ 3 tông; hai mắt trên cuống trước mai: ô nâu than, ô kem phía trên."""
+    m = l.dac
+    phan = _lop_nguon(l, lambda rgb: ((rgb[..., 0] > 150) & (rgb[..., 0] > rgb[..., 1] + 60)).astype(int), 2)
+    cang = ndimage.binary_opening((phan[..., 1] > 0.45) & m, structure=np.ones((2, 2), bool)) & m
+    l.to_bac(m & ~cang, [(104, 51, 33), (148, 70, 64), (192, 109, 89)], 1.2, (0.4, 0.4, 0.2))
+    l.to_bac(cang, [(190, 82, 20), (201, 85, 39), (234, 123, 81)], 1.0)
+    for x in (23, 27):
+        o = np.zeros_like(m)
+        o[11, x] = True
+        l.to(o, (46, 32, 22))
+        o[:] = False
+        o[10, x] = True
+        l.to(o, (239, 209, 155))
+
+
+def sua_ca_muong(l: LuoiX1) -> None:
+    """Thân đổ bóng 4 tông: lưng ô liu xám, hông bạc, bụng trắng lụa; vây xám nhạt; vạch tối 1 ô dọc hông từ cuống đuôi
+    tới mang; mắt to 2x2 có điểm sáng."""
+    m = l.dac
+    than, vay, xt = _than_vay(l, 2)
+    _do_bong(l, than, [(127, 128, 61), (174, 165, 154), (211, 208, 204), (252, 248, 232)], [0.28, 0.45, 0.72])
+    l.to(vay, (174, 165, 154))
+    _, t0, t1 = _t_doc(than)
+    tren, _ = l.bien_cot()
+    xf = int(np.nonzero(tren >= 0)[0].max())
+    vach = np.zeros_like(m)
+    for x in range(xt + 1, xf - 6):
+        if than[:, x].any():
+            vach[t0[x] + int(round(0.4 * (t1[x] - t0[x]))), x] = True
+    l.to(vach, (69, 74, 62))
+    _mat_dau(l, 5, 0.32)
+
+
+def sua_binh_nuoc(l: LuoiX1) -> None:
+    """Thân bi đông xanh rêu ngả kaki 4 tông theo khối sáng tối ảnh gốc (dây đeo cùng màu); nắp (ô có trên 50% điểm tối
+    ở ảnh gốc) nâu than 2 tông; vết xước (trên 35% điểm sáng xám) xám bạc."""
+    m = l.dac
+
+    def phan_loai(rgb: np.ndarray) -> np.ndarray:
+        lum, sat = rgb @ _LUM, rgb.max(-1) - rgb.min(-1)
+        return np.where(lum < 60, 1, np.where((lum > 170) & (sat < 35), 2, 0))
+
+    phan = _lop_nguon(l, phan_loai, 3)
+    nap = (phan[..., 1] > 0.5) & m
+    l.to_bac(m & ~nap, [(82, 71, 42), (95, 103, 39), (127, 128, 61), (178, 165, 110)], 1.5, (0.22, 0.33, 0.33, 0.12))
+    l.to_bac(nap, [(46, 32, 22), (69, 74, 62)], 1.0)
+    l.to((phan[..., 2] > 0.35) & m & ~nap, (174, 165, 154))
+
+
+def sua_tram_den(l: LuoiX1) -> None:
+    """Thân đổ bóng 4 tông: lưng đen ô liu, hông xám đen, bụng xám vàng; ranh vảy là lưới thoi 1 ô xám đen ở nửa trên
+    thân (trước đầu 8 cột); vây đen ô liu có tia 1 ô cách 2 (đuôi tia ngang, vây khác tia dọc); mắt 2x2 trong tròng vàng
+    nâu."""
+    yy, xx = l.luoi
+    m = l.dac
+    than, vay, xt = _than_vay(l, 3)
+    _do_bong(l, than, [(47, 51, 32), (69, 74, 62), (128, 134, 117), (178, 165, 110)], [0.42, 0.65, 0.84])
+    l.to(vay, (47, 51, 32))
+    trong = ndimage.binary_erosion(m)
+    l.to(vay & trong & (((xx < xt) & (yy % 2 == 0)) | ((xx >= xt) & (xx % 2 == 0))), (69, 74, 62))
+    t, _, _ = _t_doc(than)
+    tren, _ = l.bien_cot()
+    xf = int(np.nonzero(tren >= 0)[0].max())
+    l.to(than & _luoi_vay(l, 4, 5) & (t > 0.1) & (t < 0.42) & (xx < xf - 8), (69, 74, 62))
+    _mat_dau(l, 6, 0.33, 2, (193, 139, 76))
+
+
+def sua_chinh_hoa(l: LuoiX1) -> None:
+    """Thân lươn đổ bóng 3 tông: lưng vàng nâu đậm, hông vàng ô liu, bụng kem; viền vây lưng liền nâu đỏ ở mép trên;
+    mảng hoa nâu đậm 2x2 đến 2x3 hai hàng so le (cột cách 6, xê dịch 1 ô), không chạm nhau, không xuống bụng; mắt nhỏ,
+    vạch miệng."""
+    yy, xx = l.luoi
+    m = l.dac
+    _do_bong(l, m, [(153, 94, 28), (193, 139, 76), (239, 209, 155)], [0.4, 0.8])
+    tren, _ = l.bien_cot()
+    xf = int(np.nonzero(tren >= 0)[0].max())
+    t, t0, t1 = _t_doc(m)
+    l.to(m & (yy == t0) & (xx < xf - 10), (120, 71, 38))
+    trong = ndimage.binary_erosion(m) & (t > 0.08) & (t < 0.72) & (xx < xf - 5)
+    rng = np.random.default_rng(13)
+    dom = np.zeros_like(m)
+    for hang, ty in enumerate((0.22, 0.5)):
+        for gx in range(2 + hang * 3, xf - 5, 6):
+            x = gx + int(rng.integers(-1, 2))
+            if not trong[:, x].any():
+                continue
+            y = int(t0[x] + round(ty * (t1[x] - t0[x])))
+            o = np.zeros_like(m)
+            o[y:y + 2, x:x + 2 + int(rng.integers(0, 2))] = True
+            o &= trong
+            if o.sum() >= 3 and _cach_xa(dom, o):
+                dom |= o
+    l.to(dom, (73, 50, 34))
+    _mat_dau(l, 4, 0.3, 1)
+    ys = np.nonzero(m[:, xf])[0]
+    ym = int(ys[len(ys) // 2]) + 1
+    l.to(l.duong([(xf, ym), (xf - 3, ym)]), (104, 51, 33))
+
+
+def sua_dep_tong(l: LuoiX1) -> None:
+    """Đế cam 3 tông theo khối sáng tối ảnh gốc; quai (ô có trên 40% điểm sáng ở ảnh gốc) trắng lụa 2 tông; đất đỏ ở gót
+    (trên 45% điểm nâu đỏ tối) 2 tông; lá thông (trên 25% điểm xanh) xanh lá."""
+    m = l.dac
+
+    def phan_loai(rgb: np.ndarray) -> np.ndarray:
+        r, g = rgb[..., 0], rgb[..., 1]
+        lum, sat = rgb @ _LUM, rgb.max(-1) - rgb.min(-1)
+        nhan = np.zeros(rgb.shape[:2], int)
+        nhan[(lum > 175) & (sat < 70)] = 1
+        nhan[(r > g + 40) & (lum < 110)] = 2
+        nhan[g > r + 10] = 3
+        return nhan
+
+    phan = _lop_nguon(l, phan_loai, 4)
+    quai = (phan[..., 1] > 0.4) & m
+    dat = (phan[..., 2] > 0.45) & m & ~quai
+    l.to_bac(m & ~quai & ~dat, [(190, 82, 20), (207, 109, 43), (244, 130, 49)], 1.5, (0.3, 0.45, 0.25))
+    l.to_bac(quai, [(211, 208, 204), (252, 248, 232)], 1.0)
+    l.to_bac(dat, [(104, 51, 33), (148, 70, 64)], 1.0)
+    l.to((phan[..., 3] > 0.25) & m, (86, 154, 90))
+
+
+
 SUA_X1 = {  # sinh vật cần đặt tay hoa văn, râu, môi trên lưới x1
     "ba-ba": sua_ba_ba,
     "ca-chach-lau": sua_chach_lau,
@@ -388,6 +854,19 @@ SUA_X1 = {  # sinh vật cần đặt tay hoa văn, râu, môi trên lưới x1
     "ca-that-lat": sua_that_lat,
     "ca-huong": sua_huong,
     "ca-lim-kim": sua_lim_kim,
+    "ca-lau-kieng": sua_lau_kieng,
+    "dong-xu-uoc-nguyen": sua_dong_xu,
+    "ve-so-trat": sua_ve_so,
+    "ca-hoi-van": sua_hoi_van,
+    "ca-tam": sua_ca_tam,
+    "than-thac-bac": sua_than_thac_bac,
+    "ca-bong-suoi": sua_bong_suoi,
+    "cua-da": sua_cua_da,
+    "ca-muong": sua_ca_muong,
+    "binh-nuoc-quan-dung": sua_binh_nuoc,
+    "ca-tram-den": sua_tram_den,
+    "ca-chinh-hoa": sua_chinh_hoa,
+    "dep-tong-lac-trai": sua_dep_tong,
 }
 
 
@@ -423,7 +902,7 @@ def xuat_sinh_vat(ten_xuat: list[str] | None = None) -> dict[str, Image.Image]:
             src = src.resize((src.width, round(src.height * NGUON_KEO_DOC[ten])), Image.Resampling.BICUBIC)
         b = bang[:BANG_DOT3] if sheet in SHEET_BANG_DU else bang[:BANG_CU]
         if ten in SUA_X1:
-            luoi = LuoiX1(np.array(pixelize(src, rong - 2, b, outline=False)), bang)
+            luoi = LuoiX1(np.array(pixelize(src, rong - 2, b, outline=False)), bang, src)
             SUA_X1[ten](luoi)
             a = them_vien(luoi.a)
             for m, c in luoi.sau:

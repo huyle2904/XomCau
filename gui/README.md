@@ -24,11 +24,12 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 
 | Đường | Nội dung |
 | --- | --- |
-| `anh/khung/<tên>.png` | 50 mảnh khung, nút, ô, thanh, huy hiệu, ruy băng, bóng nói (cỡ 1x, cắt 9 mảnh) và nút tròn `nut-cau*.png`, `nut-tron.png` (cỡ x2). |
-| `anh/icon-px/<tên>-24.png`, `-40.png`, `-64.png` | 25 icon pixel, mỗi icon 3 cỡ hiện x1: 24 đi kèm chữ (chip, dòng), 40 nút HUD, dòng, tiêu đề, 64 ô lớn. |
+| `anh/khung/<tên>.png` | 50 mảnh khung, nút, ô, thanh, huy hiệu, ruy băng, bóng nói (cỡ 1x, cắt 9 mảnh), nút tròn `nut-cau*.png`, `nut-tron.png` và 8 mũi tên chỉ đích `mui-ten-<hướng>.png` (cỡ x2). |
+| `anh/icon-px/<tên>-24.png`, `-40.png`, `-64.png` | 32 icon pixel, mỗi icon 3 cỡ hiện x1: 24 đi kèm chữ (chip, dòng), 40 nút HUD, dòng, tiêu đề, 64 ô lớn; 6 icon `bc-*` là biểu cảm khi chơi chung (`choi-chung/README.md`). |
 | `anh/icon/<tên>.webp` | 25 icon mịn của bản GUI mịn; game không dùng nữa, còn dùng cho thẻ share tin loa và bảng so icon. |
 | `nguon/sheet-icon.webp`, `nguon/sheet-icon-2.webp` | Sheet AI icon, 4 cột x 3 hàng mỗi tấm. |
-| `nguon/icon-<tên>.webp` | Icon lẻ vẽ thêm cùng kiểu (hiện có `icon-tui.webp`, nút Túi trên điện thoại). |
+| `nguon/sheet-bieu-cam.webp` | Sheet 6 biểu cảm (3 cột x 2 hàng: vẫy tay, cười, tim, wow, buồn, khoe cá), sinh bằng GPT Image với `sheet-icon.webp` và ảnh nhân vật chuẩn làm ảnh mẫu; ô vẫy tay ghép từ một ảnh AI riêng (bàn tay). |
+| `nguon/icon-<tên>.webp` | Icon lẻ vẽ thêm cùng kiểu (`icon-tui.webp`: nút Túi trên điện thoại; `icon-viec.webp`: giấy dó ghi việc có dấu tick, nút Việc và khung theo dõi việc, sinh bằng GPT Image với `sheet-icon-2.webp` làm ảnh mẫu). |
 | `cong-cu/gui_kit.py` | Lệnh dựng khung, nút, nút tròn (vẽ bằng code). |
 | `cong-cu/lam_icon_px.py` | Lệnh dựng icon pixel từ ảnh nguồn. |
 | `cong-cu/lam_icon.py` | Lệnh dựng icon mịn `anh/icon/*.webp`. |
@@ -49,7 +50,10 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 - Chất liệu (mỗi chất một dải màu tối tới sáng trong `gui_kit.py`): gỗ, giấy dó, tre khô, dây, vàng, đỏ sơn mài, xanh lá, cam, đá.
 - Cắt 9 mảnh theo `SLICE` trong `gui_kit.py` (trên, phải, dưới, trái tính bằng pixel nghệ thuật); CSS dùng `border-width` gấp đôi.
 - Nút, chip có 6 màu (`vang`, `xanh`, `do`, `go`, `giay`, `cam`), mỗi màu có bản thường và bản ấn (`-an`).
-- Vai của từng khung: gỗ dày (bảng bên tủ đồ), gỗ mỏng (thẻ người chơi, bảng nút, báo cá, chọn mồi, bảng Túi), tre buộc dây (hộp thoại), giấy dó (ô, dòng, ô nhập), vàng (thứ đang chọn), gỗ tối trong mờ (bảng tin, gợi ý, chú thích, ô tiền, nhãn trên cảnh), sơn mài đỏ (loa phường), ô gỗ có gờ (nút HUD, ảnh đại diện, nút Túi, nút chat điện thoại).
+- Vai của từng khung: gỗ dày (bảng bên tủ đồ), gỗ mỏng (thẻ người chơi, bảng nút, báo cá, chọn mồi, bảng Túi, khung theo dõi việc), tre buộc dây (hộp thoại), giấy dó (ô, dòng, ô nhập, dòng việc), vàng (thứ đang chọn, dòng việc chờ nhận thưởng), gỗ tối trong mờ (bảng tin, gợi ý, chú thích, ô tiền, nhãn trên cảnh), sơn mài đỏ (loa phường), ô gỗ có gờ (nút HUD, ảnh đại diện, nút Túi, nút chat điện thoại, nút loa).
+- Mũi tên chỉ đích (chuỗi người mới): vàng viền nâu than, thân rộng 5, đầu rộng 13, dài 16 pixel nghệ thuật, vẽ gấp đôi số pixel như nút tròn; 8 hướng là đa giác xoay bội 45 độ rồi raster theo tâm ô (không xoay ảnh nên không nhoè), bóng tính sau khi xoay nên hướng nào cũng sáng trên trái (`mui_ten` trong `gui_kit.py`).
+  Game hiện mỗi pixel ảnh bằng round(k x DPR) px thiết bị, vị trí làm tròn về px thiết bị (`game/choi.js` `veMuiTen`); nhấp nhô theo nguyên pixel ảnh.
+- Nút, thẻ cần bấm theo bước người mới (`.goi-bam`): viền vàng `#ffe08a` 3 px nhấp nháy theo nhịp (đổi màu cứng, không mờ, không phát sáng lan).
 
 ## Icon
 
@@ -83,10 +87,10 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 - `game/gui-co.js` là nơi duy nhất quyết định cỡ GUI: zoom `#gui` (và `#chu-thich`) hệ số k = n / (2 x DPR), mỗi pixel nghệ thuật GUI là n px thiết bị nguyên; tự tính lại khi xoay máy, đổi cửa sổ, đổi DPR; mỗi lần đổi phát sự kiện `gui-doi-co`.
 - Máy tính (như bản cũ): n = round(2 x DPR x s), s = min(rộng / 1600, cao / 860), không nhỏ hơn 0,6; khung thiết kế thấp hơn 800 hoặc hẹp hơn 1300 thì thêm lớp `gon` (bảng nút hẹp, bỏ nhãn dưới nút, hộp thoại cuộn trong).
 - Điện thoại (cạnh ngắn dưới 500 px CSS, hoặc màn chạm cạnh ngắn dưới 600): n là số nguyên gần nhất với 2 x DPR x (cao / 400, kẹp 0,92 đến 1,08), nên cỡ gần bản mới mà khung vẫn phóng nguyên lần (ví dụ 844x390 DPR 3: n = 6, k = 1); lớp `dien-thoai` (và `gon`); bố cục ở `game/choi.css`:
-  - Trên trái: thẻ người chơi gỗ mỏng thu nhỏ (ô ảnh gỗ, tên, thanh kinh nghiệm, bỏ danh hiệu), chip map không kèm số người.
-  - Trên phải: ô tiền và nút Túi (ô gỗ); 8 nút chức năng có nhãn nằm trong bảng gỗ mỏng bật ra (lớp `mo-tui`), chấm đỏ trên Túi khi Sổ cá có loài mới.
-  - Giữa trên: loa phường là dải sơn mài đỏ một dòng; khi loa đang đọc thì ẩn chip hiệu lực loa.
-  - Dưới trái: nút chat ô gỗ (điện thoại không có phím Enter); gợi ý tối đa 2 dòng, tự ẩn sau 6 giây; bảng tin mỗi tin một dòng, tự mờ sau 7 giây, ẩn khi gợi ý đang hiện.
+  - Trên trái: thẻ người chơi gỗ mỏng thu nhỏ (ô ảnh gỗ, tên, thanh kinh nghiệm, bỏ danh hiệu), chip map không kèm số người, khung theo dõi việc một dòng (icon việc 24, bỏ dòng phụ).
+  - Trên phải: ô tiền và nút Túi (ô gỗ); 8 nút chức năng có nhãn nằm trong bảng gỗ mỏng bật ra (lớp `mo-tui`), chấm đỏ trên Túi khi Sổ cá có loài mới hoặc có thưởng việc chờ nhận.
+  - Giữa trên: nút loa nhỏ (ô gỗ) có số tin chưa đọc; tin mới thì dải sơn mài đỏ một dòng mở ra tại chỗ nút rồi thu về.
+  - Dưới trái: nút chat ô gỗ (điện thoại không có phím Enter); gợi ý tối đa 2 dòng, tự ẩn sau 6 giây (gợi ý trống thì không có khung); bảng tin mỗi tin một dòng, tự mờ sau 7 giây, ẩn khi gợi ý đang hiện.
   - Dưới phải: nút câu, nút mồi giữ cỡ ảnh pixel; bảng chọn mồi mở bên trái.
   - Hộp thoại sát mép, ruy băng đè lên thanh tre, thân hộp cuộn bên trong; lưới trong hộp tự đổi số cột.
 - Khung pixel không co giãn lẻ: trên điện thoại chỉ đổi chỗ, đổi cỡ hộp, đổi cỡ chữ; chữ nhỏ nhất khoảng 11 đến 13 px CSS.

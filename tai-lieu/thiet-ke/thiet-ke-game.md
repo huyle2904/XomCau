@@ -23,10 +23,10 @@ Thà ít map mà map nào cũng đặc sắc, còn hơn nhiều map giống nhau
 
 | id | Tên | Vai trò | Trạng thái |
 | --- | --- | --- | --- |
-| `ben-ong-ba` | Bến Ông Ba | Map tân thủ: làng quê đồng bằng, Ông Ba tặng cần đầu tiên, nước hiền, cá nhỏ | Đã dựng v2 trên lưới 960x540 |
-| `pho-cau-son` | Phố Cầu Son | Map phố, chợ của game: mọi cửa hàng NPC, cá hồ phố, cá sông phố, thi câu | Phác thảo đã có (`map/phac-thao/pho-cau-son.md`), đang dựng |
-| `doi-thong-thac-bac` | Đồi Thông Thác Bạc | Map cao nguyên: cá nước lạnh hiếm, cắm trại, vườn dâu, cá hồi vượt thác | Phác thảo đã có, dựng sau Phố Cầu Son |
-| `ao-lang`, `bo-song` | Ao Làng, Bờ Sông | Map cũ | Tạm gác; ẩn khỏi game khi Phố Cầu Son vào game, giữ dữ liệu để làm lại sau |
+| `ben-ong-ba` | Bến Ông Ba | Map tân thủ: làng quê đồng bằng, Ông Ba tặng cần đầu tiên, nước hiền, cá nhỏ | Đã dựng v2 trên lưới 960x540, có trong game |
+| `pho-cau-son` | Phố Cầu Son | Map phố, chợ của game: mọi cửa hàng NPC, cá hồ phố, cá sông phố, thi câu | Đã dựng v2 (`map/pho-cau-son/`), có trong game: cá theo 5 loại nước, 9 NPC, tàu buýt sông; thi câu, đặc sản bà Sáu chưa làm |
+| `doi-thong-thac-bac` | Đồi Thông Thác Bạc | Map cao nguyên: cá nước lạnh hiếm, cắm trại, vườn dâu, cá hồi vượt thác | Phác thảo đã có, chưa dựng; Bản đồ hiện "Sắp mở", cổng Xe khách ở Phố Cầu Son báo "Sắp mở" |
+| `ao-lang`, `bo-song` | Ao Làng, Bờ Sông | Map cũ | Tạm gác, đã ẩn khỏi game (bản lưu đang ở đó vào lại Bến Ông Ba), giữ dữ liệu để làm lại sau |
 | (sau này) | Bãi Biển | Map biển | Chưa thiết kế; nối từ Cầu Phố của Phố Cầu Son |
 
 ```mermaid
@@ -55,12 +55,13 @@ flowchart LR
 | Loại nước | Loài |
 | --- | --- |
 | `ho` (hồ) | Cá Chép, Cá Trắm Cỏ Ăn Chay, Cá Sặc Rằn, Cá Rô Phi Công, Cá Diêu Hồng, Dép Tổ Ong Lẻ, Heo Đất Mẻ Tai |
-| `quanh-dao` (quanh đảo tháp, dưới Cầu Son) | Cá Hường, Rùa Tai Đỏ Lì Lợm, Cá Koi Đại Gia, Cá Chép Hóa Rồng |
-| `dai-phun` (đài phun nước) | Cá Vàng Mắt Lồi, Đồng Xu Ước Nguyện (mới), Vé Số Trật (mới) |
+| `quanh-dao` (quanh đảo tháp, dưới Cầu Son) | Cá Hường, Rùa Tai Đỏ Lì Lợm, Cá Koi Đại Gia, Cá Chép Hóa Rồng; cũng ra Cá Trắm Cỏ Ăn Chay, Heo Đất Mẻ Tai |
+| `dai-phun` (đài phun nước) | Cá Vàng Mắt Lồi, Đồng Xu Ước Nguyện (mới), Vé Số Trật (mới); cũng ra Cá Sặc Rằn |
 | `song` (sông phố) | Cá Lau Kiếng (mới), Cá Tra, Bánh Xe Đạp Cong, Nón Bảo Hiểm Nứt, Điện Thoại Cục Gạch Vàng |
-| `song-sau` (quanh Cầu Phố, bến tàu) | Cá Lăng Đuôi Đỏ, Cá Hô Khổng Lồ |
+| `song-sau` (quanh Cầu Phố, bến tàu) | Cá Lăng Đuôi Đỏ, Cá Hô Khổng Lồ; cũng ra Cá Lau Kiếng, Bánh Xe Đạp Cong |
 
 - 18 con lấy từ Ao Làng, Bờ Sông (hai map đang gác); các con còn lại của hai map đó giữ nguyên chờ làm lại.
+- Loài "cũng ra" có hai loại nước trong `nuoc` để loại nước nào cũng có cá Thường và rác, tỉ lệ cá như Bến Ông Ba (cân kinh tế, `game/README.md` mục 6); con đặc trưng của mỗi loại nước vẫn chỉ ra ở đó.
 
 ### 1.3 Cá của Đồi Thông Thác Bạc (dự kiến, đều mới)
 
@@ -159,17 +160,20 @@ Bốn câu dưới đây người dùng chưa trả lời rõ; game đang làm t
 - Ở Bến Ông Ba ông có việc ở quán nước và thu mua cá; Bà Năm bán và mua cá ở chợ Ao Làng; các NPC khác có việc riêng theo phác thảo v2.
 - Tên, bộ đồ, vai, lời thoại của mọi NPC ở `npc/du-lieu.json`; vị trí, hướng, việc ở JSON map.
 
-Vòng hướng dẫn (chưa có trong game):
+Vòng hướng dẫn (đã có trong game từ đợt cải thiện 1; dữ liệu `nhiemVu` của Ông Ba trong `npc/du-lieu.json`, luật `game/nhiem-vu.js`, cách chơi `game/README.md` mục 6):
 
-1. Bảng 1 cạnh chỗ xuất hiện: cách đi (phím, chạm, bấm đường).
-2. Nói chuyện với Ông Ba: chào, nhận Cần Tre và 20 giun.
-3. Bảng 2 ở chỗ câu tập sự: quăng cần, chờ phao chìm hẳn rồi giật, giữ để kéo.
-4. Câu được con đầu tiên: Ông Ba khen, chỉ Giỏ cá.
-5. Bảng 3 ở lối ra: sang Ao Làng bán cá cho Bà Năm, tích tiền nâng cần.
+1. Mới vào: gợi ý cách đi đúng thiết bị (phím hoặc chạm), mũi tên pixel chỉ Ông Ba, khung theo dõi việc "Ông Ba nhờ".
+2. Nói chuyện với Ông Ba: chào, nhận Cần Tre và 20 giun (chưa có cần thì chưa câu được).
+3. Câu 3 con ở bến đá trước cây gạo: mũi tên chỉ bến, tới mép nước thì chỉ nút câu; gợi ý quăng, chờ phao chìm hẳn rồi giật, kéo hiện tới khi làm được 3 lần.
+4. Bán cá cho Ông Ba (Ông Ba thu mua ngay ở bến, nên không phải sang map khác bán như bản thiết kế đầu).
+5. Mua thêm mồi ở quán Ông Ba (Ông tặng thêm 10 giun).
+6. Mở Sổ cá; xong chuỗi thì mở 3 việc mỗi ngày.
 
+- Mỗi bước có thưởng nhỏ (xu, kinh nghiệm, mồi); bỏ qua được trong bảng Việc, vẫn nhận cần và mồi.
 - Quà là Cần Tre, cần thấp nhất đang có.
-- Bảng hướng dẫn là vật trên map không có chữ; chữ hiện bằng GUI khi lại gần.
-- Nội dung chữ của bảng và lời Ông Ba làm ở bước GUI.
+- Chưa làm: bảng hướng dẫn là vật trên map (không có chữ, chữ hiện bằng GUI khi lại gần); hiện thay bằng gợi ý dưới trái và mũi tên.
+
+Việc mỗi ngày (kiểu Nook Miles+ của Animal Crossing, `tai-lieu/tham-khao/game-cau-ca/bao-cao.md` mục 8): 3 việc nhỏ, đổi lúc 5 giờ sáng giờ Việt Nam, NPC trong xóm giao (Ông Ba, chú Tư Lưới, cụ Tám, cụ Chín, bé Bin), không phạt đứt chuỗi ngày; nhận thưởng trong bảng Việc.
 
 ## 4. Kinh tế
 
@@ -189,16 +193,20 @@ Vòng hướng dẫn (chưa có trong game):
 - Công dụng xe (đi nhanh hơn trong map, khoe, đi map xa) chưa chốt.
 - Xe VF3 là mẫu xe thật có nhãn hiệu: vẽ dáng gợi nhớ, không logo, không chữ; tên bán trong game chốt trước khi phát hành.
 
-## 5. Chơi nhiều người (làm sau, cần server)
+## 5. Chơi nhiều người
 
-- Hiện chưa có server; người câu khác trong game là giả lập.
-- Map là khuôn tĩnh, phòng là bản chạy của khuôn: một map chạy nhiều phòng song song, mỗi phòng 20-30 người (thử tải trên điện thoại trước khi tăng).
-- Chat, thấy người khác và sự kiện chung thuộc về phòng; tiền, giỏ cá, cần câu, tiến trình thuộc về tài khoản.
+Đã có (đợt cải thiện 1): Supabase Realtime, đăng nhập ẩn danh, phòng theo map; cách làm, giới hạn, chỗ còn yếu ở `choi-chung/README.md`.
+
+- Map là khuôn tĩnh, phòng là bản chạy của khuôn: một map chạy nhiều phòng song song.
+- Sức chứa đọc từ `choi-chung/du-lieu.json`: hiện 8 người mỗi phòng cộng 2 chỗ mềm cho link mời, vì gói Free của Supabase tính mỗi tin nhận là một tin (phòng N người tốn N x N); muốn 20-30 người như thiết kế ban đầu thì lên gói Pro hoặc đổi đường truyền (báo cáo `tai-lieu/tham-khao/choi-nhieu-nguoi/bao-cao.md`), và thử tải trên điện thoại trước khi tăng.
+- Chat, thấy người khác, biểu cảm, cá câu được thuộc về phòng; tiền, giỏ cá, cần câu, tiến trình thuộc về tài khoản (hiện vẫn lưu ở máy, chưa theo tài khoản).
+- Người câu giả vẫn có cho map đỡ vắng nhưng không bao giờ chat; mỗi người chơi thật trong phòng thay một người câu giả.
 - Sang map thì xếp phòng theo thứ tự: vào phòng của bạn nếu đi cùng bạn và còn chỗ (thêm vài chỗ mềm); giữ số phòng cũ nếu phòng cùng số ở map đích còn chỗ; không được thì vào phòng đông nhất còn ít nhất 25% chỗ trống; chưa có thì mở phòng mới.
-- Đổi phòng bằng tay trong Bản đồ (chip "Phòng 2 14/20"); phòng đầy khi sang map thì tự xếp phòng khác và báo.
-- Đi cùng bạn sang map mình chưa tới thì chỉ được "Chỉ đường", để giữ khám phá.
-- Phòng đầy hoặc quá khoảng 5 giây thì xếp phòng thay thế; vẫn lỗi thì giữ người chơi ở map cũ, đẩy lùi khỏi vùng cổng và báo.
-- Dữ liệu đi lại lưu cùng tài khoản: vị trí (map, phòng, x, y), danh sách map đã tới, bí mật đã biết, số phòng, lúc hết hồi đi nhanh, đã hỏi cổng mềm chưa.
+  Hiện "đi cùng bạn" là link mời `?phong=<map>-<số>`; chưa có danh sách bạn, đi theo bạn.
+- Đổi phòng bằng tay trong Bản đồ (danh sách phòng, "Phòng N mới", chép link mời); chip "Phòng 2 · 3/8" cạnh chip map; phòng đầy khi sang map hoặc khi theo link thì tự xếp phòng khác và báo.
+- Đi cùng bạn sang map mình chưa tới thì chỉ được "Chỉ đường", để giữ khám phá (chưa làm).
+- Mạng không bao giờ chặn việc đi lại: vào phòng lỗi thì vẫn sang map, chơi một mình (chip "Ngoại tuyến") và tự thử lại (khác thiết kế cũ: giữ người chơi ở map cũ, đẩy lùi khỏi cổng).
+- Dữ liệu đi lại lưu cùng tài khoản: vị trí (map, phòng, x, y), danh sách map đã tới, bí mật đã biết, số phòng, lúc hết hồi đi nhanh, đã hỏi cổng mềm chưa (chưa làm, cần tài khoản).
 
 ## 6. Ngân sách điện thoại (bắt buộc)
 

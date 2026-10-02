@@ -38,6 +38,7 @@ const PT_GOC = [100, 120, 150, 200]; // cấp góc nhìn (Xa, Vừa, Gần, Sát
 //   goc: cấp góc nhìn 0-3 (Xa, Vừa, Gần, Sát): map lưới ô thì s - 1, s, s + 1, s + 2 (s nguyên px thiết bị mỗi ô),
 //   map cũ thì 100, 120, 150, 200 % của góc nhìn chuẩn (thấy ít nhất 1672x941 thế giới); rng: hàm ngẫu nhiên; chayTay: không tự chạy ticker
 //   hoSoNpc(id): { ten, tp, ... } của NPC (npc/du-lieu.json), ghi đè ten, tp trong JSON map; NPC vẽ bằng rig của game
+//   tenMap(id): tên map để báo cổng sang map chưa có trong `maps` ("Sắp mở")
 //   heSoNhan(): chia toạ độ CSS khi đặt nhãn (lớp nhãn bị CSS zoom); taoNhanNpc(n): phần tử nhãn của NPC
 //   coDieuKhien(): false thì bỏ qua phím và bấm (đang mở hộp thoại)
 //   khiThongBao(chu), khiDi() (người chơi bắt đầu đi, đổi chỗ hoặc chuyển map), khiDoiMap(M)
@@ -96,7 +97,9 @@ export async function taoCanh(tuyChon) {
       }
     }
   }
-  const [rig, atlas] = await Promise.all([taiRigLai(), layJson(o.vatCu)]);
+  // thư viện vật của map cũ: chỉ tải khi `maps` còn map cũ (Ao Làng, Bờ Sông đang ẩn thì không tải)
+  const coMapCu = Object.values(o.maps).some((m) => !m.vat);
+  const [rig, atlas] = await Promise.all([taiRigLai(), coMapCu ? layJson(o.vatCu) : { trang: [], vat: {} }]);
   const gocVatCu = gocCua(o.vatCu);
   const trangAtlas = await Promise.all(atlas.trang.map((t) => taiTex(new URL(t.anh, gocVatCu).href)));
   const texVat = new Map();
@@ -327,8 +330,16 @@ export async function taoCanh(tuyChon) {
       o.lopNhan.appendChild(nhan);
       const q = { ...n, laNpc, nv: nguoi, nhan };
       M.npcs.push(q);
-      M.hopVat.push([n.x - 14, n.y - 12, n.x + 14, n.y]);
+      if (!n.that) M.hopVat.push((q.hop = [n.x - 14, n.y - 12, n.x + 14, n.y])); // người chơi thật đi lại, không chặn
       return q;
+    };
+    M.themNguoi = themNguoi;
+    // ẩn hoặc hiện lại một người thêm (bớt người câu giả khi có người chơi thật): người ẩn không vẽ, không chặn đường
+    M.datAn = (q, an) => {
+      q.an = an;
+      const bo = new Set(M.npcs.filter((n) => n.an && n.hop).map((n) => n.hop));
+      M.vaCham = taoVaCham({ diDuoc: def.diDuoc, chan: def.chan, hop: M.hopVat.filter((h) => !bo.has(h)) });
+      M.luoi = taoLuoi(M.vaCham.chanDiDuoc, rong, cao);
     };
     for (const n of def.npc || []) {
       const hs = o.hoSoNpc?.(n.id); // npc/du-lieu.json ghi đè tên, bộ đồ trong JSON map
@@ -385,10 +396,16 @@ export async function taoCanh(tuyChon) {
     def.o = true;
     def.goc = gocCua(cfg.json);
     const gocVat = gocCua(cfg.vat);
-    // cổng của map lưới ô: vung là [x, y, w, h], den là một đích; đổi về dạng của map cũ (vung {x, y, w, h}, den danh sách)
+    // cổng của map lưới ô: vung là [x, y, w, h], den là một đích; đổi về dạng của map cũ (vung {x, y, w, h}, den danh sách).
+    // Map đích chưa có trong game (chưa dựng, như Đồi Thông Thác Bạc): cổng 'dong-tam', bước vào thì báo "Sắp mở" (baoDong).
     def.cong = (def.cong || []).map((c) => {
       const v = c.vung;
-      return { chamGiay: 0.35, trangThai: 'mo', ...c, vung: Array.isArray(v) ? { x: v[0], y: v[1], w: v[2], h: v[3] } : v, den: Array.isArray(c.den) ? c.den : c.den ? [c.den] : [] };
+      const den = Array.isArray(c.den) ? c.den : c.den ? [c.den] : [];
+      const chuaCo = den.length && !o.maps[den[0].map];
+      return {
+        chamGiay: 0.35, trangThai: 'mo', ...c, vung: Array.isArray(v) ? { x: v[0], y: v[1], w: v[2], h: v[3] } : v, den,
+        ...(chuaCo && { trangThai: 'dong-tam', baoDong: `<b>${c.nhan || 'Cổng'}</b> đi ${o.tenMap?.(den[0].map) || den[0].map}: <b>Sắp mở</b>, chờ loa báo nha.` }),
+      };
     });
     const dsFile = [...new Set(Object.values(thuVien).map((d) => d.file))];
     const urlNen = (def.nen || []).map((d) => new URL(d.file, def.goc).href);
@@ -515,21 +532,37 @@ export async function taoCanh(tuyChon) {
       M.hopVat.push(...g.chan);
       if (kv.khung.length > 1 && kv.d.fps) M.dongHo.push(q);
     }
+    // Con vật, thuyền: đường gấp khúc chạy theo thời gian (giây), mỗi đoạn đi hết l / tocDo giây; `dung: [[i, giây]]` dừng ở
+    // điểm i (quay theo hướng vừa đi). Không có `chuKy`: đường khép kín (điểm cuối nối về điểm đầu), lặp mãi, mỗi con lệch pha
+    // ngẫu nhiên. Có `chuKy` (giây): đường hở chạy một lượt từ điểm đầu tới điểm cuối rồi ẩn tới hết chu kỳ; lượt chạy tính theo
+    // đồng hồ chung (Date.now) để mọi người chơi thấy cùng lúc (tàu buýt sông cập bến 10 phút một chuyến, map/README.md mục 6).
     for (const cv of def.conVat || []) {
       const kv = def._vat(cv.loai);
       if (!kv || !cv.duong?.length) continue;
-      const sp = new Sprite(kv.khung[0]);
-      lopY.addChild(sp);
+      const n = cv.duong.length;
+      const kin = !cv.chuKy;
+      const toc = cv.tocDo || 6;
+      const dung = new Map(cv.dung || []);
       const doan = [];
       let tong = 0;
-      for (let i = 0; i < cv.duong.length; i++) {
-        const a = cv.duong[i], b = cv.duong[(i + 1) % cv.duong.length];
-        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
-        doan.push({ a, b, l, tu: tong });
-        tong += l;
+      let phai = kin ? cv.duong[0][0] > cv.duong[n - 1][0] : (cv.duong[1]?.[0] ?? 0) > cv.duong[0][0]; // hướng vừa đi tới điểm 0
+      for (let i = 0; i < (kin ? n : n - 1); i++) {
+        const a = cv.duong[i], b = cv.duong[(i + 1) % n];
+        if (dung.get(i) > 0) {
+          doan.push({ a, b: a, tu: tong, dai: dung.get(i), phai });
+          tong += dung.get(i);
+        }
+        phai = b[0] > a[0];
+        const dai = Math.hypot(b[0] - a[0], b[1] - a[1]) / toc;
+        if (dai > 0) {
+          doan.push({ a, b, tu: tong, dai, phai });
+          tong += dai;
+        }
       }
-      if (tong > 0) M.conVat.push({ cv, d: kv.d, sp, khung: kv.khung, doan, tong, s: Math.random() * tong, pha: Math.random() * 10 });
-      else sp.destroy();
+      if (!(tong > 0)) continue;
+      const sp = new Sprite(kv.khung[0]);
+      lopY.addChild(sp);
+      M.conVat.push({ cv, d: kv.d, sp, khung: kv.khung, doan, tong, lech: Math.random() * tong, pha: Math.random() * 10 });
     }
 
     // va chạm: vùng đi được trừ hộp chặn của vật (đã co theo hộp chân); NPC và người thêm chặn đúng bằng hộp chân
@@ -557,6 +590,16 @@ export async function taoCanh(tuyChon) {
       M.npcs.push(q);
       return q;
     };
+    M.themNguoi = themNguoiO;
+    // ẩn hoặc hiện lại một người thêm (bớt người câu giả khi có người chơi thật): dựng lại va chạm từ lưới gốc rồi chặn lại
+    // NPC và người đứng câu còn hiện; người ẩn không vẽ, không chặn đường
+    M.datAn = (q, an) => {
+      q.an = an;
+      const moi = HO.vaChamTu(ras.diDuoc.slice(), ras.co.slice(), W, H);
+      for (const n of M.npcs) if (n.laNpc || (!n.di && !n.that && !n.an)) moi.chanThem(hopChan(n));
+      Object.assign(M.vaCham, { diem: moi.diem, chanDiDuoc: moi.chanDiDuoc, chanThem: moi.chanThem });
+      M.luoi = HO.taoLuoi(moi.chanDiDuoc, W, H);
+    };
     for (const n of def.npc || []) {
       const hs = o.hoSoNpc?.(n.id) || {};
       themNguoiO({ ...n, ten: hs.ten || n.id, tp: hs.tp }, true);
@@ -573,21 +616,33 @@ export async function taoCanh(tuyChon) {
   function capNhatO(M, dt) {
     M.tg += dt;
     for (const v of M.dongHo) v.sp.texture = v.khung[Math.floor((M.tg + v.pha) * v.d.fps) % v.khung.length];
-    // mờ vật khi người đứng sau (chân người cao hơn neo vật, thân người chồng lên hình vật)
+    // Mờ vật khi người đứng sau (chân người cao hơn neo vật, thân người chồng lên hình vật): vật cao (`mo` trong vat.json: nhà,
+    // quán, cây) mờ khi chồng bất kỳ phần nào; vật khác (chõng tre, ghế, kẻng, bụi) mờ khi che từ một phần ba thân người trở lên,
+    // nên đứng sau chõng trước quán Ông Ba vẫn thấy người. Độ mờ chuyển dần như map cũ (lớp mịn xoá cần theo alpha đang hiện).
     const u = M.tl;
     const than = [nv.x - 14 * u, nv.y - 110 * u, nv.x + 14 * u, nv.y];
+    const he = 1 - Math.exp(-10 * dt);
     for (const v of M.vats) {
-      if (!v.mo) continue;
-      const sau = nv.y < v.y && than[0] < v.anh[2] && than[2] > v.anh[0] && than[1] < v.anh[3] && than[3] > v.anh[1];
-      v.sp.alpha = sau ? 0.5 : 1;
+      const a = v.anh;
+      let muc = 1;
+      if (nv.y < v.y && than[0] < a[2] && than[2] > a[0] && than[1] < a[3] && than[3] > a[1]) {
+        if (v.mo || Math.min(than[3], a[3]) - Math.max(than[1], a[1]) >= (than[3] - than[1]) / 3) muc = 0.5;
+      }
+      if (v.sp.alpha === muc) continue;
+      v.sp.alpha += (muc - v.sp.alpha) * he;
+      if (Math.abs(muc - v.sp.alpha) < 0.01) v.sp.alpha = muc;
     }
+    const bayGio = Date.now() / 1000;
     for (const c of M.conVat) {
-      c.s = (c.s + (c.cv.tocDo || 6) * dt) % c.tong;
-      const d = c.doan.find((x) => c.s >= x.tu && c.s < x.tu + x.l) || c.doan[0];
-      const t = d.l ? (c.s - d.tu) / d.l : 0;
+      const t = c.cv.chuKy ? bayGio % c.cv.chuKy : (M.tg + c.lech) % c.tong;
+      const hien = t < c.tong;
+      if (c.sp.visible !== hien) c.sp.visible = hien;
+      if (!hien) continue;
+      const d = c.doan.find((x) => t >= x.tu && t < x.tu + x.dai) || c.doan[c.doan.length - 1];
+      const u = Math.min(1, (t - d.tu) / d.dai);
       c.sp.texture = c.khung[c.d.fps ? Math.floor((M.tg + c.pha) * c.d.fps) % c.khung.length : 0];
       // hình vẽ quay trái; đi sang phải thì lật
-      datSpriteO(c.sp, c.d, d.a[0] + (d.b[0] - d.a[0]) * t, d.a[1] + (d.b[1] - d.a[1]) * t, d.b[0] > d.a[0]);
+      datSpriteO(c.sp, c.d, d.a[0] + (d.b[0] - d.a[0]) * u, d.a[1] + (d.b[1] - d.a[1]) * u, d.phai);
     }
   }
 
@@ -916,7 +971,7 @@ export async function taoCanh(tuyChon) {
 
   function npcTai(x, y) {
     const u = T.M.tl;
-    for (const n of T.M.npcs) if (x > n.x - 22 * u && x < n.x + 22 * u && y > n.y - 112 * u && y < n.y + 6 * u) return n;
+    for (const n of T.M.npcs) if (!n.an && x > n.x - 22 * u && x < n.x + 22 * u && y > n.y - 112 * u && y < n.y + 6 * u) return n;
     return null;
   }
 
@@ -1018,7 +1073,7 @@ export async function taoCanh(tuyChon) {
       }
       if (trong && cg.trangThai === 'dong-tam') {
         // cổng chưa mở (vd. bến đò sang Ven Biển): báo một lần mỗi lần bước vào, không đếm giờ
-        if (M.congDong !== cg.id) o.khiThongBao?.(cg.nhan || 'Chưa mở');
+        if (M.congDong !== cg.id) o.khiThongBao?.(cg.baoDong || cg.nhan || 'Chưa mở');
         dongTrong = cg.id;
         continue;
       }
@@ -1283,9 +1338,9 @@ export async function taoCanh(tuyChon) {
       if (!r.width) return;
       c = el._dn = { hs, dpr, chu: el.textContent, w: r.width * dpr, h: r.height * dpr };
     }
-    const x = Math.round(sx * dpr - c.w / 2);
-    const y = Math.round(sy * dpr - c.h);
-    el.style.transform = `translate(${x / (hs * dpr)}px, ${y / (hs * dpr)}px)`;
+    c.x = Math.round(sx * dpr - c.w / 2); // góc trên trái theo px thiết bị (choi.js dùng để nhãn không chồng nhau)
+    c.y = Math.round(sy * dpr - c.h);
+    el.style.transform = `translate(${c.x / (hs * dpr)}px, ${c.y / (hs * dpr)}px)`;
   }
   function datNhan(el, x, y) {
     const s = raManHinh(x, y);
@@ -1365,8 +1420,9 @@ export async function taoCanh(tuyChon) {
     const u = M.tl; // ô map mỗi px thế giới của map cũ (1 trên map cũ)
     const k0 = kh();
     for (const q of M.npcs) {
-      const thay = q.x > k0.trai - 150 * u && q.x < k0.phai + 150 * u && q.y > k0.tren - 150 * u && q.y < k0.duoi + 300 * u;
+      const thay = !q.an && q.x > k0.trai - 150 * u && q.x < k0.phai + 150 * u && q.y > k0.tren - 150 * u && q.y < k0.duoi + 300 * u;
       q.nv.visible = thay;
+      if (q.an) continue;
       if (o.capNhatNguoi?.(q, dt, thay)) continue;
       if (thay) q.nv.capNhat(dt);
     }
@@ -1554,10 +1610,24 @@ export async function taoCanh(tuyChon) {
     }, undefined, -50);
   }
 
+  // ---------- người chơi thật khác (choi-chung.js): thêm, bỏ lúc map đang chạy; không chặn đường ----------
+  function themNguoiThat(n) {
+    return T.M?.themNguoi ? T.M.themNguoi({ ...n, that: true }, false) : null;
+  }
+  function boNguoi(q) {
+    const M = T.M;
+    const i = M ? M.npcs.indexOf(q) : -1;
+    if (i < 0) return;
+    M.npcs.splice(i, 1);
+    q.nv.destroy({ children: true });
+    q.nhan.remove();
+  }
+
   return {
     app, rig, atlas, T, nv, lopY, theGioi, min: MIN, layMap, napMap, kh, datCamera, raManHinh, datNhan, datNhanMan, veNhan,
     capNhat, ve, veTheGioi, phim, diToi, diToiDiem, datViTri, datGocNhin, datGocTuDo, goLoi, batDauChuyen,
     laNuocCua, trenNuoc, khoangCachNuoc, ganNuoc, diemDungCau, npcTai, gonNuoc, veVongPixel, veCongPixel, chanDiDuoc,
+    themNguoiThat, boNguoi, tenTrangPhuc,
     tl: () => T.M?.tl ?? 1, // ô map (hoặc px thế giới) mỗi px thế giới của map cũ: 1 trên map cũ, 1 / HO.PX_O trên map lưới ô
     laMapO: (id) => !!o.maps[id]?.vat, // id này là map lưới ô (v2)
     timDuong: (ax, ay, bx, by) => T.M.f.timDuong(T.M.luoi, chanDiDuoc, ax, ay, bx, by) || [],

@@ -8,7 +8,7 @@ Cách làm việc bằng omp và Orca, trạng thái hiện tại và bước ti
 
 ## 1. Thư mục
 
-- Mỗi phần của game một thư mục ở gốc repo: `nhan-vat/`, `npc/`, `sinh-vat/`, `vat-pham/`, `map/`, `gui/`; code chạy ở `game/`, hàm Python dùng chung ở `cong-cu-chung/`, tài liệu chung ở `tai-lieu/`.
+- Mỗi phần của game một thư mục ở gốc repo: `nhan-vat/`, `npc/`, `sinh-vat/`, `vat-pham/`, `map/`, `gui/`, `choi-chung/` (chơi nhiều người, `supabase/migrations/` là phần máy chủ của nó); code chạy ở `game/`, hàm Python dùng chung ở `cong-cu-chung/`, tài liệu chung ở `tai-lieu/`.
 - Trong một phần, chia như nhau:
   - `anh/`: ảnh game nạp.
   - `nguon/`: ảnh gốc AI và nguồn để dựng lại.

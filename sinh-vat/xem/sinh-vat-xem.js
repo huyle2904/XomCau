@@ -14,6 +14,8 @@ const DOT = {
   1: 'Đợt 1: 10 con cho 3 map đầu',
   2: 'Đợt 2: 20 con ý tưởng mới',
   3: 'Đợt 3: 10 loài có thật',
+  4: 'Đợt 4: 3 con Phố Cầu Son',
+  5: 'Đợt 5: 10 con Đồi Thông Thác Bạc',
 };
 const { sinhVat } = await taiDuLieu();
 const SINH_VAT = Object.entries(sinhVat).map(([id, s]) => ({ id, ...s })); // dot 0 = con cũ có sẵn, chỉ để xếp cạnh mà so
@@ -181,7 +183,7 @@ function veBang(goc, ds) {
     goc.addChild(new Graphics().rect(16, y, rong - 32, 2).fill({ color: 0xe8d2a6 }));
     const a = anh[s.id];
     dat(goc, chu(tenCua(s), { co: 19, dam: 800, font: FONT_TD, rong: 235 }), cot[0], y + 16);
-    dat(goc, chu(`${s.id}\n${TEN_MAP[s.map]} · ${cmCua(s)}`, { co: 11, mau: MAU.chuNhat }), cot[0], y + 46);
+    dat(goc, chu(`${s.id}\n${TEN_MAP[s.map] || s.noi} · ${cmCua(s)}`, { co: 11, mau: MAU.chuNhat }), cot[0], y + 46);
     const chip = dat(goc, nhanHiem(s.hiem), cot[0], y + 84);
     dat(goc, chu(s.dot ? `MỚI · đợt ${s.dot}` : 'cũ', { co: 11, dam: 700, font: FONT_TD, mau: s.dot ? 0xb4561a : MAU.chuNhat }), cot[0] + chip.width + 8, y + 86);
     // x1 cỡ thật

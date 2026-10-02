@@ -5,24 +5,28 @@
 // Đường tính từ file này (game/) nên trang ở thư mục nào cũng đúng.
 const url = (tuGame) => new URL(tuGame, import.meta.url).href;
 
-// tên 3 map (id trùng thư mục trong map/); dùng cho Bản đồ, Sổ cá và trang xem sinh vật
-export const TEN_MAP = { 'ben-ong-ba': 'Bến Ông Ba', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông' };
+// tên map (id trùng thư mục trong map/); dùng cho Bản đồ, Sổ cá, màn xe buýt, thông báo cổng và trang xem sinh vật. Ao Làng, Bờ
+// Sông là map cũ tạm gác (không có trong `DUONG.maps`, dữ liệu giữ trong map/ để làm lại); Đồi Thông Thác Bạc chưa dựng.
+export const TEN_MAP = {
+  'ben-ong-ba': 'Bến Ông Ba', 'pho-cau-son': 'Phố Cầu Son', 'doi-thong-thac-bac': 'Đồi Thông Thác Bạc', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông',
+};
 
 export const DUONG = {
   icon: url('../gui/anh/icon-px/'), // icon GUI pixel <tên>-24|40|64.png (gui/cong-cu/lam_icon_px.py)
   theLoa: url('../gui/the-share/share-loa-phuong.html'),
   goc: url('../'), // gốc repo: đường ảnh trong JSON ghi từ gốc repo (như gui/anh/chuyen-map/chuyen-map.json) tính từ đây
   chuyenMap: url('../gui/anh/chuyen-map/chuyen-map.json'), // màn xe buýt khi chuyển map (choi.js xeBuyt)
+  choiChung: url('../choi-chung/du-lieu.json'), // chơi nhiều người: phòng, ngân sách tin, chat, biểu cảm (choi-chung/README.md)
   rig: url('../nhan-vat/anh/rig.json'), // nhân vật diễn viên mềm (nhan-vat/README.md)
   anhCa: url('../sinh-vat/anh/canh/'), // sinh vật giơ trên tay, diễn viên mềm (rig.json trường ca)
   // sinh vật trong GUI: ảnh thẻ nét `the` và bóng mục chưa mở `theBong` (sinh-vat/cong-cu/xuat_the.py)
   sinhVat: { the: url('../sinh-vat/anh/the/'), theBong: url('../sinh-vat/anh/the-bong/') },
   vatPham: { the: url('../vat-pham/anh/the/'), theBong: url('../vat-pham/anh/the-bong/') },
-  // map: đường ảnh trong JSON tính từ thư mục chứa JSON; có `vat` là map lưới ô (v2), không có là map cũ (đóng băng)
+  // map có trong game: đường ảnh trong JSON tính từ thư mục chứa JSON; có `vat` là map lưới ô (v2), không có là map cũ (map/ao-lang,
+  // map/bo-song đóng băng, đang ẩn: thêm lại một dòng `{ json }` là map cũ chạy lại được)
   maps: {
     'ben-ong-ba': { json: url('../map/ben-ong-ba/ben-ong-ba.json'), vat: url('../map/ben-ong-ba/vat.json') },
-    'ao-lang': { json: url('../map/ao-lang/ao-lang.json') },
-    'bo-song': { json: url('../map/bo-song/bo-song.json') },
+    'pho-cau-son': { json: url('../map/pho-cau-son/pho-cau-son.json'), vat: url('../map/pho-cau-son/vat.json') },
   },
   vatCu: url('../map/vat-cu/atlas.json'), // thư viện vật của map cũ
 };

@@ -1,0 +1,105 @@
+{
+  "mayChu": {
+    "url": "https://ydsochspzftcoofghezz.supabase.co",
+    "khoa": "sb_publishable_jxuL8LyUHVWOoTrb7Lxb2g_41HW-Yq9"
+  },
+  "phong": {
+    "sucChua": 8,
+    "choMem": 2,
+    "trongToiThieu": 0.25,
+    "giuChoGiay": 45,
+    "roiKhiAnPhut": 5
+  },
+  "nganSach": {
+    "suKienMoiPhutMotPhong": 1500,
+    "guiToiDaMoiPhut": 30,
+    "guiToiThieuMoiPhut": 4,
+    "donToiDa": 3,
+    "hoSoCachGiay": 8
+  },
+  "chat": {
+    "dai": 80,
+    "cachGiay": 2,
+    "toiDaMuoiGiay": 3,
+    "trungGiay": 30,
+    "lapKyTuToiDa": 4
+  },
+  "bieuCam": [
+    { "id": "vay-tay", "ten": "Vẫy tay", "icon": "bc-vay-tay" },
+    { "id": "cuoi", "ten": "Cười", "icon": "bc-cuoi" },
+    { "id": "tim", "ten": "Thả tim", "icon": "bc-tim" },
+    { "id": "wow", "ten": "Wow", "icon": "bc-wow" },
+    { "id": "buon", "ten": "Buồn", "icon": "bc-buon" },
+    { "id": "khoe-ca", "ten": "Khoe cá", "icon": "bc-khoe-ca" }
+  ],
+  "bieuCamCachGiay": 1.5,
+  "bieuCamHienGiay": 3,
+  "tuCam": {
+    "coDau": ["lồn", "cặc", "buồi", "địt", "đụ", "đĩ", "đéo", "đếch", "đù má", "đụ má", "địt mẹ", "óc chó", "mẹ mày", "thằng ngu", "con ngu", "đồ ngu"],
+    "khongDau": ["dm", "dmm", "dcm", "dcmm", "dkm", "vl", "vcl", "vkl", "cl", "clgt", "clm", "cmm", "cc", "ditme", "dume", "duma", "cai lon", "con di", "dau buoi", "oc cho"],
+    "chanTu": ["zalo", "tele", "telegram", "fb", "facebook", "inbox", "ib", "t.me"]
+  },
+  "suKien": [
+    {
+      "id": "do-cap-ben",
+      "map": "ben-ong-ba",
+      "ten": "Đò cập bến",
+      "chuKyPhut": 10,
+      "lechPhut": 0,
+      "keoDaiGiay": 120,
+      "baoTruocGiay": 60,
+      "vat": "keng",
+      "tieng": "Keng! Keng!",
+      "vung": [
+        { "ten": "bến đá", "hop": [680, 640, 930, 800] },
+        { "ten": "cầu tre", "hop": [1080, 600, 1290, 870] }
+      ],
+      "moTa": "Lòng tong kéo về bến đá và cầu tre, cắn nhanh gấp đôi",
+      "loa": {
+        "baoTruoc": "Đò sắp cập bến! Còn 1 phút nữa Ông Ba gõ kẻng, ra <b>bến đá</b> hoặc <b>cầu tre</b> đợi lòng tong nha.",
+        "batDau": "Keng keng! <b>Đò cập bến</b> rồi! Lòng tong kéo về <b>bến đá</b> và <b>cầu tre</b>, cắn nhanh gấp đôi trong 2 phút."
+      }
+    },
+    {
+      "id": "thi-cau-ho-son",
+      "map": "pho-cau-son",
+      "ten": "Thi câu Hồ Son",
+      "chuKyPhut": 15,
+      "lechPhut": 5,
+      "keoDaiGiay": 180,
+      "baoTruocGiay": 60,
+      "vat": "bang-thi-cau",
+      "moTa": "Ai câu được cá chép nặng nhất ở hồ thì thắng",
+      "loa": {
+        "baoTruoc": "Alo alo! Còn 1 phút nữa mở <b>Thi câu Hồ Son</b>, bà con ra hồ chuẩn bị cần nha.",
+        "batDau": "<b>Thi câu Hồ Son</b> bắt đầu! 3 phút, ai câu được <b>cá chép</b> nặng nhất ở hồ thì thắng."
+      },
+      "thi": {
+        "loai": ["ca-chep"],
+        "nuoc": ["ho"],
+        "canNang": { "a": 0.0158, "b": 3 },
+        "chotGiay": 4,
+        "hienKetQuaGiay": 25,
+        "thuong": [
+          { "xu": 500, "danhHieu": "Vua Hồ Son" },
+          { "xu": 250 },
+          { "xu": 120 }
+        ]
+      }
+    },
+    {
+      "id": "ca-hoi-vuot-thac",
+      "map": "doi-thong-thac-bac",
+      "ten": "Cá hồi vượt thác",
+      "chuKyPhut": 12,
+      "lechPhut": 3,
+      "keoDaiGiay": 120,
+      "baoTruocGiay": 60,
+      "moTa": "Cá hồi vân ra gấp 3 ở vực thác, Thần Thác Bạc có thể cắn câu",
+      "loa": {
+        "baoTruoc": "Nước thác đang lên! Còn 1 phút nữa cá hồi vượt thác, ra <b>vực thác</b> đợi nha.",
+        "batDau": "<b>Cá hồi vượt thác</b>! Ở vực thác cá hồi vân ra gấp 3, <b>Thần Thác Bạc</b> có thể cắn câu trong 2 phút."
+      }
+    }
+  ]
+}

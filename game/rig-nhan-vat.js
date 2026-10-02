@@ -32,7 +32,7 @@ const TU_THE_CAN = {
   trai: { tay: { nghi: 38, vung: -140, tha: 62 }, can: { nghi: -148, vung: -48, tha: -168 } },
   len: { tay: { nghi: -14, vung: -32, tha: -22 }, can: { nghi: -76, vung: 58, tha: -86 } },
 };
-const THOI_QUANG = { vung: 0.3, tha: 0.14, ve: 0.3 }; // giây từng đoạn cú quăng
+export const THOI_QUANG = { vung: 0.3, tha: 0.14, ve: 0.3 }; // giây từng đoạn cú quăng; tư thế `nap` (lấy đà) giữ ở cuối đoạn vung
 
 export const MOC_THA_PHAO = THOI_QUANG.vung + THOI_QUANG.tha * 0.7; // lúc phao rời ngọn cần
 
@@ -109,6 +109,7 @@ export class NhanVat extends Container {
     this.tDi = 0;
     this.tChop = 2.5;
     this.dangKeo = false;
+    this.cangDay = null; // lực căng dây 0..1+ khi người chơi đang kéo (cau-ca.js), null: theo dangKeo
     // cần câu vẽ mịn (can-cau.js): kieuCan là id cần hoặc skin; lopMin (do canh.js đặt) là khung vẽ của lớp mịn Canvas2D độ phân
     // giải thiết bị: có thì cần vẽ ở đó (veCanMin) còn trong cảnh chỉ giữ nút `can` làm gốc toạ độ; không có (trang thử nhân
     // vật) thì vẽ ngay trong cảnh bằng GraphicsContext
@@ -334,13 +335,16 @@ export class NhanVat extends Container {
       tt.tayCam = 1.2 * tho;
       tt.tayKia = -1.2 * tho;
     }
-    if (this.trangThai === 'quang') {
+    if (this.trangThai === 'quang' || this.trangThai === 'nap') {
       const { vung, tha, ve } = THOI_QUANG;
-      const a = em(t / vung), c = em((t - vung) / tha), d = em((t - vung - tha) / ve);
-      const doan = (x, y, z) => (t < vung ? tron(x, y, a) : t < vung + tha ? tron(y, z, c) : tron(z, x, d));
-      tt.tayCam = doan(tc.tay.nghi, tc.tay.vung, tc.tay.tha);
-      tt.can = doan(tc.can.nghi, tc.can.vung, tc.can.tha);
-      if (hg === 'trai') tt.than.xoay = t < vung ? 4 * a : 4 - 9 * c + 5 * d;
+      // nap: vung cần ra sau rồi giữ ở đó (run nhẹ) tới khi người chơi thả nút; quang chạy tiếp từ cuối đoạn vung
+      const tq = this.trangThai === 'nap' ? Math.min(t, vung) : t;
+      const a = em(tq / vung), c = em((tq - vung) / tha), d = em((tq - vung - tha) / ve);
+      const doan = (x, y, z) => (tq < vung ? tron(x, y, a) : tq < vung + tha ? tron(y, z, c) : tron(z, x, d));
+      const run = this.trangThai === 'nap' && t > vung ? Math.sin(t * 34) * 1.2 : 0;
+      tt.tayCam = doan(tc.tay.nghi, tc.tay.vung, tc.tay.tha) + run;
+      tt.can = doan(tc.can.nghi, tc.can.vung, tc.can.tha) + run;
+      if (hg === 'trai') tt.than.xoay = tq < vung ? 4 * a : 4 - 9 * c + 5 * d;
     } else if (this.trangThai === 'cho' || this.trangThai === 'can') {
       tt.tayCam = tc.tay.nghi + 1.2 * tho;
       tt.can = tc.can.nghi + 1.5 * tho;
@@ -351,10 +355,14 @@ export class NhanVat extends Container {
         tt.dau.dy -= 1.2;
       }
     } else if (this.trangThai === 'keo') {
-      const giat = this.dangKeo ? Math.sin(t * 30) * 3.5 : Math.sin(t * 8) * 1.5;
+      // cangDay (lực căng / sức chịu của cần, do cau-ca.js đặt khi người chơi kéo): cần cong và tay run theo lực căng;
+      // không có (người câu giả) thì theo dangKeo như cũ
+      const cang = this.cangDay ?? (this.dangKeo ? 0.7 : 0.15);
+      const run = 1 + 2.2 * Math.max(0, cang - 0.7);
+      const giat = this.dangKeo ? Math.sin(t * 30) * 3.5 * run : Math.sin(t * 8) * 1.5 * run;
       tt.tayCam = tc.tay.nghi - (this.dangKeo ? 10 : 4) + giat;
       tt.can = tc.can.nghi + (hg === 'xuong' ? -10 : hg === 'len' ? 8 : 12) + giat;
-      tt.cong = this.dangKeo ? 1 : 0.45;
+      tt.cong = Math.min(1.2, 0.3 + cang);
       if (hg === 'trai') tt.than.xoay = this.dangKeo ? 6 : 3;
     } else if (this.trangThai === 'gioCa') {
       tt.than.dy += t < 0.5 ? -3.2 * Math.abs(Math.sin(t * Math.PI * 2)) : 0;

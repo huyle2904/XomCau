@@ -1,19 +1,19 @@
 {
   "can": [
-    {"id":"can-tre","ten":"Cần Tre","hiem":"thuong","hop":"Ao, mương","chiSo":[["Sức kéo",42,"42"],["Độ bền",80,"80/100"],["Tầm quăng",52,"26 m"],["Độ nhạy",70,"7/10"]],"net":"Hút Lộc: +4% gặp cá Hiếm trở lên","netKhoa":"???: câu thêm 88 con để lộ"},
-    {"id":"can-may","ten":"Cần Máy","hiem":"kha","hop":"Sông, hồ","gia":5000,"chiSo":[["Sức kéo",64,"64"],["Độ bền",90,"90/100"],["Tầm quăng",80,"40 m"],["Độ nhạy",60,"6/10"]],"net":"Thu Dây Nhanh: kéo nhanh hơn 15%"},
-    {"id":"can-nam-cham","ten":"Cần Nam Châm","hiem":"hiem","hop":"Chuyên câu rác xịn","gia":12000,"capMo":10,"chiSo":[["Sức kéo",50,"50"],["Độ bền",70,"70/100"],["Tầm quăng",44,"22 m"],["Độ nhạy",40,"4/10"]],"net":"Hút Sắt: rác hiếm ra nhiều gấp 3"},
-    {"id":"can-khuong-tu-nha","ten":"Cần Khương Tử Nha","hiem":"huyen-thoai","hop":"Lưỡi thẳng, cá tự nguyện","nguon":"Rơi từ chúa vùng","chiSo":[["Sức kéo",99,"99"],["Độ bền",100,"∞"],["Tầm quăng",100,"50 m"],["Độ nhạy",100,"10/10"]],"net":"Nguyện Giả Thượng Câu: cá tự cắn"}
+    {"id":"can-tre","ten":"Cần Tre","hiem":"thuong","hop":"Ao, mương","chiSo":[["Sức kéo",42,"42"],["Độ bền",80,"80/100"],["Tầm quăng",52,"26 m"],["Độ nhạy",70,"7/10"]],"hieuUng":{"hiemTroLen":1.04},"nangCap":{"xu":600,"vayCa":3,"toiDa":5,"thanh":0.85},"net":"Hút Lộc: +4% gặp cá Hiếm trở lên","netKhoa":"???: câu thêm 88 con để lộ"},
+    {"id":"can-may","ten":"Cần Máy","hiem":"kha","hop":"Sông, hồ","gia":5000,"chiSo":[["Sức kéo",64,"64"],["Độ bền",95,"95/100"],["Tầm quăng",80,"40 m"],["Độ nhạy",60,"6/10"]],"hieuUng":{"cuon":1.15},"nangCap":{"xu":1500,"vayCa":5,"toiDa":5,"thanh":0.85},"net":"Thu Dây Nhanh: kéo nhanh hơn 15%"},
+    {"id":"can-nam-cham","ten":"Cần Nam Châm","hiem":"hiem","hop":"Chuyên câu rác xịn","gia":12000,"capMo":10,"chiSo":[["Sức kéo",50,"50"],["Độ bền",70,"70/100"],["Tầm quăng",44,"22 m"],["Độ nhạy",40,"4/10"]],"hieuUng":{"racHiem":3},"nangCap":{"xu":2000,"vayCa":6,"toiDa":5,"thanh":0.85},"net":"Hút Sắt: rác hiếm ra nhiều gấp 3"},
+    {"id":"can-khuong-tu-nha","ten":"Cần Khương Tử Nha","hiem":"huyen-thoai","hop":"Lưỡi thẳng, cá tự nguyện","nguon":"Rơi từ chúa vùng","chiSo":[["Sức kéo",99,"99"],["Độ bền",100,"∞"],["Tầm quăng",100,"50 m"],["Độ nhạy",100,"10/10"]],"hieuUng":{"tuCan":true},"net":"Nguyện Giả Thượng Câu: cá tự cắn"}
   ],
   "skin": [
     {"id":"skin-can-neon","ten":"Neon Sài Gòn","hiem":"hiem","gia":8000,"ghiChu":"Đồ trang trí, không đổi chỉ số"},
     {"id":"skin-can-xuong-kraken","ten":"Xương Kraken","hiem":"quy","nguon":"Sự kiện Kraken Mẹ","ghiChu":"Đồ sự kiện, không bán"}
   ],
   "moi": [
-    {"id":"giun","ten":"Giun đất","icon":"moi-giun","ghiChu":"Cá Thường, Khá hay ăn","gia":5},
-    {"id":"cam","ten":"Cám thơm","icon":"moi-cam","ghiChu":"Cá Khá cắn mạnh hơn","gia":15},
-    {"id":"tep","ten":"Tép sống","icon":"moi-tep","ghiChu":"Cá Hiếm hay đớp","gia":40},
-    {"id":"banh-mi","ten":"Bánh mì nhúng sữa","icon":"moi-banh-mi","ghiChu":"Mồi bí truyền của Ông Tư","gia":120,"capMo":10}
+    {"id":"giun","ten":"Giun đất","icon":"moi-giun","ghiChu":"Rẻ, cá Thường và Khá đều ăn","gia":5,"rac":0.17},
+    {"id":"cam","ten":"Cám thơm","icon":"moi-cam","ghiChu":"Cá Khá cắn nhiều hơn, ít rác hơn giun","gia":15,"rac":0.12,"hiem":{"kha":1.6},"cho":0.9},
+    {"id":"tep","ten":"Tép sống","icon":"moi-tep","ghiChu":"Cá Hiếm, Quý hay đớp, ít rác","gia":40,"rac":0.08,"hiem":{"kha":1.2,"hiem":2.2,"quy":1.8,"huyen-thoai":1.5,"than-thoai":1.5},"cho":0.9},
+    {"id":"banh-mi","ten":"Bánh mì nhúng sữa","icon":"moi-banh-mi","ghiChu":"Mồi bí truyền của Ông Tư: cá Quý trở lên mê, gần như không rác","gia":120,"capMo":10,"rac":0.05,"hiem":{"kha":1.3,"hiem":2.5,"quy":3,"huyen-thoai":3,"than-thoai":3},"cho":0.8}
   ],
   "vatLieu": [
     {"id":"vay-ca","ten":"Vảy cá","icon":"vay-ca","ghiChu":"Rơi ra khi thả cá về ao, dùng nâng cấp cần"},
@@ -42,22 +42,29 @@
   "nguoiMoi": {
     "do": ["toc-ngan", "toc-duoi-ngua", "ao-ba-lo-trang", "quan-dui-xanh", "dep-lao-xanh", "non-la"],
     "can": "can-tre",
-    "moi": "giun",
-    "soMoi": {"giun": 30}
+    "moi": "giun"
   },
   "xe": [
-    {"id": "xe-may", "ten": "Xe máy", "mem": true, "tiLeAnh": 0.2659, "lat": {"xuong-phai": "xuong-trai", "phai": "trai", "len-phai": "len-trai"}, "huong": {
-      "xuong": {"file": "vat-pham/anh/xe/xe-may/xuong.png", "anh": [293, 423], "o": [45, 65], "neo": [144, 420], "ngoi": [146, 169], "neoThe": [38.3, 111.7], "ngoiThe": [38.8, 44.9]},
-      "xuong-trai": {"file": "vat-pham/anh/xe/xe-may/xuong-trai.png", "anh": [402, 443], "o": [61, 68], "neo": [167, 408], "ngoi": [236, 3], "neoThe": [44.4, 108.5], "ngoiThe": [62.8, 0.8]},
-      "trai": {"file": "vat-pham/anh/xe/xe-may/trai.png", "anh": [524, 418], "o": [80, 64], "neo": [248, 416], "ngoi": [352, 151], "neoThe": [65.9, 110.6], "ngoiThe": [93.6, 40.2]},
-      "len-trai": {"file": "vat-pham/anh/xe/xe-may/len-trai.png", "anh": [369, 464], "o": [56, 71], "neo": [232, 434], "ngoi": [169, 3], "neoThe": [61.7, 115.4], "ngoiThe": [44.9, 0.8]},
-      "len": {"file": "vat-pham/anh/xe/xe-may/len.png", "anh": [286, 435], "o": [44, 66], "neo": [143, 433], "ngoi": [145, 1], "neoThe": [38.0, 115.1], "ngoiThe": [38.6, 0.3]}
+    {"id": "xe-may", "ten": "Xe máy", "mem": true, "tiLeAnh": 0.25755, "nhun": 7, "soKhung": 4, "buocKhung": 2.55, "lat": {"xuong-phai": "xuong-trai", "phai": "trai", "len-phai": "len-trai"}, "huong": {
+      "xuong": {"file": "vat-pham/anh/xe/xe-may/xuong.png", "anh": [310, 468], "o": [46, 69], "neo": [154.0, 427.6], "ngoi": [154.0, 151.3], "goi": 264},
+      "xuong-trai": {"file": "vat-pham/anh/xe/xe-may/xuong-trai.png", "anh": [440, 482], "o": [65, 71], "neo": [208.9, 453.4], "ngoi": [271.1, 186.0], "goi": 401, "khung": "vat-pham/anh/xe/xe-may/xuong-trai-khung.png"},
+      "trai": {"file": "vat-pham/anh/xe/xe-may/trai.png", "anh": [541, 447], "o": [80, 66], "neo": [258.8, 444.5], "ngoi": [315.0, 180.0], "goi": 368, "khung": "vat-pham/anh/xe/xe-may/trai-khung.png"},
+      "len-trai": {"file": "vat-pham/anh/xe/xe-may/len-trai.png", "anh": [407, 522], "o": [60, 77], "neo": [205.0, 480.7], "ngoi": [224.7, 235.7], "goi": 298},
+      "len": {"file": "vat-pham/anh/xe/xe-may/len.png", "anh": [331, 505], "o": [49, 75], "neo": [164.8, 461.0], "ngoi": [164.2, 213.5], "goi": 284}
     }},
-    {"id": "xe-dap", "ten": "Xe đạp mini", "mem": true, "tiLeAnh": 0.19079, "lat": {"xuong-phai": "xuong-trai"}, "huong": {
-      "xuong-trai": {"file": "vat-pham/anh/xe/xe-dap/xuong-trai.png", "anh": [639, 533], "o": [70, 58], "neo": [247, 496], "ngoi": [430, 102], "neoThe": [47.1, 94.6], "ngoiThe": [82.0, 19.5]}
+    {"id": "xe-dap", "ten": "Xe đạp mini", "mem": true, "tiLeAnh": 0.22525, "nhun": 8, "soKhung": 4, "buocKhung": 4.1, "lat": {"xuong-phai": "xuong-trai", "phai": "trai", "len-phai": "len-trai"}, "huong": {
+      "xuong": {"file": "vat-pham/anh/xe/xe-dap/xuong.png", "anh": [260, 415], "o": [34, 54], "neo": [122.3, 394.8], "ngoi": [122.3, 69.4], "goi": 250},
+      "xuong-trai": {"file": "vat-pham/anh/xe/xe-dap/xuong-trai.png", "anh": [412, 462], "o": [53, 60], "neo": [202.9, 442.1], "ngoi": [301.9, 138.2], "goi": 319, "khung": "vat-pham/anh/xe/xe-dap/xuong-trai-khung.png"},
+      "trai": {"file": "vat-pham/anh/xe/xe-dap/trai.png", "anh": [615, 433], "o": [80, 56], "neo": [300.8, 431.0], "ngoi": [400.0, 116.0], "goi": 314, "khung": "vat-pham/anh/xe/xe-dap/trai-khung.png"},
+      "len-trai": {"file": "vat-pham/anh/xe/xe-dap/len-trai.png", "anh": [384, 460], "o": [50, 59], "neo": [195.5, 442.0], "ngoi": [244.7, 142.8], "goi": 316, "khung": "vat-pham/anh/xe/xe-dap/len-trai-khung.png"},
+      "len": {"file": "vat-pham/anh/xe/xe-dap/len.png", "anh": [279, 448], "o": [36, 58], "neo": [136.0, 426.1], "ngoi": [139.4, 128.6], "goi": 269}
     }},
-    {"id": "vf3", "ten": "VinFast VF 3", "mem": true, "tiLeAnh": 0.19053, "lat": {"xuong-phai": "xuong-trai"}, "huong": {
-      "xuong-trai": {"file": "vat-pham/anh/xe/vf3/xuong-trai.png", "anh": [973, 713], "o": [106, 78], "neo": [486, 712], "ngoi": [486, 285], "neoThe": [92.6, 135.7], "ngoiThe": [92.6, 54.3]}
+    {"id": "vf3", "ten": "VinFast VF 3", "mem": true, "tiLeAnh": 0.36692, "nhun": 5, "soKhung": 4, "buocKhung": 4.6, "lat": {"xuong-phai": "xuong-trai", "phai": "trai", "len-phai": "len-trai"}, "huong": {
+      "xuong": {"file": "vat-pham/anh/xe/vf3/xuong.png", "anh": [354, 353], "o": [75, 74], "neo": [176.2, 320.0], "ngoi": [226.0, 85.0], "goi": 196},
+      "xuong-trai": {"file": "vat-pham/anh/xe/vf3/xuong-trai.png", "anh": [450, 370], "o": [95, 78], "neo": [211.4, 330.5], "ngoi": [240.0, 92.0], "goi": 258, "khung": "vat-pham/anh/xe/vf3/xuong-trai-khung.png"},
+      "trai": {"file": "vat-pham/anh/xe/vf3/trai.png", "anh": [532, 356], "o": [112, 75], "neo": [261.5, 330.1], "ngoi": [294.0, 87.0], "goi": 290, "khung": "vat-pham/anh/xe/vf3/trai-khung.png"},
+      "len-trai": {"file": "vat-pham/anh/xe/vf3/len-trai.png", "anh": [445, 362], "o": [94, 76], "neo": [225.1, 322.0], "ngoi": [262.0, 72.0], "goi": 248, "khung": "vat-pham/anh/xe/vf3/len-trai-khung.png"},
+      "len": {"file": "vat-pham/anh/xe/vf3/len.png", "anh": [313, 352], "o": [66, 74], "neo": [156.2, 319.0], "ngoi": [94.0, 85.0], "goi": 196}
     }}
   ]
 }

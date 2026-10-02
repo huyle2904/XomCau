@@ -1,0 +1,189 @@
+// NHIỆM VỤ của Xóm Câu: chuỗi người mới với Ông Ba và 3 việc mỗi ngày. Module chỉ giữ luật và trạng thái, không đụng DOM:
+// gui-man.js vẽ bảng Việc, khung theo dõi trên HUD, lời NPC; choi.js báo sự kiện và vẽ mũi tên chỉ đích.
+// Dữ liệu: khoá `nhiemVu` của NPC giao việc trong npc/du-lieu.json (định dạng ở npc/README.md). Mỗi việc có `loai`:
+//   'nguoiMoi'  chuỗi người mới, làm lần lượt theo thứ tự trong file;
+//   'ngay'      kho việc ngày: mỗi ngày bốc 3 việc, đổi lúc 5 giờ sáng giờ Việt Nam (UTC+7) như ngày làng, không theo múi giờ
+//               của máy; ai cũng ra cùng 3 việc trong một ngày.
+// Trạng thái nằm trong S của gui-man.js nên lưu cùng tiến trình:
+//   S.nguoiMoi = { buoc, dem }   buoc: chỉ số bước đang làm (bằng số bước là xong hoặc đã bỏ qua), dem: tiến độ bước đó
+//   S.viecNgay = { ngay, ds }    ngay 'YYYY-MM-DD', ds: [{ id, dem, nhan }] (nhan: đã nhận thưởng)
+// Sự kiện game báo bằng su(loai, du) (du là các trường dieuKien lọc được):
+//   'cauDuoc' { id, hiem, nuoc, map, kyLuc, lanDau }   khi câu được (moc.khiDuoc của cau-ca.js)
+//   'buoc'    { buoc }                                 khi đổi bước câu (moc.khiDoiBuoc của cau-ca.js)
+//   'ban'     { npc, so, xu }  'muaMoi' { npc, moi, so }  'moMan' { man }
+// Bước có dieuKien.su 'noiChuyen' xong bằng nút trong hộp nói chuyện của NPC đó (nhanBuoc), không đếm sự kiện.
+import { HIEM } from './bac-hiem.js';
+import { taiDuLieu } from './du-lieu.js';
+
+const { npc: NPC } = await taiDuLieu();
+const BAC = Object.keys(HIEM);
+const SO_VIEC_NGAY = 3;
+
+// mọi việc trong dữ liệu, kèm id NPC giao
+const TAT_CA = Object.entries(NPC).flatMap(([npc, n]) => (n.nhiemVu || []).map((v) => ({ ...v, npc })));
+export const CHUOI = TAT_CA.filter((v) => v.loai === 'nguoiMoi');
+const KHO_NGAY = TAT_CA.filter((v) => v.loai === 'ngay');
+export const viec = (id) => TAT_CA.find((v) => v.id === id);
+export const soCan = (v) => v.dieuKien.so || 1;
+
+let S = null;
+let bao = () => {}; // (kieu, du): 'tien', 'buoc' { v, tom }, 'xongChuoi', 'viecXong' { v }, 'ngayMoi'
+let thuong = () => ''; // (thuong) cộng thưởng vào S, trả chữ tóm tắt ("+20 xu · +10 giun")
+
+// S: trạng thái người chơi; bao, thuong: móc của game. banLuuCu: bản lưu có từ trước khi có chuỗi người mới (đã có cần,
+// đã câu) thì coi như xong chuỗi.
+export function ket(o) {
+  ({ S, bao, thuong } = o);
+  if (o.banLuuCu) S.nguoiMoi = { buoc: CHUOI.length, dem: 0 };
+  kiemNgay();
+}
+
+export const dangHuongDan = () => !!S && S.nguoiMoi.buoc < CHUOI.length;
+// bước đang làm của chuỗi người mới: { v, dem, so, chiSo, tong } hoặc null khi đã xong
+export function buocHienTai() {
+  if (!dangHuongDan()) return null;
+  const v = CHUOI[S.nguoiMoi.buoc];
+  return { v, dem: S.nguoiMoi.dem, so: soCan(v), chiSo: S.nguoiMoi.buoc, tong: CHUOI.length };
+}
+
+// Ngày của việc ngày: đổi lúc GIO_DOI giờ sáng giờ Việt Nam (UTC+7). Đặt lại lúc 0 giờ thì người chơi khuya mất việc giữa
+// chừng, còn 0 giờ UTC (kiểu Play Together) là 7 giờ sáng ở Việt Nam (tai-lieu/tham-khao/game-cau-ca/bao-cao.md mục 0.2).
+const GIO_VN = 7;
+const GIO_DOI = 5;
+const hai = (n) => String(n).padStart(2, '0');
+export function homNay(t = Date.now()) {
+  const d = new Date(t + (GIO_VN - GIO_DOI) * 3600000);
+  return `${d.getUTCFullYear()}-${hai(d.getUTCMonth() + 1)}-${hai(d.getUTCDate())}`;
+}
+// mili giây tới lần đổi việc kế tiếp
+export function conLaiToiDoi(t = Date.now()) {
+  const ngay = 86400000;
+  const lech = (GIO_VN - GIO_DOI) * 3600000;
+  return ngay - ((t + lech) % ngay);
+}
+
+// Bốc việc của một ngày: xáo kho việc bằng số giả ngẫu nhiên gieo theo ngày, ưu tiên mỗi việc một NPC giao khác nhau.
+function bocViec(ngay) {
+  let h = [...ngay].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+  const r = () => {
+    h = (h + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(h ^ (h >>> 15), h | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const xao = KHO_NGAY.map((v) => [r(), v]).sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+  const chon = [];
+  for (const v of xao) if (chon.length < SO_VIEC_NGAY && !chon.some((x) => x.npc === v.npc)) chon.push(v);
+  for (const v of xao) if (chon.length < SO_VIEC_NGAY && !chon.includes(v)) chon.push(v);
+  return chon.map((v) => ({ id: v.id, dem: 0, nhan: false }));
+}
+
+// Qua ngày thì bốc bộ việc mới (gọi khi có sự kiện, khi vẽ bảng và định kỳ); chỉ có việc ngày sau chuỗi người mới.
+export function kiemNgay() {
+  if (!S || dangHuongDan()) return false;
+  const n = homNay();
+  if (S.viecNgay.ngay === n) return false;
+  const coCu = !!S.viecNgay.ngay;
+  S.viecNgay = { ngay: n, ds: bocViec(n) };
+  if (coCu) bao('ngayMoi');
+  return true;
+}
+
+// 3 việc hôm nay: [{ id, dem, nhan, v, so, xong }] (việc không còn trong dữ liệu thì bỏ)
+export function viecHomNay() {
+  if (!S || dangHuongDan()) return [];
+  kiemNgay();
+  return S.viecNgay.ds.map((x) => ({ ...x, v: viec(x.id) })).filter((x) => x.v).map((x) => ({ ...x, so: soCan(x.v), xong: x.dem >= soCan(x.v) }));
+}
+export const soChoNhan = () => viecHomNay().filter((x) => x.xong && !x.nhan).length;
+
+// số cộng thêm vào tiến độ nếu sự kiện khớp điều kiện (0 là không khớp)
+function khop(dk, loai, du) {
+  if (dk.su !== loai) return 0;
+  for (const k of ['npc', 'man', 'buoc', 'map']) if (dk[k] && dk[k] !== du[k]) return 0;
+  if (dk.nuoc && !dk.nuoc.includes(du.nuoc)) return 0;
+  if (dk.hiem && !dk.hiem.includes(du.hiem)) return 0;
+  if (dk.hiemTu && BAC.indexOf(du.hiem) < BAC.indexOf(dk.hiemTu)) return 0;
+  if (dk.khongRac && du.hiem === 'rac') return 0;
+  if (dk.kyLuc && !du.kyLuc) return 0;
+  if (dk.lanDau && !du.lanDau) return 0;
+  if (dk.dem === 'xu') return du.xu || 0;
+  if (dk.dem === 'so') return du.so || 0;
+  return 1;
+}
+
+function xongBuoc() {
+  const b = buocHienTai();
+  const tom = thuong(b.v.thuong || {});
+  S.nguoiMoi = { buoc: S.nguoiMoi.buoc + 1, dem: 0 };
+  bao('buoc', { v: b.v, tom });
+  if (!dangHuongDan()) {
+    kiemNgay();
+    bao('xongChuoi');
+  }
+}
+
+export function su(loai, du = {}) {
+  if (!S) return;
+  const b = buocHienTai();
+  if (b && b.v.dieuKien.su !== 'noiChuyen') {
+    const them = khop(b.v.dieuKien, loai, du);
+    if (them) {
+      S.nguoiMoi.dem = Math.min(b.so, S.nguoiMoi.dem + them);
+      if (S.nguoiMoi.dem >= b.so) xongBuoc();
+      else bao('tien');
+    }
+    return;
+  }
+  if (dangHuongDan()) return;
+  kiemNgay();
+  for (const x of S.viecNgay.ds) {
+    const v = viec(x.id);
+    if (!v || x.dem >= soCan(v)) continue;
+    const them = khop(v.dieuKien, loai, du);
+    if (!them) continue;
+    x.dem = Math.min(soCan(v), x.dem + them);
+    bao(x.dem >= soCan(v) ? 'viecXong' : 'tien', { v });
+  }
+}
+
+// nút của bước nói chuyện trong hộp nói chuyện với NPC npc
+export function nhanBuoc(npc) {
+  const b = buocHienTai();
+  if (b?.v.dieuKien.su === 'noiChuyen' && b.v.dieuKien.npc === npc) xongBuoc();
+}
+
+// Bỏ qua chuỗi người mới: vẫn nhận đồ của các bước còn lại (cần, mồi) để chơi được, bỏ xu và kinh nghiệm.
+export function boQua() {
+  if (!dangHuongDan()) return '';
+  const con = CHUOI.slice(S.nguoiMoi.buoc);
+  const gop = { moi: {} };
+  for (const v of con) {
+    if (v.thuong?.can) gop.can = v.thuong.can;
+    for (const [id, n] of Object.entries(v.thuong?.moi || {})) gop.moi[id] = (gop.moi[id] || 0) + n;
+  }
+  S.nguoiMoi = { buoc: CHUOI.length, dem: 0 };
+  const tom = thuong(gop);
+  kiemNgay();
+  return tom;
+}
+
+// nhận thưởng việc ngày đã xong; trả chữ tóm tắt thưởng hoặc null
+export function nhan(id) {
+  const x = S.viecNgay.ds.find((d) => d.id === id);
+  const v = viec(id);
+  if (!x || !v || x.nhan || x.dem < soCan(v)) return null;
+  x.nhan = true;
+  return thuong(v.thuong || {});
+}
+
+// lời NPC cho bước đang làm (hộp nói chuyện): { loi, nut } (nut: nhãn nút xong bước nói chuyện, hoặc null) hoặc null
+export function loiNpc(npc) {
+  const b = buocHienTai();
+  if (!b || b.v.dich?.npc !== npc || !b.v.loi) return null;
+  return { loi: b.v.loi, nut: b.v.dieuKien.su === 'noiChuyen' ? b.v.nut || 'Cảm ơn' : null };
+}
+// NPC đang có việc cho người chơi (chấm "!" trên đầu)
+export const coViecVoi = (npc) => buocHienTai()?.v.dich?.npc === npc;
+// đích của bước đang làm (mũi tên chỉ đường): { npc } | { hud } | { nuoc, map, diem } hoặc null
+export const dich = () => buocHienTai()?.v.dich || null;

@@ -11,7 +11,7 @@ Icon không ở đây: icon pixel gấp đôi số pixel do gui/cong-cu/lam_icon
 
 Ra (gui/anh/khung/ xoá và xuất lại mỗi lần chạy; không đụng gui/anh/icon/, gui/anh/icon-px/):
 - gui/anh/khung/<tên>.png: khung, nút, ô, thanh, ruy băng, bóng nói (cỡ 1x, cắt 9 mảnh theo SLICE trong file này),
-  nút tròn nut-cau*.png, nut-tron.png (cỡ x2).
+  nút tròn nut-cau*.png, nut-tron.png và mũi tên chỉ đích mui-ten-<hướng>.png (cỡ x2).
 - gui/xem/xem-bo-gui.png: bảng xem nhanh mọi mảnh (mảnh x1 phóng x4, nút tròn x2 phóng x2 để cùng cỡ).
 
 Chạy: python gui/cong-cu/gui_kit.py
@@ -391,8 +391,50 @@ def nut_tron(mat: list, r: int = 21, go: int = 3, t: int = 1) -> np.ndarray:
     return a
 
 
-# nút tròn vẽ ở X_TRON (gấp đôi số pixel); mọi mảnh khác ở x1
-TRON = {"nut-cau", "nut-cau-cho", "nut-cau-gap", "nut-cau-keo", "nut-tron"}
+# 8 hướng của mũi tên chỉ đích: tên theo hướng mũi nhọn (x sang phải, y xuống dưới)
+HUONG_MUI = {(0, 1): "xuong", (1, 1): "xuong-phai", (1, 0): "phai", (1, -1): "len-phai", (0, -1): "len",
+             (-1, -1): "len-trai", (-1, 0): "trai", (-1, 1): "xuong-trai"}
+
+
+def mui_ten(t: int = 2) -> dict[str, np.ndarray]:
+    """Mũi tên vàng viền nâu than chỉ tới đích (chuỗi người mới, nhiệm vụ): thân rộng 5, đầu rộng 13, dài 16 pixel nghệ thuật,
+    vẽ gấp đôi số pixel như nút tròn (t px ảnh mỗi pixel nghệ thuật). Mỗi hướng là đa giác xoay bội 45 độ rồi raster theo tâm
+    ô (không xoay ảnh nên không nhoè); bóng tính sau khi xoay nên hướng nào cũng sáng trên trái, tối dưới phải."""
+    goc = [(4, 0), (9, 0), (9, 8), (13, 8), (6.5, 16), (0, 8), (4, 8)]  # chỉ xuống, toạ độ pixel nghệ thuật
+    ra = {}
+    for k in range(8):
+        g = np.radians(45 * k)
+        c, s = np.cos(g), np.sin(g)
+        p = [((x - 6.5) * c - (y - 8) * s, (x - 6.5) * s + (y - 8) * c) for x, y in goc]
+        x0, y0 = min(x for x, _ in p), min(y for _, y in p)
+        w = int(np.ceil(max(x for x, _ in p) - x0)) + 2
+        h = int(np.ceil(max(y for _, y in p) - y0)) + 2
+        im = Image.new("1", (w * t, h * t), 0)
+        ImageDraw.Draw(im).polygon([((x - x0 + 1) * t, (y - y0 + 1) * t) for x, y in p], fill=1)
+        m = np.array(im, bool)
+        vien = m & ~ndimage.binary_erosion(m, structure=np.ones((3, 3)), iterations=t)
+        ruot = m & ~vien
+
+        def lech(dx: int, dy: int) -> np.ndarray:
+            """ruot dời (dx, dy) px ảnh: ô (x, y) lấy giá trị của ô (x - dx, y - dy), ngoài ảnh là rỗng."""
+            o = np.zeros_like(ruot)
+            hh, ww = ruot.shape
+            o[max(0, dy):hh + min(0, dy), max(0, dx):ww + min(0, dx)] = ruot[max(0, -dy):hh - max(0, dy), max(0, -dx):ww - max(0, dx)]
+            return o
+
+        a = np.zeros((*m.shape, 4), np.uint8)
+        a[ruot] = (*VANG[2], 255)
+        a[ruot & ~lech(2 * t, 2 * t)] = (*VANG[3], 255)
+        a[ruot & ~lech(t, t)] = (*VANG[4], 255)
+        a[ruot & ~lech(-t, -t)] = (*VANG[1], 255)
+        a[vien] = (*VIEN, 255)
+        huong = (int(round(-s)), int(round(c)))  # mũi (6.5, 16) xoay quanh tâm
+        ra[HUONG_MUI[huong]] = a
+    return ra
+
+
+# nút tròn, mũi tên vẽ ở X_TRON (gấp đôi số pixel); mọi mảnh khác ở x1
+TRON = {"nut-cau", "nut-cau-cho", "nut-cau-gap", "nut-cau-keo", "nut-tron", *(f"mui-ten-{h}" for h in HUONG_MUI.values())}
 
 
 def xu_ly() -> None:
@@ -414,6 +456,8 @@ def xu_ly() -> None:
         bo[f"nut-{m}-an"] = nut(mau, an=True)
         bo[f"chip-{m}"] = chip(mau)
         bo[f"chip-{m}-an"] = chip(mau, an=True)
+    for h, a in mui_ten(X_TRON).items():
+        bo[f"mui-ten-{h}"] = a
     for ten, a in bo.items():
         anh(a).save(RA / f"{ten}.png")
     XEM.mkdir(parents=True, exist_ok=True)

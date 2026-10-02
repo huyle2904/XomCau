@@ -23,7 +23,7 @@ canvas[data-tp], #anh-dai-dien { image-rendering: auto; }
 /* ---------- gán khung của bộ GUI cho phần tử của các màn ---------- */
 .hop-thoai { border: 28px solid transparent; border-image: url(../gui/anh/khung/khung-tre.png) 14 fill / 28px round; image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(21, 32, 26, .45)); }
 .bang-ben { border: 16px solid transparent; border-image: url(../gui/anh/khung/khung-go.png) 8 fill / 16px round; image-rendering: pixelated; filter: var(--bong-cung); }
-:is(.o-vat, .dong-hang, .o-do, .the-vung, .tin-loa, .dong-moi, .o-nhap) { border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; }
+:is(.o-vat, .dong-hang, .o-do, .the-vung, .tin-loa, .dong-moi, .o-nhap, .dong-viec) { border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; }
 .o-chat input, .khoe .o-link input { border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; }
 .dong-moi.bat { border-image-source: url(../gui/anh/khung/khung-vang.png); }
 .nang-cap { border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-vang.png) 4 fill / 8px stretch; image-rendering: pixelated; }
@@ -32,15 +32,12 @@ canvas[data-tp], #anh-dai-dien { image-rendering: auto; }
 .bao-ca { border: 10px solid transparent; border-image: url(../gui/anh/khung/khung-go-mong.png) 5 fill / 10px stretch; image-rendering: pixelated; filter: var(--bong-cung); }
 .cham-than { border-style: solid; border-color: transparent; border-width: 8px 8px 10px; image-rendering: pixelated; border-image: url(../gui/anh/khung/bong-noi.png) 4 4 5 4 fill / 8px 8px 10px 8px stretch; }
 .cham-than::after { content: ""; position: absolute; left: 50%; bottom: -18px; width: 18px; height: 10px; margin-left: -9px; background: url(../gui/anh/khung/duoi-bong.png) 0 0 / 18px 10px no-repeat; image-rendering: pixelated; }
-.thanh-keo { box-sizing: border-box; height: 24px; border: 6px solid transparent; border-image: url(../gui/anh/khung/thanh.png) 3 fill / 6px stretch; overflow: hidden; image-rendering: pixelated; }
-.thanh-keo i { display: block; height: 12px; width: 0; background: url(../gui/anh/khung/thanh-xanh.png) 0 0 / 4px 12px repeat-x; image-rendering: pixelated; }
 
 /* ---------- lớp trong cảnh ---------- */
 #the-gioi { position: absolute; inset: 0; }
 .cham-than { position: absolute; transform: translate(-50%, -100%); display: grid; place-items: center; width: 36px; height: 38px; padding: 0;
   font: 900 20px/1 'Nunito', var(--font-tieu-de); color: var(--do); animation: nay .3s ease-in-out infinite alternate; }
 @keyframes nay { to { margin-top: -5px; } }
-.thanh-keo { position: absolute; transform: translate(-50%, -100%); width: 88px; }
 .chu-bay { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; font: 900 17px/1 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: var(--tv1b); animation: bay 1.9s ease-out forwards; pointer-events: none; }
 .chu-bay b { color: var(--vang); font-weight: 900; }
 .chu-bay.nhat { color: #ffe7c2; }
@@ -73,9 +70,15 @@ canvas[data-tp], #anh-dai-dien { image-rendering: auto; }
 .dong-kn small { font: 800 12px/1 var(--font-tieu-de); color: var(--chu-nhat); }
 .dong-cho-o { position: absolute; left: calc(var(--at) + 12px); top: calc(var(--atr) + 112px); display: flex; gap: 6px; align-items: center; }
 .dong-cho-o .chip { filter: var(--bong-cung); }
-.chip.chip-loa { color: #fff6e0; border-image-source: url(../gui/anh/khung/chip-do.png); text-shadow: 0 var(--w1) 0 var(--vien); }
-.chip.chip-loa:active { border-image-source: url(../gui/anh/khung/chip-do-an.png); }
-.chip-loa b { color: var(--vang); font-weight: 800; }
+/* khung theo dõi việc (dưới chip map): bước người mới hoặc việc hôm nay; bấm mở bảng Việc */
+.bang-viec { position: absolute; left: calc(var(--at) + 12px); top: calc(var(--atr) + 150px); display: flex; align-items: center; gap: 8px; max-width: 330px; padding: 4px 10px 4px 0; text-align: left; }
+.bang-viec:hover { filter: var(--bong-cung) brightness(1.04); }
+.bang-viec img.px { flex: none; margin: -8px -2px -8px -4px; }
+.bang-viec .tt { display: grid; gap: 2px; min-width: 0; }
+.bang-viec small { font: 700 12px/1.15 var(--font-chu); color: var(--go-dam); }
+.bang-viec b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 15px/1.15 var(--font-tieu-de); color: var(--chu); }
+.bang-viec .so { flex: none; margin-left: 2px; font: 900 16px/1 'Nunito', var(--font-tieu-de); color: var(--go-dam); }
+.bang-viec .cham-do { right: -10px; top: -10px; }
 
 /* ---------- HUD: trên phải (túi tiền + 8 nút icon) ---------- */
 .bang-menu { position: absolute; right: calc(var(--ap) + 12px); top: calc(var(--atr) + 10px); width: 300px; padding: 2px 2px 4px; display: grid; gap: 8px; }
@@ -100,17 +103,25 @@ button.tien:hover { filter: brightness(1.15); }
 .bao-ca .nhan-hiem { justify-self: start; }
 @keyframes truot-vao { from { opacity: 0; transform: translateX(16px); } }
 
-/* ---------- HUD: loa phường (giữa trên, thoáng qua) ---------- */
-.loa-bang { position: absolute; left: 50%; top: calc(var(--atr) + 24px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; max-width: 800px; padding: 0 4px 0 0; animation: loa-xuong .35s ease-out; }
-.loa-bang.di { animation: loa-len .35s ease-in forwards; }
+/* ---------- HUD: loa phường (giữa trên): nút loa nhỏ có số tin chưa đọc; tin mới thì dải loa mở ra từ nút (cắt từ giữa ra,
+   không co giãn nên pixel vẫn đều), khoảng 6 giây sau thu về nút ---------- */
+.nut-loa { position: absolute; left: 50%; top: calc(var(--atr) + 10px); transform: translateX(-50%); display: grid; place-items: center; width: 56px; height: 60px; padding-bottom: 2px;
+  border-style: solid; border-color: transparent; border-width: 10px 10px 14px; image-rendering: pixelated; border-image: url(../gui/anh/khung/o-go.png) 5 5 7 5 fill / 10px 10px 14px 10px stretch; filter: var(--bong-cung); }
+.nut-loa img.px { margin: -4px; }
+.nut-loa:active { border-image-source: url(../gui/anh/khung/o-go-an.png); padding: 4px 0 0; }
+.nut-loa .cham-do { right: -12px; top: -12px; }
+.nut-loa .cham-do:empty { display: none; }
+#hud:has(#loa-bang:not([hidden])) .nut-loa { visibility: hidden; }
+.loa-bang { position: absolute; left: 50%; top: calc(var(--atr) + 8px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: max-content; max-width: 800px; padding: 0 4px 0 0; animation: loa-ra .3s ease-out; }
+.loa-bang.di { animation: loa-ve .36s ease-in forwards; }
 .loa-bang img { flex: none; margin: -14px 0 -10px -6px; }
 .loa-bang .ten { font: 900 12px/1 'Nunito', var(--font-tieu-de); letter-spacing: 1px; color: var(--vang); }
 .loa-bang .tin { font: 800 15px/1.25 var(--font-tieu-de); color: #fff6e0; text-shadow: 0 var(--w1) 0 rgba(42, 26, 20, .6); }
 .loa-bang .tin b { color: var(--vang); font-weight: 800; }
 .loa-bang .choang { flex: none; padding: 1px 6px 0; font: 800 12.5px/1.15 var(--font-tieu-de); color: #b3202c; border-style: solid; border-color: transparent; border-width: 6px 6px 8px; image-rendering: pixelated;
   border-image: url(../gui/anh/khung/chip-giay.png) 3 3 4 3 fill / 6px 6px 8px 6px stretch; }
-@keyframes loa-xuong { from { transform: translate(-50%, -110px); } }
-@keyframes loa-len { to { transform: translate(-50%, -110px); } }
+@keyframes loa-ra { from { clip-path: inset(0 calc(50% - 28px)); } to { clip-path: inset(0); } }
+@keyframes loa-ve { from { clip-path: inset(0); } to { clip-path: inset(0 calc(50% - 28px)); } }
 
 /* ---------- HUD: dưới trái (bảng tin + gợi ý) ---------- */
 .goc-duoi-trai { position: absolute; left: calc(var(--at) + 12px); bottom: calc(var(--ad) + 10px); display: grid; justify-items: start; gap: 4px; max-width: 720px; }
@@ -119,7 +130,7 @@ button.tien:hover { filter: brightness(1.15); }
 .bang-tin p.cu { opacity: .6; }
 .bang-tin p b { color: var(--vang); font-weight: 700; }
 .bang-tin p .ca { font-weight: 700; color: color-mix(in srgb, var(--mau) 70%, #fff); }
-.bang-tin p .loa { color: #ff9a8a; font-weight: 700; }
+.bang-tin p.tin-heThong { color: #ffe7c2; }
 .goi-y { max-width: 720px; padding: 0 6px; font: 600 12.5px/1.45 var(--font-chu); transition: opacity .5s; }
 .goi-y:empty { display: none; }
 .goi-y b { color: var(--vang); font-weight: 700; }
@@ -342,12 +353,12 @@ button.tien:hover { filter: brightness(1.15); }
 
 /* ---------- chợ, nói chuyện với NPC ---------- */
 .cho .than-hop { min-height: 556px; }
-:is(.cho, .noi-npc) .loi-ba { display: grid; grid-template-columns: 84px 1fr; align-items: end; gap: 12px; margin-bottom: 14px; }
-:is(.cho, .noi-npc) .loi-ba canvas { width: 84px; height: 84px; border: 2px solid var(--vien); clip-path: var(--goc-px2); background: linear-gradient(#ffe2b0 0 70%, #c9954f 70%); }
-:is(.cho, .noi-npc) .loi-ba p { align-self: center; padding: 0 6px; font: 600 13.5px/20px var(--font-chu); color: var(--chu); }
-:is(.cho, .noi-npc) .loi-ba p b { color: var(--do); font-weight: 700; }
+:is(.cho, .noi-npc, .viec) .loi-ba { display: grid; grid-template-columns: 84px 1fr; align-items: end; gap: 12px; margin-bottom: 14px; }
+:is(.cho, .noi-npc, .viec) .loi-ba canvas { width: 84px; height: 84px; border: 2px solid var(--vien); clip-path: var(--goc-px2); background: linear-gradient(#ffe2b0 0 70%, #c9954f 70%); }
+:is(.cho, .noi-npc, .viec) .loi-ba p { align-self: center; padding: 0 6px; font: 600 13.5px/20px var(--font-chu); color: var(--chu); }
+:is(.cho, .noi-npc, .viec) .loi-ba p b { color: var(--do); font-weight: 700; }
 /* đuôi chỉ sang NPC: cột phải của đuôi đè đúng viền trái 2 px của bóng */
-:is(.cho, .noi-npc) .loi-ba p::after { left: -16px; top: 1px; bottom: auto; width: 10px; height: 18px; margin: 0; background-image: url(../gui/anh/khung/duoi-bong-trai.png); background-size: 10px 18px; }
+:is(.cho, .noi-npc, .viec) .loi-ba p::after { left: -16px; top: 1px; bottom: auto; width: 10px; height: 18px; margin: 0; background-image: url(../gui/anh/khung/duoi-bong-trai.png); background-size: 10px 18px; }
 .noi-npc .loi-ba { grid-template-columns: auto 1fr; align-items: center; min-height: 96px; margin-bottom: 4px; }
 .noi-npc .loi-ba canvas { width: auto; height: auto; }
 .noi-npc .loi-ba p { font-size: 15px; line-height: 22px; }
@@ -383,6 +394,29 @@ button.tien:hover { filter: brightness(1.15); }
 .tin-loa.dang { border-image-source: url(../gui/anh/khung/khung-vang.png); }
 .tin-loa .chip { grid-row: 1 / span 2; grid-column: 3; }
 .loa-phuong .danh-sach { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+
+/* ---------- việc: chuỗi người mới, việc hôm nay ---------- */
+.viec .loi-ba { grid-template-columns: auto 1fr; align-items: center; margin-bottom: 10px; }
+.viec .loi-ba canvas { width: auto; height: auto; }
+.viec .danh-sach { gap: 6px; }
+.dong-viec { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; padding: 2px 6px 2px 2px; }
+.dong-viec.bat { border-image-source: url(../gui/anh/khung/khung-vang.png); }
+.dong-viec.xong { opacity: .62; }
+.dong-viec .so-buoc { display: grid; place-items: center; box-sizing: border-box; min-width: 36px; height: 36px; border: 8px solid transparent; image-rendering: pixelated;
+  border-image: url(../gui/anh/khung/huy-hieu-vang.png) 4 fill / 8px stretch; font: 900 16px/0 'Nunito', var(--font-tieu-de); color: var(--vien); }
+.dong-viec .anh-npc canvas { display: block; border: 2px solid var(--vien); clip-path: var(--goc-px2); background: linear-gradient(#ffe2b0 0 70%, #c9954f 70%); }
+.dong-viec b { font: 800 15px/1.1 var(--font-tieu-de); color: var(--chu); }
+.dong-viec small { display: block; margin-top: 2px; font: 600 12.5px/1.3 var(--font-chu); color: var(--chu-nhat); }
+.dong-viec .thuong { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; max-width: 250px; }
+.tien-viec { display: grid; grid-template-columns: minmax(0, 220px) auto; align-items: center; gap: 6px; margin-top: 4px; }
+.tien-viec small { margin: 0; font: 800 12px/1 var(--font-tieu-de); color: var(--go-dam); }
+
+/* nút, thẻ cần bấm theo bước người mới: viền vàng nhấp nháy theo nhịp (đổi màu cứng, không làm mờ) */
+.goi-bam { outline: 3px solid transparent; outline-offset: 1px; animation: goi-bam 1s steps(1) infinite; }
+@keyframes goi-bam { 0% { outline-color: #ffe08a; } 50% { outline-color: transparent; } }
+
+/* mũi tên chỉ đích (choi.js veMuiTen đặt ảnh, cỡ, vị trí theo px thiết bị) */
+.mui-ten { position: absolute; left: 0; top: 0; z-index: 5; pointer-events: none; image-rendering: pixelated; will-change: transform; }
 
 /* ---------- hồ sơ ---------- */
 .ho-so .than-hop { display: grid; grid-template-columns: 290px 1fr; gap: 16px; min-height: 440px; }

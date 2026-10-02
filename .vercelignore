@@ -7,6 +7,7 @@ tai-lieu/thiet-ke/
 tai-lieu/tham-khao/
 tai-lieu/quy-trinh-agent/
 map/phac-thao/
+supabase/
 *.py
 *.npy
 *.md
