@@ -1,8 +1,9 @@
 // GUI của game Xóm Câu (index.html): dữ liệu dùng trong màn (loài, cần, mồi, trạng thái người chơi) + vẽ hộp thoại, tủ đồ,
-// chọn mồi, bảng tin, loa phường, bảng Việc (nhiệm vụ). Sinh vật, vật phẩm, NPC đọc từ JSON (du-lieu.js); luật game (bậc độ
-// hiếm, điểm, danh hiệu) ở đây và bac-hiem.js; luật nhiệm vụ ở nhiem-vu.js.
+// chọn mồi, bảng tin, loa phường, bảng Việc (nhiệm vụ), danh hiệu, thẻ khoe. Sinh vật, vật phẩm, NPC đọc từ JSON (du-lieu.js);
+// luật game (bậc độ hiếm, điểm) ở đây và bac-hiem.js; luật nhiệm vụ ở nhiem-vu.js, danh hiệu ở danh-hieu.js; thẻ khoe vẽ ở
+// the-share.js.
 // Game nối vào bằng ket({ rig, nv, goi }); móc trong `goi`: khopPixel, chuHud, vaoGame, apCaiDat, moCho, diMap, choiLai,
-// khiDoi, banDoNho, gocNhin, thongTinChao, khiDoiMan.
+// khiDoi, banDoNho, gocNhin, thongTinChao, loiMoi (link mời lúc mở game), linkMoi (link mời vào phòng đang ở), khiDoiMan.
 import { amThanh } from './am-thanh.js';
 import { DIEM_HIEM, HIEM, KN_HIEM } from './bac-hiem.js';
 import { KEO } from './luat-cau.js';
@@ -10,10 +11,11 @@ import { DUONG, TEN_MAP, taiDuLieu } from './du-lieu.js';
 import { heSoGui } from './gui-co.js';
 import { PX_O } from './hinh-hoc-o.js';
 import * as NV from './nhiem-vu.js';
+import * as DH from './danh-hieu.js';
+import { dungThe } from './the-share.js';
 
 const { npc: NPC, vatPham: VP, sinhVat: SV } = await taiDuLieu();
 const ICON = DUONG.icon;
-const THE_LOA = DUONG.theLoa;
 
 const BAC = Object.keys(HIEM);
 
@@ -65,22 +67,12 @@ const TIN_CO_DINH = [
   { map: 'pho-cau-son', html: 'Nghe đồn quanh đảo tháp có <b>Cá Koi Đại Gia</b> đeo vàng đầy mình, ra Cầu Son mà rình.' },
   { map: 'pho-cau-son', html: 'Ai thả đồng xu xuống đài phun thì ước nhỏ thôi nha, kẻo cá vàng nghe hết.' },
   { map: 'pho-cau-son', html: 'Cầu Phố đang sửa, bà con đừng trèo rào. Xe khách lên Đồi Thông sắp chạy, chờ loa báo.' },
-  { map: 'chung', html: '<b>Sáu_SàiGòn</b> bị điện giật bất tỉnh 10 giây vì có người chích cá kế bên! Bà con câu cần thôi nha.', khoe: true },
+  { map: 'chung', html: '<b>Sáu_SàiGòn</b> bị điện giật bất tỉnh 10 giây vì có người chích cá kế bên! Bà con câu cần thôi nha.', khoe: { chip: 'Choáng 10 giây' } },
 ];
-const TIN_MOI = []; // tin đọc trong lúc chơi, mới nhất trước: { luc, html, map }
+const TIN_MOI = []; // tin đọc trong lúc chơi, mới nhất trước: { luc, html, map, khoe }
 const gioPhut = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
-// Danh hiệu: điều kiện tính từ trạng thái người chơi (tien = tiến độ hiện ra khi chưa có).
 const demRac = () => Object.entries(S.soCon).reduce((s, [id, n]) => s + (loai(id)?.hiem === 'rac' ? n : 0), 0);
-const DANH_HIEU = [
-  { ten: 'Tay Câu Mới', dk: 'Vào xóm câu lần đầu', co: () => true },
-  { ten: 'Tay Câu Phố Hồ', dk: 'Mở hết cá Thường, Khá ở Phố Cầu Son', co: () => LOAI.filter((l) => l.vung === 'pho-cau-son' && ['thuong', 'kha'].includes(l.hiem)).every((l) => S.daMo.has(l.id)), tien: () => { const ds = LOAI.filter((l) => l.vung === 'pho-cau-son' && ['thuong', 'kha'].includes(l.hiem)); return `${ds.filter((l) => S.daMo.has(l.id)).length}/${ds.length}`; } },
-  { ten: 'Dân Khắp Xóm', dk: 'Đi tới mọi map đang mở', co: () => VUNG_MO.every((v) => S.mapDaDen.has(v.id)), tien: () => `${VUNG_MO.filter((v) => S.mapDaDen.has(v.id)).length}/${VUNG_MO.length}` },
-  { ten: 'Thánh Câu Rác', dk: 'Câu được 50 món rác', co: () => demRac() >= 50, tien: () => `${demRac()}/50` },
-  { ten: 'Khắc Tinh Cá Chép', dk: 'Câu 10 Cá Chép', co: () => (S.soCon['ca-chep'] || 0) >= 10, tien: () => `${S.soCon['ca-chep'] || 0}/10` },
-  { ten: 'Đại Gia Xóm Câu', dk: 'Có 10.000 xu trong túi', co: () => S.xu >= 10000, tien: () => `${so(S.xu)}/10.000` },
-  { ten: 'Người Gọi Rồng', dk: 'Câu được Cá Chép Hóa Rồng', co: () => S.daMo.has('ca-chep-hoa-rong'), tien: () => '???' },
-];
 const BANG_VANG = [
   ['Hải_CầnThủ', 12840, 'Cá Hô Khổng Lồ 142 cm'], ['LongXuyên_Fisher', 11200, 'Cá Chép 58 cm'], ['Bé_Na', 9760, 'Cá Rô Phi Công 31 cm'],
   ['Sáu_SàiGòn', 8905, 'Cá Lăng Đuôi Đỏ 77 cm'], ['Út_Mít', 8310, 'Cá Tra 81 cm'], ['Na_CàMau', 7450, 'Điện Thoại Cục Gạch Vàng'],
@@ -98,10 +90,12 @@ const MAT = [['', 'Tự động'], ['binh-thuong', 'Bình thường'], ['vui', '
 // Trạng thái người chơi: game gọi datNguoiMoi() rồi napS(bản lưu) trước khi dùng.
 export const S = {};
 
-const TAP_HOP = ['doCo', 'daMo', 'moiMo', 'canCo', 'skinCo', 'mapDaDen'];
+const TAP_HOP = ['doCo', 'daMo', 'moiMo', 'canCo', 'skinCo', 'mapDaDen', 'danhHieuCo'];
 // Người chơi mới: túi gần trống; đồ mặc, cần đang chọn, mồi đang chọn lấy từ `nguoiMoi` trong vat-pham/du-lieu.json. Cần Tre và
 // giun do Ông Ba tặng ở bước đầu của chuỗi người mới (npc/du-lieu.json, nhiem-vu.js), nên canCo và soMoi lúc đầu rỗng.
 // daBiet: các việc người chơi đã làm được (gợi ý dưới trái tự tắt, choi.js); nguoiMoi, viecNgay: nhiệm vụ (nhiem-vu.js).
+// thiCau: Thi câu Hồ Son (su-kien.js): số lần thắng, số lần vào top 3, vòng đã nhận thưởng.
+// danhHieuCo, demDanhHieu: danh hiệu đã đạt và bộ đếm riêng của danh hiệu (danh-hieu.js); danhHieu: tên danh hiệu đang đeo.
 const NM = VP.nguoiMoi;
 export function datNguoiMoi(gocNhinMacDinh) {
   Object.assign(S, {
@@ -113,7 +107,8 @@ export function datNguoiMoi(gocNhinMacDinh) {
     vatLieu: Object.fromEntries(VAT_LIEU.map((v) => [v.id, 0])),
     caiDat: { nhac: 'vua', tiengDong: 'vua', gocNhin: gocNhinMacDinh ?? 1, hienTen: true, hienChat: true, loiMoi: 'ban-be' },
     phong: '', map: 'ben-ong-ba', mapDaDen: new Set(), viTri: null, giayCau: 0,
-    daBiet: {}, nguoiMoi: { buoc: 0, dem: 0 }, viecNgay: { ngay: '', ds: [] },
+    daBiet: {}, nguoiMoi: { buoc: 0, dem: 0 }, viecNgay: { ngay: '', ds: [] }, thiCau: { thang: 0, top3: 0, daNhan: 0 },
+    danhHieuCo: new Set(), demDanhHieu: { suKien: 0, cungBan: 0 }, beCa: { bac: 0, ca: [] },
   });
 }
 // Lưu và nạp: Set thành mảng; khoá lạ bỏ qua, khoá thiếu giữ giá trị người mới.
@@ -136,6 +131,7 @@ export function napS(du) {
 // ---------- tiện ích ----------
 const $ = (s, r = document) => r.querySelector(s);
 const so = (n) => n.toLocaleString('vi-VN');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const mau = (h) => `--mau: var(--r-${h})`;
 const nhanHiem = (h) => `<span class="nhan-hiem" style="${mau(h)}">${HIEM[h]}</span>`;
 // icon GUI pixel (gui/anh/icon-px/<tên>-<cỡ>.png, gấp đôi số pixel của icon bản cũ nên hiện x1): cỡ 24 đi kèm chữ,
@@ -155,7 +151,7 @@ export function giaBan(c) {
   return c.id === 'ca-chep' ? g * 2 : g; // tin loa phường (TIN_CO_DINH): chợ thu Cá Chép giá gấp đôi
 }
 
-function hop({ lop = '', rong, tieuDe, icon = '', phu = '', tab = '', than, chan = '' }) {
+export function hop({ lop = '', rong, tieuDe, icon = '', phu = '', tab = '', than, chan = '' }) {
   return `<section class="hop-thoai ${lop}" style="width:${rong}px" role="dialog" aria-label="${tieuDe}">
     <button class="nut-dong" data-dong aria-label="Đóng">×</button>
     ${ruy(tieuDe, icon)}
@@ -275,6 +271,7 @@ let tham = {};
 export function ket(r) {
   R = r;
   if (!S.trangPhuc) S.trangPhuc = { ...r.nv.trangPhuc };
+  DH.ket({ S, loai: LOAI, vungMo: VUNG_MO, thuong: nhanThuong, bao: baoDanhHieu });
   lop.addEventListener('click', bamTrongHop);
   bangBen.addEventListener('click', bamTrongBen);
   bangMoi.addEventListener('click', bamTrongMoi);
@@ -332,6 +329,7 @@ export function mo(ten, t = {}) {
   if (!lanDau) for (const el of lop.querySelectorAll('.hop-thoai, .ket-qua, .man-chao')) el.style.animation = 'none';
   veNhanVat(lop);
   veBanDoNho(lop);
+  if (ten === 'khoe') veTheKhoe();
   R.goi.khopPixel(lop);
   R.goi.khiDoiMan?.(ten);
   if (lanDau && ten === 'ket-qua') amThanh.phat('moThe');
@@ -388,6 +386,7 @@ export function capNhatHud() {
   }
   veAnhDaiDien();
   capNhatViec();
+  DH.xet(); // danh hiệu: xét sau mỗi thay đổi trạng thái (chỉ chạy sau khi vào game)
   R.goi.khiDoi?.();
 }
 
@@ -511,9 +510,10 @@ function capNhatLoa() {
   const dem = $('#so-loa');
   dem.textContent = chuaDoc ? String(Math.min(chuaDoc, 9)) : '';
 }
-// đọc một tin mới (trên loa và trong màn Loa phường của map `map`, mặc định map đang đứng)
-export function docLoa(html, { map = S.map } = {}) {
-  const t = { luc: gioPhut(), html, map };
+// đọc một tin mới (trên loa và trong màn Loa phường của map `map`, mặc định map đang đứng); khoe: tin khoe được thành thẻ
+// ({ ca: id loài } là tin câu được cá, { chip } là chữ trên góc cảnh của thẻ)
+export function docLoa(html, { map = S.map, khoe = null } = {}) {
+  const t = { luc: gioPhut(), html, map, khoe };
   TIN_MOI.unshift(t);
   if (TIN_MOI.length > 12) TIN_MOI.length = 12;
   if (cuaMap(t)) hienLoa(t);
@@ -546,6 +546,7 @@ function veChao() {
     <div class="logo"><span class="tx-logo">Xóm Câu</span></div>
     <div class="logo-phu">câu cá chill, <b>không đổi thưởng</b></div>
     <section class="hop-thoai the-chao">
+      ${loiMoiChao()}
       <label class="nhan-o" for="ten-vao">Tên của bạn</label>
       <input class="o-nhap" id="ten-vao" maxlength="16" value="${S.ten}" placeholder="vd: thuthu01" autocomplete="off">
       <div class="hai-nv">
@@ -586,7 +587,7 @@ function oCa(c, i, chon) {
   </button>`;
 }
 
-function chiTietCa(c) {
+function chiTietCa(c, i) {
   if (!c) return `<div class="hop chi-tiet"><p class="meme">Giỏ trống trơn. Ra ao câu vài con đi!</p></div>`;
   const l = loai(c.id);
   const gia = giaBan(c);
@@ -597,7 +598,7 @@ function chiTietCa(c) {
     <dl class="dong-tt"><dt>Giá bán</dt><dd><b>${so(gia)} xu</b>${c.id === 'ca-chep' ? ' · chợ đang trả gấp đôi' : ''}</dd><dt>Kỷ lục của bạn</dt><dd>${S.kyLuc[c.id] ? `${S.kyLuc[c.id]} cm` : 'chưa có'}</dd></dl>
     <p class="meme">${l.meme}</p>
     <div class="hang-nut"><button class="nut-chinh" data-mo="cho">Ra chợ bán · ${so(gia)} xu</button><button class="nut-phu" data-lam="khoe" data-id="${c.id}" data-cm="${c.cm || ''}">Khoe</button></div>
-    <button class="nut-phu" data-lam="tha">Thả về ao · +1 vảy cá</button>
+    <div class="hang-nut"><button class="nut-phu" data-lam="tha">Thả về ao · +1 vảy</button>${l.hiem !== 'rac' ? `<button class="nut-phu" data-lam="be-tha" data-i="${i}" data-tu="gio">Thả vào bể</button>` : ''}</div>
   </div>`;
 }
 
@@ -615,7 +616,7 @@ function veGio({ tab = 'ca', chon = 0 }) {
   let than;
   if (tab === 'ca') {
     const trong = Math.max(0, 15 - S.gio.length);
-    than = `<div class="luoi-o">${S.gio.map((c, i) => oCa(c, i, chon)).join('')}${'<span class="o-trong">còn chỗ</span>'.repeat(trong)}</div>${chiTietCa(S.gio[chon])}`;
+    than = `<div class="luoi-o">${S.gio.map((c, i) => oCa(c, i, chon)).join('')}${'<span class="o-trong">còn chỗ</span>'.repeat(trong)}</div>${chiTietCa(S.gio[chon], chon)}`;
   } else if (tab === 'moi') {
     than = `<div class="danh-sach">${MOI.map((m) => hangMoi(m, (x, khoa) => (S.moi === x.id ? '<span class="chip bat">Đang dùng</span>' : `<button class="chip ${khoa || !S.soMoi[x.id] ? 'khoa' : ''}" data-lam="dung-moi" data-moi="${x.id}" ${khoa || !S.soMoi[x.id] ? 'disabled' : ''}>Dùng</button>`))).join('')}</div>
       <div class="hop chi-tiet"><h3>Mồi nào cá nấy</h3><p class="meme">Mồi hết thì vẫn câu được bằng tay không, nhưng chỉ ra rác với cá Thường. Mua thêm mồi ở Chợ cá.</p><button class="nut-chinh" data-mo="cho" data-tham="${thamSoJson({ tab: 'moi' })}">Ra chợ mua mồi</button></div>`;
@@ -629,7 +630,7 @@ function veGio({ tab = 'ca', chon = 0 }) {
     tab: tabs([['ca', `Cá và rác <span class="nhat">${S.gio.length}</span>`], ['moi', 'Mồi'], ['vat-lieu', 'Vật liệu']], tab),
     than: `<div style="display:contents">${than}</div>`,
     chan: `<span class="phu">Cá <b>Hiếm</b> trở lên nên giữ lại để khoe. Cá Chép đang được giá!</span>
-      <div class="day-phai"><button class="nut-phu" data-mo="cho">Ra chợ cá</button></div>`,
+      <div class="day-phai"><button class="nut-phu" data-mo="be-ca">Bể cá</button><button class="nut-phu" data-mo="cho">Ra chợ cá</button></div>`,
   });
 }
 
@@ -652,8 +653,9 @@ function buocNangCan(m) {
 function dongNangCan(m) {
   if (!m.nangCap) return '';
   const b = buocNangCan(m);
-  if (!b) return `<div class="nang-cap"><b>Đã nâng tối đa +${capCanCua(m.id)}</b><small>Độ bền đã thêm ${phanTramCap() * (capCanCua(m.id) - 1)}%</small></div>`;
-  return `<div class="nang-cap"><b>Nâng lên +${b.len}</b><small>${so(b.xu)} xu · ${b.vay} vảy cá · Độ bền thêm ${phanTramCap()}% · tỉ lệ thành ${Math.round(b.thanh * 100)}%, hỏng thì chỉ mất vảy cá</small><button class="nut-chinh" data-lam="nang-cap">Nâng cấp</button></div>`;
+  const dang = phanTramCap() * (capCanCua(m.id) - 1);
+  if (!b) return `<div class="nang-cap"><b>Đã nâng tối đa +${capCanCua(m.id)}</b><small>Độ bền đã thêm ${dang}%</small></div>`;
+  return `<div class="nang-cap"><b>Nâng lên +${b.len}</b><small>${so(b.xu)} xu · ${b.vay} vảy cá · Độ bền thêm ${phanTramCap()}%${dang ? ` (đang +${dang}%)` : ''} · tỉ lệ thành ${Math.round(b.thanh * 100)}%, hỏng thì chỉ mất vảy cá</small><button class="nut-chinh" data-lam="nang-cap">Nâng cấp</button></div>`;
 }
 function veCan({ tab = 'can', chon = null }) {
   const ds = tab === 'can' ? CAN : SKIN;
@@ -892,7 +894,7 @@ function veLoa() {
   const ds = tinLoa().map((t) => `<article class="tin-loa ${t.dang ? 'dang' : ''}">
     <span class="luc">${t.luc}</span><p>${t.html}</p>
     ${t.hieuLuc ? `<span class="hieu-luc">${t.dang ? 'Đang có hiệu lực: ' : ''}${t.hieuLuc}</span>` : ''}
-    ${t.khoe ? '<button class="chip" data-lam="khoe-loa">Khoe</button>' : ''}
+    ${t.khoe ? `<button class="chip" data-lam="khoe-loa" data-tham="${thamSoJson({ html: t.html, luc: t.luc, khoe: t.khoe })}">Khoe</button>` : ''}
   </article>`).join('');
   return `<section class="hop-thoai loa-phuong" style="width:740px" role="dialog" aria-label="Loa phường">
     <button class="nut-dong" data-dong aria-label="Đóng">×</button>
@@ -937,20 +939,40 @@ function veHoSo({ tab = 'ho-so' }) {
       ${VP.banDongHanh.map((b) => `<div class="hop ban-dong-hanh"><span class="khung-nho">${anhThe(b.id)}</span><span><b>${b.ten}</b><small>${b.moTa}</small></span></div>`).join('')}
     </div>`;
   } else if (tab === 'danh-hieu') {
-    phai = `<div class="luoi-danh-hieu">${DANH_HIEU.map((d) => {
-      const co = d.co();
-      return `<button class="danh-hieu ${d.ten === S.danhHieu ? 'bat' : ''} ${co ? '' : 'khoa'}" ${co ? `data-lam="deo" data-ten="${d.ten}"` : `data-chu-thich="Chưa có. ${d.dk}"`}><b>${d.ten}</b><small>${co ? (d.ten === S.danhHieu ? 'Đang đeo · ' : '') + d.dk : `${d.dk} · ${d.tien?.() || '???'}`}</small></button>`;
-    }).join('')}</div>`;
+    phai = `<div class="luoi-danh-hieu">${DH.DS.map(theDanhHieu).join('')}</div>`;
+  } else if (tab === 'ca-to') {
+    // bảng cá to nhất hôm nay của từng map, đọc từ máy chủ (ca-to.js veBang điền vào khung này khi màn mở)
+    phai = '<div class="ca-to-hom-nay" data-ca-to></div>';
   } else {
     const ds = [...BANG_VANG.map(([ten, diem, ca]) => ({ ten, diem, ca })), { ten: `${S.ten} (bạn)`, diem: tk.diem, ca: toNhat, toi: true }].sort((a, b) => b.diem - a.diem);
     phai = `<div class="bang-vang">${ds.map((d, i) => `<div class="dong-hang ${d.toi ? 'bat' : ''}"><span class="hang ${i < 3 ? `h${i + 1}` : ''}">${i + 1}</span><span><b>${d.ten}</b><small>Con to nhất: ${d.ca}</small></span><span class="gia">${so(d.diem)} điểm</span></div>`).join('')}</div>`;
   }
   return hop({
     lop: 'ho-so', rong: 960, tieuDe: 'Hồ sơ', icon: 'ho-so',
-    phu: tab === 'bang-vang' ? `${ic('cup')} Bảng vàng Xóm Câu · tuần này` : '',
-    tab: tabs([['ho-so', 'Hồ sơ'], ['danh-hieu', 'Danh hiệu'], ['bang-vang', 'Bảng vàng']], tab),
+    phu: tab === 'bang-vang' ? `${ic('cup')} Bảng vàng Xóm Câu · tuần này` : tab === 'ca-to' ? `${ic('cup')} Con to nhất của mỗi người hôm nay, theo map` : tab === 'danh-hieu' ? `Đã có <b>${DH.DS.filter(DH.daCo).length}</b>/${DH.DS.length} danh hiệu · bấm danh hiệu đã có để đeo dưới tên` : '',
+    tab: tabs([['ho-so', 'Hồ sơ'], ['danh-hieu', 'Danh hiệu'], ['bang-vang', 'Bảng vàng'], ['ca-to', 'Cá to hôm nay']], tab),
     than: `${trai}${phai}`,
   });
+}
+
+// Thẻ danh hiệu trong Hồ sơ: đã có thì bấm để đeo (khung vàng là đang đeo); chưa có thì thanh tiến độ và thưởng khi đạt.
+function theDanhHieu(d) {
+  const co = DH.daCo(d);
+  const dang = co && d.ten === S.danhHieu;
+  const t = DH.tienDo(d);
+  const soDh = (n) => (d.loai === 'xu' ? so(n) : n);
+  const phan = d.an ? 0 : Math.min(100, Math.round((t.dem / Math.max(1, t.so)) * 100));
+  const tien = `<span class="tien-viec"><span class="thanh xanh"><i style="width:${phan}%"></i></span><small>${d.an ? '???' : `${soDh(Math.min(t.dem, t.so))}/${soDh(t.so)}`}</small></span>`;
+  return `<button class="danh-hieu ${dang ? 'bat' : ''} ${co ? 'co' : 'khoa'}" ${co ? `data-lam="deo" data-id="${d.id}"` : `data-chu-thich="Chưa có. ${d.dk}"`}>
+    <span class="dau"><b>${d.ten}</b>${dang ? '<span class="chip bat">Đang đeo</span>' : co ? '<span class="chip">Đeo</span>' : ''}</span>
+    <small>${d.dk}</small>
+    ${co ? '' : `<span class="duoi">${tien}<span class="thuong">${chipThuong(d.thuong)}</span></span>`}</button>`;
+}
+// vừa đạt danh hiệu (danh-hieu.js xet): chữ giữa màn kèm thưởng, bảng tin chỉ chỗ đeo, tiếng như được cá Quý
+function baoDanhHieu(d, tom) {
+  R.goi.chuHud(`Danh hiệu mới: <b>${d.ten}</b>${tom ? ` · ${tom}` : ''}`);
+  themTin('heThong', `Đạt danh hiệu <b>${d.ten}</b>! Mở <b>Hồ sơ</b>, thẻ <b>Danh hiệu</b> để đeo dưới tên.`);
+  amThanh.phat('duocHiem', { hiem: 'quy' });
 }
 
 // ---------- cài đặt ----------
@@ -976,19 +998,114 @@ function veCaiDat() {
   });
 }
 
-// ---------- khoe ----------
-function veKhoe({ tab = 'ca', id = 'ca-tre-trau', cm = 31 }) {
-  const trai = tab === 'ca' ? theCa(id, cm) : `<iframe src="${THE_LOA}" title="Thẻ tin loa phường"></iframe>`;
+// ---------- khoe: thẻ share 1080 x 1350 có dòng mời và mã QR vào đúng phòng đang câu ----------
+// Thẻ vẽ bằng the-share.js (cùng hàm với mẫu gui/the-share/), link mời của choi-chung.js (móc linkMoi). Ảnh dựng sẵn khi mở
+// màn để nút Gửi gọi navigator.share ngay trong lần bấm (trình duyệt điện thoại chỉ cho chia sẻ ngay sau thao tác người dùng).
+// Điện thoại (màn chạm, có Web Share nhận tệp): gửi ảnh kèm link qua bảng chia sẻ; máy tính: tải ảnh và chép link.
+const coGuiThe = () => window.matchMedia('(pointer: coarse)').matches && typeof navigator.canShare === 'function';
+let theKhoe = null; // thẻ của màn Khoe đang mở: { khoa, blob, tep, link, chu }
+function moiKhoe() {
+  const m = R.goi.linkMoi();
+  const tenMap = TEN_MAP[m.map] || m.map;
+  return {
+    link: m.link,
+    dong: `<b>${esc(S.ten)}</b> rủ bạn câu ở ${tenMap.replace(/ /g, '&nbsp;')}${m.so ? `&nbsp;·&nbsp;Phòng&nbsp;${m.so}` : ''}`, // tên map và số phòng không ngắt dòng
+    phu: m.so ? 'Quét mã là vào cùng phòng, không cần tải app' : 'Quét mã là vào câu cùng, không cần tải app',
+    chu: `${S.ten} rủ bạn câu cá ở ${tenMap}${m.so ? `, phòng ${m.so}` : ''} trên Xóm Câu: ${m.link}`,
+  };
+}
+// cá của thẻ: cá vừa bấm Khoe, không có thì con mới câu trong giỏ, rồi con kỷ lục to nhất
+function caKhoe(t) {
+  if (t.id && loai(t.id)) return { id: t.id, cm: t.cm };
+  if (S.gio[0]) return { id: S.gio[0].id, cm: S.gio[0].cm };
+  const [id, cm] = Object.entries(S.kyLuc).sort((a, b) => b[1] - a[1])[0] || ['ca-long-tong', null];
+  return { id, cm };
+}
+// tin của thẻ loa: tin vừa bấm Khoe, không có thì tin khoe được mới nhất của map, rồi tin cố định khoe được
+function tinKhoe(t) {
+  if (t.tin) return t.tin;
+  const x = TIN_MOI.find((m) => m.khoe && cuaMap(m)) || { ...TIN_CO_DINH.find((m) => m.khoe), luc: gioPhut() };
+  return { html: x.html, luc: x.luc, khoe: x.khoe };
+}
+function veKhoe(t) {
+  const tab = t.tab === 'loa' ? 'loa' : 'ca';
+  const moi = moiKhoe();
   return hop({
     lop: 'khoe', rong: 760, tieuDe: 'Khoe cho cả xóm', icon: 'khoe',
     tab: tabs([['ca', 'Thẻ cá'], ['loa', 'Tin loa phường']], tab),
-    than: `${trai}<div class="ben-phai">
-      <p>Thẻ xuất ra ảnh <b>1080 x 1350</b>, đăng Facebook, Zalo, TikTok đều nét. Bạn bè bấm vào là vào chơi luôn trên trình duyệt.</p>
-      <button class="nut-chinh" data-lam="tai-anh">Tải ảnh thẻ</button>
-      <div class="o-link"><input value="xomcau.vn/the/${tab === 'ca' ? id : 'loa-1742'}" readonly><button class="chip" data-lam="chep-link">Chép link</button></div>
+    than: `<canvas class="xem-the" data-the-khoe role="img" aria-label="Thẻ khoe"></canvas><div class="ben-phai">
+      <p>Thẻ <b>1080 x 1350</b> có mã QR mời bạn vào đúng phòng bạn đang câu. Đăng Facebook, Zalo, TikTok đều nét, bạn bè quét mã hoặc bấm link là vào câu cùng trên trình duyệt.</p>
+      <button class="nut-chinh" data-lam="gui-the" disabled>${coGuiThe() ? 'Gửi thẻ cho bạn' : 'Tải ảnh thẻ'}</button>
+      <div class="o-link"><input value="${esc(moi.link)}" readonly aria-label="Link mời"><button class="chip" data-lam="chep-link">Chép link</button></div>
       <button class="nut-phu" data-dong>Để sau</button>
     </div>`,
   });
+}
+// dựng thẻ của màn Khoe vừa mở (mo gọi): vẽ vào canvas xem trước, giữ ảnh PNG cho nút Gửi
+async function veTheKhoe() {
+  const cv = lop.querySelector('[data-the-khoe]');
+  if (!cv) return;
+  const khoa = {};
+  theKhoe = { khoa };
+  const moi = moiKhoe();
+  let loaiThe;
+  let du;
+  let tep;
+  if (tham.tab === 'loa') {
+    const tin = tinKhoe(tham);
+    const ca = tin.khoe?.ca && loai(tin.khoe.ca);
+    loaiThe = 'loa';
+    du = { html: tin.html, luc: tin.luc, ngay: homNay(), map: TEN_MAP[S.map] || '', chip: tin.khoe?.chip || (ca ? HIEM[ca.hiem] : ''), canh: ca ? { ca: ca.id } : null, moi };
+    tep = 'xom-cau-loa-phuong.png';
+  } else {
+    const c = caKhoe(tham);
+    const l = loai(c.id);
+    loaiThe = 'ca';
+    du = { anhCa: l.id, ten: l.ten, hiem: l.hiem, nhanHiem: HIEM[l.hiem], cm: l.cm ? c.cm : null, noi: (l.noi || '').split(',')[0], meme: String(l.meme || '').replace(/<[^>]+>/g, ''), ngay: homNay(), moi };
+    tep = `xom-cau-${l.id}.png`;
+  }
+  try {
+    const { cv: the, blob } = await dungThe(loaiThe, du);
+    if (theKhoe?.khoa !== khoa || !cv.isConnected) return;
+    cv.width = the.width;
+    cv.height = the.height;
+    cv.getContext('2d').drawImage(the, 0, 0);
+    theKhoe = { khoa, blob, tep, link: moi.link, chu: moi.chu };
+    const nut = lop.querySelector('[data-lam="gui-the"]');
+    if (nut) nut.disabled = false;
+  } catch (e) {
+    console.error('[xomCau] dựng thẻ khoe', e);
+    R.goi.chuHud('Chưa dựng được thẻ, mở lại thử nha');
+  }
+}
+async function guiThe() {
+  const t = theKhoe;
+  if (!t?.blob) return;
+  const tep = new File([t.blob], t.tep, { type: 'image/png' });
+  if (coGuiThe() && navigator.canShare({ files: [tep] })) {
+    try {
+      await navigator.share({ files: [tep], title: 'Xóm Câu', text: t.chu });
+      return;
+    } catch (e) {
+      if (e.name === 'AbortError') return; // người chơi đóng bảng chia sẻ
+      // trình duyệt từ chối chia sẻ tệp: tải ảnh như máy tính
+    }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(t.blob);
+  a.download = t.tep;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  const chep = await navigator.clipboard?.writeText(t.link).then(() => true, () => false);
+  R.goi.chuHud(chep ? 'Đã tải ảnh thẻ, link mời đã chép' : 'Đã tải ảnh thẻ');
+}
+
+// màn chào mở từ link mời: "<tên> mời bạn câu ở <map>" (tên đã lọc ở choi-chung.js)
+function loiMoiChao() {
+  const m = R.goi.loiMoi?.();
+  if (!m) return '';
+  const noi = `<b>${TEN_MAP[m.map] || m.map}</b>${m.so ? `&nbsp;·&nbsp;Phòng&nbsp;${m.so}` : ''}`;
+  return `<p class="loi-moi">${ic('khoe')}<span>${m.ten ? `<b>${esc(m.ten)}</b> mời bạn câu ở ${noi}` : `Bạn được rủ câu ở ${noi}`}</span></p>`;
 }
 
 // ---------- xác nhận ----------
@@ -1005,6 +1122,7 @@ const chipThuong = (th = {}) => [
   ...Object.entries(th.moi || {}).map(([id, n]) => `<span class="chip-thong-tin">${ic(MOI.find((m) => m.id === id)?.icon || 'moi-giun')}+${n}</span>`),
   th.xu ? `<span class="chip-thong-tin">${ic('xu')}+${so(th.xu)}</span>` : '',
   th.kn ? `<span class="chip-thong-tin">${ic('sao')}+${th.kn} KN</span>` : '',
+  ...Object.entries(th.vatLieu || {}).map(([id, n]) => `<span class="chip-thong-tin">${ic(id)}+${n}</span>`),
 ].join('');
 const thanhViec = (dem, so_) => `<span class="tien-viec"><span class="thanh xanh"><i style="width:${Math.round((dem / so_) * 100)}%"></i></span><small>${dem}/${so_}</small></span>`;
 const conLaiNgay = () => {
@@ -1053,11 +1171,18 @@ function veViec({ tab = null }) {
 
 const MAN = { chao: veChao, 'ket-qua': veKetQua, 'gio-ca': veGio, 'can-cau': veCan, 'so-ca': veSoCa, cho: veCho, npc: veNpc, 'ban-do': veBanDo, 'loa-phuong': veLoa, 'ho-so': veHoSo, 'cai-dat': veCaiDat, khoe: veKhoe, 'xac-nhan': veXacNhan, 'nhiem-vu': veViec };
 export const TEN_MAN = { chao: 'Màn chào', 'gio-ca': 'Giỏ cá', 'can-cau': 'Cần câu', 'tu-do': 'Tủ đồ', 'so-ca': 'Sổ cá', cho: 'Chợ cá', npc: 'Nói chuyện', 'ban-do': 'Bản đồ', 'loa-phuong': 'Loa phường', 'ho-so': 'Hồ sơ', 'cai-dat': 'Cài đặt', khoe: 'Khoe', 'xac-nhan': 'Xác nhận', moi: 'Chọn mồi', 'nhiem-vu': 'Việc' };
+// màn của module khác (be-ca.js): ve(tham) trả HTML; viec { tên data-lam: (nút, tham) => ... } chạy khi bấm nút data-lam đó
+const VIEC_THEM = {};
+export function themMan(ten, tieuDe, ve, viec = {}) {
+  MAN[ten] = ve;
+  TEN_MAN[ten] = tieuDe;
+  Object.assign(VIEC_THEM, viec);
+}
 
 // ---------- bấm trong hộp thoại ----------
 let quayLai = null; // hộp thoại xác nhận: bấm "Thôi" thì về màn trước
 
-function xacNhan(t) {
+export function xacNhan(t) {
   quayLai = { ten: dangMoTen, tham };
   mo('xac-nhan', t);
 }
@@ -1110,7 +1235,7 @@ function lam(viec, el) {
     case 'khoe':
       return mo('khoe', { tab: 'ca', id: d.id, cm: d.cm ? Number(d.cm) : null });
     case 'khoe-loa':
-      return mo('khoe', { tab: 'loa' });
+      return mo('khoe', { tab: 'loa', tin: JSON.parse(d.tham) });
     case 'tha': {
       S.gio.splice(tham.chon || 0, 1);
       S.vatLieu['vay-ca'] = (S.vatLieu['vay-ca'] || 0) + 1;
@@ -1235,8 +1360,9 @@ function lam(viec, el) {
       dong();
       return g.diMap(d.map);
     case 'deo':
-      S.danhHieu = d.ten;
+      if (!DH.deo(d.id)) return;
       capNhatHud();
+      g.chuHud(`Đeo danh hiệu <b>${S.danhHieu}</b>`);
       return veLai();
     case 'cai-dat': {
       const v = d.v === 'true' ? true : d.v === 'false' ? false : /^\d+$/.test(d.v) ? Number(d.v) : d.v;
@@ -1249,12 +1375,13 @@ function lam(viec, el) {
     case 'chot-choi-lai':
       quayLai = null;
       return g.choiLai();
-    case 'tai-anh':
-      return g.chuHud('Sắp có: tải ảnh thẻ 1080x1350');
+    case 'gui-the':
+      return guiThe();
     case 'chep-link':
       navigator.clipboard?.writeText(el.previousElementSibling.value).catch(() => {});
       return g.chuHud('Đã chép link');
     default:
+      return VIEC_THEM[viec]?.(el, tham);
   }
 }
 

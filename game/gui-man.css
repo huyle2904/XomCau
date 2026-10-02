@@ -225,6 +225,8 @@ button.tien:hover { filter: brightness(1.15); }
 .logo-phu b { color: var(--vang); }
 .the-chao { width: 540px; margin-top: 10px; text-align: center; }
 .the-chao .nhan-o { display: block; text-align: left; margin: 0 0 4px 2px; font: 800 13px/1 var(--font-tieu-de); color: var(--go-dam); }
+.the-chao .loi-moi { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 0 0 10px; padding: 1px 8px 2px; border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-vang.png) 4 fill / 8px stretch; image-rendering: pixelated; font: 600 14.5px/1.3 var(--font-chu); color: var(--chu); }
+.the-chao .loi-moi b { font-weight: 800; color: var(--go-dam); }
 .o-nhap { width: 100%; padding: 4px 8px; font: 700 15px/1.2 var(--font-chu); color: var(--chu); outline: none; background: none; }
 .o-nhap:focus { border-image-source: url(../gui/anh/khung/khung-vang.png); }
 .o-nhap::placeholder { color: color-mix(in srgb, var(--chu-nhat) 60%, #fffaf0); }
@@ -430,13 +432,18 @@ button.tien:hover { filter: brightness(1.15); }
 .o-so small { display: block; font: 800 12px/1 var(--font-tieu-de); color: var(--chu-nhat); }
 .o-so b { display: block; margin-top: 5px; font: 900 21px/1 'Nunito', var(--font-tieu-de); color: var(--chu); }
 .o-so b span { font-size: 13px; color: var(--chu-nhat); }
-.luoi-danh-hieu { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
-.danh-hieu { display: grid; gap: 3px; padding: 2px 6px 4px; text-align: left; border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; }
-.danh-hieu:hover { filter: brightness(1.04); }
+.luoi-danh-hieu { display: grid; grid-template-columns: repeat(2, 1fr); align-content: start; gap: 6px; max-height: 450px; overflow: auto; padding: 0 4px 4px 0; }
+.danh-hieu { display: grid; align-content: start; gap: 3px; padding: 2px 6px 4px; text-align: left; border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; }
+.danh-hieu.co:hover { filter: brightness(1.04); }
 .danh-hieu.bat { border-image-source: url(../gui/anh/khung/khung-vang.png); }
-.danh-hieu.khoa { filter: grayscale(.6) opacity(.55); cursor: default; }
+.danh-hieu.khoa { cursor: default; }
+.danh-hieu .dau { display: flex; justify-content: space-between; align-items: center; gap: 6px; min-height: 26px; }
 .danh-hieu b { font: 800 15px/1.1 var(--font-tieu-de); color: var(--chu); }
+.danh-hieu.khoa b { color: var(--chu-nhat); }
 .danh-hieu small { font: 600 12px/1.3 var(--font-chu); color: var(--chu-nhat); }
+.danh-hieu .duoi { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin-top: 1px; }
+.danh-hieu .tien-viec { flex: 1 1 130px; margin-top: 0; grid-template-columns: minmax(0, 1fr) auto; }
+.danh-hieu .thuong { display: flex; gap: 4px; flex: none; }
 .bang-vang { display: grid; gap: 6px; }
 .bang-vang .dong-hang { grid-template-columns: 40px 1fr auto; padding: 0 6px 0 2px; }
 .bang-vang .hang { width: 36px; height: 36px; display: grid; place-items: center; border: 2px solid var(--vien); clip-path: var(--goc-px2); background: #fffaf0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, .6), inset 0 -3px 0 rgba(42, 26, 20, .18); font: 900 15px/1 'Nunito', var(--font-tieu-de); color: var(--chu); }
@@ -457,8 +464,8 @@ button.tien:hover { filter: brightness(1.15); }
 .bang-phim span { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
 /* ---------- khoe ---------- */
-.khoe .than-hop { display: grid; grid-template-columns: 360px 300px; gap: 22px; align-items: start; }
-.khoe iframe { display: block; width: 360px; height: 450px; border: 0; filter: drop-shadow(0 5px 0 rgba(42, 26, 20, .4)); }
+.khoe .than-hop { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 22px; align-items: start; }
+.khoe .xem-the { display: block; width: 360px; height: 450px; aspect-ratio: 4 / 5; filter: drop-shadow(0 5px 0 rgba(42, 26, 20, .4)); }
 .khoe .ben-phai { display: grid; gap: 12px; }
 .khoe .ben-phai p { font: 500 13.5px/1.45 var(--font-chu); color: var(--chu); }
 .khoe .ben-phai .nut-chinh, .khoe .ben-phai .nut-phu { width: 100%; }

@@ -15,6 +15,7 @@ NEN = BEN_ONG_BA / "nen"               # đầu ra: mảnh nền nen-<cột>-<h�
 XEM = BEN_ONG_BA / "xem"               # đầu ra: ảnh duyệt
 THU_VIEN = MAP / "thu-vien"            # thư viện vật dùng chung mọi map: vat.png, vat.json
 PHO_CAU_SON = MAP / "pho-cau-son"      # đầu ra map Phố Cầu Son
+DOI_THONG = MAP / "doi-thong-thac-bac"  # đầu ra map Đồi Thông Thác Bạc
 
 
 def hex_rgb(h):

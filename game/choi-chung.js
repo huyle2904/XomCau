@@ -18,11 +18,25 @@ const HUONG = new Set(['xuong', 'len', 'trai', 'phai']);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const soNguyen = (v, a, b, md) => (Number.isFinite(Number(v)) ? Math.max(a, Math.min(b, Math.round(Number(v)))) : md);
 
-// ?phong=<map>-<số> (link mời): map phải là map có trong game
+// Link mời: ?phong=<map>-<số> (đúng phòng) hoặc ?phong=<map> (link tạo lúc ngoại tuyến: vào map, máy chủ xếp phòng), kèm
+// &moi=<tên người mời> (màn chào "<tên> mời bạn câu ở <map>", vào phòng thì ra đứng cạnh người đó nếu còn trong phòng).
+// Map phải là map có trong game. Tên chỉ giữ chữ, số, khoảng trắng, _ . - và tối đa 16 ký tự như ô tên ở màn chào; từ cấm lọc
+// tiếp trong taoChoiChung (cần danh sách từ cấm của choi-chung/du-lieu.json).
+const locTenMoi = (s) => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16) || null;
 export function docLinkMoi(query, coMap) {
-  const m = /^([a-z0-9-]+)-(\d{1,3})$/.exec(query.get('phong') || '');
-  if (!m || !coMap(m[1]) || Number(m[2]) < 1) return null;
-  return { map: m[1], so: Number(m[2]) };
+  const p = query.get('phong') || '';
+  const m = /^([a-z0-9-]+?)(?:-(\d{1,3}))?$/.exec(p);
+  if (!m) return null;
+  const ten = locTenMoi(query.get('moi'));
+  if (coMap(m[1]) && (!m[2] || Number(m[2]) >= 1)) return { map: m[1], so: m[2] ? Number(m[2]) : null, ten };
+  return coMap(p) ? { map: p, so: null, ten } : null; // id map tận cùng bằng số
+}
+// link mời vào phòng { map, so } (so null: chỉ map) của người tên `ten`, trên đúng trang game đang mở
+export function taoLinkMoi({ map, so = null, ten = '' }) {
+  const q = new URLSearchParams({ phong: so ? `${map}-${so}` : map });
+  const t = locTenMoi(ten);
+  if (t) q.set('moi', t);
+  return `${location.origin}${location.pathname}?${q}`;
 }
 
 export async function taoChoiChung(g) {
@@ -38,7 +52,14 @@ export async function taoChoiChung(g) {
   const $ = (s) => document.querySelector(s);
   const k = () => g.heSo();
   let moi = g.linkMoi; // link mời: dùng một lần khi vào phòng đầu tiên của map đó
+  if (moi?.ten) {
+    const r = loc.loc(moi.ten, 16);
+    moi.ten = r.chan ? null : r.chu; // tên người mời có từ cấm thì che, có link, số điện thoại thì bỏ (choi.js đọc cùng đối tượng)
+  }
+  let timBan = null; // { ten, het }: link mời có tên, vừa vào phòng: người mời có trong phòng thì ra đứng cạnh (denCanhBan)
   let daVao = false;
+  let suKien = null; // su-kien.js (ketSuKien): điểm thi câu trong presence và tin `sk`
+  let banBe = null; // ban-be.js (ketBanBe): bạn bè, chặn (ẩn chat, biểu cảm của người bị chặn), tắt chat phòng
   let soCu = null; // số phòng ở map trước: sang map thì giữ số nếu còn chỗ
   let daBaoNgoaiTuyen = false;
 
@@ -64,8 +85,11 @@ export async function taoChoiChung(g) {
       nguoiRa: (id) => boNguoi(id),
       trangThai: (id, t) => apTrangThai(id, t),
       chat: (id, chu) => nhanChat(id, chu),
+      chatLoi: (ly) => g.thongBao(LY_CHAT[ly] || LY_CHAT.loi),
       bieuCam: (id, e, toi) => nhanBieuCam(id, e, toi),
+      banBe: (m) => banBe?.nhanTin(m),
       daNoiLai: () => datChip(),
+      suKien: (id, m) => m.k === 'tc' && suKien?.nhanDiem(id, ds.get(id)?.hs.ten || sach(mang.hoSoCua(id)).ten, m),
     },
   });
 
@@ -77,7 +101,8 @@ export async function taoChoiChung(g) {
     const tp = {};
     if (hs?.tp && typeof hs.tp === 'object') for (const o of ['toc', 'ao', 'quan', 'dep', 'non']) if (o in hs.tp) tp[o] = typeof hs.tp[o] === 'string' ? hs.tp[o] : null;
     const ca = Array.isArray(hs?.ca) && G.loai(hs.ca[0]) ? [hs.ca[0], soNguyen(hs.ca[1], 0, 999, null)] : null;
-    return { ten, dh, cap: soNguyen(hs?.cap, 1, 999, 1), tp, mat: typeof hs?.mat === 'string' ? hs.mat : '', can: kieuCanHopLe(hs?.can), ca, x: Number(hs?.x), y: Number(hs?.y), h: HUONG.has(hs?.h) ? hs.h : 'xuong' };
+    // be, bs: bể cá (be-ca.js locHoSo: tối đa 16 [id, cm] loài có thật, sức chứa)
+    return { ten, dh, cap: soNguyen(hs?.cap, 1, 999, 1), tp, mat: typeof hs?.mat === 'string' ? hs.mat : '', can: kieuCanHopLe(hs?.can), ca, x: Number(hs?.x), y: Number(hs?.y), h: HUONG.has(hs?.h) ? hs.h : 'xuong', ...g.beCa.locHoSo(hs?.be, hs?.bs) };
   }
   const tocDo = () => (canh.T.M?.o ? TOC_DO_O : TOC_DO);
   function choDung(x, y) {
@@ -104,12 +129,37 @@ export async function taoChoiChung(g) {
     });
     q.nv.alpha = 0;
     ds.set(id, q);
+    suKien?.nhanDiem(id, hs.ten, hsGoc?.tc);
     datNguoiGia();
+    queueMicrotask(denCanhBan); // sau cả lượt đồng bộ presence: biết hết người đang đứng quanh người mời
+  }
+  // Link mời có tên: người mời có trong phòng (presence tới trước hoặc sau khi vào phòng, trong 20 giây đầu) thì ra đứng cạnh
+  // người đó ở chỗ đi được chưa có ai đứng, quay mặt vào nhau; tên so sau khi lọc như link (locTenMoi) để khớp cả khi tên có ký tự
+  // bị lọc.
+  function denCanhBan() {
+    if (!timBan || !canh.T.M) return;
+    if (performance.now() > timBan.het) {
+      timBan = null;
+      return;
+    }
+    const q = [...ds.values()].find((x) => !x.roi && locTenMoi(x.hs.ten) === timBan.ten);
+    if (!q) return;
+    timBan = null;
+    const b = 80 * canh.tl(); // khoảng một thân người
+    const p = q.dich;
+    const cho = [[b, 0], [-b, 0], [b, b * 0.5], [-b, b * 0.5], [0, b * 0.6], [2 * b, 0], [-2 * b, 0], [0, -b * 0.6]]
+      .map(([dx, dy]) => ({ x: p.x + dx, y: p.y + dy }))
+      .filter((c) => canh.chanDiDuoc(c.x, c.y));
+    const coNguoi = (c) => canh.T.M.npcs.some((n) => !n.an && n !== q && Math.hypot((n.dich || n.nv).x - c.x, (n.dich || n.nv).y - c.y) < b * 0.6);
+    const dung = cho.find((c) => !coNguoi(c)) || cho[0] || p;
+    canh.datViTri(dung.x, dung.y, dung.x > p.x ? 'trai' : dung.x < p.x ? 'phai' : 'len');
+    g.thongBao(`Tới cạnh <b>${esc(q.hs.ten)}</b> rồi, câu chung thôi!`);
   }
   function doiHoSo(id, hsGoc) {
     const q = ds.get(id);
     if (!q) return themNguoi(id, hsGoc);
     const hs = sach(hsGoc);
+    suKien?.nhanDiem(id, hs.ten, hsGoc?.tc);
     const cu = q.hs;
     q.hs = hs;
     if (JSON.stringify(cu.tp) !== JSON.stringify(hs.tp)) q.nv.datTrangPhuc(canh.tenTrangPhuc(hs.tp));
@@ -397,10 +447,15 @@ export async function taoChoiChung(g) {
     moi = null;
     const kq = await mang.vaoPhong({ map: M.id, muon: m?.so ?? null, ban: !!m, cu: soCu });
     if (!kq || canh.T.M !== M) return;
-    if (m && kq.so !== m.so) g.thongBao(`Phòng ${m.so} đầy rồi, bạn vào <b>Phòng ${kq.so}</b> của ${g.tenMap()}`);
-    else if (m) g.thongBao(`Vào <b>Phòng ${kq.so}</b> cùng bạn rồi đó!`);
+    if (m?.so && kq.so !== m.so) g.thongBao(`Phòng ${m.so} đầy rồi, bạn vào <b>Phòng ${kq.so}</b> của ${g.tenMap()}`);
+    else if (m?.so) g.thongBao(`Vào <b>Phòng ${kq.so}</b> cùng bạn rồi đó!`);
+    else if (m) g.thongBao(`Vào <b>Phòng ${kq.so}</b> của ${g.tenMap()}`);
     else if (soCu && kq.so !== soCu) g.thongBao(`Phòng ${soCu} ở ${g.tenMap()} đầy rồi, bạn vào <b>Phòng ${kq.so}</b>`);
     datChip();
+    if (m?.ten) {
+      timBan = { ten: locTenMoi(m.ten), het: performance.now() + 20000 };
+      denCanhBan();
+    }
   }
 
   // ---------- Bản đồ: các phòng của map đang đứng, đổi phòng, mời bạn ----------
@@ -437,10 +492,15 @@ export async function taoChoiChung(g) {
     g.thongBao(kq.so === so ? `Đã sang <b>Phòng ${so}</b>` : `Phòng ${so} vừa đầy, bạn vào <b>Phòng ${kq.so}</b>`);
     datChip();
   }
+  // link mời vào phòng đang ở (map đang đứng khi chưa có phòng: ngoại tuyến, đang tắt chơi chung), kèm tên người chơi
+  function linkMoi() {
+    const p = mang?.phong?.map === canh.T.M?.id ? mang.phong : null;
+    const map = p?.map || canh.T.M?.id || S.map;
+    return { link: taoLinkMoi({ map, so: p?.so, ten: S.ten }), map, so: p?.so ?? null };
+  }
   async function chepLinkMoi() {
-    const p = mang?.phong;
-    if (!p) return;
-    const url = `${location.origin}${location.pathname}?phong=${p.map}-${p.so}`;
+    if (!mang?.phong) return;
+    const url = linkMoi().link;
     try {
       await navigator.clipboard.writeText(url);
       g.thongBao(`Đã chép link mời: <b>${esc(url)}</b>`);
@@ -463,8 +523,11 @@ export async function taoChoiChung(g) {
     cham: 'Từ từ thôi, chờ chút rồi nói tiếp nha.',
     trung: 'Câu này vừa nói rồi đó.',
     dong: 'Phòng đông quá, chờ chút rồi nói tiếp nha.',
+    loi: 'Câu vừa rồi chưa gửi được, thử lại sau nha.',
+    tat: 'Chat trong phòng đang tắt. Bật lại trong <b>Cài đặt</b> nha.',
   };
   function chat(vao) {
+    if (S.caiDat.chatPhong === false) return g.thongBao(LY_CHAT.tat);
     const r = loc.loc(vao, D.chat.dai);
     if (!r.chu) return;
     if (r.chan) return g.thongBao(LY_CHAT[r.chan]);
@@ -474,9 +537,10 @@ export async function taoChoiChung(g) {
     G.themTin('toi', `<b>${esc(S.ten)}:</b> ${esc(r.chu)}`);
     g.noi(nv, r.chu);
   }
+  // người bị chặn hoặc đang tắt chat phòng (ban-be.js anTin): bỏ câu đó, không hiện bóng nói, bảng tin
   function nhanChat(id, chu) {
     const q = ds.get(id);
-    if (!q) return;
+    if (!q || banBe?.anTin(id)) return;
     const r = loc.loc(chu, D.chat.dai);
     if (!r.chu || r.chan) return;
     const chu_ = r.chu.replace(/(.)\1{4,}/gu, (m, c) => c.repeat(D.chat.lapKyTuToiDa));
@@ -540,7 +604,7 @@ export async function taoChoiChung(g) {
   }
   function nhanBieuCam(id, e, toi) {
     const q = ds.get(id);
-    if (!q || !BC.has(e)) return;
+    if (!q || !BC.has(e) || banBe?.biChan(id)) return;
     hienBc(q, e, q.hs.ca);
     if (toi && toi === mang?.phien) g.thongBao(`<b>${esc(q.hs.ten)}</b> vẫy tay chào bạn!`);
   }
@@ -560,7 +624,9 @@ export async function taoChoiChung(g) {
       <div class="dau-the"><span class="o-anh">${anh ? `<img src="${anh}" alt="">` : ''}</span>
         <span class="tt"><b class="tx-ten">${esc(hs.ten)}</b>${hs.dh ? `<small>${esc(hs.dh)}</small>` : ''}<span class="chip-thong-tin">Cấp ${hs.cap}</span></span></div>
       ${ca ? `<div class="ca-dep" style="${G.mauHiem(ca.hiem)}"><span class="khung-anh"><img class="anh-the" src="${DUONG.sinhVat.the}${hs.ca[0]}.webp" alt=""></span><span><small>Cá đẹp nhất</small><b>${ca.ten}</b><small>${HIEM[ca.hiem]}${hs.ca[1] ? ` · ${hs.ca[1]} cm` : ''}</small></span></div>` : '<p class="ca-dep trong">Chưa khoe con cá nào.</p>'}
-      <button class="nut-chinh" data-vay-tay><img class="px" src="${DUONG.icon}bc-vay-tay-40.png" data-icon="bc-vay-tay" data-co="24" alt="">Vẫy tay chào</button>`;
+      <button class="nut-chinh" data-vay-tay><img class="px" src="${DUONG.icon}bc-vay-tay-40.png" data-icon="bc-vay-tay" data-co="24" alt="">Vẫy tay chào</button>
+      <button class="nut-phu" data-xem-be>Xem bể cá <span class="nhat">· ${hs.be.length} con</span></button>
+      ${banBe?.nutThe(q) || ''}`;
     theEl.hidden = false;
     g.khopPixel(theEl);
     theDangMo = { q };
@@ -573,9 +639,15 @@ export async function taoChoiChung(g) {
   }
   theEl?.addEventListener('click', (e) => {
     if (e.target.closest('[data-dong-the]')) return dongThe();
+    if (theDangMo && banBe?.bamThe(e, theDangMo.q)) return; // kết bạn, chặn, báo cáo (ban-be.js)
     if (e.target.closest('[data-vay-tay]') && theDangMo) {
       bieuCam('vay-tay', theDangMo.q.phien);
       dongThe();
+    }
+    if (e.target.closest('[data-xem-be]') && theDangMo) {
+      const { q } = theDangMo;
+      dongThe();
+      g.beCa.xem({ ten: q.hs.ten, phien: q.phien, be: q.hs.be, bs: q.hs.bs });
     }
   });
   function viTriThe() {
@@ -634,6 +706,7 @@ export async function taoChoiChung(g) {
     return {
       ten: S.ten, dh: S.danhHieu, cap: S.cap, tp: S.trangPhuc, mat: S.mat || '', can: kieuCanTu(S.can, S.skin), ca: caDepNhat(),
       x: viHoSo ? viHoSo.x : Math.round(nv.x), y: viHoSo ? viHoSo.y : Math.round(nv.y), h: viHoSo ? viHoSo.h : nv.huong, v: 1,
+      tc: suKien?.tcToi() ?? null, ...g.beCa.hoSo(),
     };
   }
 
@@ -690,6 +763,26 @@ export async function taoChoiChung(g) {
     viTriThe();
   }
 
+  // "Tới chỗ bạn" (ban-be.js): vào đúng phòng của bạn (dùng chỗ mềm như link mời) rồi ra đứng cạnh bạn. Cùng map thì đổi phòng
+  // ngay (cùng phòng thì chỉ ra cạnh); khác map thì ghi lại như link mời, choi.js chở sang (diMap, màn xe buýt), tới nơi
+  // vaoPhongMap dùng. Trả 'xe' | 'cung-phong' | 'doi-phong' | 'khong'.
+  function denPhong({ map, so, ten }) {
+    if (!mang || !canh.T.M) return 'khong';
+    if (map !== canh.T.M.id) {
+      moi = { map, so, ten };
+      return 'xe';
+    }
+    if (mang.phong?.map === map && mang.phong.so === so) {
+      timBan = { ten: locTenMoi(ten), het: performance.now() + 20000 };
+      denCanhBan();
+      return 'cung-phong';
+    }
+    xoaHet();
+    moi = { map, so, ten };
+    vaoPhongMap(canh.T.M);
+    return 'doi-phong';
+  }
+
   return {
     mang,
     // vào game (sau màn chào): bắt đầu nối mạng, vào phòng của map đang đứng
@@ -737,8 +830,25 @@ export async function taoChoiChung(g) {
       return false;
     },
     moBanDo,
+    linkMoi, // { link, map, so }: link mời vào phòng đang ở (thẻ khoe của gui-man.js)
     datSoNguoi,
     soNguoiThat: () => ds.size,
+    duLieu: D,
+    daVao: () => daVao,
+    ketSuKien: (s) => { suKien = s; },
+    guiSuKien: (m) => mang?.guiSuKien(m),
+    ketBanBe: (b) => { banBe = b; },
+    denPhong,
+    huyDenPhong: () => { moi = null; }, // xe không chạy được (đang hồi đi nhanh): bỏ phòng đã ghi
+    // thẻ người đang mở (ban-be.js vẽ lại hàng nút sau khi kết bạn, chặn)
+    theDangMo: () => theDangMo?.q || null,
+    veLaiThe: () => theDangMo && moThe(theDangMo.q),
+    dongThe,
+    // Cài đặt "Chat trong phòng" tắt: ẩn ô chat, nút chat (choi-chung.css), không gửi, không hiện chat người khác
+    apCaiDat(cd) {
+      g.gui?.classList.toggle('tat-chat', cd.chatPhong === false);
+      if (cd.chatPhong === false) $('#o-chat')?.setAttribute('hidden', '');
+    },
     // kiểm tra tự động
     nguoiThat: () => [...ds.values()].map((q) => ({ id: q.phien, ten: q.hs.ten, x: Math.round(q.nv.x), y: Math.round(q.nv.y), buoc: q.cau.b, ca: q.caDien?.id || null, an: !q.nv.visible })),
     bieuCam,

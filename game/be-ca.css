@@ -1,0 +1,31 @@
+/* Bể cá trưng bày (game/be-ca.js) và chip "Câu cùng bạn" (game/cau-cung.js). Px thiết kế, #gui zoom nguyên lần (gui-co.js);
+   khung gỗ dày quanh bể (.k-go), nhãn gỗ tối (.k-toi), dòng danh sách là mảnh pixel bản cũ (gui/anh/khung). Canvas bể có cỡ đúng
+   2 px thiết kế mỗi pixel nghệ thuật (be-ca.js đặt), nên pixel nền bể trùng lưới pixel của khung. */
+.be-ca .than-hop { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px; align-items: start; }
+/* ô chứa bể (be-ca.js đo bề rộng ô này), khung gỗ ôm sát canvas */
+.be-o { min-width: 0; }
+.be-khung { width: fit-content; margin: 0 auto; line-height: 0; }
+.be-nuoc { position: relative; overflow: hidden; }
+.be-canvas { display: block; image-rendering: pixelated; cursor: pointer; touch-action: manipulation; }
+.goi-y-be { margin-top: 8px; text-align: center; font: 600 12.5px/1.35 var(--font-chu); color: var(--chu-nhat); }
+.dien-thoai .goi-y-be { display: none; }
+/* nhãn tên cá khi bấm: gỗ tối, theo cá (be-ca.js đặt transform) */
+.nhan-be { position: absolute; left: 0; top: 0; z-index: 1; padding: 0 4px; white-space: nowrap; pointer-events: none; font: 700 13px/1.4 var(--font-chu); }
+.nhan-be b { font: 800 14px/1.2 var(--font-tieu-de); color: #ffe08a; text-shadow: var(--tv1); }
+.nhan-be .nhan-hiem { margin-left: 4px; padding: 2px 6px 1px; font-size: 11px; vertical-align: 1px; }
+/* cột phải: cá trong bể, cá trong giỏ thả được */
+.ben-be { display: grid; gap: 4px; align-content: start; max-height: 560px; overflow: auto; padding-right: 4px; }
+.ben-be .danh-sach { margin-bottom: 10px; }
+.ben-be .dong-hang { grid-template-columns: 56px minmax(0, 1fr) 0 auto; gap: 8px; }
+.ben-be .dong-hang .khung-nho { width: 56px; height: 42px; }
+.ben-be .dong-hang b { font-size: 14px; }
+.ben-be .meme { font: 500 12.5px/1.4 var(--font-chu); color: var(--chu-nhat); padding: 0 4px 6px; }
+
+.dien-thoai .be-ca .than-hop { grid-template-columns: minmax(0, 1fr) 250px; gap: 10px; }
+.dien-thoai .ben-be { max-height: none; }
+.dien-thoai .ben-be .dong-hang { grid-template-columns: 44px minmax(0, 1fr) 0 auto; gap: 6px; }
+.dien-thoai .ben-be .dong-hang .khung-nho { width: 44px; height: 34px; }
+
+/* chip "Câu cùng bạn" (trên trái, sau chip sự kiện); điện thoại bỏ dòng phụ cho gọn */
+.chip-cau-cung .ten { font-weight: 800; }
+.dien-thoai .chip-cau-cung .nhat { display: none; }

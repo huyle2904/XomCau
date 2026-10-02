@@ -51,13 +51,16 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .lop-hop-thoai > .hop-thoai { max-width: 100%; max-height: 100%; }
 .hop-thoai > .than-hop { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 #gui.gon .hop-thoai > .than-hop { min-height: 0; }
-.gon .gio-ca .luoi-o, .gon .cho .danh-sach { max-height: none; }
+.gon .gio-ca .luoi-o, .gon .cho .danh-sach, .gon .luoi-danh-hieu { max-height: none; }
 .bang-ben { max-height: calc(100% - var(--atr) - var(--ad) - 20px); overflow: auto; }
 
 /* màn chào khung thấp: bỏ dòng phụ cho vừa */
-.gon .man-chao { gap: 4px; }
-.gon .the-chao { width: 780px; margin-top: 4px; padding-top: 10px; display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; text-align: left;
-  grid-template-areas: "nhan nv" "o nv" "nut nv" "chip nv"; }
+.gon .man-chao { gap: 2px; }
+.gon .the-chao { width: 780px; margin-top: 0; padding-top: 10px; display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; text-align: left;
+  grid-template-areas: "moi nv" "nhan nv" "o nv" "nut nv" "chip nv"; }
+.gon .the-chao .loi-moi { grid-area: moi; justify-content: start; margin-bottom: 6px; font-size: 13px; }
+.gon .the-chao .loi-moi img { display: none; }
+.gon .the-chao:has(.loi-moi) .hang-chip .chip-thong-tin { display: none; } /* lời mời đã nói map: bỏ chip map cho vừa cao */
 .gon .the-chao .ghi-chu, .gon .logo-phu { display: none; }
 .gon .the-chao .nhan-o { grid-area: nhan; }
 .gon .the-chao .o-nhap { grid-area: o; }
@@ -226,12 +229,12 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .dau-loa { margin-bottom: 8px; }
 .dien-thoai .dau-loa .ten { font-size: 20px; }
 .dien-thoai .tin-loa p { font-size: 13px; }
-.dien-thoai .khoe .than-hop { grid-template-columns: 288px minmax(0, 1fr); gap: 14px; }
-.dien-thoai .khoe iframe { zoom: .8; }
+.dien-thoai .khoe .than-hop { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
+.dien-thoai .khoe .xem-the { width: auto; height: min(360px, calc(100dvh - 150px)); } /* cả thẻ vừa khung, không phải cuộn mới thấy mã QR */
 .dien-thoai .xac-nhan { padding-top: 22px; }
 
-/* màn chào và kết quả câu: logo, tiêu đề lớn và thẻ cá nhỏ lại cho vừa cao 400 */
-.dien-thoai .tx-logo { font-size: 58px; }
+/* màn chào và kết quả câu: logo, tiêu đề lớn và thẻ cá nhỏ lại cho vừa cao 390 */
+.dien-thoai .tx-logo { font-size: 52px; }
 .dien-thoai .the-chao { width: min(700px, 100%); }
 .dien-thoai .the-chao .nut-chinh { font-size: 17px; }
 .dien-thoai .nv-chon { min-width: 116px; }

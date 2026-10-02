@@ -19,7 +19,7 @@ map/
   ao-lang/, bo-song/       map cũ tạm, đóng băng: <id>.json, nen/<id>-<cột>-<hàng>.webp
   vat-cu/                  thư viện vật của map cũ: atlas.json, atlas-0.webp
   cong-cu/                 script dựng map v2 (mục 3); ve_phac_thao.py vẽ sơ đồ phác thảo
-    bang-mau.json, bang-mau.png   bảng màu map (63 màu, mục 8) và ảnh xem bảng màu (59 màu gốc)
+    bang-mau.json, bang-mau.png   bảng màu map (67 màu, mục 8) và ảnh xem bảng màu (59 màu gốc)
     nguon/                 ảnh AI nguồn của vật v2
   phac-thao/               phác thảo layout: <id>.png (sơ đồ), <id>-khong-khi.png, <id>.md, tong-quan.png; map mới có thêm <id>.json (nguồn của sơ đồ)
 ```
@@ -31,7 +31,8 @@ map/
 - `pho-cau-son`: map v2 thứ hai, 1792x1024 ô, đã dựng đủ và có trong game (mục 14, `game/README.md` mục "Phố Cầu Son trong game"); cổng trái về Bến Ông Ba, cổng phải lên Đồi Thông Thác Bạc (chưa có map, game báo "Sắp mở").
 - `ao-lang`, `bo-song`: map cũ tạm (đơn vị px thế giới bản cũ, người cao 100 px, nền webp), đóng băng, không dựng lại; đã ẩn khỏi game (bỏ khỏi `DUONG.maps` của `game/du-lieu.js`, không còn cổng nào dẫn tới), dữ liệu giữ để làm lại.
 - `vat-cu`: thư viện vật của 2 map cũ; script dựng map cũ đã xoá (còn trong git ở mốc `truoc-chuan-hoa`).
-- Bước sau: Đồi Thông Thác Bạc; Ao Làng, Bờ Sông tạm gác.
+- `doi-thong-thac-bac`: map v2 thứ ba, 1280x1536 ô (map dọc), đang dựng: bước 1 xong một khung mẫu 960x540 quanh thác để duyệt nét, chưa có thư mục đầu ra, chưa vào game (mục 15).
+- Ao Làng, Bờ Sông tạm gác.
 
 ## 3. Dựng lại map v2
 
@@ -44,19 +45,21 @@ python thu_vien.py
 python dung_vat.py
 python dung_map.py
 python dung_pho_cau_son.py [thư mục ngoài repo để ghi thêm ảnh khung có nhân vật làm thước]
+python dung_doi_thong.py <thư mục ngoài repo>   # bước 1: chỉ ghi ảnh khung mẫu ra thư mục đó
 ```
 
 - `thu_vien.py`: dựng thư viện vật chung `thu-vien/vat.png`, `vat.json` (mục 14.1); chứa luôn các hàm vẽ trên lưới (ảnh, viền, xếp atlas, khung thở) và vật vẽ code dùng chung.
 - `dung_vat.py`: atlas Bến Ông Ba = vật riêng (cây gạo, quán nước, nhà lá; khói bếp, hoa gạo rơi vẽ code) cộng vật thư viện theo id, ghi `ben-ong-ba/vat.png` và `vat.json`.
 - `dung_map.py`: vẽ nền trên lưới bằng code, đặt vật, tính vùng đi được và nước, ghi `ben-ong-ba/nen/`, `ben-ong-ba.json` và 3 ảnh trong `ben-ong-ba/xem/`; in số chi tiết nền và số đo sức chứa (mục 9).
 - `dung_pho_cau_son.py`: atlas, nền, JSON, 3 ảnh duyệt của Phố Cầu Son; in số đo sức chứa (mục 14.3).
+- `dung_doi_thong.py`: Đồi Thông Thác Bạc (mục 15); bước 1 vẽ nền cả map theo nhãn phác thảo, đặt vật trong khung mẫu, ghi ảnh khung mẫu x1, x2 và ảnh cả map ra thư mục ngoài repo, chưa ghi gì vào `map/doi-thong-thac-bac/`.
 - `nen_chung.py`: phần chung của script dựng map (cỏ, lối đất, bờ nước, gạch gợn, bóng đổ, đa giác, ghép cảnh duyệt, dán hình phẳng, cắt mảnh nền); script từng map kế thừa `NenGoc` và chỉ giữ phần riêng (bến, cầu, ruộng, gạch phố, kè...).
 - Mỗi lần tách hay chuyển phần chung, Bến Ông Ba dựng lại vẫn y nguyên từng pixel (đã so cả 6 mảnh nền, 3 ảnh duyệt, từng vật trong atlas; JSON chỉ khác cổng phải khi đổi đích sang Phố Cầu Son).
 - `tach_vat.py` chạy riêng để soi vật trong một ảnh nguồn: `python tach_vat.py <thư mục tạm ngoài repo> <tên nguồn>[@k] ...` (k nguyên: bắt ở cỡ ô gấp k; k có dấu chấm, ví dụ `@4.4`: bắt lưới đều mỗi ô 4,4 px).
 - Bắt lưới (`perfect_pixel`, lấy màu đa số) có k-means dùng bộ ngẫu nhiên chung của OpenCV: `dung_atlas` (thu_vien.py) đặt hạt cố định trước mỗi vật và giữ nguyên pixel vật đã có trong atlas cũ (cùng nguồn), nên dựng lại không đổi vật cũ.
   Atlas thư viện là nguồn pixel của vật chung; xoá nó thì vật cũ của Bến Ông Ba bắt lưới lại có thể lệch vài pixel so với bản đang dùng.
 - `chung.py` lấy đường dẫn từ `cong-cu-chung/duong_dan.py`; bảng màu đọc ở `cong-cu/bang-mau.json`.
-- Bố cục (toạ độ lối, sân, bến, cầu, vật, NPC, con vật, cổng) và mật độ chi tiết nền (`CHI_TIET`) khai báo đầu và giữa script từng map; bảng vật (nguồn, chỉ số, k, neo, hộp chặn, mờ) khai báo đầu `thu_vien.py` (dùng chung) và script map (vật riêng: `dung_vat.py` cho Bến Ông Ba, `dung_pho_cau_son.py`).
+- Bố cục (toạ độ lối, sân, bến, cầu, vật, NPC, con vật, cổng) và mật độ chi tiết nền (`CHI_TIET`) khai báo đầu và giữa script từng map; bảng vật (nguồn, chỉ số, k, neo, hộp chặn, mờ) khai báo đầu `thu_vien.py` (dùng chung) và script map (vật riêng: `dung_vat.py` cho Bến Ông Ba, `dung_pho_cau_son.py`, `dung_doi_thong.py`).
 - `ve_phac_thao.py <id> ...`: vẽ sơ đồ phác thảo `phac-thao/<id>.png` từ `phac-thao/<id>.json` (đơn vị ô; định dạng ghi ở đầu script): khối màu có nhãn, vùng câu dọc mép nước, NPC, con vật, cổng, spawn, khung một màn, cột chú giải.
 
 ## 4. Lưới pixel
@@ -147,8 +150,10 @@ Map cũ (`ao-lang/ao-lang.json`, `bo-song/bo-song.json`) theo định dạng cũ
 
 ## 8. Bảng màu map
 
-- `cong-cu/bang-mau.json`: 63 màu, 15 màu đầu là màu bắt buộc theo `AGENTS.md`, sau đó là màu lấy từ 3 ảnh không khí map v2 và nền chuẩn; `bang-mau.png` là ảnh xem 59 màu gốc.
+- `cong-cu/bang-mau.json`: 67 màu, 15 màu đầu là màu bắt buộc theo `AGENTS.md`, sau đó là màu lấy từ 3 ảnh không khí map v2 và nền chuẩn; `bang-mau.png` là ảnh xem 59 màu gốc.
 - Màu 60-63 nối thêm cho Phố Cầu Son: gạch lát đỏ cam của phố đi bộ và quảng trường (`#D9774E` gạch, `#C4623D` gạch sẫm, `#A84F33` mạch vữa, `#EE9A6A` gạch bắt sáng); bảng gốc không có đỏ cam đủ ấm cho gạch (gần nhất là cam đất `#E5A14D` trùng màu lối đất làng).
+  Đồi Thông dùng lại 4 màu này cho đường đất đỏ bazan và luống dâu.
+- Màu 64-67 nối thêm cho Đồi Thông Thác Bạc: nước xanh ngọc của vực thác, suối đá, hồ thông (`#86E3D8` xanh ngọc nhạt, `#3FCDC4` xanh ngọc, `#22AEB0` xanh ngọc sẫm, `#138A93` xanh ngọc sâu); bảng gốc chỉ có nước xanh da trời, xanh ngọc gần nhất là xanh lá cầu thép `#25986D`.
 - Ảnh AI của vật chỉ ánh xạ vào 59 màu gốc (`SO_MAU_ANH` trong `chung.py`), để màu nối thêm không làm đổi pixel vật cũ khi dựng lại; màu nối thêm chỉ dùng cho nền vẽ bằng code.
 - Mọi màu nền và vật phải nằm trong bảng (Bến Ông Ba: nền 55 màu, vật 56 màu); thiếu màu thì chỉ nối thêm ở cuối và ghi lý do vào file này.
 - Bảng thiếu tím sáng và hồng tím: vật tím (hoa, sinh vật) sẽ ngả đỏ, cần nối thêm màu nếu có.
@@ -240,13 +245,14 @@ Atlas Bến Ông Ba có 49 vật: 5 vật riêng (cây gạo, quán nước, nh�
 - Script map lấy vật thư viện theo id (`gop_atlas` trong `thu_vien.py`) rồi gộp với vật riêng thành atlas của map (`<id>/vat.png`, `vat.json`), nên game vẫn đọc một `vat.json` mỗi map; trường `nguon` ghi "thư viện: ...".
 - Bảng vật ở đầu `thu_vien.py`: `VAT_AI` (ảnh AI, có `k`), `VAT_THO` (ảnh AI một khung thêm khung thở), `VAT_CODE` (vẽ code), `CAM_MAU` (màu cấm theo vật).
 - Vật của Bến Ông Ba đã chuyển hết vào đây (chép đúng pixel từ atlas cũ một lần, giữ `nguon` cũ; từ đó `thu_vien.py` giữ pixel đó khi dựng lại); Bến Ông Ba dựng lại y nguyên từng pixel (mục 3).
-- Hiện có 88 vật:
+- Hiện có 105 vật:
   - Cây, bụi: liễu rủ 2 kiểu, cây sấu (có ô gạch gốc, chỉ đặt trên sân lát), cây bàng (không ô gốc, đặt trên cỏ hoặc sau nhà), cây mít, chuối, dừa, 5 bụi tre, bụi hoa giấy, bụi xanh, bụi hoa trắng, bụi dâm bụt, cỏ lau.
   - Nhà phố: 5 nhà ống mặt tiền (cà phê, đồ câu, thời trang, thú cưng, cửa cuốn; biển trống, chữ do GUI), chung cư cũ 4 tầng.
   - Đồ phố: thân đài phun nước, tia nước phun (code), đèn phố đơn, đôi, ghế đá, bồn hoa vuông, tròn, thùng rác, bàn ghế nhựa, cọc đá, bảng thi câu có loa, rào "đang sửa", lan can bờ kè và cột lan can (code), trụ đá đầu cầu (code).
   - Xe đậu và bến (cảnh pixel quay trái, không phải xe mềm của game): xe máy đỏ, xanh, xe đạp, xe điện mini, xích lô, xe bánh mì, xe khách, tàu buýt sông; trạm xe buýt, biển xe buýt, mái chờ bến xe, mái bến tàu.
   - Làng: đống rơm, chuồng gà, giàn lưới, 2 trụ cổng tre, giếng, rào tre, tảng đá, cụm đá, giỏ lờ, xuồng, đò ngang trống, 2 ghế đẩu, chõng tre, 2 bảng gỗ, kẻng, cọc gỗ, chiếu cờ, cờ phướn (code).
   - Nước, con vật: lá sen, lá sen nhỏ, lục bình, bèo, gợn nước 3 kiểu (code), trâu, chó vàng, cò, gà, gà con, vịt (code), thuyền đạp vịt, bồ câu, mèo ngủ, chuồn chuồn (code).
+  - Cao nguyên (vẽ cho Đồi Thông): thông ba lá lớn 2 kiểu, thông nhỏ 2 kiểu, dương xỉ, dã quỳ, cỏ hoa dại, cẩm tú cầu, bụi tròn hoa trắng, đá rêu lớn, đá rêu, đá chồng, đá cuội 2 cỡ, 2 đá kê phẳng (dán vào nền, mặt đá đi được), rào gỗ.
 
 | Ảnh nguồn mới (`cong-cu/nguon/`) | Vật | Cỡ (ô), cỡ ô lấy mẫu |
 | --- | --- | --- |
@@ -258,6 +264,12 @@ Atlas Bến Ông Ba có 49 vật: 5 vật riêng (cây gạo, quán nước, nh�
 | `tau-song.webp` | tàu buýt sông 288x59, mái bến tàu 113x64 | 5,8-5,9 px |
 | `quay-pho.webp` | quầy cá (vật riêng) 121x103, cây bàng 160x115, bảng thi câu 83x71, rào "đang sửa" 122x64 | 4,4-6,2 px |
 | code | lan can 51x24 (nhịp 48 ô), cột lan can 8x24, trụ đầu cầu 16x42 | |
+| `thong.webp` | thông lớn 76x147, 77x145, thông nhỏ 52x76, 58x68 (bỏ 2 màu tím) | dò lưới |
+| `cay-cao-nguyen.webp` | dương xỉ 37x38, dã quỳ 35x45, cỏ hoa dại 36x39, cẩm tú cầu 36x37, bụi tròn hoa trắng 32x30 (bỏ 2 màu tím, trừ cẩm tú cầu) | ô x2 |
+| `da-suoi.webp` | đá rêu lớn 59x44, đá rêu 51x36, đá chồng 49x38, đá cuội 60x33 (dò lưới) và 29x17 (ô x2), đá kê 32x16, 25x13 (ô x2) | |
+| `nha-doi-thong.webp` | rào gỗ 111x30 (thư viện); nhà gỗ Cô Hoa, nhà kính, trạm kiểm lâm (vật riêng Đồi Thông, mục 15.1) | 5,5 px |
+
+- `thong.webp`, `cay-cao-nguyen.webp` là ảnh AI đã giãn các vật ra theo hàng ngang (giữ nguyên pixel) để bắt lưới tách đúng từng vật (hai vật dính nhau thì gộp thành một hộp).
 
 ### 14.2 Phố Cầu Son: bố cục và cách vẽ
 
@@ -305,3 +317,55 @@ Atlas Bến Ông Ba có 49 vật: 5 vật riêng (cây gạo, quán nước, nh�
 - Cầu Phố vẽ mặt cầu ngang mặt đường, không nâng cao; giàn thép là dải phẳng nhìn từ trên.
 - Sân bến xe trải nhựa rộng, còn trống; chung cư khuất đỉnh bồn nước ở mép trên map.
 - Bờ câu bờ kè sông tính cả các ô sau lan can (đứng sau lan can quăng qua); phao rơi cách chân ít nhất 36 ô nên đã thử trong game không rơi trúng mặt đứng kè (8-12 ô nước đầu tiên dưới bờ bắc).
+
+## 15. Đồi Thông Thác Bạc
+
+### 15.1 Bước 1: khung mẫu quanh thác
+
+- Map dọc 1280x1536 ô theo `phac-thao/doi-thong-thac-bac.json`; script `cong-cu/dung_doi_thong.py`.
+- Nhãn nền cả map đã theo phác thảo (vách, thác, vực, bờ đá phẳng, suối, đường đất đỏ, vườn dâu, sân cắm trại, bãi ngựa, hồ, cầu treo, cầu gỗ hồ, bè cá); vật mới đặt trong khung mẫu và quanh nó.
+- Khung mẫu 960x540 góc (150, 50) (`KHUNG_MAU`): vách đá, Thác Bạc, vực xanh ngọc, bờ đá phẳng, đầu suối đá có đá kê, rừng thông hai bên, khung check-in trái tim, đường đất đỏ, nhà kính, nhà gỗ Cô Hoa, vườn dâu.
+  Khung này lệch khỏi khung `man` (160, 170) của phác thảo để thấy trọn thác từ đỉnh vách tới đá kê.
+- Lệnh: `python dung_doi_thong.py <thư mục ngoài repo>` ghi `doi-thong-mau-x1.png`, `doi-thong-mau-x2.png` (khung mẫu có nhân vật mềm làm thước ở chỗ chị Thảo, trong khung check-in, trên đá kê, trên đường, ở bờ vực) và `doi-thong-toan-canh.png` (x1 cả map, soi bố cục).
+- Vách đá hai tầng: mặt trên từ y 40 tới gờ cỏ giữa (dày 12-18 ô, có thông nhỏ và dương xỉ), mặt dưới tới chân vách theo đa giác phác thảo.
+  Mỗi tầng xếp cột đá rộng 18-46 ô cách nhau khe nâu than, mỗi cột chồng khối cao 16-34 ô (mạch ngang so le), mỗi khối một bộ ba tông xám hoặc xám ấm, mặt trên và mép trái sáng, góc bo, 3 phần 10 số khối có rêu trên mặt.
+  Mép cỏ đỉnh vách và gờ giữa có viền tối, dây leo rủ; đá cạnh thác ướt sẫm một bậc; chân vách có rêu và bóng 4 ô trên nền.
+- Thác Bạc: rộng 124 ô ở đỉnh vách, xoè 12 ô mỗi bên tới chân; mỗi cột nước một tông (trắng lụa, xanh nhạt, xanh ngọc nhạt, xanh) và vệt dài 5-10 ô trôi xuống 4 ô mỗi khung (vật `thac-bac` 4 khung, 8 khung/giây, khung 0 vẽ cả vào nền); môi nước sáng ở đỉnh vách, dải bọt ở gờ giữa; bọt chân thác là vật `bot-thac` 3 khung.
+  Trên đỉnh đồi có đoạn suối chảy vào thác (mép trên map).
+- Vực: mặt nước elip 380x170 ô, vùng sâu và lõi sâu lệch về chân thác, ven bờ sáng, gạch gợn trắng ngắn.
+- Bờ đá phẳng quanh vực: phiến đá Voronoi dẹt theo góc nhìn (4 tông), khe xám có rêu, mép trên phiến bắt sáng; mép nước phía bắc có mặt đứng đá 5 ô.
+- Suối đá rộng 84 ô từ vực xuống hồ: giữa dòng sẫm, gợn trắng, 4 bậc thác nhỏ (bậc đầu ở chỗ suối ra khỏi bờ đá vực), đá cuội bờ suối vẽ nền nằm nửa trên bờ nửa dưới nước.
+- Đá kê: 4 phiến (`da-ke`, `da-ke-2`) dán phẳng chồng mép nhau, mặt đá là nhãn đi được nối hai bờ suối.
+- Đường đất đỏ bazan: đỏ gạch hai tông, sỏi trắng xám, hạt đất sẫm, viền sẫm sát cỏ.
+- Vườn dâu: 4 luống đất đỏ đắp cao (mặt luống sẫm hơn lối, mép đứng 4 ô), hàng cây dâu có quả, hoa; rào gỗ mặt sau và mặt trước, cổng vườn ở góc trái dưới nhìn ra nhánh đường.
+- Vật riêng: nhà gỗ Cô Hoa 195x127 (3,5 px), nhà kính 118x83 (5 px), trạm kiểm lâm 146x82 (4,6 px) từ `nha-doi-thong.webp`; khung check-in 78x85 (ô x2) từ `khung-checkin.webp`.
+  Neo khung check-in ở mép sau sàn gỗ (cách đỉnh 64 ô): người đứng trên sàn vẽ trước vòng tim, đứng sau thì khung mờ.
+- Số đo khi dựng bước 1 (vùng đi được trừ hộp chặn vật, chỗ câu cách nhau 46 ô trong dải 12 ô sát nước): bờ vực 16 chỗ (phác thảo ước khoảng 10), cả suối 35, hồ 45, quanh bè 10; khung mẫu có 47% số ô đứng được; nền 44 màu.
+
+### 15.2 Hợp đồng dữ liệu cho game
+
+- Bước 2 ghi theo mục 6: `doi-thong-thac-bac/doi-thong-thac-bac.json`, `vat.png`, `vat.json`, `nen/`, `xem/`; spawn (1180, 690).
+- Loại nước (`nuoc[].loai`, khớp trường `nuoc` của sinh vật trong `sinh-vat/du-lieu.json`, hàm `vung_nuoc`):
+  - `vuc-thac`: mặt nước vực dưới chân thác (Cá Hồi Vân, Cá Tầm, Thần Thác Bạc; sự kiện cá hồi vượt thác).
+  - `suoi`: suối đá từ vực xuống hồ (Cá Bống Suối, Cua Đá, Cá Mương, Bình Nước Quân Dụng Móp).
+  - `ho-thong`: hồ thông, trừ quanh bè (Cá Trắm Đen, Cá Chình Hoa, Dép Tông Lạc Trại).
+  - `be-ca`: nước hồ cách sàn bè cá không quá 40 ô (Cá Tầm, Cá Trắm Đen, Cá Chình Hoa, Dép Tông Lạc Trại).
+- Thác và vách không phải nước câu, không đi được; vùng đi được bắt đầu dưới chân vách 2 ô.
+- NPC (`npc[].id`, việc): `chi-thao` (790, 335) `chup-anh`, `bac-lam` (240, 520) `doi-rac`, `co-hoa` (915, 600) `ban-moi-dau`, `anh-kiet` (130, 825) `ban-do-cam-trai`, `chu-ba` (1080, 960) `cho-thue-ngua`, `bac-tai-xe-khach-doi` (1240, 565) `dung-cho-xe`; `npc/du-lieu.json` chưa có 6 NPC này.
+- Cổng: `phai` (vùng [1236, 600, 44, 100], chữ "Xe khách") sang `pho-cau-son` cổng `phai`, xuất hiện ở (1180, 660) hướng trái.
+  Phố Cầu Son hiện ghi đích `doi-thong-thac-bac` cổng `trai` (mục 14.4): khi ghép phải đổi thành `phai`.
+- `conVat` bước 1: 2 chuồn chuồn (vực, suối).
+
+### 15.3 Việc còn lại (bước 2)
+
+- Vật và chi tiết phần ngoài khung mẫu: cầu treo (hình riêng thay mặt ván phẳng), trạm cắm trại, lều, lửa trại, ghế khúc gỗ, bãi ngựa có rào, hồ thông (lau sậy, cầu gỗ hồ và bè cá hình riêng, thuyền gỗ neo), trạm xe khách và xe khách ở cổng phải, rừng thông hai mép trái phải, bồn hoa [1060, 575, 1220, 615], tảng đá lở chân vách.
+- Con vật mới: ngựa, sóc trên thông, bướm, khói lửa trại.
+- Ghi đầu ra vào `map/doi-thong-thac-bac/` (JSON, nền cắt mảnh, atlas, 3 ảnh `xem/`), ảnh va chạm, số đo sức chứa cả map; thông tin 6 NPC ở `npc/du-lieu.json`; ghép vào game và đổi cổng Phố Cầu Son.
+- Hiệu ứng sự kiện cá hồi vượt thác (cá nhảy trên thác).
+
+### 15.4 Chỗ còn yếu
+
+- Vách xếp khối khá đều nên nhìn hơi giống tường đá xây; gờ giữa là dải cỏ phẳng.
+- Thác rộng, vệt nước dọc đều, chưa có sương bay; vực có vòng sâu nông rõ vì 3 tông xanh ngọc không chuyển dần (không dither).
+- Nhà kính AI vẽ phối cảnh thấy hông nhà, lệch góc 3/4 thẳng của nhà khác; nhà Cô Hoa AI vẽ mái ngói đỏ thay vì mái tôn.
+- Rào gỗ chỉ có đoạn mặt trước, hai bên vườn dâu để hở; thông nhỏ trên gờ chỉ 2 kiểu lật xen kẽ.

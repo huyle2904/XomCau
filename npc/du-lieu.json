@@ -185,7 +185,7 @@
   },
   "chu-bay": {
     "ten": "Chú Bảy",
-    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-trang","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
+    "tp": {"toc":"toc-ngan","ao":"ao-thun-tap-de","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
     "vai": "Cà phê vỉa hè",
     "noi": [
       "Ly cà phê phin chú pha phải nhỏ giọt đủ năm phút, như chờ phao chìm vậy đó.",
@@ -196,7 +196,7 @@
   },
   "anh-tuan": {
     "ten": "Anh Tuấn",
-    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-soc","quan":"quan-dui-kaki","dep":"dep-lao-do","non":"mu-tai-beo"},
+    "tp": {"toc":"toc-ngan","ao":"ao-gile-cau","quan":"quan-dui-xanh","dep":"dep-lao-do","non":"mu-luoi-trai-reu"},
     "vai": "Tiệm đồ câu",
     "noi": [
       "Cần mới về đó em, cầm thử đi, nhẹ như lông gà mà kéo cá lăng vẫn ngon.",
@@ -217,7 +217,7 @@
   },
   "co-mai": {
     "ten": "Cô Mai",
-    "tp": {"toc":"toc-duoi-ngua","ao":"ao-dai-do","quan":"quan-dui-do","dep":"dep-lao-do","non":null},
+    "tp": {"toc":"toc-bui","ao":"ao-dai-xanh-ngoc","quan":"quan-dui-xanh","dep":"dep-lao-do","non":null},
     "vai": "Shop thời trang",
     "noi": [
       "Đi câu cũng phải đẹp chứ con, cá nó nhìn người ta đó.",
@@ -236,7 +236,7 @@
   },
   "be-na": {
     "ten": "Bé Na",
-    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-lo-xanh","quan":"quan-dui-do","dep":"dep-lao-xanh","non":null},
+    "tp": {"toc":"toc-no-hong","ao":"vay-yem-hong","quan":"quan-dui-xanh","dep":"dep-lao-hong","non":null},
     "vai": "Tiệm thú cưng",
     "noi": [
       "Tiệm em sắp có mèo mướp nè! Nó ngồi cạnh anh chị câu, thấy cá cắn là kêu meo liền.",
@@ -247,7 +247,7 @@
   },
   "chi-hai": {
     "ten": "Chị Hai",
-    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-lo-soc","quan":"quan-dai-den","dep":"dep-lao-do","non":"mu-tai-beo"},
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-so-mi-trang","quan":"quan-tay-xam","dep":"giay-da-den","non":null},
     "vai": "Showroom xe",
     "noi": [
       "Xe sắp về rồi em! Xe đạp, xe máy đủ màu, chạy đi câu khắp xóm.",
@@ -258,7 +258,7 @@
   },
   "co-ba": {
     "ten": "Cô Ba",
-    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-lo-trang","quan":"quan-dui-kaki","dep":"dep-lao-xanh","non":"non-la"},
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-ba-tim","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la"},
     "vai": "Xe bánh mì",
     "noi": [
       "Bánh mì nóng giòn đây! Ăn một nửa, còn nửa nhúng sữa làm mồi.",
@@ -278,7 +278,7 @@
   },
   "ba-sau": {
     "ten": "Bà Sáu",
-    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la"},
+    "tp": {"toc":"toc-bui-bac","ao":"ao-ba-ba-khan-ran","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
     "vai": "Quầy Cá Phố",
     "noi": [
       "Quầy Cá Phố của Bà mua đủ loại, cá hồ, cá sông, rác cũng mua luôn.",
@@ -297,7 +297,7 @@
   },
   "ong-tu": {
     "ten": "Ông Tư",
-    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-lo-trang","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
+    "tp": {"toc":"toc-ong-ba","ao":"ao-tap-trang","quan":"quan-tap-trang","dep":"giay-vai-den","non":null},
     "vai": "Tập dưỡng sinh",
     "noi": [
       "Hít vào, thở ra. Câu cá cũng vậy, thở đều thì tay mới êm.",
@@ -308,7 +308,7 @@
   },
   "bac-tai-xe-khach": {
     "ten": "Bác tài xe khách",
-    "tp": {"toc":"toc-ngan","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-do","non":"mu-tai-beo"},
+    "tp": {"toc":"toc-ngan","ao":"ao-dong-phuc-xanh","quan":"quan-dai-den","dep":"giay-da-den","non":"mu-luoi-trai-xanh"},
     "vai": "Xe khách",
     "noi": [
       "Xe lên Đồi Thông chạy ngày ba chuyến, ngồi êm ru, ngủ một giấc là tới.",

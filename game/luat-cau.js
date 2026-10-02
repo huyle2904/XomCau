@@ -19,6 +19,10 @@ export const CHO = { goc: [3, 7.5], soThem: 1.2, ria: 0.22 };
 
 // Không có mồi (tay không): chỉ ra rác (`rac`) và bậc cá thấp nhất ở chỗ phao (thường là Thường), xem chonLoai.
 export const TAY_KHONG = { rac: 0.4 };
+// Rác hiếm (rác có `hiemHon`, như Heo Đất, Điện Thoại Cục Gạch Vàng): mỗi con ra đúng phần này số lần câu ở chỗ nó có, bất
+// kể mồi và số loài rác khác (Cần Nam Châm nhân `racHiem`); loài `hiemHon` không phải rác thì nặng HIEM_HON lần con cùng bậc.
+export const RAC_HIEM = 0.02;
+const HIEM_HON = 0.15;
 
 // Trận kéo. Lực tính theo đơn vị của "Độ bền" cần (Cần Tre chịu 80):
 //   giữ nút: lực căng tiến về (lực cá + cuonLuc); thả: tiến về lực cá x tha; lên chậm (tauLen giây), xuống nhanh (tauXuong).
@@ -79,10 +83,10 @@ export function loaiTaiCho(loaiMap, nuocId) {
 
 // Chọn loài ở chỗ phao. ds: các loài có thể ra ở đó (loaiTaiCho; mỗi loài có `hiem`, tuỳ chọn `nuoc`, `hiemHon`); moi: mồi
 // đang dùng (null = tay không); can: kết quả chiSoCan; dep: quăng đẹp. Trả id loài, ds rỗng thì null; không bao giờ ném lỗi.
-// Rác ra đúng tỉ lệ `rac` của mồi (không phụ thuộc số loài rác); phần còn lại chọn bậc cá theo TRONG_SO (bac-hiem.js) nhân
-// tác dụng mồi, cần, quăng đẹp; bậc không có loài ở chỗ đó dồn phần của nó về bậc thấp nhất có loài, nên tỉ lệ cá Hiếm trở
-// lên không phình ra ở chỗ ít loài. Rồi chọn loài trong bậc: loài kén nước này (có `nuoc`) gấp 4, loài `hiemHon` 0,15 (Cần
-// Nam Châm nhân thêm `racHiem` với rác hiếm). Tay không: chỉ bậc cá thấp nhất ở chỗ đó (thường là Thường), rác TAY_KHONG.rac.
+// Rác thường ra đúng tỉ lệ `rac` của mồi (không phụ thuộc số loài rác), mỗi con rác hiếm thêm RAC_HIEM; phần còn lại chọn bậc
+// cá theo TRONG_SO (bac-hiem.js) nhân tác dụng mồi, cần, quăng đẹp; bậc không có loài ở chỗ đó dồn phần của nó về bậc thấp nhất
+// có loài, nên tỉ lệ cá Hiếm trở lên không phình ra ở chỗ ít loài. Rồi chọn loài trong bậc: loài kén nước này (có `nuoc`) gấp
+// 4, loài `hiemHon` HIEM_HON. Tay không: chỉ bậc cá thấp nhất ở chỗ đó (thường là Thường), rác thường TAY_KHONG.rac.
 // Loài có `hiem` lạ (không phải rác, không thuộc BAC_CA) chỉ ra khi chỗ đó không còn con nào khác.
 // Sự kiện (su-kien.js): loài có `heSo` ra gấp heSo lần: trọng số trong bậc nhân heSo, phần của bậc nhân hệ số trung bình
 // (theo trọng số) của các loài trong bậc, nên xác suất của chính loài đó gấp heSo mà các bậc khác không đổi tỉ lệ với nhau.
@@ -93,15 +97,20 @@ export function chonLoai(ds, { moi = null, can = {}, dep = false, rng = Math.ran
   if (!rac.length && !caDu.length) return ds[Math.floor(rng() * ds.length) % ds.length].id;
   const thap = BAC_CA.find((b) => caDu.some((l) => l.hiem === b));
   const ca = moi ? caDu : caDu.filter((l) => l.hiem === thap);
-  const pRac = !ca.length ? 1 : !rac.length ? 0 : moi ? moi.rac ?? 0 : TAY_KHONG.rac;
-  const trongSoGoc = (l) => (l.nuoc ? 4 : 1) * (l.hiemHon ? 0.15 * (l.hiem === 'rac' ? can.racHiem ?? 1 : 1) : 1);
+  const tong = (ls, f) => ls.reduce((s, l) => s + f(l), 0);
+  const trongSoGoc = (l) => (l.nuoc ? 4 : 1) * (l.hiemHon && l.hiem !== 'rac' ? HIEM_HON : 1);
   const trongSoLoai = (l) => trongSoGoc(l) * (l.heSo ?? 1);
-  if (rng() < pRac) return boc(rac, trongSoLoai, rng).id;
+  // rác: rác thường chung tỉ lệ của mồi (nhân hệ số sự kiện trung bình), mỗi con rác hiếm RAC_HIEM
+  const racThuong = rac.filter((l) => !l.hiemHon);
+  const pThuong = racThuong.length ? (moi ? moi.rac ?? 0 : TAY_KHONG.rac) * (tong(racThuong, trongSoLoai) / tong(racThuong, trongSoGoc)) : 0;
+  const pHiem = (l) => RAC_HIEM * (can.racHiem ?? 1) * (l.heSo ?? 1);
+  const wRac = (l) => (l.hiemHon ? pHiem(l) : (pThuong * trongSoLoai(l)) / tong(racThuong, trongSoLoai));
+  const pRac = !ca.length ? 1 : tong(rac, wRac);
+  if (rac.length && rng() < pRac) return boc(rac, wRac, rng).id;
   const coBac = new Set(ca.map((l) => l.hiem));
   const tsBac = (b) => TRONG_SO[b] * (moi?.hiem?.[b] ?? 1) * (tuBac(b, 'hiem') ? can.hiemTroLen ?? 1 : 1) * (dep && tuBac(b, 'kha') ? QUANG.hiemHon : 1);
   const ts = Object.fromEntries([...coBac].map((b) => [b, tsBac(b)]));
   for (const b of BAC_CA) if (!coBac.has(b)) ts[thap] += tsBac(b);
-  const tong = (ls, f) => ls.reduce((s, l) => s + f(l), 0);
   for (const x of coBac) {
     const trong = ca.filter((l) => l.hiem === x);
     ts[x] *= tong(trong, trongSoLoai) / tong(trong, trongSoGoc);

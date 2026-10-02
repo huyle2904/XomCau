@@ -76,7 +76,7 @@
    20,
    60
   ],
-  "gia": 150,
+  "gia": 110,
   "noi": "Hồ Son, Phố Cầu Son",
   "hanhVi": "Rỉa mồi nhiều lần, phao nhấp nháy liên tục",
   "keo": {
@@ -141,7 +141,7 @@
    15,
    35
   ],
-  "gia": 380,
+  "gia": 300,
   "noi": "Hồ Son, Phố Cầu Son",
   "hanhVi": "Nhảy vọt khỏi mặt nước lúc bị kéo",
   "keo": {
@@ -270,7 +270,7 @@
    "song"
   ],
   "cm": null,
-  "gia": 800,
+  "gia": 400,
   "noi": "Sông phố, Phố Cầu Son",
   "hanhVi": "Rung bần bật y như cá cắn",
   "keo": {
@@ -486,7 +486,7 @@
    10,
    20
   ],
-  "gia": 50,
+  "gia": 35,
   "noi": "Hồ Son, Phố Cầu Son",
   "hanhVi": "Ăn mồi chậm, phao nghiêng từ từ.",
   "keo": {
@@ -576,7 +576,7 @@
    40,
    90
   ],
-  "gia": 220,
+  "gia": 150,
   "noi": "Sông phố, Phố Cầu Son",
   "hanhVi": "Kéo dai sức, lượn vòng dưới đáy.",
   "keo": {
@@ -639,7 +639,7 @@
    80,
    200
   ],
-  "gia": 2500,
+  "gia": 1500,
   "noi": "Sông sâu quanh Cầu Phố",
   "hanhVi": "Kéo cực mạnh, cần yếu là đứt dây.",
   "keo": {
@@ -900,7 +900,7 @@
    30,
    90
   ],
-  "gia": 60,
+  "gia": 30,
   "noi": "Hồ Son, Phố Cầu Son",
   "hanhVi": "Chỉ cắn mồi rau, kéo đều tay.",
   "keo": {
@@ -933,7 +933,7 @@
    5,
    15
   ],
-  "gia": 140,
+  "gia": 125,
   "noi": "Đài phun nước, Phố Cầu Son",
   "hanhVi": "Bơi lờ đờ, nhìn mồi rất lâu mới cắn.",
   "keo": {
@@ -966,7 +966,7 @@
    12,
    28
   ],
-  "gia": 450,
+  "gia": 280,
   "noi": "Quanh đảo tháp, Phố Cầu Son",
   "hanhVi": "Kéo nặng, giữa chừng rụt đầu vào mai đứng im.",
   "keo": {
@@ -999,7 +999,7 @@
    30,
    80
   ],
-  "gia": 1500,
+  "gia": 800,
   "noi": "Quanh đảo tháp, Phố Cầu Son",
   "hanhVi": "Chê mồi rẻ, nhả mồi giun mấy lần mới chịu cắn.",
   "keo": {
@@ -1032,7 +1032,7 @@
    60,
    120
   ],
-  "gia": 8888,
+  "gia": 4000,
   "noi": "Quanh đảo tháp, Phố Cầu Son",
   "hanhVi": "Kéo vọt lên như muốn bay, hay gặp dịp ông Táo về trời.",
   "keo": {
@@ -1063,7 +1063,7 @@
    "quanh-dao"
   ],
   "cm": null,
-  "gia": 600,
+  "gia": 300,
   "noi": "Hồ Son, Phố Cầu Son",
   "hanhVi": "Kéo lên nghe leng keng tiền xu.",
   "keo": {
@@ -1214,7 +1214,7 @@
    30,
    90
   ],
-  "gia": 200,
+  "gia": 140,
   "noi": "Sông sâu quanh Cầu Phố",
   "hanhVi": "Kéo dai sức, quẫy đuôi đỏ tung nước.",
   "keo": {
@@ -1468,7 +1468,7 @@
    20,
    40
   ],
-  "gia": 160,
+  "gia": 115,
   "noi": "Hồ Son, Phố Cầu Son",
   "hanhVi": "Đớp mồi dứt khoát, kéo khỏe, hay vùng lên mặt nước.",
   "keo": {
@@ -1501,7 +1501,7 @@
    10,
    25
   ],
-  "gia": 130,
+  "gia": 85,
   "noi": "Quanh đảo tháp, Phố Cầu Son",
   "hanhVi": "Chúi mõm rỉa rêu, phao nhấp nhẹ liên tục.",
   "keo": {
@@ -1685,7 +1685,7 @@
    15,
    45
   ],
-  "gia": 30,
+  "gia": 25,
   "noi": "Phố Cầu Son",
   "hanhVi": "Miệng giác hút bám chặt đá kè, kéo nặng như kéo cục gạch rồi bất ngờ buông.",
   "keo": {

@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="game/choi.css">
 <link rel="stylesheet" href="game/gui-cau.css">
 <link rel="stylesheet" href="game/choi-chung.css">
+<link rel="stylesheet" href="game/be-ca.css">
 <link rel="stylesheet" href="game/ung-dung/khung-chay.css">
 </head>
 <body>
@@ -45,6 +46,12 @@
       <button class="chip" id="chip-map" data-mo="ban-do" data-chu-thich="Bản đồ, đi nhanh tới map đã tới (M)"><img class="px" src="gui/anh/icon-px/ban-do-24.png" data-icon="ban-do" data-co="24" alt=""><span id="ten-map">Bến Ông Ba</span> <span class="nhat" id="so-nguoi"></span></button>
       <!-- phòng chơi chung: "Phòng 2 · 3/8", "Đang nối...", "Ngoại tuyến" (choi-chung.js); bấm mở Bản đồ để đổi phòng, mời bạn -->
       <button class="chip chip-phong" id="chip-phong" data-mo="ban-do" hidden></button>
+      <!-- bạn bè: "Bạn bè · 2" (số bạn đang chơi), chấm đỏ khi có lời mời kết bạn (ban-be.js); bấm mở bảng Bạn bè -->
+      <button class="chip chip-ban" id="chip-ban" hidden></button>
+      <!-- sự kiện của map: "Đò cập bến · 3:12 nữa", vàng khi đang diễn ra (su-kien.js); bấm xem mô tả -->
+      <button class="chip chip-su-kien" id="chip-su-kien" hidden></button>
+      <!-- "Câu cùng bạn · cắn nhanh 10%": câu gần một người chơi thật (cau-cung.js) -->
+      <button class="chip chip-cau-cung bat" id="chip-cau-cung" hidden></button>
     </div>
     <!-- khung theo dõi việc: bước người mới đang làm hoặc việc hôm nay (gui-man.js capNhatViec) -->
     <button class="bang-viec bang-giay" id="bang-viec" data-mo="nhiem-vu" data-chu-thich="Việc trong xóm (N)" hidden></button>
@@ -79,6 +86,10 @@
     <button class="nut-bieu-cam" id="nut-bieu-cam" aria-label="Biểu cảm" data-chu-thich="Biểu cảm (phím 1 tới 6)"><img class="px" src="gui/anh/icon-px/bc-cuoi-40.png" data-icon="bc-cuoi" data-co="40" alt=""></button>
     <div class="bang-bieu-cam bang-giay" id="bang-bieu-cam" hidden></div>
     <div class="the-nguoi-khac bang-giay" id="the-nguoi-khac" hidden></div>
+    <!-- bảng Thi câu Hồ Son: 3 người dẫn đầu cả phòng, đếm ngược, kết quả (su-kien.js) -->
+    <div class="bang-thi-cau bang-giay" id="bang-thi-cau" hidden></div>
+    <!-- hỏi khi có lời mời kết bạn mới: "<tên> muốn kết bạn" Đồng ý, Để sau (ban-be.js) -->
+    <div class="hoi-ket-ban bang-giay" id="hoi-ket-ban" hidden></div>
     <div class="goc-duoi-trai">
       <div class="bang-tin" id="bang-tin"></div>
       <form class="o-chat bang-giay" id="o-chat" hidden>

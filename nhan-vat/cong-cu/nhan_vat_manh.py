@@ -54,6 +54,7 @@ from __future__ import annotations
 import json
 import shutil
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -62,7 +63,7 @@ from scipy import ndimage
 from scipy.spatial import ConvexHull
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cong-cu-chung"))
-from duong_dan import NHAN_VAT, SINH_VAT  # noqa: E402
+from duong_dan import NHAN_VAT, NPC, SINH_VAT  # noqa: E402
 from nhan_vat_4_huong import CAO_TREN_NEN, nang_vung_toi  # noqa: E402
 from xu_ly_sprite import extract_sprites  # noqa: E402
 
@@ -91,6 +92,10 @@ MAU_QUAN_LOT = (226, 218, 206)
 SO = {"xuong": ((175, 128), 86, 84), "len": ((175, 128), 88, 84), "trai": ((180, 126), 80, 82)}  # sọ: tâm, bán trục
 TOC_Y_MAX = {"nam": 214, "nu": 228}  # tóc không xuống dưới dòng này (tóc nữ dài tới vai)
 LECH_NU = {"xuong": (-2, -4), "trai": (0, -5), "len": (-2, -1)}  # dời tóc nữ cho khớp mắt/tai của đầu nam
+MU_LUOI_TRAI_RONG = {"xuong": 0.90, "trai": 1.08, "len": 0.95}  # bề rộng ảnh mũ / bề rộng đầu (lưỡi trai làm ảnh rộng ra)
+MU_LUOI_TRAI_DAY = {"xuong": 120, "trai": 118, "len": 128}
+MU_LUOI_TRAI_DOI = {"xuong": 0, "trai": -50, "len": 0}
+TOC_QUA_KHE = (66, 54, 60)  # màu tóc tối thấy qua khe quai cài sau mũ lưỡi trai
 
 TOC = {"toc-ngan": ("Tóc ngắn", "nam"), "toc-duoi-ngua": ("Tóc đuôi ngựa", "nu")}  # id: (tên, lấy từ sprite)
 AO = {  # id: (tên, màu vải; None = giữ màu gốc; 2 màu = sọc ngang)
@@ -106,13 +111,20 @@ QUAN = {
 DEP = {
     "dep-lao-xanh": ("Dép lào xanh", None),
     "dep-lao-do": ("Dép lào đỏ", (206, 58, 52)),
+    "dep-lao-hong": ("Dép lào hồng", (236, 120, 164)),  # bé Na
 }
-NON = {  # id: (tên, sheet trong nhan-vat/nguon, ô theo hướng, hệ số rộng so với tóc, đáy vành y theo hướng)
+NON = {  # id: (tên, sheet trong nhan-vat/nguon, ô theo hướng, hệ số rộng so với tóc (1 số hoặc theo hướng), đáy vành y
+    # theo hướng[, dời ngang theo hướng: tâm nón lệch tâm ảnh, như mũ lưỡi trai có lưỡi trai chìa ra trước])
     "non-la": ("Nón lá", "sheet-non.webp", {"xuong": 2, "trai": 2, "len": 2}, 1.28, {"xuong": 122, "trai": 118, "len": 124}),
     "mu-tai-beo": ("Mũ tai bèo", "sheet-non.webp", {"xuong": 3, "trai": 4, "len": 5}, 1.04, {"xuong": 134, "trai": 130, "len": 136}),
     "khan-dong-do": ("Khăn đóng đỏ", "sheet-khan-dong.webp", {"xuong": 0, "trai": 1, "len": 2}, 0.88, {"xuong": 144, "trai": 138, "len": 146}),
+    # mũ lưỡi trai của anh Tuấn (rêu) và bác tài xe khách (xanh): cùng một tỉ lệ sheet ở cả 3 hướng
+    "mu-luoi-trai-reu": ("Mũ lưỡi trai rêu", "sheet-mu-luoi-trai.webp", {"xuong": 0, "trai": 1, "len": 2},
+                         MU_LUOI_TRAI_RONG, MU_LUOI_TRAI_DAY, MU_LUOI_TRAI_DOI),
+    "mu-luoi-trai-xanh": ("Mũ lưỡi trai xanh", "sheet-mu-luoi-trai.webp", {"xuong": 3, "trai": 4, "len": 5},
+                          MU_LUOI_TRAI_RONG, MU_LUOI_TRAI_DAY, MU_LUOI_TRAI_DOI),
 }
-SO_HANG_SHEET_NON = {"sheet-non.webp": 2, "sheet-khan-dong.webp": 1}  # 3 cột (xuống, trái, lên) mỗi hàng
+SO_HANG_SHEET_NON = {"sheet-non.webp": 2, "sheet-khan-dong.webp": 1, "sheet-mu-luoi-trai.webp": 2}  # 3 cột (xuống, trái, lên) mỗi hàng
 MAC_DINH = {
     "nam": {"toc": "toc-ngan", "ao": "ao-ba-lo-trang", "quan": "quan-dui-xanh", "dep": "dep-lao-xanh", "non": None},
     "nu": {"toc": "toc-duoi-ngua", "ao": "ao-ba-lo-trang", "quan": "quan-dui-xanh", "dep": "dep-lao-xanh", "non": None},
@@ -521,6 +533,23 @@ DO_VE = {  # id: (tên, ô, các ô bị che khi mặc món này, xương có �
     "ao-ba-ba-nau": ("Áo bà ba nâu", "ao", [], []),
     "quan-dai-den": ("Quần dài đen", "quan", [], []),
     "mu-nguoi-nhen": ("Mũ người nhện", "non", ["toc", "mat"], ["dau"]),
+    # đồ riêng 9 NPC Phố Cầu Son (không bán: vat-pham/du-lieu.json mục do có phatHanh false); mặc được cho mọi nhân vật
+    "ao-thun-tap-de": ("Áo thun tạp dề", "ao", [], []),  # chú Bảy
+    "ao-gile-cau": ("Gile câu cá", "ao", [], []),  # anh Tuấn
+    "ao-dai-xanh-ngoc": ("Áo dài xanh ngọc", "ao", ["quan"], ["than"]),  # cô Mai
+    "vay-yem-hong": ("Váy yếm hồng", "ao", ["quan"], []),  # bé Na
+    "ao-so-mi-trang": ("Sơ mi trắng nơ đỏ", "ao", [], []),  # chị Hai
+    "ao-ba-ba-tim": ("Áo bà ba tím", "ao", [], []),  # cô Ba
+    "ao-ba-ba-khan-ran": ("Áo bà ba khăn rằn", "ao", [], []),  # bà Sáu
+    "ao-tap-trang": ("Áo tập trắng", "ao", [], []),  # ông Tư
+    "ao-dong-phuc-xanh": ("Đồng phục tài xế", "ao", [], []),  # bác tài xe khách
+    "quan-tay-xam": ("Quần tây xám", "quan", [], []),
+    "quan-tap-trang": ("Quần tập trắng", "quan", [], []),
+    "giay-da-den": ("Giày da đen", "dep", [], []),
+    "giay-vai-den": ("Giày vải đen", "dep", [], []),
+    "toc-bui": ("Tóc búi", "toc", [], []),
+    "toc-bui-bac": ("Tóc búi bạc", "toc", [], []),
+    "toc-no-hong": ("Tóc kẹp nơ hồng", "toc", [], []),
 }
 
 
@@ -605,7 +634,7 @@ def mat_nhen(ht: HoaTiet, tam: tuple[float, float], rx: float, ry: float, nghien
     return trong | vien
 
 
-def ve_ta(tren: tuple[float, float, float], duoi: tuple[float, float, float]) -> tuple[np.ndarray, np.ndarray]:
+def ve_ta(tren: tuple[float, float, float], duoi: tuple[float, float, float], mau=DO_AO_DAI) -> tuple[np.ndarray, np.ndarray]:
     """Dáng tà áo dài: từ eo (y, x trái, x phải) rủ xuống gấu (y, x trái, x phải), bo tròn góc gấu; sáng giữa
     tối mép như lụa rủ. Viền, viền gấu kim tuyến, hoa văn vẽ sau bằng HoaTiet (hoa_ta)."""
     (y0, a0, b0), (y1, a1, b1) = tren, duoi
@@ -613,7 +642,7 @@ def ve_ta(tren: tuple[float, float, float], duoi: tuple[float, float, float]) ->
     diem = [(a0, y0), (b0, y0), (b1, y1 - bo), (b1 - bo * 0.3, y1 - bo * 0.3), (b1 - bo, y1),
             (a1 + bo, y1), (a1 + bo * 0.3, y1 - bo * 0.3), (a1, y1 - bo)]
     im = Image.new("RGBA", (350, 395), (0, 0, 0, 0))
-    ImageDraw.Draw(im).polygon(diem, fill=DO_AO_DAI + (255,))
+    ImageDraw.Draw(im).polygon(diem, fill=tuple(mau) + (255,))
     a = np.array(im)
     m = a[..., 3] > 0
     ys, xs = np.nonzero(m)
@@ -621,7 +650,7 @@ def ve_ta(tren: tuple[float, float, float], duoi: tuple[float, float, float]) ->
         cot = xs[ys == y]
         giua, nua = (cot.min() + cot.max()) / 2, max(1.0, (cot.max() - cot.min()) / 2)
         k = 1.06 - 0.22 * (np.abs(cot - giua) / nua) ** 2
-        a[y, cot, :3] = np.clip(np.array(DO_AO_DAI, np.float32) * k[:, None], 0, 255).round().astype(np.uint8)
+        a[y, cot, :3] = np.clip(np.array(mau, np.float32) * k[:, None], 0, 255).round().astype(np.uint8)
     return a, m
 
 
@@ -645,25 +674,26 @@ def chong(duoi: np.ndarray, tren: np.ndarray) -> np.ndarray:
     return ra
 
 
-def ao_dai(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict) -> dict:
-    """Áo dài đỏ: thân áo tới eo, tay áo dài tới cổ tay, tà trước/sau rủ tới mắt cá, quần lụa trắng lộ ở xẻ tà.
+def ao_dai(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict,
+           mau=DO_AO_DAI) -> dict:
+    """Áo dài (mặc định đỏ): thân áo tới eo, tay áo dài tới cổ tay, tà trước/sau rủ tới mắt cá, quần lụa trắng lộ ở xẻ tà.
     Hướng nghiêng: tà sau nằm sau chân nên ra xương riêng 'thanSau'. Dáng và sáng tối tô thẳng lên mảnh; ranh vải, viền
     tà, viền kim tuyến (nẹp chéo, cổ, gấu tà, cổ tay áo) và hoa văn vẽ sau bằng HoaTiet."""
     yy = np.mgrid[0:395, 0:350][0]
     lua = than & (nhan == 2) & (yy >= 290)  # quần lụa chỉ lộ dưới eo (chỗ xẻ tà); trên eo là thân áo
-    img = nhuom_phang(anh_than, than, np.where(lua[..., None], np.array(TRANG_LUA, np.float32), np.array(DO_AO_DAI, np.float32)), nhan)
+    img = nhuom_phang(anh_than, than, np.where(lua[..., None], np.array(TRANG_LUA, np.float32), np.array(mau, np.float32)), nhan)
     co = than & (nhan == 3) & (yy < 240)  # vùng cổ (cổ đứng của áo dài)
     m = than.copy()
     ra = {}
     if huong in ("xuong", "len"):
-        ta, mta = ve_ta((286, 131, 219), (372, 122, 228))
+        ta, mta = ve_ta((286, 131, 219), (372, 122, 228), mau)
         hoa = [(150, 345), (200, 352), (175, 325)]
         img, m = chong(img, ta), m | mta
         lua_lo = lua & ~mta
     else:  # tà trước đè lên chân; tà sau nằm sau chân, phần ngang hông phủ lên thân để chỉ lộ quần ở chỗ xẻ tà
-        ta, mta = ve_ta((286, 131, 175), (372, 112, 166))
+        ta, mta = ve_ta((286, 131, 175), (372, 112, 166), mau)
         hoa = [(140, 348)]
-        sau, msau = ve_ta((286, 196, 229), (374, 204, 250))
+        sau, msau = ve_ta((286, 196, 229), (374, 204, 250), mau)
         hong = msau & than
         img[hong] = sau[hong]
         img, m = chong(img, ta), m | mta
@@ -682,7 +712,7 @@ def ao_dai(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray,
     for ten, (src, tm, k) in tay.items():
         co_tay = np.nonzero(tm)[0].max() - 26
         vai = tm & (yy < co_tay)
-        ra[ten] = (lam_toi(nhuom_phang(src, vai, DO_AO_DAI), k), vai, lambda ht, k=k: ht.to(ht.day(ht.ruot), VANG, k))
+        ra[ten] = (lam_toi(nhuom_phang(src, vai, mau), k), vai, lambda ht, k=k: ht.to(ht.day(ht.ruot), VANG, k))
     for ten, (src, cm, k) in chan.items():
         ong = cm & (yy < 366)
         ra[ten] = (lam_toi(nhuom_phang(src, ong, TRANG_LUA), k), ong)
@@ -828,11 +858,13 @@ def toc_ong_ba(huong: str, anh: np.ndarray, toc: np.ndarray) -> tuple[np.ndarray
     return chong(img, rau), toc | m_rau
 
 
-def ao_ba_ba(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict) -> dict:
-    """Áo bà ba nâu: thân áo dài tới hông, cổ áo quanh lỗ cổ, tay dài tới cổ tay có bo gấu, hàng khuy trước
-    (lưng áo có đường may giữa). Gấu áo phủ lên phần trên của quần nên quần dài hay quần đùi đều mặc kèm được.
-    Dáng, sáng tối, cổ áo màu sáng tô thẳng lên mảnh; ranh cổ, bo gấu, nẹp, khuy, đường may lưng, bo tay áo vẽ bằng
-    HoaTiet."""
+def ao_ba_ba(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict,
+             mau=(NAU_AO, NAU_AO_SANG, NAU_AO_TOI), khan: bool = False) -> dict:
+    """Áo bà ba (mặc định nâu; `mau` là vải, cổ, gấu): thân áo dài tới hông, cổ áo quanh lỗ cổ, tay dài tới cổ tay có bo
+    gấu, hàng khuy trước (lưng áo có đường may giữa). Gấu áo phủ lên phần trên của quần nên quần dài hay quần đùi đều
+    mặc kèm được. Dáng, sáng tối, cổ áo màu sáng tô thẳng lên mảnh; ranh cổ, bo gấu, nẹp, khuy, đường may lưng, bo tay
+    áo vẽ bằng HoaTiet. `khan`: quàng thêm khăn rằn (khan_ran)."""
+    vai_ao, vai_sang, vai_toi = mau
     yy, xx = np.mgrid[0:395, 0:350]
     ngang = np.nonzero(than[300])[0]
     giua, rong = float(ngang.mean()), float(np.ptp(ngang)) / 2
@@ -840,44 +872,612 @@ def ao_ba_ba(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarra
     than_ao = (nhan == 1) | ((nhan == 2) & (yy < gau))
     quanh_co = ndimage.binary_dilation(nhan == 1, structure=dia(9)) & (nhan == 3) & (yy > 205)  # cổ áo bao lỗ cổ
     ao = than_ao | quanh_co
-    img = nhuom_phang(anh_than, ao, NAU_AO)
-    img[quanh_co, :3] = NAU_AO_SANG
+    img = nhuom_phang(anh_than, ao, vai_ao)
+    img[quanh_co, :3] = vai_sang
     img[~ao] = 0
     cot = int(giua)
     y_co = int(np.nonzero(quanh_co[:, cot])[0].max()) if quanh_co[:, cot].any() else 240
+    hoa_khan = None
+    if khan:
+        img_k, m_k, hoa_khan = khan_ran(huong, than, nhan, giua)
+        img, ao = chong(img, img_k), ao | m_k
 
     def hoa_than(ht: HoaTiet) -> None:
         than_v = ht.vung(than_ao)
         ht.to(ht.bien(ht.vung(quanh_co), than_v), MAU_VIEN)  # ranh cổ áo
         bo_gau = ht.day(than_v)
-        ht.to(bo_gau, NAU_AO_TOI)
+        ht.to(bo_gau, vai_toi)
         if huong in ("xuong", "len"):
             x, y0 = ht.o(giua, y_co)
             y1 = int(np.nonzero(bo_gau[:, x])[0].min()) if bo_gau[:, x].any() else ht.o(0, gau[0, cot])[1]
             nep = (ht.xx == x) & (ht.yy > y0) & (ht.yy < y1) & than_v
-            ht.to(nep, NAU_AO_TOI)  # nẹp khuy trước, đường may giữa lưng
+            ht.to(nep, vai_toi)  # nẹp khuy trước, đường may giữa lưng
             if huong == "xuong":  # khuy cách đều 3 ô map trên nẹp
                 hang = np.round(np.arange(y0 + 2 * ht.c, y1 - ht.c, 3 * ht.c)).astype(int)
                 ht.to(nep & np.isin(ht.yy, hang), NUT_AO)
+        if hoa_khan is not None:
+            hoa_khan(ht)
 
     ra = {"than": (img, ao, hoa_than)}
     for ten, (src, tm, k) in tay.items():
         co_tay = np.nonzero(tm)[0].max() - 26
         vai = tm & (yy < co_tay)
-        ra[ten] = (lam_toi(nhuom_phang(src, vai, NAU_AO), k), vai, lambda ht, k=k: ht.to(ht.day(ht.ruot), NAU_AO_TOI, k))
+        ra[ten] = (lam_toi(nhuom_phang(src, vai, vai_ao), k), vai, lambda ht, k=k: ht.to(ht.day(ht.ruot), vai_toi, k))
     return ra
 
 
-def quan_dai_den(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict) -> dict:
-    """Quần dài đen tới mắt cá: phần hông theo đúng dáng quần đùi gốc, hai ống phủ chân tới trên bàn chân
-    (dép vẽ sau nên đè lên gấu quần); gấu quần là dải viền ngoài của mảnh."""
+def quan_dai(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict,
+             mau=DEN_QUAN, ly: tuple[int, int, int] | None = None) -> dict:
+    """Quần dài (mặc định đen) tới mắt cá: phần hông theo đúng dáng quần đùi gốc, hai ống phủ chân tới trên bàn chân
+    (dép vẽ sau nên đè lên gấu quần); gấu quần là dải viền ngoài của mảnh. `ly`: màu đường ly giữa ống (quần tây), vẽ ở
+    hướng xuống, lên."""
     yy = np.mgrid[0:395, 0:350][0]
     hong = than & (nhan == 2)
-    ra = {"than": (nhuom_phang(anh_than, hong, DEN_QUAN), hong)}
+    ra = {"than": (nhuom_phang(anh_than, hong, mau), hong)}
     for ten, (src, cm, k) in chan.items():
         ong = cm & (yy < 362)
-        ra[ten] = (lam_toi(nhuom_phang(src, ong, DEN_QUAN), k), ong)
+        hoa = None
+        if ly is not None and huong != "trai":
+            xs = np.nonzero(ong[340])[0]
+            x_ly = float(xs.mean()) if len(xs) else 175.0
+
+            def hoa(ht: HoaTiet, x_ly=x_ly, k=k) -> None:
+                x, _ = ht.o(x_ly, 0)
+                ht.to((ht.xx == x) & ht.ruot & (ht.yy > ht.o(0, 330)[1]), ly, k)
+
+        ra[ten] = (lam_toi(nhuom_phang(src, ong, mau), k), ong, hoa)
     return ra
+
+
+# ---------- Phố Cầu Son: đồ riêng của 9 NPC (npc/du-lieu.json), cùng cách vẽ với đồ Ông Ba ----------
+
+TRANG_AO = (244, 241, 234)  # áo thun, sơ mi trắng: không trắng tinh
+XAM_GAU = (196, 192, 186)  # gấu, nẹp của áo trắng
+NAU_TAP_DE, NAU_TAP_DE_TOI = (132, 84, 52), (98, 60, 38)  # tạp dề cà phê
+XANH_KHAN, XANH_KHAN_TOI = (128, 190, 226), (84, 146, 196)  # khăn vắt vai
+CAM_AO, CAM_AO_TOI = (220, 112, 62), (170, 76, 42)  # áo thun dưới gile
+REU_GILE, REU_GILE_TOI = (156, 146, 94), (114, 106, 64)  # gile câu cá kaki rêu
+XANH_NGOC = (32, 164, 156)  # áo dài xanh ngọc
+HONG_VAY, HONG_VAY_SANG, HONG_VAY_TOI = (236, 120, 164), (252, 178, 206), (190, 78, 124)
+DO_NO = (214, 52, 64)  # nơ cổ đỏ
+DEN_THAT_LUNG, BAC_KHOA = (66, 54, 52), (214, 206, 190)
+TIM_AO = ((146, 86, 168), (178, 122, 200), (108, 58, 128))  # áo bà ba tím: vải, cổ, gấu
+NAU_DO_AO = ((150, 76, 58), (182, 104, 82), (112, 52, 40))  # áo bà ba nâu đỏ (khác áo nâu của Ông Ba)
+KEM_KHAN, DEN_KHAN = (240, 234, 222), (62, 56, 62)  # khăn rằn
+XANH_DP, XANH_DP_SANG, XANH_DP_TOI = (72, 124, 198), (118, 164, 226), (46, 86, 150)  # đồng phục tài xế
+XAM_QUAN, XAM_QUAN_LY = (116, 120, 130), (150, 154, 164)
+TRANG_QUAN_TAP = (234, 234, 228)
+DEN_GIAY, DEN_GIAY_SANG, KEM_DE = (60, 56, 62), (104, 100, 110), (226, 216, 196)
+
+
+def da_giac(diem: list[tuple[float, float]]) -> np.ndarray:
+    im = Image.new("L", (350, 395), 0)
+    ImageDraw.Draw(im).polygon([tuple(p) for p in diem], fill=255)
+    return np.array(im) > 0
+
+
+def elip(cx: float, cy: float, rx: float, ry: float) -> np.ndarray:
+    yy, xx = np.mgrid[0:395, 0:350]
+    return ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 <= 1
+
+
+def net_day(diem: list[tuple[float, float]], day: float) -> np.ndarray:
+    """Mặt nạ đường gấp khúc dày `day` px (dây tạp dề, quai yếm), đầu tròn."""
+    im = Image.new("L", (350, 395), 0)
+    d = ImageDraw.Draw(im)
+    d.line([tuple(p) for p in diem], fill=255, width=int(round(day)), joint="curve")
+    for x, y in (diem[0], diem[-1]):
+        d.ellipse([x - day / 2, y - day / 2, x + day / 2, y + day / 2], fill=255)
+    return np.array(im) > 0
+
+
+def phu_vai(anh: np.ndarray, m: np.ndarray, mau, nhom: np.ndarray | None = None) -> np.ndarray:
+    """nhuom_phang cho vùng m có thể tràn ra ngoài dáng ảnh (váy xoè, tạp dề): px ngoài dáng mượn màu của px trong
+    ruột gần nhất (bỏ dải nét viền 7 px) nên không thành mảng tối. Trả về lớp chỉ có vùng m để chồng lên áo."""
+    if not m.any():
+        return np.zeros_like(anh)
+    src = anh.copy()
+    dac = anh[..., 3] >= 128
+    ruot = ndimage.binary_erosion(dac, iterations=7)
+    ngoai = m & ~dac
+    if ngoai.any():
+        _, (iy, ix) = ndimage.distance_transform_edt(~ruot, return_indices=True)
+        src[ngoai] = anh[iy[ngoai], ix[ngoai]]
+        src[ngoai, 3] = 255
+    ra = nhuom_phang(src, m, mau, nhom)
+    ra[~m] = 0
+    return ra
+
+
+def than_ao_thuong(huong: str, than: np.ndarray, nhan: np.ndarray, gau_y: dict, vong_co: int = 9):
+    """Thân áo thường: vùng áo gốc + phần quần trên gấu (gấu xệ 5 px ở giữa như áo bà ba) và cổ áo bao lỗ cổ.
+    Trả về (mặt nạ thân áo, mặt nạ cổ, x giữa thân, y cổ ở giữa)."""
+    yy, xx = np.mgrid[0:395, 0:350]
+    ngang = np.nonzero(than[300])[0]
+    giua, rong = float(ngang.mean()), float(np.ptp(ngang)) / 2
+    gau = gau_y[huong] + 5 * np.clip(1 - ((xx - giua) / rong) ** 2, 0, 1)
+    than_ao = (nhan == 1) | ((nhan == 2) & (yy < gau))
+    quanh_co = ndimage.binary_dilation(nhan == 1, structure=dia(vong_co)) & (nhan == 3) & (yy > 205)
+    cot = int(giua)
+    y_co = int(np.nonzero(quanh_co[:, cot])[0].max()) if quanh_co[:, cot].any() else 240
+    return than_ao, quanh_co, giua, y_co
+
+
+def tay_ao(tay: dict, mau, mau_gau, dai: bool, co_tay_ao=None) -> dict:
+    """Tay áo trên mảnh tay: ngắn (che 33 px đầu vai, tới giữa bắp tay) hoặc dài (tới cổ tay); viền gấu tay màu mau_gau,
+    tay dài có thêm măng sét (co_tay_ao) ngay trên gấu."""
+    yy = np.mgrid[0:395, 0:350][0]
+    ra = {}
+    for ten, (src, tm, k) in tay.items():
+        ys = np.nonzero(tm)[0]
+        cat = ys.max() - 26 if dai else ys.min() + 33
+        vai = tm & (yy < cat)
+
+        def hoa(ht: HoaTiet, k=k) -> None:
+            gau = ht.day(ht.ruot)
+            if co_tay_ao is not None:
+                ht.to(np.roll(gau, -int(round(1.6 * ht.c)), 0) & ht.ruot, co_tay_ao, k)
+            ht.to(gau, mau_gau, k)
+
+        ra[ten] = (lam_toi(nhuom_phang(src, vai, mau), k), vai, hoa)
+    return ra
+
+
+def hcn(x0: float, y0: float, x1: float, y1: float) -> np.ndarray:
+    return da_giac([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+
+
+def vien_vung(ht: HoaTiet, m: np.ndarray, mau=MAU_VIEN, k: float = 1.0) -> None:
+    """Kẻ nét quanh một vùng (túi áo, nắp túi, cổ áo) bên trong mảnh."""
+    ht.to(bo_vien(ht.vung(m)) & ht.ruot, mau, k)
+
+
+def co_be(huong: str, giua: float, y_co: int) -> np.ndarray:
+    """Hai vạt cổ bẻ (sơ mi, đồng phục) nhọn xuống ngực; hướng nghiêng một vạt nhọn ra trước; hướng lên không có."""
+    if huong == "xuong":
+        return (da_giac([(giua - 25, 219), (giua - 2, y_co - 2), (giua - 9, y_co + 13), (giua - 27, 231)])
+                | da_giac([(giua + 25, 219), (giua + 2, y_co - 2), (giua + 9, y_co + 13), (giua + 27, 231)]))
+    if huong == "trai":
+        return da_giac([(150, 224), (166, 222), (162, 232), (147, 242)])
+    return np.zeros((395, 350), bool)
+
+
+def ao_thun_tap_de(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict) -> dict:
+    """Chú Bảy (cà phê vỉa hè): áo thun trắng tay ngắn, tạp dề nâu (yếm, dây cổ, dây buộc eo, túi trước; hướng lên là
+    dây chéo và nơ buộc sau lưng), khăn xanh vắt vai trái (hướng xuống bên phải màn, hướng lên bên trái, hướng nghiêng
+    vắt trên vai gần)."""
+    yy = np.mgrid[0:395, 0:350][0]
+    than_ao, quanh_co, giua, y_co = than_ao_thuong(huong, than, nhan, {"xuong": 306, "len": 306, "trai": 304})
+    img = nhuom_phang(anh_than, than_ao | quanh_co, TRANG_AO)
+    img[quanh_co, :3] = XAM_GAU
+    if huong == "xuong":
+        yem = da_giac([(giua - 27, 246), (giua + 27, 246), (giua + 30, 289), (giua + 48, 296), (giua + 50, 338),
+                       (giua - 50, 338), (giua - 48, 296), (giua - 30, 289)])
+        day = net_day([(giua - 24, 248), (giua - 19, 223)], 5) | net_day([(giua + 24, 248), (giua + 19, 223)], 5)
+        day |= net_day([(giua - 30, 290), (giua - 50, 293)], 5) | net_day([(giua + 30, 290), (giua + 50, 293)], 5)
+        tui = hcn(giua - 15, 304, giua + 15, 322)
+        khan = da_giac([(giua + 4, 220), (giua + 25, 218), (giua + 28, 274), (giua + 18, 280), (giua + 7, 274)])
+    elif huong == "len":
+        yem, tui = np.zeros_like(than), np.zeros_like(than)
+        day = net_day([(giua - 20, 223), (giua + 20, 290)], 5) | net_day([(giua + 20, 223), (giua - 20, 290)], 5)
+        day |= net_day([(giua - 56, 290), (giua + 56, 290)], 6)
+        day |= elip(giua - 10, 290, 10, 6) | elip(giua + 10, 290, 10, 6) | net_day([(giua - 4, 294), (giua - 12, 312)], 5)
+        day |= net_day([(giua + 4, 294), (giua + 12, 312)], 5)
+        khan = da_giac([(giua - 4, 220), (giua - 25, 218), (giua - 28, 272), (giua - 18, 278), (giua - 7, 272)])
+    else:  # chỉ thấy mép yếm trước ngực, dây eo vòng ra sau lưng có nơ
+        yem = da_giac([(129, 246), (146, 246), (147, 289), (150, 338), (124, 338), (127, 292)])
+        day = net_day([(141, 247), (160, 223)], 5) | net_day([(146, 291), (214, 291)], 6) | elip(218, 291, 7, 6)
+        day |= net_day([(218, 294), (226, 310)], 5)
+        tui = np.zeros_like(than)
+        khan = da_giac([(148, 222), (167, 220), (168, 262), (159, 268), (149, 262)])
+    yem &= than | (yy > 330)
+    ao = than_ao | quanh_co | yem | day | khan
+    img = chong(img, phu_vai(anh_than, yem | day, NAU_TAP_DE, nhan))
+    img[day & ~yem, :3] = NAU_TAP_DE_TOI
+    img = chong(img, phu_vai(anh_than, khan, XANH_KHAN))
+    img[~ao] = 0
+
+    def hoa_than(ht: HoaTiet) -> None:
+        ht.to(ht.bien(ht.vung(quanh_co), ht.vung(than_ao)), MAU_VIEN)
+        ht.to(ht.day(ht.vung(than_ao & ~yem)), XAM_GAU)
+        for m in (yem, day & ~yem, tui, khan):
+            if m.any():
+                vien_vung(ht, m)
+        if khan.any():  # hai sọc trắng ở đầu khăn
+            ys = np.nonzero(khan)[0]
+            for y in (ys.max() - 12, ys.max() - 18):
+                ht.to(ht.vung(khan) & (ht.yy == ht.o(0, y)[1]), TRANG_AO)
+
+    ra = {"than": (img, ao, hoa_than)}
+    ra.update(tay_ao(tay, TRANG_AO, XAM_GAU, False))
+    if huong == "trai":  # khăn vắt qua đầu vai gần
+        src, tm, k = tay["tayGan"]
+        img_t, vai, hoa_t = ra["tayGan"]
+        cap = da_giac([(170, 214), (226, 214), (230, 236), (206, 242), (176, 240), (166, 230)]) & ndimage.binary_dilation(tm, iterations=2)
+        img_t = chong(img_t, phu_vai(src, cap, XANH_KHAN))
+
+        def hoa_tg(ht: HoaTiet, cap=cap, hoa_t=hoa_t) -> None:
+            hoa_t(ht)
+            vien_vung(ht, cap)
+            ht.to(ht.vung(cap) & (ht.yy == ht.o(0, 233)[1]), TRANG_AO)
+
+        ra["tayGan"] = (img_t, vai | cap, hoa_tg)
+    return ra
+
+
+def ao_gile_cau(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict) -> dict:
+    """Anh Tuấn (tiệm đồ câu): áo thun cam tay ngắn, gile câu cá kaki rêu nhiều túi có nắp: trước mở giữa (thấy áo
+    thun, cổ chữ V), hai túi ngực, hai túi dưới; lưng có đường cầu vai và túi lưng lớn; hướng nghiêng một túi hông."""
+    yy = np.mgrid[0:395, 0:350][0]
+    than_ao, quanh_co, giua, y_co = than_ao_thuong(huong, than, nhan, {"xuong": 302, "len": 302, "trai": 300})
+    gile = than_ao_thuong(huong, than, nhan, {"xuong": 312, "len": 312, "trai": 310})[0] & (yy >= 216)
+    tui, nap = [], []
+    if huong == "xuong":
+        gile &= ~da_giac([(giua - 22, 214), (giua + 22, 214), (giua + 7, 262), (giua + 7, 330), (giua - 7, 330), (giua - 7, 262)])
+        for s in (-1, 1):
+            for x0, y0, x1, y1 in ((12, 250, 32, 268), (13, 280, 37, 302)):
+                a, b = sorted((giua + s * x0, giua + s * x1))
+                tui.append(hcn(a, y0, b, y1))
+                nap.append(hcn(a - 1, y0 - 1, b + 1, y0 + 5))
+    elif huong == "len":
+        tui.append(hcn(giua - 32, 262, giua + 32, 296))
+        nap.append(hcn(giua - 33, 261, giua + 33, 267))
+    else:
+        gile &= ~(da_giac([(128, 214), (152, 214), (140, 262), (139, 330), (128, 330)]))
+        tui.append(hcn(143, 270, 165, 292))
+        nap.append(hcn(142, 269, 166, 275))
+    img = nhuom_phang(anh_than, than_ao | quanh_co, CAM_AO)
+    img[quanh_co, :3] = CAM_AO_TOI
+    img = chong(img, phu_vai(anh_than, gile, REU_GILE, nhan))
+    for n in nap:
+        img[n & gile, :3] = REU_GILE_TOI
+    ao = than_ao | quanh_co | gile
+    img[~ao] = 0
+
+    def hoa_than(ht: HoaTiet) -> None:
+        ht.to(ht.bien(ht.vung(quanh_co), ht.vung(than_ao)), MAU_VIEN)
+        vien_vung(ht, gile)
+        ht.to(ht.day(ht.vung(gile)), REU_GILE_TOI)
+        if huong == "len":  # đường cầu vai
+            ht.to(ht.vung(gile) & (ht.yy == ht.o(0, 244)[1]), REU_GILE_TOI)
+        for t, n in zip(tui, nap):
+            vien_vung(ht, t & gile)
+            vien_vung(ht, n & gile)
+
+    ra = {"than": (img, ao, hoa_than)}
+    ra.update(tay_ao(tay, CAM_AO, CAM_AO_TOI, False))
+    return ra
+
+
+def vay_yem_hong(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict) -> dict:
+    """Bé Na (tiệm thú cưng): váy yếm hồng ngoài áo thun trắng tay ngắn: yếm ngực có túi trái tim, hai quai có khuy,
+    váy xoè tới trên gối, viền ren trắng ở gấu; lưng hai quai chéo và nơ buộc. Che quần."""
+    yy = np.mgrid[0:395, 0:350][0]
+    than_ao, quanh_co, giua, y_co = than_ao_thuong(huong, than, nhan, {"xuong": 296, "len": 296, "trai": 294})
+    if huong in ("xuong", "len"):
+        vay = da_giac([(giua - 46, 284), (giua + 46, 284), (giua + 58, 318), (giua + 66, 348), (giua - 66, 348), (giua - 58, 318)])
+        if huong == "xuong":
+            yem = da_giac([(giua - 25, 248), (giua + 25, 248), (giua + 27, 288), (giua - 27, 288)])
+            quai = net_day([(giua - 22, 251), (giua - 23, 221)], 8) | net_day([(giua + 22, 251), (giua + 23, 221)], 8)
+            khuy = [(giua - 22, 253), (giua + 22, 253)]
+        else:
+            yem = np.zeros_like(than)
+            quai = net_day([(giua - 23, 221), (giua + 20, 286)], 8) | net_day([(giua + 23, 221), (giua - 20, 286)], 8)
+            quai |= elip(giua - 11, 287, 11, 7) | elip(giua + 11, 287, 11, 7)
+            khuy = []
+    else:
+        vay = da_giac([(129, 284), (217, 284), (226, 318), (236, 348), (116, 348), (121, 318)])
+        yem = da_giac([(130, 248), (146, 248), (146, 288), (129, 288)])
+        quai = net_day([(141, 250), (166, 221)], 8)
+        khuy = [(142, 253)]
+    vay_all = vay | yem | quai
+    img = nhuom_phang(anh_than, than_ao | quanh_co, TRANG_AO)
+    img[quanh_co, :3] = XAM_GAU
+    img = chong(img, phu_vai(anh_than, vay_all, HONG_VAY, nhan))
+    img[quai & ~vay & ~yem, :3] = HONG_VAY_TOI
+    ao = than_ao | quanh_co | vay_all
+    img[~ao] = 0
+
+    def hoa_than(ht: HoaTiet) -> None:
+        ht.to(ht.bien(ht.vung(quanh_co), ht.vung(than_ao)), MAU_VIEN)
+        vien_vung(ht, vay_all)
+        if yem.any():
+            vien_vung(ht, yem)
+        vien_vung(ht, quai & ~yem)
+        v = ht.vung(vay)
+        ht.to(np.roll(ht.day(v), -int(round(1.3 * ht.c)), 0) & v, HONG_VAY_SANG)  # viền ren
+        for x, y in khuy:
+            ht.to(ht.duong(ht.o(x, y), ht.o(x, y)), NUT_AO)
+        if huong == "xuong":
+            cx, cy = ht.o(giua, 268)
+            ht.to(ht.hinh(cx, cy, ["X.X", "XXX", ".X."]), HONG_VAY_SANG)
+
+    ra = {"than": (img, ao, hoa_than)}
+    ra.update(tay_ao(tay, TRANG_AO, XAM_GAU, False))
+    return ra
+
+
+def ve_no_co(huong: str, giua: float, y_co: int) -> np.ndarray:
+    """Nơ cổ đỏ (RGBA khung gốc, vẽ mịn): hướng xuống hai cánh tam giác bo và nút giữa, nếp sáng; hướng nghiêng chỉ
+    thấy một cánh và nút; hướng lên không thấy."""
+    if huong == "len":
+        return np.zeros((395, 350, 4), np.uint8)
+    cx, cy, dx = (giua, y_co + 3, 1.0) if huong == "xuong" else (150, 236, 0.55)
+    sang = tuple(min(255, int(c * 1.25)) for c in DO_NO)
+
+    def ve(d, k):
+        canh = [[(cx - 2, cy), (cx - 15 * dx, cy - 8), (cx - 15 * dx, cy + 8)],
+                [(cx + 2, cy), (cx + 15 * dx, cy - 8), (cx + 15 * dx, cy + 8)]]
+        for p in canh:
+            q = [(x * k, y * k) for x, y in p]
+            d.line(q + [q[0]], fill=MAU_VIEN + (255,), width=6 * k, joint="curve")
+            d.polygon(q, fill=MAU_VIEN + (255,))
+        for p in canh:
+            d.polygon([(x * k, y * k) for x, y in p], fill=DO_NO + (255,))
+            (x0, y0), (x1, y1) = p[0], p[1]
+            d.line([x0 * k, (y0 - 1) * k, (x0 + 0.6 * (x1 - x0)) * k, (y0 - 1 + 0.6 * (y1 - y0)) * k], fill=sang + (255,), width=2 * k)
+        d.ellipse([(cx - 6) * k, (cy - 6) * k, (cx + 6) * k, (cy + 6) * k], fill=MAU_VIEN + (255,))
+        d.ellipse([(cx - 3.5) * k, (cy - 3.5) * k, (cx + 3.5) * k, (cy + 3.5) * k], fill=DO_NO + (255,))
+
+    return ve_min(ve)
+
+
+def ao_so_mi_trang(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict) -> dict:
+    """Chị Hai (showroom xe): sơ mi trắng tay dài bỏ thùng, cổ bẻ, nơ cổ đỏ, nẹp khuy, măng sét, thắt lưng đen khoá bạc
+    (thắt lưng là một phần của áo nên mặc với quần nào cũng không hở eo)."""
+    yy = np.mgrid[0:395, 0:350][0]
+    than_ao, quanh_co, giua, y_co = than_ao_thuong(huong, than, nhan, {"xuong": 301, "len": 301, "trai": 299})
+    that_lung = than_ao & (yy >= {"xuong": 292, "len": 292, "trai": 290}[huong])
+    co = co_be(huong, giua, y_co)
+    img = nhuom_phang(anh_than, than_ao | quanh_co, TRANG_AO)
+    img[quanh_co, :3] = TRANG_AO
+    img = chong(img, phu_vai(anh_than, co, TRANG_AO))
+    img[that_lung, :3] = DEN_THAT_LUNG
+    no = ve_no_co(huong, giua, y_co)  # nơ cổ đỏ vẽ mịn (nét viền 3 px) đè lên cổ áo; nét họa tiết tránh chỗ nơ
+    img = chong_mem(img, no)
+    co_no = no[..., 3] > 0
+    ao = than_ao | quanh_co | co | co_no
+    img[~ao] = 0
+
+    def hoa_than(ht: HoaTiet) -> None:
+        ht.ruot = ht.ruot & ~ht.vung(co_no)
+        ht.to(ht.bien(ht.vung(quanh_co), ht.vung(than_ao)), XAM_GAU)
+        vien_vung(ht, co)
+        if huong == "xuong":
+            x, y0 = ht.o(giua, y_co + 8)
+            y1 = ht.o(0, 291)[1]
+            nep = (ht.xx == x) & (ht.yy > y0) & (ht.yy < y1) & ht.vung(than_ao)
+            ht.to(nep, XAM_GAU)
+            hang = np.round(np.arange(y0 + 2 * ht.c, y1 - ht.c, 3 * ht.c)).astype(int)
+            ht.to(nep & np.isin(ht.yy, hang), (168, 162, 156))
+            bx, by = ht.o(giua, 296)
+            ht.to(ht.hinh(bx, by, ["XX", "XX"]), BAC_KHOA)
+        vien_vung(ht, that_lung)
+
+    ra = {"than": (img, ao, hoa_than)}
+    ra.update(tay_ao(tay, TRANG_AO, XAM_GAU, True, XAM_GAU))
+    return ra
+
+
+def khan_ran(huong: str, than: np.ndarray, nhan: np.ndarray, giua: float):
+    """Khăn rằn ca rô đen trắng (ô 1 ô map) quấn quanh cổ; hướng xuống thắt nút trước ngực, hai đuôi rủ xuống, hướng
+    nghiêng một đuôi rủ trước ngực. Trả về ảnh, mặt nạ, hàm họa tiết (viền)."""
+    yy, xx = np.mgrid[0:395, 0:350]
+    m = than & (nhan == 3) & (yy >= 212) & (yy < 238) | (ndimage.binary_dilation(nhan == 1, structure=dia(6)) & (nhan == 3) & (yy > 205))
+    if huong == "xuong":
+        m |= elip(giua, 241, 9, 8) | da_giac([(giua - 11, 243), (giua - 2, 245), (giua - 7, 272), (giua - 17, 269)])
+        m |= da_giac([(giua + 2, 245), (giua + 11, 243), (giua + 17, 268), (giua + 8, 272)])
+    elif huong == "trai":
+        m |= elip(150, 238, 8, 7) | da_giac([(144, 240), (154, 242), (152, 268), (142, 266)])
+    o = O_MAP / (CAO_TREN_NEN / 385)  # px khung gốc của 1 ô map
+    ca_ro = ((np.floor(xx / o) + np.floor(yy / o)) % 2) == 0
+    img = np.zeros((395, 350, 4), np.uint8)
+    img[..., :3] = np.where(ca_ro[..., None], np.array(DEN_KHAN, np.uint8), np.array(KEM_KHAN, np.uint8))
+    img[..., 3] = 255
+    img[~m] = 0
+    return img, m, lambda ht: vien_vung(ht, m)
+
+
+def ao_tap_trang(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict) -> dict:
+    """Ông Tư (tập dưỡng sinh): áo tập trắng lụa tay dài rộng, cổ đứng, khuy tàu (vạch ngang) trên nẹp giữa, gấu dài
+    phủ hông."""
+    than_ao, quanh_co, giua, y_co = than_ao_thuong(huong, than, nhan, {"xuong": 316, "len": 316, "trai": 312}, 10)
+    img = nhuom_phang(anh_than, than_ao | quanh_co, TRANG_LUA)
+    img[quanh_co, :3] = TRANG_LUA
+    ao = than_ao | quanh_co
+    img[~ao] = 0
+
+    def hoa_than(ht: HoaTiet) -> None:
+        than_v = ht.vung(than_ao)
+        ht.to(ht.bien(ht.vung(quanh_co), than_v), XAM_GAU)
+        bo_gau = ht.day(than_v)
+        ht.to(bo_gau, XAM_GAU)
+        if huong == "xuong":
+            x, y0 = ht.o(giua, y_co)
+            y1 = int(np.nonzero(bo_gau[:, x])[0].min()) if bo_gau[:, x].any() else ht.o(0, 316)[1]
+            ht.to((ht.xx == x) & (ht.yy > y0) & (ht.yy < y1) & than_v, XAM_GAU)
+            for y in np.round(np.arange(y0 + 2 * ht.c, y1 - 2 * ht.c, 3.5 * ht.c)).astype(int):
+                ht.to(ht.duong((x - int(ht.c), y), (x + int(ht.c), y)), (150, 146, 140))
+
+    ra = {"than": (img, ao, hoa_than)}
+    ra.update(tay_ao(tay, TRANG_LUA, XAM_GAU, True, XAM_GAU))
+    return ra
+
+
+def ao_dong_phuc_xanh(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict) -> dict:
+    """Bác tài xe khách: áo đồng phục xanh tay ngắn, cổ bẻ xanh nhạt, nẹp khuy trắng, hai túi ngực có nắp, cầu vai sau
+    lưng."""
+    than_ao, quanh_co, giua, y_co = than_ao_thuong(huong, than, nhan, {"xuong": 306, "len": 306, "trai": 304})
+    co = co_be(huong, giua, y_co)
+    tui, nap = [], []
+    if huong == "xuong":
+        for s in (-1, 1):
+            a, b = sorted((giua + s * 12, giua + s * 32))
+            tui.append(hcn(a, 252, b, 272))
+            nap.append(hcn(a - 1, 251, b + 1, 257))
+    elif huong == "trai":
+        tui.append(hcn(137, 252, 157, 270))
+        nap.append(hcn(136, 251, 158, 256))
+    img = nhuom_phang(anh_than, than_ao | quanh_co, XANH_DP)
+    img[quanh_co, :3] = XANH_DP_SANG
+    img = chong(img, phu_vai(anh_than, co, XANH_DP_SANG))
+    for n in nap:
+        img[n & than_ao, :3] = XANH_DP_TOI
+    ao = than_ao | quanh_co | co
+    img[~ao] = 0
+
+    def hoa_than(ht: HoaTiet) -> None:
+        than_v = ht.vung(than_ao)
+        ht.to(ht.bien(ht.vung(quanh_co), than_v), MAU_VIEN)
+        vien_vung(ht, co)
+        bo_gau = ht.day(than_v)
+        ht.to(bo_gau, XANH_DP_TOI)
+        if huong == "xuong":
+            x, y0 = ht.o(giua, y_co + 10)
+            y1 = int(np.nonzero(bo_gau[:, x])[0].min()) if bo_gau[:, x].any() else ht.o(0, 306)[1]
+            nep = (ht.xx == x) & (ht.yy > y0) & (ht.yy < y1) & than_v
+            ht.to(nep, XANH_DP_TOI)
+            hang = np.round(np.arange(y0 + 2 * ht.c, y1 - ht.c, 3 * ht.c)).astype(int)
+            ht.to(nep & np.isin(ht.yy, hang), NUT_AO)
+        elif huong == "len":
+            ht.to(than_v & (ht.yy == ht.o(0, 242)[1]), XANH_DP_TOI)
+        for t, n in zip(tui, nap):
+            vien_vung(ht, t & than_ao)
+            vien_vung(ht, n & than_ao)
+
+    ra = {"than": (img, ao, hoa_than)}
+    ra.update(tay_ao(tay, XANH_DP, XANH_DP_TOI, False))
+    return ra
+
+
+def giay(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.ndarray, tay: dict, chan: dict,
+         mau_de=None) -> dict:
+    """Giày kín đen trên bàn chân (từ cổ chân xuống): sáng tối theo bàn chân trần, vệt sáng mũi giày; `mau_de`: đế màu
+    (giày vải đế kem), không có là đế cùng màu viền."""
+    yy = np.mgrid[0:395, 0:350][0]
+    ra = {}
+    for ten, (src, cm, k) in chan.items():
+        g = cm & (yy >= 354)
+        img = nhuom_phang(src, g, DEN_GIAY)
+
+        def hoa(ht: HoaTiet, g=g, cm=cm, k=k) -> None:
+            v = ht.vung(g)
+            ht.to(ht.bien(v, ht.vung(cm & ~g)), MAU_VIEN, k)
+            ht.to(np.roll(ht.day(v), -int(round(0.9 * ht.c)), 0) & v, mau_de or MAU_VIEN, k)
+            ys, xs = np.nonzero(v)
+            x0 = xs.min()
+            ht.to(v & (ht.yy == ys.min() + int(round(1.8 * ht.c))) & (ht.xx > x0 + 1.4 * ht.c) & (ht.xx < x0 + 3.4 * ht.c), DEN_GIAY_SANG, k)
+
+        ra[ten] = (lam_toi(img, k), g, hoa)
+    return ra
+
+
+def mau_toc(src: np.ndarray, m: np.ndarray) -> tuple[tuple, tuple, tuple]:
+    """Ba tông tóc (tối, giữa, sáng) lấy từ chính mảng tóc gốc: trung vị các px theo bách phân vị độ sáng."""
+    rgb = src[..., :3].astype(np.float32)
+    lum = rgb @ LUM
+    v = m & (lum > 70)  # bỏ nét viền
+    lo, mid, hi = np.percentile(lum[v], [15, 50, 92])
+    chon = lambda a, b: tuple(int(c) for c in np.median(rgb[v & (lum >= a) & (lum <= b)], 0))
+    return chon(lo - 6, lo + 6), chon(mid - 6, mid + 6), chon(hi - 8, hi + 8)
+
+
+def bo_day_buoc(src: np.ndarray, m: np.ndarray) -> np.ndarray:
+    """Mặt nạ dây buộc tóc đỏ của tóc nữ (trên đỉnh đầu), nới 2 px."""
+    f = src[..., :3].astype(np.int32)
+    yy = np.mgrid[0:395, 0:350][0]
+    do = m & (f[..., 0] > 150) & (f[..., 1] < 90) & (f[..., 2] < 90) & (yy < 80)
+    return ndimage.binary_dilation(do, iterations=2) & m
+
+
+BUI = {"trai": (262, 168, 25, 23), "len": (177, 176, 33, 27)}  # búi tóc (khung tóc nữ): tâm, bán trục; hướng xuống khuất
+NO_TOC = {"xuong": (181, 31, 1.0), "trai": (243, 44, 0.62), "len": (183, 35, 1.0)}  # nơ: tâm, độ dẹt ngang
+
+
+def toc_bui(huong: str, src: np.ndarray, m: np.ndarray, bac: bool = False) -> tuple[np.ndarray, np.ndarray]:
+    """Tóc búi (cô Mai; bạc: bà Sáu) từ tóc đuôi ngựa: dây buộc đỏ thành tóc, hướng nghiêng cắt đuôi tóc thò ra sau
+    gáy (mép cắt kẻ nét viền), búi tròn sau gáy có vài sợi xoắn và trâm vàng (hướng nghiêng, lên; hướng xuống búi khuất
+    sau đầu). Bạc: nhuộm 3 tông bạc như tóc Ông Ba, trâm giữ màu vàng."""
+    img, m = src.copy(), m.copy()
+    toi, giua, sang = mau_toc(src, m)
+    day = bo_day_buoc(src, m)
+    img[day, :3] = giua
+    lap_vung(img, day, vong_lap=30)
+    if huong == "trai":
+        (cx, cy), rx, ry = SO["trai"]
+        cy -= LECH_NU["trai"][1]
+        giu = elip(cx, cy, rx * 1.14, ry * 1.32) | (np.mgrid[0:395, 0:350][1] < cx)
+        moi = m & giu
+        moi = ndimage.binary_opening(moi, iterations=2) | (moi & ~ndimage.binary_dilation(m & ~giu, iterations=12))
+        img[vien_ngoai(moi, 5) & ~vien_ngoai(m, 5), :3] = MAU_VIEN
+        m = moi
+    if huong in BUI:
+        bx, by, rx, ry = BUI[huong]
+
+        def ve(d, k):
+            d.ellipse([(bx - rx - 4) * k, (by - ry - 4) * k, (bx + rx + 4) * k, (by + ry + 4) * k], fill=MAU_VIEN + (255,))
+            d.ellipse([(bx - rx) * k, (by - ry) * k, (bx + rx) * k, (by + ry) * k], fill=toi + (255,))
+            d.ellipse([(bx - rx) * k, (by - ry) * k, (bx + rx * 0.7) * k, (by + ry * 0.6) * k], fill=giua + (255,))
+            d.arc([(bx - rx * 0.8) * k, (by - ry * 0.8) * k, (bx + rx * 0.5) * k, (by + ry * 0.3) * k], 190, 280, fill=sang + (255,), width=4 * k)
+            for s in (0.55, 0.85):  # sợi xoắn
+                d.arc([(bx - rx * s) * k, (by - ry * s) * k, (bx + rx * s) * k, (by + ry * s) * k], 20, 150, fill=toi + (255,), width=3 * k)
+
+        lop = ve_min(ve)
+        img = chong_mem(np.where(m[..., None], img, 0).astype(np.uint8), lop)
+        m = m | (lop[..., 3] > 0)
+    if bac:
+        img = nhuom_bac(img, m)
+    if huong in BUI:
+        bx, by, rx, ry = BUI[huong]
+        a, b = (bx - rx - 12, by + ry * 0.55), (bx + rx + 10, by - ry * 0.75)
+
+        def ve_tram(d, k):
+            d.line([a[0] * k, a[1] * k, b[0] * k, b[1] * k], fill=MAU_VIEN + (255,), width=9 * k)
+            d.ellipse([(b[0] - 7) * k, (b[1] - 7) * k, (b[0] + 7) * k, (b[1] + 7) * k], fill=MAU_VIEN + (255,))
+            d.line([a[0] * k, a[1] * k, b[0] * k, b[1] * k], fill=VANG + (255,), width=4 * k)
+            d.ellipse([(b[0] - 4) * k, (b[1] - 4) * k, (b[0] + 4) * k, (b[1] + 4) * k], fill=VANG + (255,))
+
+        lop = ve_min(ve_tram)
+        img = chong_mem(np.where(m[..., None], img, 0).astype(np.uint8), lop)
+        m = m | (lop[..., 3] > 0)
+    img[~m] = 0
+    return img, m
+
+
+def toc_no_hong(huong: str, src: np.ndarray, m: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Tóc kẹp nơ (bé Na): tóc đuôi ngựa, chỗ dây buộc gắn nơ hồng to hai cánh có nút giữa và hai đuôi ruy băng
+    (hướng nghiêng nơ dẹt ngang vì nhìn chéo)."""
+    img = src.copy()
+    day = bo_day_buoc(src, m)
+    img[day, :3] = HONG_VAY
+    cx, cy, dx = NO_TOC[huong]
+
+    def ve(d, k):
+        def x(v):
+            return (cx + (v - cx) * dx) * k
+
+        canh = [[(cx - 3, cy - 2), (cx - 26, cy - 15), (cx - 31, cy + 2), (cx - 24, cy + 14), (cx - 3, cy + 4)],
+                [(cx + 3, cy - 2), (cx + 26, cy - 15), (cx + 31, cy + 2), (cx + 24, cy + 14), (cx + 3, cy + 4)]]
+        duoi = [[(cx - 4, cy + 4), (cx - 14, cy + 24), (cx - 6, cy + 26), (cx + 1, cy + 6)],
+                [(cx + 4, cy + 4), (cx + 14, cy + 24), (cx + 6, cy + 26), (cx - 1, cy + 6)]]
+        for nhom, mau in ((duoi, HONG_VAY_TOI), (canh, HONG_VAY)):
+            for p in nhom:  # nét viền: đường khép kín dày 9 px tâm trên mép (ra ngoài 4,5 px), rồi tô kín
+                q = [(x(a), b * k) for a, b in p]
+                d.line(q + [q[0]], fill=MAU_VIEN + (255,), width=9 * k, joint="curve")
+                d.polygon(q, fill=MAU_VIEN + (255,))
+            for p in nhom:
+                d.polygon([(x(a), b * k) for a, b in p], fill=mau + (255,))
+        for s in (-1, 1):  # nếp sáng trên cánh
+            d.line([x(cx + s * 9), (cy - 3) * k, x(cx + s * 21), (cy - 9) * k], fill=HONG_VAY_SANG + (255,), width=3 * k)
+        r = 7
+        d.ellipse([x(cx - r - 3), (cy - r - 3) * k, x(cx + r + 3), (cy + r + 3) * k], fill=MAU_VIEN + (255,))
+        d.ellipse([x(cx - r), (cy - r) * k, x(cx + r), (cy + r) * k], fill=HONG_VAY + (255,))
+
+    lop = ve_min(ve)
+    img = chong_mem(np.where(m[..., None], img, 0).astype(np.uint8), lop)
+    m = m | (lop[..., 3] > 0)
+    img[~m] = 0
+    return img, m
 
 
 # ---------- khung, mảnh, họa tiết ----------
@@ -1058,12 +1658,13 @@ def lam_toi(anh: np.ndarray, k: float) -> np.ndarray:
 # ---------- nón ----------
 
 def nhom_non(sheet: Path, so_hang: int) -> list[np.ndarray]:
-    """Cắt tấm nón theo lưới 3 cột (2 hàng nón thường, 1 hàng khăn). Nón lá bỏ quai; khăn vòng lấp lỗ giữa."""
+    """Cắt tấm nón theo lưới 3 cột (2 hàng nón thường, 1 hàng khăn). Nón lá bỏ quai; khăn vòng lấp lỗ giữa; mũ lưỡi
+    trai lấp lỗ sau mũ (khe quai cài) bằng màu tóc tối, vì qua khe chỉ thấy tóc."""
     ra = []
     for i, s in enumerate(extract_sprites(Image.open(sheet), cols=3, rows=so_hang)):
         a = np.array(s)
         a[..., :3] = nang_vung_toi(a[..., :3]).round().astype(np.uint8)
-        if so_hang == 2 and i < 3:  # nón lá: bỏ quai và hạt khoá quai, chỉ giữ mảng lá lớn nhất + viền của nó
+        if sheet.name == "sheet-non.webp" and i < 3:  # nón lá: bỏ quai và hạt khoá quai, chỉ giữ mảng lá lớn nhất + viền của nó
             lop = phan_lop(a)
             rom = (a[..., 3] > 0) & ~lop["toi"]
             nhan, n = ndimage.label(rom)
@@ -1079,6 +1680,11 @@ def nhom_non(sheet: Path, so_hang: int) -> list[np.ndarray]:
             lo = ndimage.binary_fill_holes(co) & ~co
             if lo.any():
                 lap_vung(a, lo, vong_lap=60)
+        elif sheet.name == "sheet-mu-luoi-trai.webp":
+            co = a[..., 3] > 0
+            lo = ndimage.binary_fill_holes(co) & ~co
+            a[lo, :3] = TOC_QUA_KHE
+            a[lo, 3] = 255
         ra.append(a)
     return ra
 
@@ -1116,6 +1722,18 @@ def vung_toc_hien(non: np.ndarray, khung: Khung) -> list[list[float]]:
 
 
 # ---------- chạy ----------
+
+# id món vẽ bằng code (DO_VE, trừ tóc, mũ trùm vẽ riêng ở xu_ly) -> hàm trả về mảnh theo xương
+HAM_DO_VE = {
+    "ao-dai-do": ao_dai, "do-nguoi-nhen": do_nguoi_nhen, "ao-ba-ba-nau": ao_ba_ba, "quan-dai-den": quan_dai,
+    "ao-thun-tap-de": ao_thun_tap_de, "ao-gile-cau": ao_gile_cau, "ao-dai-xanh-ngoc": partial(ao_dai, mau=XANH_NGOC),
+    "vay-yem-hong": vay_yem_hong, "ao-so-mi-trang": ao_so_mi_trang, "ao-ba-ba-tim": partial(ao_ba_ba, mau=TIM_AO),
+    "ao-ba-ba-khan-ran": partial(ao_ba_ba, mau=NAU_DO_AO, khan=True), "ao-tap-trang": ao_tap_trang,
+    "ao-dong-phuc-xanh": ao_dong_phuc_xanh, "quan-tay-xam": partial(quan_dai, mau=XAM_QUAN, ly=XAM_QUAN_LY),
+    "quan-tap-trang": partial(quan_dai, mau=TRANG_QUAN_TAP), "giay-da-den": giay, "giay-vai-den": partial(giay, mau_de=KEM_DE),
+}
+TOC_VE = {"toc-bui": toc_bui, "toc-bui-bac": partial(toc_bui, bac=True), "toc-no-hong": toc_no_hong}  # từ tóc đuôi ngựa
+
 
 def xu_ly() -> None:
     shutil.rmtree(RA, ignore_errors=True)
@@ -1208,7 +1826,7 @@ def xu_ly() -> None:
             tay_src[ten] = (anh, tm, k)
             xuong[ten] = xuat(f"than/{huong}-{ten}.png", lam_toi(anh, k), tm, khop=khung.diem(*diem_khop(tm)))
         # đồ vẽ bằng code phủ nhiều xương (thân, tay, chân; tà sau của áo dài nằm sau chân)
-        for id_, ham in (("ao-dai-do", ao_dai), ("do-nguoi-nhen", do_nguoi_nhen), ("ao-ba-ba-nau", ao_ba_ba), ("quan-dai-den", quan_dai_den)):
+        for id_, ham in HAM_DO_VE.items():
             o = DO_VE[id_][1]
             manh_mon = ham(huong, anh_than, than, nhan, tay_src, chan_src)
             do[o][id_] = {ten: xuat(f"do/{o}/{id_}-{huong}-{ten}.png", manh[0], manh[1], hoa=manh[2] if len(manh) > 2 else None,
@@ -1241,11 +1859,18 @@ def xu_ly() -> None:
             do["toc"][id_] = {"dau": xuat(f"do/toc/{id_}-{huong}-dau.png", src, mm, (0, 0) if gioi == "nam" else LECH_NU[huong])}
         manh = xuat(f"do/toc/toc-ong-ba-{huong}-dau.png", *toc_ong_ba(huong, anh, toc))
         do["toc"]["toc-ong-ba"] = {"dau": manh, "che": DO_VE["toc-ong-ba"][2], "anNen": DO_VE["toc-ong-ba"][3]}
+        nu = np.array(Image.open(VAO / f"nu-{huong}.png").convert("RGBA"))
+        toc_nu = mat_na_toc(nu, TOC_Y_MAX["nu"]) & ~long_may(nu, huong)
+        for id_, ham in TOC_VE.items():
+            manh = xuat(f"do/toc/{id_}-{huong}-dau.png", *ham(huong, nu, toc_nu), LECH_NU[huong])
+            do["toc"][id_] = {"dau": manh, "che": DO_VE[id_][2], "anNen": DO_VE[id_][3]}
         # nón: đặt theo khung đầu gốc (có tóc), thẳng từ sheet nón độ phân giải cao; tóc chỉ hiện dưới mép vành
         ys, xs = np.nonzero(dau)
         rong_dau = xs.max() - xs.min()
-        for id_, (_, sheet, o_sheet, he_so, day) in NON.items():
-            a, _ = lam_manh(dat_non(ds_non[sheet][o_sheet[huong]], rong_dau * he_so, day[huong], (xs.min() + xs.max()) / 2), None)
+        for id_, (_, sheet, o_sheet, he_so, day, *doi) in NON.items():
+            rong = rong_dau * (he_so[huong] if isinstance(he_so, dict) else he_so)
+            giua_x = (xs.min() + xs.max()) / 2 + (doi[0][huong] if doi else 0)
+            a, _ = lam_manh(dat_non(ds_non[sheet][o_sheet[huong]], rong, day[huong], giua_x), None)
             ten = f"do/non/{id_}-{huong}-dau.png"
             x, y = luu_manh(a, khung, ten)
             do["non"][id_] = {"dau": {"anh": ten, "x": x, "y": y}, "tocHien": vung_toc_hien(a[..., 3] >= 128, khung)}
@@ -1265,6 +1890,7 @@ def xu_ly() -> None:
         anh_xem(rig, tp).save(RA / f"xem-{gioi}.png")
     (RA / "rig.json").write_text(json.dumps(rig, ensure_ascii=False, indent=1), encoding="utf-8")
     anh_chuan(rig)
+    anh_npc(rig)
 
 
 # ---------- ghép ảnh tĩnh (ảnh chọn nhân vật, ảnh duyệt chuẩn) ----------
@@ -1374,6 +2000,42 @@ def anh_chuan(rig: dict) -> None:
     ra = NHAN_VAT / "xem" / "nhan-vat-chuan.png"
     cv.save(ra)
     print(f"-> {ra.relative_to(NHAN_VAT.parent)} {cv.size}")
+
+
+def anh_npc(rig: dict) -> None:
+    """npc/xem/npc-trang-phuc.png: mọi NPC trong npc/du-lieu.json mặc bộ `tp` của mình, mỗi NPC một ô: tên, vai, 4 hướng
+    đúng cỡ trong game (S_GAME px mỗi ô map) và hướng xuống, trái phóng to (1 px ảnh mảnh = 1 px); 2 NPC một hàng."""
+    npc = json.loads((NPC / "du-lieu.json").read_text(encoding="utf-8"))
+    k = S_GAME / O_MAP * rig["tiLeAnh"]
+    f, f_nho = font_chuan(18), font_chuan(14)
+    o = [(v["ten"], v.get("vai", ""), [ghep(rig, v["tp"], hg) for hg, _ in HUONG_CHUAN]) for v in npc.values()]
+    hop = np.array([a.getchannel("A").getbbox() for *_, hang in o for a in hang])
+    cat = (int(hop[:, 0].min()) - 8, int(hop[:, 1].min()) - 8, int(hop[:, 2].max()) + 8, int(hop[:, 3].max()) + 8)
+    nho = [[thu(a, k) for a in hang] for *_, hang in o]
+    to = [[hang[0].crop(cat), hang[1].crop(cat)] for *_, hang in o]
+    cw, ch = nho[0][0].size
+    tw, th = to[0][0].size
+    nhan_w, le = 190, 24
+    o_w = nhan_w + cw * len(HUONG_CHUAN) + 2 * tw + le
+    o_h = max(ch, th) + 8
+    so_cot = 2
+    so_hang = -(-len(o) // so_cot)
+    cv = Image.new("RGBA", (le + so_cot * o_w, le + 40 + so_hang * o_h + le), NEN_CHUAN)
+    d = ImageDraw.Draw(cv)
+    d.text((le, le), f"NPC mặc bộ tp (npc/du-lieu.json): 4 hướng cỡ trong game ({S_GAME} px mỗi ô map), xuống và trái "
+                     "phóng to (1 px ảnh mảnh = 1 px)", font=f, fill=CHU_CHUAN)
+    for i, (ten, vai, _) in enumerate(o):
+        x0, y0 = le + (i % so_cot) * o_w, le + 40 + (i // so_cot) * o_h
+        d.text((x0, y0 + o_h // 2 - 22), ten, font=f, fill=CHU_CHUAN)
+        d.text((x0, y0 + o_h // 2 + 2), vai, font=f_nho, fill=CHU_CHUAN)
+        for j, anh in enumerate(nho[i]):
+            cv.alpha_composite(anh, (x0 + nhan_w + j * cw, y0 + o_h - ch - 8))
+        for j, anh in enumerate(to[i]):
+            cv.alpha_composite(anh, (x0 + nhan_w + cw * len(HUONG_CHUAN) + j * tw, y0))
+    ra = NPC / "xem" / "npc-trang-phuc.png"
+    ra.parent.mkdir(exist_ok=True)
+    cv.save(ra)
+    print(f"-> {ra.relative_to(NPC.parent)} {cv.size}")
 
 
 if __name__ == "__main__":

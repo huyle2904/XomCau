@@ -34,7 +34,26 @@
     "mu-nguoi-nhen": {"phatHanh":false,"lyDo":"nhân vật có bản quyền, chỉ để thử"},
     "toc-ong-ba": {"phatHanh":false,"lyDo":"đồ riêng của NPC Ông Ba"},
     "ao-ba-ba-nau": {"phatHanh":false,"lyDo":"đồ riêng của NPC Ông Ba"},
-    "quan-dai-den": {"phatHanh":false,"lyDo":"đồ riêng của NPC Ông Ba"}
+    "quan-dai-den": {"phatHanh":false,"lyDo":"đồ riêng của NPC Ông Ba"},
+    "ao-thun-tap-de": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (chú Bảy)"},
+    "ao-gile-cau": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (anh Tuấn)"},
+    "mu-luoi-trai-reu": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (anh Tuấn)"},
+    "ao-dai-xanh-ngoc": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (cô Mai)"},
+    "toc-bui": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (cô Mai)"},
+    "vay-yem-hong": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bé Na)"},
+    "toc-no-hong": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bé Na)"},
+    "dep-lao-hong": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bé Na)"},
+    "ao-so-mi-trang": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (chị Hai)"},
+    "quan-tay-xam": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (chị Hai)"},
+    "giay-da-den": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (chị Hai, bác tài)"},
+    "ao-ba-ba-tim": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (cô Ba)"},
+    "ao-ba-ba-khan-ran": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bà Sáu)"},
+    "toc-bui-bac": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bà Sáu)"},
+    "ao-tap-trang": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (ông Tư)"},
+    "quan-tap-trang": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (ông Tư)"},
+    "giay-vai-den": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (ông Tư)"},
+    "ao-dong-phuc-xanh": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bác tài xe khách)"},
+    "mu-luoi-trai-xanh": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bác tài xe khách)"}
   },
   "banDongHanh": [
     {"id": "meo-muop", "ten": "Mèo Mướp Xin Cá", "moTa": "Ngồi cạnh bạn lúc câu. Cứ 10 con thì xin 1 con, cho ăn thì nó kêu meo báo cá cắn sớm hơn."}
@@ -44,6 +63,24 @@
     "can": "can-tre",
     "moi": "giun"
   },
+  "beCa": {
+    "bac": [{"sucChua": 4}, {"sucChua": 6, "xu": 600}, {"sucChua": 9, "xu": 1800}, {"sucChua": 12, "xu": 4000}, {"sucChua": 16, "xu": 8000}]
+  },
+  "danhHieu": [
+    {"id": "tay-cau-moi", "ten": "Tay Câu Mới", "dk": "Vào xóm câu lần đầu", "loai": "vao"},
+    {"id": "tay-cau-pho-ho", "ten": "Tay Câu Phố Hồ", "dk": "Mở hết cá Thường, Khá ở Phố Cầu Son", "loai": "moLoai", "map": "pho-cau-son", "hiem": ["thuong", "kha"], "thuong": {"xu": 200, "kn": 30}},
+    {"id": "trum-ao-ong-ba", "ten": "Trùm Ao Ông Ba", "dk": "Mở hết các loài cá ở ao Bến Ông Ba", "loai": "moLoai", "map": "ben-ong-ba", "nuoc": "ao", "thuong": {"xu": 300, "moi": {"cam": 10}}},
+    {"id": "lao-nong-ruong-lua", "ten": "Lão Nông Ruộng Lúa", "dk": "Mở hết các loài cá ở ruộng lúa Bến Ông Ba", "loai": "moLoai", "map": "ben-ong-ba", "nuoc": "ruong", "thuong": {"xu": 200, "moi": {"cam": 10}}},
+    {"id": "chua-ho-son", "ten": "Chúa Hồ Son", "dk": "Mở hết các loài cá ở Hồ Son (Phố Cầu Son)", "loai": "moLoai", "map": "pho-cau-son", "nuoc": "ho", "thuong": {"xu": 300, "moi": {"tep": 5}}},
+    {"id": "dan-khap-xom", "ten": "Dân Khắp Xóm", "dk": "Đi tới mọi map đang mở", "loai": "denMap", "thuong": {"xu": 100}},
+    {"id": "thanh-cau-rac", "ten": "Thánh Câu Rác", "dk": "Câu được 50 món rác", "loai": "soCon", "hiem": ["rac"], "so": 50, "thuong": {"vatLieu": {"vay-ca": 10}}},
+    {"id": "khac-tinh-ca-chep", "ten": "Khắc Tinh Cá Chép", "dk": "Câu 10 Cá Chép", "loai": "soCon", "loaiCa": ["ca-chep"], "so": 10, "thuong": {"moi": {"banh-mi": 3}}},
+    {"id": "dan-choi-le-hoi", "ten": "Dân Chơi Lễ Hội", "dk": "Câu 3 con trong lúc map đang có sự kiện", "loai": "dem", "dem": "suKien", "so": 3, "thuong": {"xu": 150, "moi": {"tep": 5}}},
+    {"id": "ban-cau-chi-cot", "ten": "Bạn Câu Chí Cốt", "dk": "Câu 5 con khi có bạn câu chung phòng", "loai": "dem", "dem": "cungBan", "so": 5, "thuong": {"xu": 150, "moi": {"cam": 10}}},
+    {"id": "vua-ho-son", "ten": "Vua Hồ Son", "dk": "Thắng một vòng Thi câu Hồ Son (Phố Cầu Son)", "loai": "thiCau", "so": 1, "thuong": {"kn": 50}},
+    {"id": "dai-gia-xom-cau", "ten": "Đại Gia Xóm Câu", "dk": "Có 10.000 xu trong túi", "loai": "xu", "so": 10000, "thuong": {"moi": {"tep": 10}}},
+    {"id": "nguoi-goi-rong", "ten": "Người Gọi Rồng", "dk": "Câu được Cá Chép Hóa Rồng", "loai": "moLoai", "loaiCa": ["ca-chep-hoa-rong"], "an": true, "thuong": {"xu": 1000, "kn": 100}}
+  ],
   "xe": [
     {"id": "xe-may", "ten": "Xe máy", "mem": true, "tiLeAnh": 0.25755, "nhun": 7, "soKhung": 4, "buocKhung": 2.55, "lat": {"xuong-phai": "xuong-trai", "phai": "trai", "len-phai": "len-trai"}, "huong": {
       "xuong": {"file": "vat-pham/anh/xe/xe-may/xuong.png", "anh": [310, 468], "o": [46, 69], "neo": [154.0, 427.6], "ngoi": [154.0, 151.3], "goi": 264},

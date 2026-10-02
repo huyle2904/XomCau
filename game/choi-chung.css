@@ -53,7 +53,8 @@
 .the-nguoi-khac .ca-dep small { font: 600 12px/1.2 var(--font-chu); color: var(--chu-nhat); }
 .the-nguoi-khac .ca-dep b { font: 800 14px/1.1 var(--font-tieu-de); color: var(--chu); }
 .the-nguoi-khac .ca-dep.trong { display: block; padding: 2px 4px; font: 600 12.5px/1.3 var(--font-chu); color: var(--chu-nhat); }
-.the-nguoi-khac .nut-chinh { justify-self: center; font-size: 15px; }
+.the-nguoi-khac :is(.nut-chinh, .nut-phu) { justify-self: center; font-size: 15px; }
+.the-nguoi-khac .nut-phu { margin-top: -2px; }
 .the-nguoi-khac .nut-chinh img.px { margin: -4px 0; }
 
 /* ---------- Bản đồ: các phòng của map đang đứng (2 cột), mời bạn ---------- */
@@ -61,3 +62,36 @@
 .the-vung .phong .chip { gap: 6px; font-size: 12px; }
 .the-vung .phong [data-moi-ban] { grid-column: 1 / -1; justify-content: center; }
 .the-vung .phong .chip.bat:disabled { filter: none; cursor: default; }
+
+/* ---------- sự kiện theo map (su-kien.js): chip đếm ngược cạnh chip phòng, vàng khi đang diễn ra ---------- */
+.chip-su-kien .ten { font-weight: 800; }
+.chip-su-kien.bat .nhat { color: var(--go-dam); }
+
+/* bảng Thi câu Hồ Son: bên phải dưới chỗ báo cá (máy tính), bên trái dưới khung việc (điện thoại) */
+.bang-thi-cau { position: absolute; z-index: 3; right: calc(var(--ap) + 12px); top: calc(var(--atr) + 372px); width: 250px; display: grid; gap: 4px; padding: 2px 4px 4px; pointer-events: none; }
+.gon .bang-thi-cau { top: calc(var(--atr) + 312px); }
+/* điện thoại: bỏ dòng gợi ý (chip và bảng tin đã nói) để HUD không che quá khoảng 20% màn */
+.dien-thoai .bang-thi-cau { right: auto; left: calc(var(--at) + 6px); top: calc(var(--atr) + 150px); width: 220px; gap: 2px; }
+.dien-thoai .bang-thi-cau .goi-y { display: none; }
+.bang-thi-cau .dau { display: flex; align-items: center; gap: 6px; }
+.bang-thi-cau .dau img.px { margin: -4px 0; }
+.bang-thi-cau .dau b { flex: 1; font: 800 15px/1.1 var(--font-tieu-de); color: var(--chu); }
+.bang-thi-cau .gio { font: 900 14px/1 'Nunito', var(--font-tieu-de); color: var(--go-dam); }
+.bang-thi-cau ol { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.dien-thoai .bang-thi-cau ol { gap: 2px; }
+.bang-thi-cau li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 6px; padding: 0 2px 0 0;
+  border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; }
+.bang-thi-cau li.toi { border-image-source: url(../gui/anh/khung/khung-vang.png); }
+.bang-thi-cau .hang { display: grid; place-items: center; width: 22px; height: 22px; border: 2px solid var(--vien); clip-path: var(--goc-px); background: #fffaf0; font: 900 12px/1 'Nunito', var(--font-tieu-de); color: var(--chu); }
+.bang-thi-cau .h1 .hang { background: var(--vang); }
+.bang-thi-cau .h2 .hang { background: #d7d5d4; }
+.bang-thi-cau .h3 .hang { background: var(--go-sang); }
+.bang-thi-cau .ten { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 13px/1.1 var(--font-tieu-de); color: var(--chu); }
+.bang-thi-cau .kg { font: 900 13px/1 'Nunito', var(--font-tieu-de); color: var(--go-dam); white-space: nowrap; }
+.bang-thi-cau p { margin: 0; padding: 0 2px; font: 600 12px/1.3 var(--font-chu); color: var(--chu-nhat); }
+.bang-thi-cau p b { color: var(--chu); }
+
+/* ---------- Hồ sơ: thẻ Cá to hôm nay (ca-to.js) ---------- */
+.ca-to-hom-nay { display: grid; gap: 10px; align-content: start; }
+.ca-to-hom-nay .bang-vang .dong-hang { grid-template-columns: 40px 64px 1fr auto; gap: 10px; }
+.ca-to-hom-nay > p { font: 600 12.5px/1.35 var(--font-chu); }

@@ -1,5 +1,6 @@
 // Lớp mạng chơi nhiều người (choi-chung/README.md): đường truyền là Supabase Realtime, mỗi phòng một kênh private
-// 'phong:<khu>:<map>:<so>'; người chơi đăng nhập ẩn danh (phiên lưu localStorage) và giữ một chỗ trong bảng cho_ngoi
+// 'phong:<khu>:<map>:<so>' (người chơi gửi, nhận) và một kênh máy chủ 'mc:<khu>:<map>:<so>' (chỉ nhận: chat, tin bạn bè do
+// Postgres phát); người chơi đăng nhập ẩn danh (phiên lưu localStorage) và giữ một chỗ trong bảng cho_ngoi
 // (supabase/migrations): hàm vao_phong xếp phòng theo luật thiết kế mục 5, RLS chỉ cho người có chỗ vào kênh.
 //
 // File này chỉ lo đường truyền và giao thức (tin gì, khi nào gửi, giới hạn tốc độ); vẽ người khác, chat, biểu cảm ở
@@ -10,8 +11,10 @@
 //            cá đẹp nhất, chỗ đứng gần nhất (x, y, hướng) để người vào sau thấy đúng chỗ;
 //   tt       trạng thái công khai mới nhất (đích đi tới, hướng, bước câu, điểm phao, con cá vừa câu và số thứ tự);
 //            chỉ gửi khi đổi, gộp nhiều lần đổi thành một tin, theo ngân sách tin của phòng;
-//   chat     một câu đã lọc (tối đa chat.dai ký tự);
 //   bc       biểu cảm (id), có thể kèm người được vẫy tay.
+// Chat không đi kênh phòng: chèn vào bảng tin_chat (trigger kiểm chỗ ngồi, giới hạn tốc độ ở máy chủ) rồi Postgres phát tin
+// `chat` { i, t } vào kênh máy chủ, nên `i` là phiên thật của người gửi và client sửa code cũng không xả chat được.
+// Kênh máy chủ còn có tin `kb` { toi, loai } (lời mời kết bạn, thành bạn) cho đúng một phiên (ban-be.js).
 //
 // Ngân sách: mỗi tin gửi trong phòng N người tốn N sự kiện của Supabase (1 gửi + N - 1 nhận), nên mỗi người được gửi
 // suKienMoiPhutMotPhong / N² tin mỗi phút (kẹp trong guiToiThieuMoiPhut..guiToiDaMoiPhut), dồn tối đa donToiDa tin.
@@ -25,6 +28,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
   const phien = MOI_PHIEN(); // khoá presence và chỗ ngồi của tab này
   let sb = null;
   let kenh = null;
+  let kenhMc = null; // kênh máy chủ của phòng đang ở
   let phong = null; // { map, so }
   let muon = null; // phòng đang muốn ở: { map, so } (giữ khi rớt mạng để vào lại đúng phòng)
   let ketNoi = 'tat'; // 'tat' | 'dang-noi' | 'truc-tuyen' | 'ngoai-tuyen'
@@ -40,7 +44,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
   let ttGap = false;
   let token = NS.donToiDa;
   let tNhip = performance.now();
-  const thongKe = { gui: { tt: 0, chat: 0, bc: 0, hoSo: 0 }, nhan: { tt: 0, chat: 0, bc: 0 }, batDau: performance.now() };
+  const thongKe = { gui: { tt: 0, chat: 0, bc: 0, hoSo: 0 }, nhan: { tt: 0, chat: 0, bc: 0, kb: 0 }, batDau: performance.now() };
   const chatGan = []; // [thời điểm, câu] các câu đã gửi gần đây
   let tBieuCam = -1e9;
 
@@ -127,9 +131,30 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
   // ---------- kênh phòng ----------
   async function dongKenh() {
     const k = kenh;
+    const mc = kenhMc;
     kenh = null;
+    kenhMc = null;
     xoaNguoi();
     if (k) await sb.removeChannel(k).catch(() => {});
+    if (mc) await sb.removeChannel(mc).catch(() => {});
+  }
+  // kênh máy chủ: chat (Postgres phát sau khi kiểm), tin bạn bè cho phiên này; vào song song, không chặn việc vào phòng
+  function moKenhMc(p) {
+    const mc = sb.channel(`mc:${khu}:${p.map}:${p.so}`, { config: { private: true } });
+    mc.on('broadcast', { event: 'chat' }, ({ payload: m }) => {
+      if (mc !== kenhMc || !m?.i || m.i === phien || typeof m.t !== 'string') return;
+      thongKe.nhan.chat++;
+      phat('chat', m.i, m.t);
+    });
+    mc.on('broadcast', { event: 'kb' }, ({ payload: m }) => {
+      if (mc !== kenhMc || m?.toi !== phien) return;
+      thongKe.nhan.kb++;
+      phat('banBe', m);
+    });
+    kenhMc = mc;
+    mc.subscribe((st, err) => {
+      if (mc === kenhMc && st !== 'SUBSCRIBED') ghi(`mạng: kênh máy chủ ${st}${err ? `: ${err.message}` : ''}`);
+    });
   }
   function moKenh(p) {
     return new Promise((xong, loi) => {
@@ -141,17 +166,19 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
         if (nguoi.has(m.i)) phat('trangThai', m.i, m);
         else ttCho.set(m.i, m);
       });
-      k.on('broadcast', { event: 'chat' }, ({ payload: m }) => {
-        if (k !== kenh || !m?.i || m.i === phien || typeof m.t !== 'string') return;
-        thongKe.nhan.chat++;
-        phat('chat', m.i, m.t);
-      });
       k.on('broadcast', { event: 'bc' }, ({ payload: m }) => {
         if (k !== kenh || !m?.i || m.i === phien || typeof m.e !== 'string') return;
         thongKe.nhan.bc++;
         phat('bieuCam', m.i, m.e, typeof m.toi === 'string' ? m.toi : null);
       });
+      // sự kiện theo map (su-kien.js): điểm thi câu { k: 'tc', v (vòng), g (gam), cm, t (lúc câu, giờ chung) }
+      k.on('broadcast', { event: 'sk' }, ({ payload: m }) => {
+        if (k !== kenh || !m?.i || m.i === phien || typeof m.k !== 'string') return;
+        thongKe.nhan.sk = (thongKe.nhan.sk || 0) + 1;
+        phat('suKien', m.i, m);
+      });
       kenh = k;
+      moKenhMc(p);
       let daVao = false;
       k.subscribe((st, err) => {
         if (k !== kenh) return;
@@ -350,6 +377,34 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     hoSoCua: (id) => nguoi.get(id)?.hs || null,
     // [phiên, hồ sơ] của mọi người khác đang trong kênh (game đối chiếu với người đang vẽ)
     dsNguoi: () => [...nguoi].map(([id, v]) => [id, v.hs]),
+    // gọi hàm Postgres (cá to nhất hôm nay, bạn bè, chặn): đăng nhập ẩn danh trước nếu chưa; { data, error }
+    async rpc(ten, thamSo) {
+      try {
+        await Promise.race([dangNhap(), hetGio(10000, 'đăng nhập quá 10 giây')]);
+        return await sb.rpc(ten, thamSo);
+      } catch (e) {
+        return { data: null, error: { message: e?.message || String(e) } };
+      }
+    },
+    // chèn một dòng vào bảng chỉ ghi (báo cáo): không đọc lại (RLS không cho đọc); { error }
+    async chen(bang, dong) {
+      try {
+        await Promise.race([dangNhap(), hetGio(10000, 'đăng nhập quá 10 giây')]);
+        return await sb.from(bang).insert(dong);
+      } catch (e) {
+        return { error: { message: e?.message || String(e) } };
+      }
+    },
+    // tin sự kiện cho cả phòng (gấp: được nợ ngân sách như chat); { ok, mang }
+    guiSuKien(m) {
+      if (ketNoi === 'truc-tuyen' && token <= -NS.donToiDa) return { ok: false, ly: 'dong' };
+      if (gui('sk', m)) {
+        token -= 1;
+        thongKe.gui.sk = (thongKe.gui.sk || 0) + 1;
+        return { ok: true, mang: true };
+      }
+      return { ok: true, mang: false };
+    },
     // hồ sơ của mình (presence); đổi thì track lại khi tới lượt
     datHoSo(hs) { hoSo = hs; },
     // trạng thái công khai của mình; gap = true thì được nợ ngân sách (vừa câu được cá)
@@ -357,7 +412,8 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
       tt = moi;
       if (gap) ttGap = true;
     },
-    // { ok, ly }: ly là lý do không gửi (để báo người chơi)
+    // { ok, ly }: ly là lý do không gửi (để báo người chơi). Kiểm nhanh ở máy (phản hồi ngay), rồi chèn vào tin_chat; máy chủ
+    // từ chối (quá nhanh, trùng, mất chỗ) thì báo qua nghe.chatLoi.
     guiChat(chu) {
       const now = performance.now();
       const C = D.chat;
@@ -367,12 +423,16 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
       if (chatGan.some(([t, c]) => c === chu && now - t < C.trungGiay * 1000)) return { ok: false, ly: 'trung' };
       if (ketNoi === 'truc-tuyen' && token <= -NS.donToiDa) return { ok: false, ly: 'dong' };
       chatGan.push([now, chu]);
-      if (gui('chat', { t: chu })) {
-        token -= 1;
-        thongKe.gui.chat++;
-        return { ok: true, mang: true };
-      }
-      return { ok: true, mang: false };
+      if (!kenh || !phong || ketNoi !== 'truc-tuyen') return { ok: true, mang: false };
+      token -= 1;
+      thongKe.gui.chat++;
+      sb.from('tin_chat').insert({ phien, ten: hoSo?.ten || null, t: chu }).then(({ error }) => {
+        if (!error) return;
+        const m = error.message || '';
+        ghi(`mạng: chat bị từ chối (${m})`);
+        phat('chatLoi', /qua nhanh/.test(m) ? 'cham' : /trung/.test(m) ? 'trung' : 'loi');
+      }, () => phat('chatLoi', 'loi'));
+      return { ok: true, mang: true };
     },
     guiBieuCam(e, toi = null) {
       const now = performance.now();

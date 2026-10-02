@@ -3,8 +3,7 @@
    map, nhân vật, sinh vật cảnh cũng pixel (lớp .px); ảnh thẻ sinh vật, vật phẩm trong GUI là ảnh nét (lớp .anh-the).
    Font: --font-tieu-de là Baloo 2 (tiêu đề, nút, chip); 'Nunito' 900 cho tên và số (viết thẳng trong CSS);
    --font-chu là chữ thường: trong game (#gui, chú thích, màn tải) là Be Vietnam Pro như bản GUI pixel cũ, còn thẻ share
-   và trang xem giữ Nunito. Cả ba đủ dấu tiếng Việt.
-   --vien-mem chỉ còn cho thẻ share (gui/the-share/): chữ trong game dùng viền cứng --tv* (game/gui-co.js). */
+   và trang xem giữ Nunito. Cả ba đủ dấu tiếng Việt. Thẻ share (game/the-share.js) vẽ bằng canvas, lấy màu bậc từ --r-<bậc>. */
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -35,9 +34,6 @@
 
   --font-tieu-de: 'Baloo 2', 'Nunito', system-ui, sans-serif;
   --font-chu: 'Nunito', system-ui, sans-serif;
-
-  /* viền chữ mềm của thẻ share (gui/the-share/): bóng mờ quanh chữ */
-  --vien-mem: 0 0 1.5px rgba(42, 26, 20, .95), 0 0 3px rgba(42, 26, 20, .75), 0 1px 2px rgba(42, 26, 20, .85);
 }
 
 /* chữ thường của game (index.html): Be Vietnam Pro như bản GUI pixel cũ */

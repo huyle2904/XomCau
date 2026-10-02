@@ -38,7 +38,7 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 | `xem/bo-gui.html` | Trang xem bộ GUI ghép bằng đúng CSS của game (hộp thoại, nút, chip, nhãn, HUD, chữ, icon). |
 | `xem/xem-icon-px.png` | Bảng so icon cũ 20 px x2, icon pixel mới 40 px x1, icon mịn (`lam_icon_px.py` ghi ra). |
 | `xem/xem-icon.png` | Bảng xem icon mịn (`lam_icon.py` ghi ra). |
-| `the-share/share-the-ca.html`, `the-share/share-loa-phuong.html` | Hai mẫu thẻ share (thẻ cá, tin loa phường), 360x450 px CSS. |
+| `the-share/share-the-ca.html`, `the-share/share-loa-phuong.html` | Hai trang mẫu thẻ share (thẻ cá, tin loa phường), 360x450 px CSS, vẽ bằng đúng hàm của game (`game/the-share.js`). |
 | `the-share/anh/`, `the-share/xem/` | Ảnh trong thẻ share và ảnh thẻ đã xuất 1080x1350. |
 
 ## Bộ khung
@@ -99,9 +99,12 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 
 ## Thẻ share
 
-- Giữ của bản mới: 360x450 px CSS, xuất gấp 3 (1080x1350); chữ Baloo 2 và Nunito, viền mềm `--vien-mem`, icon mịn.
-- Thẻ cá trong game (`.the-ca`) là khung pixel cũ, cá là ảnh thẻ nét vừa vùng 300x196 giữa thẻ.
-- Ảnh trong `the-share/xem/`: mở trang ở khung 360x450 DPR 3 rồi chụp (`?the=kraken`, `?the=bong` cho thẻ cá).
+- Giữ của bản mới: 360x450 px CSS, xuất gấp 3 (1080x1350); chữ Baloo 2 và Nunito, viền mềm, góc bo.
+- Một nguồn vẽ: `game/the-share.js` vẽ thẻ bằng Canvas2D (thẻ cá: tia sáng theo màu bậc, ảnh thẻ cá, tên, chip bậc, cỡ, nơi, câu meme; thẻ tin loa phường: dải LOA PHƯỜNG, tin, cảnh, chip), dùng cho màn Khoe trong game và hai trang mẫu, nên mẫu và ảnh game xuất luôn giống nhau.
+- Mọi thẻ có dòng mời "<tên> rủ bạn câu ở <map> · Phòng N" (tên map và số phòng không ngắt dòng) và mã QR là link mời vào đúng phòng (`game/qr.js`, tự sinh, không gọi dịch vụ ngoài); ô QR nền trắng, mỗi ô QR là số nguyên px thật nên mép sắc, camera đọc được.
+- Trong game: điện thoại gửi ảnh và link qua Web Share, máy tính tải ảnh và chép link (`game/README.md` mục 6, Khoe và link mời).
+- Thẻ cá trong game (`.the-ca`, màn kết quả, sổ cá) là khung pixel cũ, cá là ảnh thẻ nét vừa vùng 300x196 giữa thẻ.
+- Ảnh trong `the-share/xem/`: mở trang ở khung 360x450 DPR 3 rồi chụp (`?the=kraken`, `?the=bong` cho thẻ cá; `share-loa-phuong.html?the=ca` là tin câu được cá); mã QR trong ảnh giải được bằng `cv2.QRCodeDetector`.
 
 ## Dựng lại
 

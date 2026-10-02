@@ -200,25 +200,25 @@ export async function taoCanh(tuyChon) {
   const diemChanGoLoi = new Graphics();
   theGioi.addChild(lopNen, gopNuoc, gonSong, lopY, lopGoLoi, diemChanGoLoi);
 
-  // Bóng dưới chân của rig là elip vẽ mịn; trong game thay bằng elip pixel trên lưới ô map (HO.PX_O px thế giới mỗi ô).
+  // Bóng dưới chân diễn viên mềm (người chơi, NPC, người câu giả, người chơi thật): elip mềm cùng lớp mịn với người (lọc tuyến
+  // tính, đi theo người từng px thiết bị, không bám lưới ô), viền mờ dần, hoà màu với nền bằng blend multiply (nền tối đi mà
+  // vẫn giữ sắc của đất, cỏ, đá thay vì phủ một lớp xám), sắc nâu than ấm (AGENTS.md mục 3: không đen tuyền). Cỡ theo đơn vị
+  // rig: rộng hơn hai bàn chân một chút.
+  const BONG = { rx: 27, ry: 8.5, y: 0.5, mau: '84, 60, 50', dung: [[0, 0.95], [0.5, 0.88], [0.78, 0.45], [1, 0]] };
   const texBong = (() => {
-    const p = HO.PX_O;
-    const rx = Math.round(15 / p);
-    const ry = Math.max(1, Math.round(4.5 / p));
+    const w = 256;
+    const h = Math.round((w * BONG.ry) / BONG.rx);
     const c = document.createElement('canvas');
-    c.width = rx * 2;
-    c.height = ry * 2;
+    c.width = w;
+    c.height = h;
     const g = c.getContext('2d');
-    g.fillStyle = 'rgba(40, 52, 30, 0.28)';
-    for (let y = 0; y < ry * 2; y++) {
-      for (let x = 0; x < rx * 2; x++) {
-        const u = (x + 0.5 - rx) / rx;
-        const v = (y + 0.5 - ry) / ry;
-        if (u * u + v * v <= 1) g.fillRect(x, y, 1, 1);
-      }
-    }
+    g.setTransform(1, 0, 0, h / w, 0, 0);
+    const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2);
+    for (const [p, a] of BONG.dung) gr.addColorStop(p, `rgba(${BONG.mau}, ${a})`);
+    g.fillStyle = gr;
+    g.fillRect(0, 0, w, w);
     const t = Texture.from(c);
-    t.source.scaleMode = 'nearest';
+    t.source.scaleMode = 'linear';
     return t;
   })();
   function taoNhanVat(tp) {
@@ -227,10 +227,11 @@ export async function taoCanh(tuyChon) {
     n.removeChildAt(0).destroy();
     const bong = new Sprite(texBong);
     bong.anchor.set(0.5);
-    bong.scale.set(HO.PX_O);
-    bong.position.set(0, -1);
+    bong.width = BONG.rx * 2;
+    bong.height = BONG.ry * 2;
+    bong.position.set(0, BONG.y);
+    bong.blendMode = 'multiply';
     n.addChildAt(bong, 0);
-    n.bong = bong;
     return n;
   }
 
@@ -1461,26 +1462,10 @@ export async function taoCanh(tuyChon) {
     if (!T.M || T.M.o) return;
     app.renderer.render({ container: theGioi, target: rt, clear: true, clearColor: [0x77 / 255, 0xc9 / 255, 0x47 / 255, 1] });
   }
-  // Map lưới ô: người đi mượt (không làm tròn), chỉ bóng pixel dưới chân dời về trùng lưới ô của map: tạm dời ngay trước khi
-  // stage vẽ, trả lại sau khi vẽ (ticker: ưu tiên -24 và -26, quanh lần vẽ của app ở -25).
-  const luuViTri = [];
-  function lamTron() {
-    if (!T.M?.o) return;
-    for (const d of [nv, ...T.M.npcs.map((q) => q.nv)]) {
-      if (d.destroyed) continue;
-      const b = d.bong, k = d.scale.y; // k: ô mỗi đơn vị rig
-      luuViTri.push(b, b.x, b.y);
-      b.position.set((Math.round(d.x) - d.x) / k, (Math.round(d.y - k) - d.y) / k);
-    }
-  }
-  function traLai() {
-    for (let i = 0; i < luuViTri.length; i += 3) luuViTri[i].position.set(luuViTri[i + 1], luuViTri[i + 2]);
-    luuViTri.length = 0;
-  }
   // Lớp mịn, vẽ lại cả lớp mỗi khung theo thứ tự y từ sau ra trước (như thuật toán hoạ sĩ) để vật ở trước vẫn che cần, dây, phao:
   // việc "vẽ" của cần (mỗi người cầm cần), dây và phao (khiVeMin) xen kẽ với việc "xoá": vật có y lớn hơn thì xoá phần mình phủ
   // khỏi những gì đã vẽ (destination-out với hình vật, theo độ trong suốt đang hiện). Người đứng trước không che cần của người
-  // đứng sau (chỉ vật); cả lớp vẽ sau lamTron nên cần khớp bàn tay vừa vẽ.
+  // đứng sau (chỉ vật).
   function capNhatLopMin() {
     doiCoMin();
     g2.setTransform(1, 0, 0, 1, 0, 0);
@@ -1534,10 +1519,8 @@ export async function taoCanh(tuyChon) {
   }
   function ve() {
     veTheGioi();
-    lamTron();
     capNhatLopMin();
     app.renderer.render(app.stage);
-    traLai();
   }
 
   // ---------- nhập liệu ----------
@@ -1601,9 +1584,7 @@ export async function taoCanh(tuyChon) {
       capNhat(Math.min(tk.deltaMS / 1000, 0.1));
       veTheGioi();
     });
-    app.ticker.add(lamTron, undefined, -24);
     app.ticker.add(capNhatLopMin, undefined, -24.5);
-    app.ticker.add(traLai, undefined, -26);
     app.ticker.add(() => {
       veNhan();
       o.khiVeXong?.();

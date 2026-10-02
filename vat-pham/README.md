@@ -1,6 +1,6 @@
 # Vật phẩm
 
-Mọi thứ người chơi sở hữu hoặc mua mà không phải sinh vật: cần câu, skin cần, mồi, vật liệu, đồ mặc (giá và phát hành), bạn đồng hành, phương tiện (xe).
+Mọi thứ người chơi sở hữu hoặc mua mà không phải sinh vật: cần câu, skin cần, mồi, vật liệu, đồ mặc (giá và phát hành), bạn đồng hành, phương tiện (xe), danh hiệu (thành tựu đeo dưới tên).
 Sinh vật (cá, rác) ở `sinh-vat/`; ảnh từng món đồ mặc ở `nhan-vat/anh/do/` (ghép trên rig).
 Luật hình ảnh chung ở `AGENTS.md`.
 
@@ -29,13 +29,14 @@ Luật hình ảnh chung ở `AGENTS.md`.
 
 | Mục | Kiểu | Trường |
 | --- | --- | --- |
-| `can` | mảng (4 cần) | `id`, `ten`, `hiem`, `hop` (nơi hợp), `gia` (không có = không bán), `capMo` (cấp mở mua), `nguon` (cách có khi không bán), `chiSo` (`[tên, % thanh, chữ]` x 4, cũng là chỉ số thật của vòng câu), `hieuUng` (tác dụng của nết ẩn), `net` (nết ẩn), `netKhoa` (gợi ý nết khoá) |
+| `can` | mảng (4 cần) | `id`, `ten`, `hiem`, `hop` (nơi hợp), `gia` (không có = không bán), `capMo` (cấp mở mua), `nguon` (cách có khi không bán), `chiSo` (`[tên, % thanh, chữ]` x 4, cũng là chỉ số thật của vòng câu), `hieuUng` (tác dụng của nết ẩn), `nangCap` (nâng cần, không có = không nâng được), `net` (nết ẩn), `netKhoa` (gợi ý nết khoá) |
 | `skin` | mảng (2 skin) | `id`, `ten`, `hiem`, `gia` hoặc `nguon`, `ghiChu` |
 | `moi` | mảng (4 mồi) | `id`, `ten`, `icon` (tên icon trong `gui/anh/icon/`), `ghiChu`, `gia` (mỗi con), `capMo`, `rac` (tỉ lệ ra rác), `hiem` (nhân trọng số bậc cá, tuỳ chọn), `cho` (nhân thời gian chờ, tuỳ chọn) |
 | `vatLieu` | mảng (3 loại) | `id`, `ten`, `icon`, `ghiChu` |
 | `do` | object theo id món trong `rig.json` | `{ "gia": 150 }` là bán ở chợ; `{ "phatHanh": false, "lyDo": "..." }` là không bán, không vào tủ đồ; món không có mục là đồ mặc định, người chơi dùng từ đầu |
 | `banDongHanh` | mảng (1: mèo mướp) | `id` (ảnh `anh/x1/<id>.png`), `ten`, `moTa` |
 | `nguoiMoi` | object | người chơi mới: `do` (id các món đang có), `can` (cần đang chọn), `moi` (mồi đang chọn); cần và mồi chưa có trong túi: Cần Tre và 20 giun do Ông Ba tặng ở bước đầu chuỗi người mới (`thuong` của việc `nm-chao` trong `npc/du-lieu.json`) |
+| `danhHieu` | mảng (13) | xem mục Danh hiệu |
 | `xe` | mảng (3 xe), khoá cuối file, script ghi | xem mục Phương tiện |
 
 - `hiem` dùng cùng bậc với sinh vật: `rac`, `thuong`, `kha`, `hiem`, `quy`, `huyen-thoai`, `than-thoai` (nhãn và màu ở `game/bac-hiem.js`, `game/tokens.css`).
@@ -48,11 +49,12 @@ Luật hình ảnh chung ở `AGENTS.md`.
 Game đọc ở `game/luat-cau.js` (`chiSoCan`, `chonLoai`); luật vòng câu và bảng số đầy đủ ở `game/README.md` mục 6, "Vòng câu".
 
 - `chiSo` là chỉ số thật, GUI màn Cần câu hiện đúng số này; bốn tên phải đủ, đúng chữ (thiếu thì game báo lỗi khi câu):
-  - "Độ bền" b: sức chịu lực căng b (đơn vị lực của trận kéo); căng vượt quá 0,2 giây là đứt dây. Mỗi cấp nâng cần (`S.capCan` từ +2) thêm 5%.
+  - "Độ bền" b: sức chịu lực căng b (đơn vị lực của trận kéo); căng vượt quá 0,2 giây là đứt dây. Mỗi cấp nâng của cần đó (từ +2) thêm 5%.
   - "Sức kéo" s: tốc độ cuộn 0,6 + s / 100 (Cần Tre 42: 1,02; Cần Máy 64: 1,24).
   - "Tầm quăng" q: quăng xa nhất (0,5 + q / 200) phần tầm quăng của map (Cần Tre khoảng 73 ô, Cần Máy 86 ô trên map lưới ô).
   - "Độ nhạy" n: cửa sổ giật nhân 0,7 + n / 200 (Cần Tre 1,05, Cần Máy 1,0, Cần Nam Châm 0,9).
-- `hieuUng` (nết ẩn, cùng nghĩa với chữ `net`): `hiemTroLen` nhân trọng số cá Hiếm trở lên (Cần Tre 1,04), `cuon` nhân tốc độ cuộn (Cần Máy 1,15), `racHiem` nhân trọng số rác hiếm (Cần Nam Châm 3), `tuCan: true` cá tự cắn câu, không cần giật (Cần Khương Tử Nha).
+- `hieuUng` (nết ẩn, cùng nghĩa với chữ `net`): `hiemTroLen` nhân trọng số cá Hiếm trở lên (Cần Tre 1,04), `cuon` nhân tốc độ cuộn (Cần Máy 1,15), `racHiem` nhân tỉ lệ rác hiếm (mỗi con 2% thành 6% với Cần Nam Châm 3), `tuCan: true` cá tự cắn câu, không cần giật (Cần Khương Tử Nha).
+- `nangCap` `{ "xu", "vayCa", "toiDa", "thanh" }`: mỗi cần một cấp riêng (lưu ở `S.capCan[id]`, chưa nâng là +1, tối đa `toiDa`); lên cấp n + 1 tốn `xu` x n xu và `vayCa` x n vảy cá, thành với tỉ lệ `thanh`, hỏng thì chỉ mất vảy cá, giữ xu. Cần Tre 600 xu, 3 vảy (+2 tới +5 tổng 6.000 xu, 30 vảy, Độ bền 80 thành 96); Cần Máy 1.500 xu, 5 vảy; Cần Nam Châm 2.000 xu, 6 vảy; Cần Khương Tử Nha không nâng. Vảy cá có khi thả cá về ao (Giỏ cá).
 - Cần Máy đổi Độ bền từ 90 lên 95 để 5.000 xu đáng tiền với cá Khá trở lên (cá Quý kéo 12 giây thay vì 25 giây, ít đứt dây hơn hẳn).
 - Mồi: `rac` là tỉ lệ ra rác (giun 17%, cám 12%, tép 8%, bánh mì 5%; tay không 40% là luật ở `luat-cau.js`); `hiem` nhân trọng số từng bậc cá (`{ "kha": 1.6 }`); `cho` nhân thời gian phao nổi trước khi cá cắn.
 - Mồi chỉ trừ một con khi cá đã cắn câu (câu được, đứt dây, sổng); giật sớm, giật trễ không mất mồi.
@@ -63,6 +65,24 @@ Cách game dùng:
 - Tủ đồ chỉ liệt kê món `phatHanh !== false`; thẻ Trang phục của chợ liệt kê món có `gia`.
 - `choi.js` chọn bộ đồ người câu giả từ mọi món của rig trừ món `phatHanh: false`.
 - Trạng thái người chơi (`S.canCo`, `S.skinCo`, `S.soMoi`, `S.vatLieu`, `S.doCo`) lưu theo id, nên đổi `id` là mất món trong bản lưu cũ.
+
+### Danh hiệu
+
+Khoá `danhHieu`: mỗi mục là một danh hiệu (thành tựu), thứ tự trong mảng là thứ tự hiện ở Hồ sơ; luật ở `game/danh-hieu.js`, cách hiện, báo, thưởng ở `game/README.md` mục 6, Danh hiệu.
+
+| Trường | Ý nghĩa |
+| --- | --- |
+| `id` | khoá lưu trong `S.danhHieuCo`; đổi `id` là người chơi mất danh hiệu đã có |
+| `ten` | tên hiện dưới tên người chơi (HUD, trên đầu, người cùng phòng thấy) |
+| `dk` | chữ điều kiện hiện ở Hồ sơ |
+| `loai` | `vao` (vào xóm lần đầu), `moLoai` (mở hết loài khớp bộ lọc), `denMap` (tới mọi map đang mở), `soCon` (câu tổng `so` con khớp bộ lọc), `xu` (có `so` xu cùng lúc), `thiCau` (thắng `so` vòng Thi câu Hồ Son), `dem` (bộ đếm `dem` đủ `so`: `suKien` là câu trong lúc map đang có sự kiện, `cungBan` là câu khi trong phòng có người chơi thật khác) |
+| `map`, `nuoc`, `hiem`, `loaiCa` | bộ lọc loài của `moLoai`, `soCon`: map, loại nước (`nuoc` của loài trong `sinh-vat/du-lieu.json`), mảng bậc, mảng id loài; không ghi `hiem` thì không tính rác; `moLoai` chỉ đếm loài của map đang mở |
+| `so` | số cần đạt (`soCon`, `xu`, `thiCau`, `dem`) |
+| `an` | `true`: chưa đạt thì giấu tiến độ ("???") |
+| `thuong` | thưởng khi đạt, như thưởng nhiệm vụ: `xu`, `kn`, `moi` `{ id: số }`, `vatLieu` `{ id: số }` |
+
+- Danh hiệu theo loại nước dùng `nuoc` khớp tên vùng nước của map (`ao`, `ruong` ở Bến Ông Ba; `ho` ở Phố Cầu Son); thêm loài mới vào vùng nước đó thì danh hiệu tự cần thêm loài.
+- Danh hiệu mới chỉ cần thêm mục vào mảng; điều kiện kiểu mới phải thêm `loai` vào `tienDo` của `game/danh-hieu.js`.
 
 ## Ảnh thẻ (nét)
 
@@ -148,7 +168,7 @@ Cách game dùng (chưa có code, `game/` chưa đọc khoá này):
 ## Chỗ còn yếu
 
 - Nết ẩn có tác dụng ngay cả khi người chơi chưa "lộ" nết (`netKhoa`); chưa có cơ chế lộ nết.
-- Nâng cấp cần (Cần Tre +2, 2.400 xu và 12 vảy cá) là một mục cứng trong `gui-man.js`, chưa theo từng cần; mỗi cấp chỉ thêm 5% Độ bền cho cần đang dùng.
+- Nâng cần mỗi cấp chỉ thêm 5% Độ bền; thanh "Độ bền" ở màn Cần câu vẫn hiện số gốc, phần cộng thêm ghi ở dòng nâng cấp.
 - Mèo mướp chỉ hiện ở hồ sơ, chưa ngồi cạnh nhân vật lúc câu.
 - Giá, cấp mở mua, chỉ số là số tạm để chơi thử.
 - 7 ảnh x1 và bóng không dựng lại được bằng lệnh; muốn đổi phải vẽ lại thủ công từ sheet nguồn.

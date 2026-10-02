@@ -21,9 +21,10 @@ python -m http.server 8765 --bind 127.0.0.1
 | --- | --- |
 | `?dev=1` | Bảng gỡ lỗi bên trái (map, toạ độ, fps, s và khung nhìn theo ô, thanh góc nhìn % cho map cũ), phím G hoặc nút G bật lớp va chạm, vùng đi được, nước, cổng. |
 | `?nguoi=N` | N người câu giả trên map lưới ô (Bến Ông Ba, Phố Cầu Son; 0 đến 80) để thử độ thoáng: khoảng một nửa đứng câu rải dọc bờ, cách nhau khoảng 46 ô, số còn lại đi lại giữa các điểm đến (sân, quán, cửa hàng, quầy cá, bến). Không có tham số thì mỗi map có 4 người đứng câu. |
-| `?phong=<map>-<số>` | Link mời chơi chung: mở thẳng map đó, vào đúng phòng đó nếu còn chỗ (mục 6, Chơi nhiều người). |
+| `?phong=<map>-<số>&moi=<tên>` | Link mời chơi chung: mở thẳng map đó, vào đúng phòng đó nếu còn chỗ; `moi` là tên người mời (màn chào "<tên> mời bạn câu ở <map>", vào phòng thì ra đứng cạnh người đó); `?phong=<map>` (không số) là link tạo lúc ngoại tuyến, máy chủ tự xếp phòng (mục 6, Khoe và link mời). |
 | `?mang=0` | Tắt chơi chung, chơi một mình (chip "Ngoại tuyến"). |
 | `?sucChua=N`, `?khu=that` | Chỉ ở máy làm game: sức chứa phòng N để thử phòng đầy; vào phòng của game thật thay vì phòng thử. |
+| `?suKien=<id>[:giây]` | Thử sự kiện theo map: sự kiện `id` dài `giây` (mặc định như dữ liệu), lặp mỗi `giây + 30` giây, mọi tab cùng tham số cùng lịch (`choi-chung/README.md`, mục Sự kiện theo map). |
 
 Các tham số ghép được: `?dev=1&nguoi=25`.
 Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ mặc đồ đã phát hành (`vat-pham/du-lieu.json`), không mặc đồ riêng của NPC hay đồ có bản quyền.
@@ -39,15 +40,17 @@ Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ m�
 | `gui-cau.js`, `gui-cau.css` | GUI pixel của vòng câu trên cảnh: thước lực lúc lấy đà, bảng kéo (lực căng, tiến độ, lời nhắc), màu dấu "!" theo bậc. |
 | `can-cau.js` | Hình cần câu vẽ mịn cho 6 loại (4 cần và 2 skin): thân thon, cán, khoen, máy quay, chi tiết theo loại; lớp `Ghi` ghi lệnh vẽ rồi phát lại ở Canvas2D. |
 | `ung-dung/` | Khung chạy trên điện thoại: `khung-chay.js` và `khung-chay.css` (xoay ngang, toàn màn hình, gợi ý cài, chặn cử chỉ, vùng an toàn), manifest, icon ứng dụng (`gui/cong-cu/dung_icon_ung_dung.py` dựng lại icon). |
-| `gui-man.js` | Các màn GUI (chào, kết quả, giỏ cá, cần câu, tủ đồ, sổ cá, nói chuyện với NPC, cửa hàng NPC, bản đồ, loa, hồ sơ, cài đặt, khoe, xác nhận, chọn mồi, việc), khung theo dõi việc, bảng tin (`themTin`), loa phường (`docLoa`, `docTinMap`), cộng thưởng (`nhanThuong`) và trạng thái người chơi `S`. |
+| `gui-man.js` | Các màn GUI (chào, kết quả, giỏ cá, cần câu, tủ đồ, sổ cá, nói chuyện với NPC, cửa hàng NPC, bản đồ, loa, hồ sơ và danh hiệu, cài đặt, khoe, xác nhận, chọn mồi, việc), khung theo dõi việc, bảng tin (`themTin`), loa phường (`docLoa`, `docTinMap`), cộng thưởng (`nhanThuong`) và trạng thái người chơi `S`. |
 | `nhiem-vu.js` | Luật và trạng thái nhiệm vụ (không DOM): chuỗi người mới với Ông Ba, 3 việc mỗi ngày đổi lúc 5 giờ sáng giờ Việt Nam, đếm sự kiện `su(loai, du)`, thưởng, bỏ qua, đích của mũi tên (mục 6, Người mới và việc ngày). |
+| `danh-hieu.js` | Luật và trạng thái danh hiệu (không DOM): điều kiện theo `loai` đọc từ `danhHieu` của `vat-pham/du-lieu.json`, tiến độ, đạt thì thưởng và báo, đeo danh hiệu (mục 6, Danh hiệu). |
+| `the-share.js`, `qr.js` | Thẻ khoe 1080x1350 vẽ bằng Canvas2D (thẻ cá, thẻ tin loa phường) kèm dòng mời và mã QR; `qr.js` tự sinh mã QR (chế độ byte, mức sửa lỗi M, phiên bản 1 tới 10), không gọi dịch vụ ngoài (mục 6, Khoe và link mời). |
 | `am-thanh.js` | Âm thanh tổng hợp bằng WebAudio, không file âm thanh: tiếng động `amThanh.phat(tên)`, tiếng môi trường và nhạc nền ngũ cung theo map (mục 6, Âm thanh). |
 | `rig-nhan-vat.js` | Bộ vẽ rig ghép mảnh dựng từ `nhan-vat/anh/rig.json` (diễn viên mềm, lọc tuyến tính có mipmap): tư thế đứng, đi, lấy đà (`nap`: giữ ở cuối cú vung), quăng, chờ, cắn, kéo (cần cong, tay run theo `cangDay`), giơ cá; dùng chung cho game và trang xem. |
 | `hinh-hoc.js` | Hàm thuần cho map cũ: đa giác, va chạm theo hộp, A*, camera, điểm rơi phao theo px thế giới. |
 | `hinh-hoc-o.js` | Hàm thuần cho map lưới ô: đa giác thành lưới ô, trường khoảng cách tới nước, va chạm theo hộp chân, A*, điểm rơi phao theo ô; hằng số lưới và luật câu ở đầu file. |
 | `du-lieu.js` | Mọi đường tới ảnh, map, rig (`DUONG`; `DUONG.maps` là các map có trong game), tên map (`TEN_MAP`, cả map đang ẩn và chưa dựng), và `taiDuLieu()` đọc 3 file JSON dữ liệu. |
 | `bac-hiem.js` | Bậc độ hiếm: tên, điểm bảng vàng, kinh nghiệm, trọng số chọn bậc cá (rác theo mồi). Là luật game, không phải dữ liệu từng loài. |
-| `tokens.css` | Màu, font (`--font-tieu-de`, `--font-chu`; trong game chữ thường là Be Vietnam Pro), bậc độ hiếm `--r-<bậc>`, viền chữ mềm `--vien-mem` của thẻ share. |
+| `tokens.css` | Màu, font (`--font-tieu-de`, `--font-chu`; trong game chữ thường là Be Vietnam Pro), bậc độ hiếm `--r-<bậc>` (thẻ share đọc màu bậc, font từ đây). |
 | `gui-pixel.css` | Thành phần GUI pixel kiểu bản cũ (commit `ed8b846`): khung gỗ, tre, giấy dó, sơn mài đỏ, nút có gờ, chip, huy hiệu, thanh, nhãn độ hiếm, bóng nói, nút tròn câu, lớp chữ `tx-*`, ảnh thẻ `.anh-the`, vùng an toàn `--at`, `--ap`, `--atr`, `--ad` (`gui/README.md`). |
 | `gui-co.js` | Cỡ GUI theo thiết bị: `datCoGui()` zoom `#gui` để mỗi pixel GUI là n px thiết bị nguyên, đặt viền chữ cứng `--tv*`, lớp `gon`, `dien-thoai`, phát sự kiện `gui-doi-co`; `heSoGui()` là hệ số zoom hiện tại. |
 | `gui-man.css` | Bố cục HUD và từng màn (bố cục máy tính đầy đủ, khung pixel bản cũ). |
@@ -55,6 +58,8 @@ Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ m�
 | `vendor/pixi-8.21.0.min.js` | PixiJS 8.21. |
 | `mang.js` | Lớp mạng chơi nhiều người: đăng nhập ẩn danh, xếp phòng, kênh Supabase Realtime, presence, gửi theo ngân sách tin, nối lại (`choi-chung/README.md`). |
 | `choi-chung.js`, `choi-chung.css` | Nối mạng vào game: người chơi khác trên cảnh, chat thật, biểu cảm, thẻ người, chip phòng, đổi phòng và mời bạn trong Bản đồ, bớt người câu giả. |
+| `su-kien.js` | Sự kiện theo map: giờ chung (giờ máy chủ), lịch từ `choi-chung/du-lieu.json` `suKien`, hiệu ứng lên cá (`suKien` của loài), chip đếm ngược, loa, Thi câu Hồ Son (bảng cả phòng, chốt, thưởng). |
+| `ca-to.js` | Cá to nhất hôm nay theo map: ghi kỷ lục của mình (Supabase `ghi_ca_to`), thẻ "Cá to hôm nay" trong Hồ sơ. |
 | `loc-chat.js` | Lọc từ tục tiếng Việt, link, số điện thoại trong chat và tên người khác. |
 | `vendor/supabase-js-2.117.2.min.js` | supabase-js 2.117.2 một file ES module (cách dựng ở `choi-chung/README.md`), chỉ nạp khi vào game. |
 
@@ -67,7 +72,7 @@ Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ m�
 | `vat-pham/du-lieu.json` | Cần, skin, mồi, vật liệu, giá và phát hành đồ mặc, bạn đồng hành, đồ của người mới. | `vat-pham/README.md` |
 | `map/<id>/<id>.json` | Map: nền, vật, vùng đi được, nước, cổng, vị trí NPC. | `map/README.md` |
 | `nhan-vat/anh/rig.json` | Rig nhân vật: xương, đồ theo ô, mặt, danh mục tủ đồ, sinh vật trong cảnh (`ca`: ảnh, tên, cm, rộng). | `nhan-vat/README.md` |
-| `choi-chung/du-lieu.json` | Chơi nhiều người: máy chủ, sức chứa phòng, ngân sách tin, chat, 6 biểu cảm, từ cấm. | `choi-chung/README.md` |
+| `choi-chung/du-lieu.json` | Chơi nhiều người: máy chủ, sức chứa phòng, ngân sách tin, chat, 6 biểu cảm, từ cấm, lịch và hiệu ứng sự kiện theo map. | `choi-chung/README.md` |
 
 Ảnh sinh vật, vật phẩm trong GUI là ảnh thẻ nét (`DUONG.sinhVat.the`, `DUONG.vatPham.the`, bóng mục chưa mở `theBong`); `gui-man.js` chọn thư mục theo id có trong `vat-pham/du-lieu.json` hay không (chỗ dùng: `gui/README.md`, mục Ảnh sinh vật, vật phẩm).
 Sinh vật giơ trên tay là ảnh mềm `sinh-vat/anh/canh/` (`DUONG.anhCa`), co về đúng `rig.ca[id].rong` px thế giới.
@@ -92,12 +97,14 @@ Cổng sang map chưa có trong `DUONG.maps` (cổng phải "Xe khách" của Ph
 
 ## 4. Luật một lưới (map lưới ô)
 
-- Cảnh pixel (map, vật, con vật, gợn nước, bóng dưới chân) cùng một lưới ô: không xoay, không co giãn lẻ, chỉ lật ngang. Diễn viên mềm (nhân vật, NPC, người câu giả, cá giơ tay) không thuộc lưới: lọc tuyến tính có mipmap, đi mượt không làm tròn về ô. Cần câu, dây câu, phao, vòng đếm cổng vẽ mịn ở lớp riêng (mục "Hai lớp vẽ").
+- Cảnh pixel (map, vật, con vật, gợn nước) cùng một lưới ô: không xoay, không co giãn lẻ, chỉ lật ngang. Diễn viên mềm (nhân vật, NPC, người câu giả, cá giơ tay) và bóng dưới chân của họ không thuộc lưới: lọc tuyến tính có mipmap, đi mượt không làm tròn về ô. Cần câu, dây câu, phao, vòng đếm cổng vẽ mịn ở lớp riêng (mục "Hai lớp vẽ").
 - `s = max(1, round(min(W / 960, H / 540)), ceil(max(W / rộng map, H / cao map)))` với W, H là px thiết bị (đo bằng `ResizeObserver` hộp `device-pixel-content-box`, lệch thì lấy `innerWidth x DPR`).
 - Canvas Pixi cỡ px thiết bị (`vw * s` x `vh * s`, `vw = ceil(W / s)`, `vh = ceil(H / s)`), `theGioi` phóng s lần: map, vật, gợn nước nearest phóng nguyên lần; nhân vật, NPC, người câu giả, cá lọc tuyến tính có mipmap (mảnh ảnh gốc co khoảng 3 lần mà không lấp lánh).
 - Khung nhìn không lớn hơn map (nhờ số hạng `ceil`), nên màn rộng thì thấy thêm map, không dải đen, camera kẹp trong map.
 - Camera làm tròn về px thiết bị (1/s ô) để người đi mượt mà ô map vẫn trùng lưới px thiết bị. Vật làm tròn khi dựng.
-- Vị trí người đi mượt theo giây (số lẻ), không làm tròn; `lamTron` chỉ dời bóng dưới chân (elip pixel) về trùng lưới ô ngay trước lần vẽ của app, `traLai` trả lại sau.
+- Vị trí người đi mượt theo giây (số lẻ), không làm tròn.
+- Bóng dưới chân (`taoNhanVat` trong `canh.js`, số ở `BONG`): elip mềm 54 x 17 đơn vị rig, tâm đậm, viền mờ dần, sắc nâu than ấm, blend `multiply` nên nền tối đi mà vẫn giữ sắc đất, cỏ, đá; là con của nhân vật nên đi theo người từng px thiết bị, không nhích theo ô.
+  Bóng cũ là elip pixel nhạt bám lưới ô, nhích từng ô so với người đi mượt, làm diễn viên mềm trông như dán lên map (`tai-lieu/danh-gia/choi-thu-01.md`).
 - Nhân vật phóng `tl = 1 / HO.PX_O` (đơn vị rig là px thế giới cũ, `HO.PX_O` = 1672 / 960 ở `hinh-hoc-o.js`); sprite mảnh co `rig.tiLeAnh` (px thế giới mỗi px ảnh).
 - Góc nhìn trong Cài đặt: Xa, Vừa, Gần, Sát là s - 1, s, s + 1, s + 2 (không nhỏ hơn mức vừa đủ che hết khung); lưu số 0 đến 3; mặc định máy tính Vừa, điện thoại Gần.
   Trên map cũ cùng bốn cấp ứng với 100, 120, 150, 200 % của góc nhìn chuẩn (thấy ít nhất 1672 x 941 px thế giới).
@@ -116,7 +123,7 @@ Cổng sang map chưa có trong `DUONG.maps` (cổng phải "Xe khách" của Ph
 - Lớp mịn có độ phân giải `min(DPR, 2)` px bitmap mỗi px CSS (`DPR_MIN_TOI_DA` ở `canh.js`): nét cần, dây vẫn mịn (dây dày 1,25 px bitmap, viền cần 1 px bitmap) mà canvas phủ cả màn không nặng như ở DPR 3 đủ; số đo FPS ở mục 8.
 - Khung vẽ chung `MIN` (`canh.min`): `g` (Canvas2D), `k` (px bitmap mỗi đơn vị thế giới), `ox`, `oy` (gốc), `netVe` (đơn vị rig mỗi px bitmap), `pd` (px bitmap mỗi px thiết bị).
   Mỗi khung `capNhatLopMin` xoá lớp, vẽ cần của mọi người xếp theo y (`NhanVat.veCanMin`), rồi gọi `khiVeMin` (`cau-ca.js`: dây và phao), rồi vòng đếm cổng.
-  Chạy sau `lamTron` nên cần luôn khớp bàn tay vừa vẽ ở ô nguyên.
+  Chạy ngay trước lần vẽ của app (ticker ưu tiên -24,5) nên cần luôn khớp bàn tay vừa vẽ.
 - Cần câu: `NhanVat.kieuCan` là id cần hoặc skin (`choi.js` đặt `nv.kieuCan = kieuCanTu(S.can, S.skin)` mỗi khung; người câu giả có `kieuCan` riêng chọn theo trọng số).
   `can-cau.js` dựng hình theo đơn vị rig từ gốc nắm tay, dùng chung cho mọi người cùng kiểu (khoá theo kiểu, độ cong, chiều cong, phía máy quay, cỡ px); `veCanMin` chỉ đặt ma trận rồi phát lại.
   Thêm loại cần mới: thêm mục vào `KIEU_CAN` và `DAC_TA` của `can-cau.js` (màu thân, `veTrang`, khoen, máy quay nếu có), id trùng id trong `vat-pham/du-lieu.json`.
@@ -191,7 +198,7 @@ Mã ở `game/ung-dung/` (`khung-chay.js` nạp từ `choi.js`, `khung-chay.css`
 - Bấm lên nước khi ở xa: đi tới điểm đi được cách mép nước không quá 27 ô rồi quăng về phía điểm bấm.
 - Bấm mặt nước lúc cá đang bay lên hoặc đang giơ khoe thì bỏ qua (`batDauCau` trong `cau-ca.js`): quăng lại lúc đó sẽ ghi đè bước câu, mất màn kết quả (thẻ cá lần đầu, kỷ lục) hoặc mất luôn con cá.
   Đang lấy đà, đang kéo, vừa đứt dây hay sổng cũng bỏ qua (chạm nhầm không làm mất con đang kéo); lúc phao chìm (cá cắn) thì bấm mặt nước là giật.
-- Cá ra theo `loai` của điểm phao rơi: con có `nuoc` chỉ ra ở loại nước đó; loại nước không con nào khai thì lấy con không kén nước, rồi mới lấy mọi con của map; chọn bậc rồi chọn loài (mục 6, "Vòng câu").
+- Cá ra theo `loai` của điểm phao rơi (`luat-cau.js` `loaiTaiCho`): con có `nuoc` chỉ ra ở loại nước đó, con không kén nước ra mọi nơi; loại nước không con nào thì lùi về rác của map, rồi mọi con của map; map không có loài nào thì báo "Chỗ này chưa có cá nào" và cất cần (vòng câu không kẹt); loài chưa có ảnh trong cảnh (`ca` của `rig.json`) không ra, báo một lần trong console; chọn bậc rồi chọn loài (mục 6, "Vòng câu").
 
 ## 6. Cách chơi và luật game
 
@@ -213,7 +220,7 @@ Mã ở `game/ung-dung/` (`khung-chay.js` nạp từ `choi.js`, `khung-chay.css`
 - Sổ cá và hồ sơ chỉ đếm, chỉ có tab của map đang mở (`VUNG_MO`, `LOAI_MO`: 11 + 21 = 32 loài); loài của Ao Làng, Bờ Sông, Đồi Thông vẫn trong `LOAI` (cá cũ trong giỏ vẫn bán được) nhưng không ra ở đâu.
 - 9 NPC (`npc/du-lieu.json`) đứng theo mục `npc` của JSON map, bấm vào là nói chuyện, NPC bán hàng có "Xem hàng" (mục trên); `viec` chưa có tư thế nên đứng yên như Bến Ông Ba. Phím H ở phố ra bà Sáu (thu mua).
 - Con vật (`conVat`): 2 thuyền đạp vịt trên hồ, 4 bồ câu trên sân đài phun, 2 chuồn chuồn; tàu buýt sông có `chuKy: 600`, `dung: [[1, 30]]`: mỗi 10 phút (tính theo `Date.now()` nên mọi người chơi thấy cùng lúc) chạy vào từ mép phải, cập bến tàu 30 giây rồi ra mép trái, ngoài lượt chạy thì ẩn (`canh.js` `capNhatO`, định dạng ở `map/README.md` mục 6).
-- Loa phường có tin riêng của phố (`TIN_CO_DINH` map `pho-cau-son`); tin "Cá Chép giá gấp đôi" theo map của Cá Chép nên giờ đọc ở phố. Danh hiệu liên quan map: Tay Câu Phố Hồ (mở hết cá Thường, Khá ở phố), Dân Khắp Xóm (tới mọi map đang mở), Khắc Tinh Cá Chép, Người Gọi Rồng (Cá Chép Hóa Rồng).
+- Loa phường có tin riêng của phố (`TIN_CO_DINH` map `pho-cau-son`); tin "Cá Chép giá gấp đôi" theo map của Cá Chép nên giờ đọc ở phố. Danh hiệu liên quan map (mục Danh hiệu): Tay Câu Phố Hồ (mở hết cá Thường, Khá ở phố), Chúa Hồ Son (mở hết cá ở Hồ Son), Dân Khắp Xóm (tới mọi map đang mở), Khắc Tinh Cá Chép, Người Gọi Rồng (Cá Chép Hóa Rồng), Vua Hồ Son (thắng Thi câu Hồ Son).
 
 ### Vòng câu
 
@@ -250,8 +257,10 @@ Thước lực lúc lấy đà là một rãnh trên đầu, vạch vàng thẫm
 Độ dài vệt và mốc vùng làm tròn về pixel nghệ thuật (2 px thiết kế); dây ửng đỏ và cần cong, tay run theo lực căng (rig `cangDay`).
 Mũi tên chỉ đích của chuỗi người mới ẩn khi đang câu để không đè bảng kéo.
 
-Chọn loài (`chonLoai`): rác ra đúng tỉ lệ `rac` của mồi (không phụ thuộc số loài rác ở chỗ đó); phần còn lại chọn bậc cá theo `TRONG_SO` của `bac-hiem.js` (Thường 55, Khá 22, Hiếm 7, Quý 1,6, Huyền Thoại 0,35, Thần Thoại 0,08) nhân tác dụng mồi, nết cần, quăng đẹp; bậc không có loài ở chỗ đó dồn phần của nó về bậc thấp nhất có loài (nên cá Hiếm trở lên giữ đúng tỉ lệ dù chỗ đó ít loài); rồi chọn loài trong bậc (loài kén loại nước này gấp 4, loài `hiemHon` 0,15).
+Chọn loài (`chonLoai`, không bao giờ ném lỗi): rác thường ra đúng tỉ lệ `rac` của mồi (không phụ thuộc số loài rác ở chỗ đó), mỗi con rác hiếm (`hiemHon`: Heo Đất, Điện Thoại Cục Gạch Vàng) ra thêm đúng 2% số lần câu ở chỗ nó có (`RAC_HIEM`; Cần Nam Châm gấp 3) dù chỗ đó có rác khác hay không; phần còn lại chọn bậc cá theo `TRONG_SO` của `bac-hiem.js` (Thường 55, Khá 22, Hiếm 7, Quý 1,6, Huyền Thoại 0,35, Thần Thoại 0,08) nhân tác dụng mồi, nết cần, quăng đẹp; bậc không có loài ở chỗ đó dồn phần của nó về bậc thấp nhất có loài (nên cá Hiếm trở lên giữ đúng tỉ lệ dù chỗ đó ít loài); rồi chọn loài trong bậc (loài kén loại nước này gấp 4, cá `hiemHon` 0,15; loài có `heSo` của sự kiện ra gấp `heSo` lần trong bậc, và phần của bậc nhân theo tổng trọng số mới chia tổng cũ, nên loài đó ra nhiều hơn thật chứ không chỉ lấn chỗ loài cùng bậc).
+Sự kiện theo map (`su-kien.js` `locLoai`, gọi trong `chonCa` của `choi.js` cho cả người chơi và người câu giả): ngoài giờ bỏ loài `suKien.chi`, trong giờ (và phao trong `vung` của sự kiện) gắn `heSo` = `suKien.gap`; thời gian chờ cá cắn nhân `moc.heSoCho(id, phao)` (= 1 / `suKien.nhanh`).
 Hết mồi (tay không): chỉ ra rác (40%) và bậc cá thấp nhất ở chỗ đó (thường là cá Thường).
+Thử bằng mô phỏng (127.400 lần chọn trên mọi map, mọi loại nước có và không có, mọi mồi, cộng các ca lạ: bậc lạ, chỉ rác hiếm, `heSo` 0, cần rỗng, danh sách rỗng): không lần nào lỗi, map có loài thì luôn ra một loài của map.
 Bản cũ chọn thẳng từng loài theo trọng số bậc nên chỗ có hai loài rác ra rác gấp đôi, và Lon Móp (20 xu) đắt hơn Cá Lòng Tong (10 xu); người chơi thử thấy gần nửa số lần câu ra rác.
 
 | Mồi | Giá | Rác | Tác dụng khác |
@@ -264,7 +273,7 @@ Bản cũ chọn thẳng từng loài theo trọng số bậc nên chỗ có hai
 
 Đo ở Bến Ông Ba với Cần Tre, mồi giun, 20.000 lần chọn: sông 17% rác, 62% Thường, 21% Khá; ruộng 17% rác, 55% Thường, 21% Khá, 7% Hiếm; mương 17% rác, 76% Thường, 7% Hiếm.
 
-Kinh tế (giá gốc ở `sinh-vat/du-lieu.json`, giá bán theo cỡ 70% tới 130% giá gốc): mọi rác thường 1 tới 8 xu, rẻ hơn cá Thường rẻ nhất (Nòng Nọc 14 xu, bán ít nhất 10 xu); rác hiếm (Điện Thoại Cục Gạch Vàng 800, Heo Đất 600) có `hiemHon` nên chỉ ra 0,15 lần rác thường.
+Kinh tế (giá gốc ở `sinh-vat/du-lieu.json`, giá bán theo cỡ 70% tới 130% giá gốc): mọi rác thường 1 tới 8 xu, rẻ hơn cá Thường rẻ nhất (Nòng Nọc 14 xu, bán ít nhất 10 xu); rác hiếm Heo Đất 300, Điện Thoại Cục Gạch Vàng 400 (bản trước 600, 800: quanh đảo chỉ có Heo Đất là rác nên ra Heo Đất 17% mỗi lần câu).
 Bến Ông Ba: rác Lon Móp 5, Bịch Trà Đá 3; Thường Lòng Tong 18, Nòng Nọc 14, Ốc Bươu Vàng 18, Bảy Màu 16, Lìm Kìm 30; Khá Ếch Ca Sĩ 120, Mè Vinh 140; Hiếm Lia Thia 300, Cà Cuống 350.
 Mô phỏng người chơi giỏi (phản xạ 0,3 giây, 60% quăng đẹp, `luat-cau.js` chạy 6.000 vòng mỗi ô, trừ tiền mồi, chưa tính đường đi bán):
 
@@ -276,7 +285,21 @@ Mô phỏng người chơi giỏi (phản xạ 0,3 giây, 60% quăng đẹp, `lu
 
 Chạy thật trong trình duyệt (máy tính, bot giữ nhả theo bảng kéo, phản xạ 0,25 giây, 10 vòng ở sông với giun): 553 xu trong 150 giây (khoảng 220 xu mỗi phút), mỗi vòng 13 tới 18 giây kể cả khoảng 0,5 giây trễ của công cụ đo.
 Người chơi giỏi thật chậm hơn bot một chút nên câu ở Bến Ông Ba khoảng 25 tới 30 phút có Cần Máy (5.000 xu); bản cũ khoảng 160 xu mỗi phút mà không cần kỹ năng.
-Phố Cầu Son trả nhiều hơn hẳn (cùng mô phỏng, giun, Cần Tre): hồ 409 xu mỗi phút, sông 292, còn quanh đảo, đài phun, sông sâu chỉ có cá Khá trở lên nên Khá ra 83 tới 98% và được 415 tới 703 xu mỗi phút (Cần Máy sau 7 tới 12 phút); cần thêm loài cá Thường ở ba loại nước đó hoặc hạ giá cá Phố Cầu Son nếu muốn giữ mốc 20 tới 30 phút.
+
+Phố Cầu Son (sau khi mỗi loại nước có cá Thường và rác, giá cá Phố hạ để chỉ nhanh hơn Bến Ông Ba một chút): Thường Cá Sặc Rằn 35, Cá Trắm Cỏ 30, Cá Lau Kiếng 25; Khá Cá Chép 110 (chợ thu gấp đôi theo tin loa), Cá Diêu Hồng 115, Cá Hường 85, Cá Vàng Mắt Lồi 125, Cá Tra 150, Cá Lăng 140; Hiếm Cá Rô Phi Công 300, Rùa Tai Đỏ 280; Quý Cá Koi 800, Cá Hô 1.500; Huyền Thoại Cá Chép Hóa Rồng 4.000.
+Cùng mô phỏng (giun, 8.000 vòng mỗi ô, Cá Chép tính giá gấp đôi):
+
+| Chỗ câu Phố Cầu Son | Cần Tre: xu mỗi phút, phút tới Cần Máy | Cần Máy: xu mỗi phút, phút tới Cần Nam Châm (12.000) |
+| --- | --- | --- |
+| Hồ | 310, 16 | 341, 35 |
+| Sông | 215, 22 | 237, 51 |
+| Quanh đảo | 300, 16 | 421, 29 |
+| Đài phun | 191, 25 | 203, 59 |
+| Sông sâu | 263, 18 | 304, 39 |
+
+Bến Ông Ba cùng lúc đo: sông 182, ruộng 233, mương 143 xu mỗi phút (Cần Máy sau 26, 21, 33 phút).
+Nên người mới câu ở Bến Ông Ba rồi sang Phố có Cần Máy sau khoảng 15 tới 25 phút; cần kế tiếp (Cần Nam Châm 12.000 xu, Cấp 10) mất thêm khoảng 30 tới 60 phút với Cần Máy, nâng Cần Máy +2 chỉ 1.500 xu và 5 vảy cá.
+Tép sống ở sông, đài phun lời rất ít (50 tới 90 xu mỗi phút) vì ở đó không có cá Hiếm: tép là mồi săn cá Hiếm ở hồ, quanh đảo.
 
 Độ khó mặc định theo bậc (mỗi loài có `keo` riêng, chỉnh theo `hanhVi`; định dạng ở `sinh-vat/README.md`):
 
@@ -324,6 +347,26 @@ Kinh tế, giá đồ là số đề xuất; chỉnh theo mô phỏng trên và 
 - Sự kiện đếm việc: `cauDuoc` (từ `khiDuoc`, kèm loài, bậc, loại nước, map, kỷ lục, lần đầu), `buoc` (bước `keo` của móc đổi bước `ngheCau`, tức giật trúng), `ban` (bán ở chợ: NPC, số món, xu), `muaMoi`, `moMan`.
 - Bản lưu có từ trước khi có chuỗi người mới (không có khoá `nguoiMoi`) thì coi như đã xong chuỗi.
 
+### Danh hiệu (`danh-hieu.js`, dữ liệu `danhHieu` trong `vat-pham/du-lieu.json`)
+
+- 13 danh hiệu, định dạng và các `loai` điều kiện ở `vat-pham/README.md`: vào xóm, mở hết loài theo map, loại nước, bậc (Trùm Ao Ông Ba, Lão Nông Ruộng Lúa, Chúa Hồ Son, Tay Câu Phố Hồ, Người Gọi Rồng), tới mọi map, số con câu được (Thánh Câu Rác, Khắc Tinh Cá Chép), xu trong túi, thắng Thi câu Hồ Son, câu trong lúc map có sự kiện (Dân Chơi Lễ Hội), câu khi trong phòng có người chơi thật khác (Bạn Câu Chí Cốt).
+- `capNhatHud` gọi `DH.xet()` sau mỗi thay đổi trạng thái (câu, bán, nhận thưởng), `choi.js` gọi thêm khi tới map; chỉ xét sau khi vào game (`DH.batDau()` trong `vaoGame`).
+  Mỗi lần câu được, `choi.js` báo `DH.demCau({ suKien, cungBan })` trước `khiCauDuoc`: `suKien` là map đang đứng có sự kiện đang diễn ra (`suKien.trangThai(id).dang` của `su-kien.js`), `cungBan` là `choiChung.soNguoiThat() > 0`.
+- Đạt một danh hiệu: ghi vào `S.danhHieuCo` (giữ mãi, kể cả khi tiêu bớt xu), cộng thưởng nhỏ bằng `nhanThuong` (xu, kinh nghiệm, mồi, vảy cá), chữ "Danh hiệu mới: ... · thưởng" giữa màn, dòng ở bảng tin chỉ chỗ đeo, tiếng như được cá Quý.
+- Hồ sơ, thẻ Danh hiệu: đầu thẻ ghi "Đã có x/13"; danh hiệu chưa có hiện thanh tiến độ (số đếm, xu có dấu chấm nghìn, `an: true` thì "???") và thưởng khi đạt; danh hiệu đã có bấm để đeo (khung vàng, chip "Đang đeo"); danh hiệu đang đeo hiện dưới tên ở HUD, trên đầu và gửi cho người cùng phòng.
+- Bản lưu cũ đang đeo một danh hiệu thì coi như đã có danh hiệu đó (không thưởng lại); danh hiệu đã đạt theo trạng thái cũ được xét và thưởng ở lần vào game đầu tiên.
+- Người câu giả đeo ngẫu nhiên một danh hiệu trong dữ liệu (trừ "Tay Câu Mới").
+
+### Khoe và link mời (`the-share.js`, `qr.js`, `choi-chung.js`)
+
+- Nút Khoe (màn kết quả, giỏ cá, sổ cá; tin loa có `khoe`: tin cố định điện giật và tin câu được cá Huyền Thoại trở lên) mở màn Khoe: thẻ cá hoặc thẻ tin loa phường, xem trước đúng ảnh sẽ xuất.
+- Thẻ vẽ bằng Canvas2D ở toạ độ thiết kế 360x450, xuất gấp 3 (1080x1350 PNG) kiểu bản mới (AGENTS.md mục 8): thẻ cá có tia sáng theo màu bậc, tên, chip bậc, cỡ, nơi, câu meme; thẻ loa có dải LOA PHƯỜNG, tin, cảnh (người câu bị điện giật, hoặc ảnh cá vừa câu) và chip; cả hai có dòng mời "<tên> rủ bạn câu ở <map> · Phòng N" và mã QR.
+  Hai trang mẫu `gui/the-share/share-the-ca.html`, `share-loa-phuong.html` gọi cùng hàm vẽ nên mẫu và ảnh game xuất luôn giống nhau.
+- Mã QR là link mời vào đúng phòng đang câu (`choiChung.linkMoi()`: `?phong=<map>-<số>&moi=<tên>`; ngoại tuyến thì `?phong=<map>&moi=<tên>`); mỗi ô QR là số nguyên px thật của canvas, lề trắng làm vùng yên, camera điện thoại đọc được (kiểm bằng `cv2.QRCodeDetector` trên ảnh xuất, cả ảnh chụp nghiêng, nhoè).
+- Ảnh dựng sẵn khi mở màn nên nút bấm chạy ngay trong thao tác người dùng: điện thoại (màn chạm, có `navigator.canShare`) là nút "Gửi thẻ cho bạn" (`navigator.share` với tệp PNG và chữ mời kèm link); máy tính là "Tải ảnh thẻ" (tải `xom-cau-<id>.png`, chép link mời vào clipboard). Ô link mời có nút "Chép link".
+- Mở link mời lần đầu (chưa có bản lưu): màn chào có dòng "<tên> mời bạn câu ở <map> · Phòng N"; tên trong link chỉ giữ chữ, số, khoảng trắng, `_ . -`, tối đa 16 ký tự, rồi lọc từ cấm như chat (có link, số điện thoại thì bỏ tên). Người chơi cũ mở link thì vào thẳng và báo "<tên> mời bạn câu ở <map>, đang vào phòng...".
+- Vào phòng xong, trong 20 giây đầu: người mời có trong phòng (so tên đã lọc) thì người được mời ra đứng cạnh, ở chỗ đi được chưa có ai, quay mặt vào nhau, báo "Tới cạnh <tên> rồi, câu chung thôi!".
+
 ### HUD: loa phường, bảng tin, gợi ý, nhãn tên
 
 - Loa phường: nút loa nhỏ giữa trên có số tin chưa đọc; có tin mới thì dải loa mở ra từ nút (cắt từ giữa ra, không co giãn), khoảng 6 giây rồi thu về nút; mở màn Loa phường thì số về 0.
@@ -349,16 +392,18 @@ Kinh tế, giá đồ là số đề xuất; chỉnh theo mô phỏng trên và 
 Chi tiết (kiến trúc, giao thức, ngân sách tin, máy chủ, chỗ còn yếu): `choi-chung/README.md`.
 
 - Kênh: Supabase Realtime, mỗi phòng một kênh private `phong:<khu>:<map>:<số>`; đăng nhập ẩn danh, chỉ người đang giữ chỗ trong phòng (bảng `cho_ngoi`, hàm `vao_phong` ở `supabase/migrations/`) mới vào kênh được.
-- Phòng: tối đa `phong.sucChua` người (8, `choi-chung/du-lieu.json`) cộng 2 chỗ mềm cho link mời; vào map thì vào phòng theo luật thiết kế mục 5; link `?phong=<map>-<số>`; chip "Phòng N · x/8" cạnh chip map; đổi phòng, mời bạn trong Bản đồ; sang map giữ số phòng nếu còn chỗ.
-- Tin nhắn: presence (hồ sơ và chỗ đứng, track lại khi đổi, tối đa 8 giây một lần), `tt` (đích đi tới, bước câu, điểm phao, con cá vừa câu), `chat`, `bc` (biểu cảm); `choi.js` nối qua các móc `capNhatNguoi`, `khiVeMin`, `khiBamNpc`, `khiChuyen`, `khiDoiMap`, `ngheCau` và ô chat.
+- Phòng: tối đa `phong.sucChua` người (8, `choi-chung/du-lieu.json`) cộng 2 chỗ mềm cho link mời; vào map thì vào phòng theo luật thiết kế mục 5; link `?phong=<map>-<số>&moi=<tên>` (mục Khoe và link mời); chip "Phòng N · x/8" cạnh chip map; đổi phòng, mời bạn trong Bản đồ (chép link kèm tên mình); sang map giữ số phòng nếu còn chỗ.
+- Tin nhắn: presence (hồ sơ và chỗ đứng, track lại khi đổi, tối đa 8 giây một lần), `tt` (đích đi tới, bước câu, điểm phao, con cá vừa câu), `chat`, `bc` (biểu cảm), `sk` (điểm thi câu); `choi.js` nối qua các móc `capNhatNguoi`, `khiVeMin`, `khiBamNpc`, `khiChuyen`, `khiDoiMap`, `ngheCau` và ô chat.
 - Giới hạn: mỗi người gửi tối đa `suKienMoiPhutMotPhong / N²` tin mỗi phút (kẹp 4 tới 30), phòng 8 người chơi dồn khoảng 1.700 sự kiện mỗi phút, gói Free chạy được 3 phòng đầy song song; chat tối đa 80 ký tự, 1 câu mỗi 2 giây, lọc từ tục (`loc-chat.js`).
 - Mất mạng hoặc Supabase lỗi: chip "Ngoại tuyến", chơi một mình như cũ, tự nối lại (5, 10, 20, 40, 60 giây).
-- Cách thử nhiều người trên một máy: mỗi người một origin (`http://127.0.0.1:8791`, `:8792`, `http://localhost:8791`), `xomCau.choiChung.nguoiThat()`, `xomCau.choiChung.mang.thongKe()`.
+- Sự kiện theo map (`su-kien.js`): Đò cập bến (Bến Ông Ba, mỗi 10 phút: lòng tong gấp đôi và cắn nhanh gấp đôi ở bến đá, cầu tre), Thi câu Hồ Son (Phố Cầu Son, mỗi 15 phút: cá chép nặng nhất ở hồ, bảng 3 người dẫn đầu cả phòng, thưởng 500, 250, 120 xu, hạng 1 mở danh hiệu Vua Hồ Son), Cá hồi vượt thác (chờ map Đồi Thông Thác Bạc); lịch theo giờ máy chủ nên mọi người cùng giờ dù đồng hồ máy lệch; chip đếm ngược cạnh chip phòng, bảng tin báo trước 1 phút, loa đọc lúc bắt đầu và kết quả.
+- Cá to nhất hôm nay (`ca-to.js`): bảng Postgres `ca_to_nhat` mỗi người một dòng mỗi map mỗi ngày giờ Việt Nam (RLS chỉ ghi dòng của mình, máy chủ kiểm loài, cỡ, chỉ tăng, 3 giây một lần); xem ở Hồ sơ, thẻ "Cá to hôm nay".
+- Cách thử nhiều người trên một máy: mỗi người một origin (`http://127.0.0.1:8791`, `:8792`, `http://localhost:8791`), `xomCau.choiChung.nguoiThat()`, `xomCau.choiChung.mang.thongKe()`; ép sự kiện `?suKien=thi-cau-ho-son:90`.
 
 ## 7. Lưu tiến trình
 
 - Khoá `localStorage`: `xom-cau:choi:v1`; lưu mỗi 2 giây khi có thay đổi, khi bán, khi câu được và khi rời trang.
-- Nội dung là trạng thái `S` của `gui-man.js` (xu, giỏ, sổ cá, đồ, cần, mồi, cài đặt, map, chỗ đứng, nhiệm vụ `nguoiMoi` và `viecNgay`, gợi ý đã biết `daBiet`), các `Set` lưu thành mảng.
+- Nội dung là trạng thái `S` của `gui-man.js` (xu, giỏ, sổ cá, đồ, cần, cấp nâng của từng cần `capCan` `{ id cần: cấp }`, mồi, cài đặt, map, chỗ đứng, nhiệm vụ `nguoiMoi` và `viecNgay`, danh hiệu đang đeo `danhHieu`, đã có `danhHieuCo` và bộ đếm `demDanhHieu`, gợi ý đã biết `daBiet`), các `Set` lưu thành mảng; bản lưu cũ có `capCan` là một số chung thì thành cấp của Cần Tre.
 - Chỗ đứng lưu kèm `kieu: "o"` khi đứng trên map lưới ô; bản lưu cũ (toạ độ px của Bến Ông Ba cũ) hoặc toạ độ không đứng được thì đặt về `spawn`, xu, cá, đồ giữ nguyên.
 - Góc nhìn lưu số 0 đến 3; giá trị lưu cũ (100, 120, 150, 200) về mặc định.
 - Cài đặt (Esc) có "Chơi lại từ đầu" (xác nhận rồi xoá bản lưu).
@@ -369,6 +414,7 @@ Chi tiết (kiến trúc, giao thức, ngân sách tin, máy chủ, chỗ còn y
 - `xomCau.canh` (cảnh: `napMap`, `datViTri`, `diToi`, `phim`, `ganNuoc`, `tl`), `xomCau.cauCa` (`cau.buoc`, `nhanNut`, `thaNut`, `batDauCau`, `huyCau`, `lucNap()`, `tranKeo()`), `xomCau.G` (`mo(màn)`, `dong()`), `xomCau.S`, `xomCau.nv`.
 - `xomCau.epCa(id)`: ép con cá kế tiếp (chọn lúc phao rơi); `xomCau.ngheCau(f)`, `xomCau.nhatKyCau`: móc và nhật ký đổi bước câu (mục 6, Vòng câu); `xomCau.luuNgay()`: lưu ngay.
 - `xomCau.choiChung` (chơi nhiều người): `nguoiThat()`, `bieuCam(id)`, `doiPhong(số)`, `mang` (`ketNoi`, `phong`, `thongKe()`).
+- `xomCau.suKien` (sự kiện theo map): `bayGio()`, `trangThai(id)`, `bangThi()`, `locLoai(map, ds, phao)`, `heSoCho(id, phao)`; `xomCau.caTo`: `veBang()` (vẽ lại thẻ Cá to hôm nay).
 - `xomCau.NV` (nhiệm vụ: `buocHienTai()`, `viecHomNay()`, `su(loai, du)`, `kiemNgay()`, `boQua()`), `xomCau.amThanh` (`trangThai()`, `doThu(tên)`, `phat(tên)`).
 
 Cách kiểm đợt cải thiện 1 (việc B: người mới, việc ngày, HUD, âm thanh): trình duyệt không giao diện, 1920x970 DPR 1,25 và 844x390 DPR 3 (cảm ứng, `isMobile`), bản lưu trống ở hai origin riêng:
@@ -438,10 +484,13 @@ FPS Phố Cầu Son so với Bến Ông Ba, `?nguoi=25`, đổi map xen kẽ ba 
 - Phố Cầu Son: tàu buýt sông theo đồng hồ máy người chơi (máy lệch giờ thì thấy tàu lệch lượt); bồ câu chưa bay lên khi người tới gần, chưa có cá chép quẫy, liễu đung đưa, loa báo "Thi câu Hồ Son"; bà Sáu chưa có đặc sản theo ngày (chỉ tin Cá Chép gấp đôi); nước `quanh-dao` chỉ cách đảo, Cầu Son 40 ô nên phải đứng trên cầu, đảo và quăng gần; thẻ Đồi Thông "Sắp mở" trên Bản đồ chỉ có icon bản đồ, chưa có ảnh map.
 - Vòng câu: chưa thử bằng tay người thật trên điện thoại thật; độ khó và kinh tế đo bằng bot và mô phỏng (mục 6), người chơi thật có thể thấy cá Hiếm khó hơn bot nhiều. Cửa sổ giật cá Thần Thoại 0,5 giây có thể quá gắt trên điện thoại có độ trễ chạm.
 - Bảng kéo đặt theo hướng quay (quay lên thì dưới chân) chứ không theo chỗ phao thật; phao lao ngang lúc cá giãy có thể chạm mép bảng ở màn rất hẹp. Nền giấy của khung gỗ mỏng (`khung-go-mong.png`) hai tông trên dưới nên hàng "Dây" sẫm hơn hàng "Cá".
-- Nâng cần (`S.capCan`) mới cộng 5% sức chịu mỗi cấp cho cần đang dùng; nâng cấp trong `gui-man.js` vẫn ghi cứng "Cần Tre".
+- Nâng cần theo từng cần (`nangCap` của cần trong `vat-pham/du-lieu.json`, `S.capCan`): mỗi cấp chỉ thêm 5% Độ bền; thanh "Độ bền" ở màn Cần câu vẫn hiện số gốc, phần cộng thêm chỉ ghi ở dòng nâng cấp.
 - Diễn viên mềm đứng trên cảnh pixel: canvas cỡ px thiết bị nặng hơn canvas cỡ ô (844x390 DPR 3, góc nhìn Gần: 2532x1170 px mỗi khung); chưa đo FPS trên điện thoại thật, chưa giới hạn độ phân giải vẽ (giới hạn chỉ được khi s chia hết, nếu không map hết phóng nguyên lần).
 - Rig xoay mảnh nên chân tay lúc đi, quăng, kéo xoay góc lẻ (mịn, không nhảy hàng pixel); tay cầm cần là xương của rig.
-- Bóng dưới chân bám lưới ô nên nhích từng ô so với người đi mượt.
+- Bóng dưới chân dùng blend `multiply`: mỗi diễn viên ngắt một lô vẽ của Pixi (khoảng 2 lần vẽ thêm mỗi người); chưa đo FPS trên điện thoại thật với phòng đông.
+- Danh hiệu "Bạn Câu Chí Cốt" tính mọi người chơi thật cùng phòng là bạn (chưa có danh sách bạn bè); danh hiệu, bộ đếm lưu ở máy, chưa theo tài khoản.
+- Link mời tìm người mời theo tên (phiên mạng đổi mỗi lần mở trang): hai người trùng tên thì có thể đứng cạnh nhầm người; người mời vào phòng sau 20 giây thì không dời chỗ.
+- Web Share: một số ứng dụng nhận ảnh qua bảng chia sẻ bỏ phần chữ (link mời), nên link còn nằm trong mã QR trên ảnh; mã QR mới kiểm bằng OpenCV trên ảnh xuất, chưa quét bằng camera điện thoại thật.
 - 1366x657 ở DPR 1 theo công thức ra s = 1, người chỉ cao 57 px; cấp Gần (s = 2) bù được nhưng mặc định máy tính là Vừa.
 - Cá trong cảnh của các con sửa tay trên x1 (`SUA_X1`) mang nét sheet AI gốc, thiếu hoa văn, râu sửa tay (`sinh-vat/README.md`).
 - Phao rơi: khoảng 98,5% nằm trọn trên nước; còn lại ở chỗ nước hẹp thì hình phao đè lên mép bờ một chút. Phao mịn không bị nước che (nằm trên cả gợn nước và cá).
@@ -462,6 +511,6 @@ FPS Phố Cầu Son so với Bến Ông Ba, `?nguoi=25`, đổi map xen kẽ ba 
 - Lớp mịn ở DPR 3 chỉ 2 px bitmap mỗi px CSS (phóng 1,5 lần bởi trình duyệt): nét mềm hơn một chút so với DPR 3 đủ; chưa thử trên điện thoại thật.
 - FPS chỉ đo trên trình duyệt không giao diện (trần 100 Hz); vẽ rig nhiều mảnh ảnh rời (chưa gom atlas) là chỗ tốn nhất khi số người tăng.
 - Máy chủ tĩnh `python -m http.server` không gửi header chống cache nên cần Ctrl+F5 sau khi đổi ảnh.
-- Chơi nhiều người: rớt mạng không báo thì người khác thấy rời sau khoảng 60 giây; không giới hạn tốc độ ở máy chủ, chưa có CAPTCHA, báo cáo, chặn; hồ sơ, cá do máy gửi tự khai (chi tiết `choi-chung/README.md`).
+- Chơi nhiều người: rớt mạng không báo thì người khác thấy rời sau khoảng 60 giây; không giới hạn tốc độ ở máy chủ, chưa có CAPTCHA, báo cáo, chặn; hồ sơ, cá, điểm thi câu và cá to nhất hôm nay do máy gửi tự khai (máy chủ chỉ kiểm loài, cỡ), mỗi máy tự trao thưởng thi câu cho mình (chi tiết `choi-chung/README.md`).
 - Nhãn dưới nút HUD ẩn ở HUD gọn của máy tính (`#gui.gon`, ví dụ 1366x657) vì không đủ chỗ; trên điện thoại nhãn hiện trong bảng Túi.
 - Font Baloo 2, Nunito, Be Vietnam Pro tải từ Google Fonts (`tokens.css`); mạng chặn `fonts.gstatic.com` thì chữ rơi về font hệ thống (vẫn nét nhưng khác kiểu, bề rộng đổi nên bố cục xê dịch). Chưa tự lưu font trong repo.

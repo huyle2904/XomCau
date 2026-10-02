@@ -24,7 +24,7 @@ Thà ít map mà map nào cũng đặc sắc, còn hơn nhiều map giống nhau
 | id | Tên | Vai trò | Trạng thái |
 | --- | --- | --- | --- |
 | `ben-ong-ba` | Bến Ông Ba | Map tân thủ: làng quê đồng bằng, Ông Ba tặng cần đầu tiên, nước hiền, cá nhỏ | Đã dựng v2 trên lưới 960x540, có trong game |
-| `pho-cau-son` | Phố Cầu Son | Map phố, chợ của game: mọi cửa hàng NPC, cá hồ phố, cá sông phố, thi câu | Đã dựng v2 (`map/pho-cau-son/`), có trong game: cá theo 5 loại nước, 9 NPC, tàu buýt sông; thi câu, đặc sản bà Sáu chưa làm |
+| `pho-cau-son` | Phố Cầu Son | Map phố, chợ của game: mọi cửa hàng NPC, cá hồ phố, cá sông phố, thi câu | Đã dựng v2 (`map/pho-cau-son/`), có trong game: cá theo 5 loại nước, 9 NPC, tàu buýt sông, Thi câu Hồ Son; đặc sản bà Sáu chưa làm |
 | `doi-thong-thac-bac` | Đồi Thông Thác Bạc | Map cao nguyên: cá nước lạnh hiếm, cắm trại, vườn dâu, cá hồi vượt thác | Phác thảo đã có, chưa dựng; Bản đồ hiện "Sắp mở", cổng Xe khách ở Phố Cầu Son báo "Sắp mở" |
 | `ao-lang`, `bo-song` | Ao Làng, Bờ Sông | Map cũ | Tạm gác, đã ẩn khỏi game (bản lưu đang ở đó vào lại Bến Ông Ba), giữ dữ liệu để làm lại sau |
 | (sau này) | Bãi Biển | Map biển | Chưa thiết kế; nối từ Cầu Phố của Phố Cầu Son |
@@ -48,6 +48,9 @@ flowchart LR
 | Cần hợp | Cần Tre | Cần Tre, cá Quý cần nâng cần | Cần Máy trở lên |
 
 - Mỗi loài chỉ ở một map (trường `map` trong `sinh-vat/du-lieu.json`), nên muốn đầy sổ cá phải đi đủ map.
+- Sự kiện chạy theo giờ thật, cùng lịch cho mọi người (giờ máy chủ), lịch và hiệu ứng ở `choi-chung/du-lieu.json`; cách làm ở `choi-chung/README.md` mục Sự kiện theo map.
+  Đò cập bến và Thi câu Hồ Son đã có trong game; Cá hồi vượt thác chạy khi Đồi Thông Thác Bạc vào game.
+- Thi câu Hồ Son khác phác thảo (`map/phac-thao/pho-cau-son.md` mục 7) ở hai chỗ: bảng tính theo phòng (mỗi phòng một vòng thi, không gộp cả map); thưởng xu theo hạng 1 tới 3, còn "danh hiệu tuần" thành danh hiệu giữ mãi "Vua Hồ Son" mở khi thắng một vòng (chưa có bảng tuần vì tiến trình chưa theo tài khoản).
 - Trong một map, mỗi loại nước có nhóm cá riêng (trường `nuoc`), nên đứng câu ở chỗ khác nhau ra cá khác nhau.
 
 ### 1.2 Cá của Phố Cầu Son
@@ -199,7 +202,8 @@ Việc mỗi ngày (kiểu Nook Miles+ của Animal Crossing, `tai-lieu/tham-kha
 
 - Map là khuôn tĩnh, phòng là bản chạy của khuôn: một map chạy nhiều phòng song song.
 - Sức chứa đọc từ `choi-chung/du-lieu.json`: hiện 8 người mỗi phòng cộng 2 chỗ mềm cho link mời, vì gói Free của Supabase tính mỗi tin nhận là một tin (phòng N người tốn N x N); muốn 20-30 người như thiết kế ban đầu thì lên gói Pro hoặc đổi đường truyền (báo cáo `tai-lieu/tham-khao/choi-nhieu-nguoi/bao-cao.md`), và thử tải trên điện thoại trước khi tăng.
-- Chat, thấy người khác, biểu cảm, cá câu được thuộc về phòng; tiền, giỏ cá, cần câu, tiến trình thuộc về tài khoản (hiện vẫn lưu ở máy, chưa theo tài khoản).
+- Chat, thấy người khác, biểu cảm, cá câu được, Thi câu Hồ Son thuộc về phòng; tiền, giỏ cá, cần câu, tiến trình thuộc về tài khoản (hiện vẫn lưu ở máy, chưa theo tài khoản).
+- Bảng "cá to nhất hôm nay" theo map (không theo phòng), mỗi ngày giờ Việt Nam một bảng, xem trong Hồ sơ; máy chủ kiểm loài và cỡ nhưng cá vẫn do máy người chơi khai.
 - Người câu giả vẫn có cho map đỡ vắng nhưng không bao giờ chat; mỗi người chơi thật trong phòng thay một người câu giả.
 - Sang map thì xếp phòng theo thứ tự: vào phòng của bạn nếu đi cùng bạn và còn chỗ (thêm vài chỗ mềm); giữ số phòng cũ nếu phòng cùng số ở map đích còn chỗ; không được thì vào phòng đông nhất còn ít nhất 25% chỗ trống; chưa có thì mở phòng mới.
   Hiện "đi cùng bạn" là link mời `?phong=<map>-<số>`; chưa có danh sách bạn, đi theo bạn.

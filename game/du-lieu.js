@@ -13,7 +13,6 @@ export const TEN_MAP = {
 
 export const DUONG = {
   icon: url('../gui/anh/icon-px/'), // icon GUI pixel <tên>-24|40|64.png (gui/cong-cu/lam_icon_px.py)
-  theLoa: url('../gui/the-share/share-loa-phuong.html'),
   goc: url('../'), // gốc repo: đường ảnh trong JSON ghi từ gốc repo (như gui/anh/chuyen-map/chuyen-map.json) tính từ đây
   chuyenMap: url('../gui/anh/chuyen-map/chuyen-map.json'), // màn xe buýt khi chuyển map (choi.js xeBuyt)
   choiChung: url('../choi-chung/du-lieu.json'), // chơi nhiều người: phòng, ngân sách tin, chat, biểu cảm (choi-chung/README.md)

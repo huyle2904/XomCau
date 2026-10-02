@@ -17,12 +17,31 @@
     "donToiDa": 3,
     "hoSoCachGiay": 8
   },
+  "cauCung": {
+    "tamO": 150,
+    "cho": 0.9
+  },
   "chat": {
     "dai": 80,
     "cachGiay": 2,
     "toiDaMuoiGiay": 3,
     "trungGiay": 30,
     "lapKyTuToiDa": 4
+  },
+  "banBe": {
+    "taiLaiGiay": 60,
+    "taiLaiKhiMoGiay": 10,
+    "hoiGiay": 20
+  },
+  "baoCao": {
+    "lyDo": [
+      { "id": "chui-bay", "ten": "Chửi bậy, nói tục" },
+      { "id": "quay-roi", "ten": "Quấy rối, làm phiền" },
+      { "id": "lua-dao", "ten": "Lừa đảo, xin số, rủ ra ngoài" },
+      { "id": "nguoi-lon", "ten": "Nội dung người lớn" },
+      { "id": "ten-xau", "ten": "Tên không phù hợp" },
+      { "id": "khac", "ten": "Lý do khác" }
+    ]
   },
   "bieuCam": [
     { "id": "vay-tay", "ten": "Vẫy tay", "icon": "bc-vay-tay" },
@@ -80,8 +99,9 @@
         "canNang": { "a": 0.0158, "b": 3 },
         "chotGiay": 4,
         "hienKetQuaGiay": 25,
+        "goiY": "Câu <b>cá chép</b> ở hồ để vào bảng",
         "thuong": [
-          { "xu": 500, "danhHieu": "Vua Hồ Son" },
+          { "xu": 500 },
           { "xu": 250 },
           { "xu": 120 }
         ]

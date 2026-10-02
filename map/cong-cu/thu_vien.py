@@ -14,6 +14,7 @@ Thư viện là nguồn pixel của vật: dựng lại giữ nguyên pixel vậ
 Chạy: python thu_vien.py
 """
 import json
+import math
 
 import cv2
 import numpy as np
@@ -339,6 +340,80 @@ def tru_cau():
     return [vien(a)]
 
 
+# cao nguyên (Đồi Thông): cột rào gỗ chép theo cột của rao-go (ảnh AI) để rào dọc khớp rào ngang
+BANG_COC = {"a": "#3F2E2B", "b": "#E5A14D", "c": "#C68236", "d": "#F9D78A", "e": "#F1B274", "f": "#A66E3C", "g": "#804F2B",
+            "h": "#603820"}
+COC_DAU = ["..aaaaa..", ".abcccba.", "adebbbbea"]
+COC_THAN = ["acffdfgha", "acfcfffga", "acfcfcgga", "acccfcgga", "afcfggfga", "afbchfgga", "accffcgga", "acccccfga",
+            "accffffga", "acccffhga", "acfffffga", "acffgfhga"]
+COC_CHAN = [".affggga.", "..aaaaa.."]
+RAO_DOC_CACH = 40  # ô: khoảng cách hai cột rào dọc theo y
+
+
+def coc_rao():
+    """Cột rào gỗ đứng riêng 9x30 (góc rào, đầu đoạn rào dọc)."""
+    hang = COC_DAU + [COC_THAN[i % len(COC_THAN)] for i in range(25)] + COC_CHAN
+    return tu_chu(hang, BANG_COC)
+
+
+def rao_go_doc():
+    """Một nhịp rào gỗ chạy dọc (bắc nam) nhìn chéo: cột ở chân, thanh rào đi lên tới chân cột phía bắc cách RAO_DOC_CACH ô
+    (hai thanh ngang chồng thành một thanh dọc, mép trái sáng, mạch gỗ mỗi 6 ô); đặt nối nhau theo y, cột đầu bắc là coc-rao-go."""
+    a = anh(9, RAO_DOC_CACH + 30)
+    for y in range(28, RAO_DOC_CACH + 25):
+        for x, h in zip(range(2, 7), ("#3F2E2B", "#F1B274", "#C68236", "#A66E3C", "#3F2E2B")):
+            ve(a, x, y, "#804F2B" if (y % 6 == 0 and 2 < x < 6) else h)
+    coc = coc_rao()
+    m = coc[..., 3] > 0
+    a[RAO_DOC_CACH:][m] = coc[m]
+    return [a]
+
+
+def lua_trai():
+    """3 khung lửa trại 16x20 (lưỡi lửa vàng lõi, cam, đỏ viền đỏ sẫm) đặt trên đống củi của bep-lua-trai."""
+    ds = []
+    for i in range(3):
+        a = anh(16, 20)
+        for k, (cx, cao, rr) in enumerate(((8, 17, 5), (4 + i % 2, 11 + i, 3), (12 - i % 2, 12 + (2 - i), 3))):
+            for y in range(20 - cao, 20):
+                t = (y - (20 - cao)) / cao  # 0 ở ngọn, 1 ở chân
+                w = max(0, round(rr * min(1.0, t * 1.6)))
+                lech = round(math.sin((y + i * 3) * 0.9) * (1 - t) * 1.5)
+                for x in range(cx - w + lech, cx + w + 1 + lech):
+                    d = abs(x - cx - lech) / max(1, w)
+                    h = "#F7E82A" if (d < 0.45 and t > 0.35) else ("#F0BE59" if d < 0.75 else "#F66335")
+                    if k == 0 or a[y, x, 3] == 0:
+                        ve(a, x, y, h)
+        ds.append(vien(a, "#AD2E21"))
+    return ds
+
+
+def khoi_lua_trai():
+    """4 khung khói lửa trại 26x60: 4 cụm khói xám trắng bay lên lượn, cụm trên to dần."""
+    ds = []
+    for i in range(4):
+        a = anh(26, 60)
+        for k in range(4):
+            y = int(54 - (k + i / 4) * 13)
+            x = int(12 + 4 * math.sin((k + i / 4) * 1.4))
+            r = 2 + k
+            for yy in range(-r, r + 1):
+                for xx in range(-r, r + 1):
+                    if xx * xx + yy * yy <= r * r + 1:
+                        ve(a, x + xx, y + yy, "#A1A09B" if yy > r // 3 else ("#D7D5D4" if k < 2 else "#F6F2E8"))
+        ds.append(vien(a, "#878378"))
+    return ds
+
+
+BUOM = [["W.....W", "WW...WW", "WWWbWWW", ".WWbWW.", ".W.b.W."],
+        [".......", "..W.W..", ".WWbWW.", "..WbW..", "...b..."]]
+
+
+def buom(canh, sam):
+    """2 khung bướm 9x7: cánh mở, cánh khép (vỗ cánh khi bay)."""
+    return [vien(tu_chu(k, {"W": canh, "b": "#3F2E2B"}), sam) for k in BUOM]
+
+
 # ---------------------------------------------------------------- bảng vật
 # (id, ảnh nguồn trong nguon/, chỉ số vật trong ảnh, k, fps, neo, chan, mo, canh)
 # neo: "day" là giữa đáy; số nguyên là giữa, cách đỉnh khung chừng ấy ô; chan: hộp chặn tính từ neo; mo: mờ khi người đi sau
@@ -425,6 +500,37 @@ VAT_AI = [
     ("bang-go-doi", "do-vat-2", [7], 1, 0, "day", [-16, -4, 16, 0], False, "giua"),
     ("keng", "do-vat-2", [10], 1, 0, "day", [-18, -4, 18, 0], False, "giua"),
     ("coc-go", "do-vat-2", [11], 1, 0, "day", [-5, -3, 5, 0], False, "giua"),
+    # cao nguyên (vẽ cho Đồi Thông Thác Bạc): thông ba lá lớn, nhỏ; cây bụi, hoa; đá suối, đá kê; rào gỗ
+    ("thong-lon", "thong", [0], 1, 0, "day", [-12, -8, 12, 0], True, "giua"),
+    ("thong-lon-2", "thong", [1], 1, 0, "day", [-12, -8, 12, 0], True, "giua"),
+    ("thong-nho", "thong", [2], 1, 0, "day", [-9, -6, 9, 0], True, "giua"),
+    ("thong-nho-2", "thong", [3], 1, 0, "day", [-9, -6, 9, 0], True, "giua"),
+    ("duong-xi", "cay-cao-nguyen", [0], 2, 0, "day", [-14, -6, 14, 0], False, "giua"),
+    ("da-quy", "cay-cao-nguyen", [1], 2, 0, "day", [-12, -6, 12, 0], False, "giua"),
+    ("co-hoa-dai", "cay-cao-nguyen", [2], 2, 0, "day", None, False, "giua"),
+    ("cam-tu-cau", "cay-cao-nguyen", [3], 2, 0, "day", [-14, -6, 14, 0], False, "giua"),
+    ("bui-tron-trang", "cay-cao-nguyen", [4], 2, 0, "day", [-12, -5, 12, 0], False, "giua"),
+    ("da-reu-lon", "da-suoi", [0], 1, 0, "day", [-26, -12, 26, 0], False, "giua"),
+    ("da-reu", "da-suoi", [1], 1, 0, "day", [-20, -10, 20, 0], False, "giua"),
+    ("da-chong", "da-suoi", [2], 1, 0, "day", [-21, -10, 21, 0], False, "giua"),
+    ("da-cuoi", "da-suoi", [3], 1, 0, "day", [-26, -9, 26, 0], False, "giua"),
+    ("da-cuoi-nho", "da-suoi", [3], 2, 0, "day", None, False, "giua"),
+    ("da-ke", "da-suoi", [4], 2, 0, "day", None, False, "giua"),      # đá kê phẳng: dán vào nền, mặt đá đi được
+    ("da-ke-2", "da-suoi", [5], 2, 0, "day", None, False, "giua"),
+    ("rao-go", "nha-doi-thong", [3], 5.5, 0, "day", [-55, -5, 55, 0], False, "giua"),
+    ("leu-cam", "cam-trai", [0], 6.0, 0, "day", [-26, -10, 26, 0], True, "giua"),
+    ("leu-be", "cam-trai", [1], 6.0, 0, "day", [-26, -10, 26, 0], True, "giua"),
+    ("leu-tron", "cam-trai", [2], 6.0, 0, "day", [-28, -10, 28, 0], True, "giua"),
+    ("bep-lua-trai", "cam-trai", [3], 6.3, 0, "day", [-20, -12, 20, 0], False, "giua"),
+    ("ghe-goc-cay", "cam-trai", [4], 11.5, 0, "day", [-8, -5, 8, 0], False, "giua"),
+    ("ghe-khuc-go", "cam-trai", [5], 10.3, 0, "day", [-20, -5, 20, 0], False, "giua"),
+    ("ghe-xep", "cam-trai", [6], 12.0, 0, "day", [-10, -5, 10, 0], False, "giua"),
+    ("cot-den-long", "cam-trai", [7], 6.5, 0, "day", [-3, -3, 3, 0], True, "giua"),
+    ("ngua", "ngua-soc", [0, 1], 4.7, 1, "day", None, False, "phai"),  # đứng, cúi gặm cỏ
+    ("mang-nuoc", "ngua-soc", [2], 6.5, 0, "day", [-21, -8, 21, 0], False, "giua"),
+    ("cuon-rom", "ngua-soc", [3], 6.5, 0, "day", [-17, -8, 17, 0], False, "giua"),
+    ("soc", "ngua-soc", [4, 5], 10.0, 2, "day", None, False, "giua"),   # ngồi, chạy
+    ("thuyen-go", "ngua-soc", [6], 5.7, 0, "day", None, False, "giua"),
 ]
 # vật AI một khung, thêm khung "thở" bằng code (nâng nửa trên 1 ô): (id, ảnh nguồn, chỉ số, fps, chan)
 VAT_THO = [
@@ -432,7 +538,10 @@ VAT_THO = [
     ("co", "trang-tri-2", 10, 1, None),
 ]
 # màu bảng không dùng cho vật (ánh xạ Lab kéo xanh dương đậm của mái hiên về tím)
-CAM_MAU = {"nha-ong-ca-phe": ["#B253D6", "#AB3C82"]}
+CAM_MAU = {"nha-ong-ca-phe": ["#B253D6", "#AB3C82"],
+           # tím lạc vào tán lá, thân cây khi ánh xạ Lab
+           **{id_: ["#B253D6", "#AB3C82"] for id_ in ("thong-lon", "thong-lon-2", "thong-nho", "thong-nho-2", "duong-xi",
+                                                       "da-quy", "co-hoa-dai", "bui-tron-trang")}}
 # id: (các khung, fps, neo, chan, mo)
 VAT_CODE = {
     "gon-nuoc-a": (gon_nuoc(0), 3, "day", None, False),
@@ -449,6 +558,13 @@ VAT_CODE = {
     "ga": ([vien(tu_chu(k, BANG_GA)) for k in GA], 2, "day", None, False),
     "ga-con": ([vien(tu_chu(k, BANG_GA_CON)) for k in GA_CON], 4, "day", None, False),
     "vit": (vit(), 2, "day", None, False),
+    "coc-rao-go": ([coc_rao()], 0, "day", [-4, -4, 4, 0], False),
+    "rao-go-doc": (rao_go_doc(), 0, "day", [-4, -RAO_DOC_CACH, 4, 0], False),
+    # neo dưới hình 13 ô: đặt cùng chân với bep-lua-trai thì lửa nằm trên đống củi, vẽ sau bếp
+    "lua-trai": (lua_trai(), 6, 21 + 13, None, False),
+    "khoi-lua-trai": (khoi_lua_trai(), 3, "day", None, False),
+    "buom-vang": (buom("#F7E82A", "#E7AC1F"), 6, "day", None, False),
+    "buom-xanh": (buom("#5DC7FD", "#0EA7EA"), 6, "day", None, False),
 }
 
 

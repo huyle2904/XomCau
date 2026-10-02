@@ -1,5 +1,5 @@
 {
- "ghiChu": "Bảng màu chung bản mới (cảnh, nhân vật, cá). 15 màu đầu là màu bắt buộc theo AGENTS.md mục 2, sau đó là màu lấy từ 3 ảnh không khí map v2 và nền chuẩn. Chỉ nối thêm màu ở cuối. Màu 60-63 (nối thêm cho Phố Cầu Son): gạch lát đỏ cam phố đi bộ và quảng trường (gạch, gạch sẫm, mạch vữa, gạch bắt sáng); chỉ dùng cho nền vẽ bằng code, không ánh xạ ảnh vật vào.",
+ "ghiChu": "Bảng màu chung bản mới (cảnh, nhân vật, cá). 15 màu đầu là màu bắt buộc theo AGENTS.md mục 2, sau đó là màu lấy từ 3 ảnh không khí map v2 và nền chuẩn. Chỉ nối thêm màu ở cuối. Màu 60-63 (nối thêm cho Phố Cầu Son): gạch lát đỏ cam phố đi bộ và quảng trường (gạch, gạch sẫm, mạch vữa, gạch bắt sáng). Màu 64-67 (nối thêm cho Đồi Thông Thác Bạc): nước xanh ngọc của vực thác, suối đá, hồ thông (xanh ngọc nhạt, xanh ngọc, xanh ngọc sẫm, xanh ngọc sâu). Màu nối thêm chỉ dùng cho nền vẽ bằng code, không ánh xạ ảnh vật vào.",
  "mau": [
   "#3F2E2B",
   "#2A1A14",
@@ -63,6 +63,10 @@
   "#D9774E",
   "#C4623D",
   "#A84F33",
-  "#EE9A6A"
+  "#EE9A6A",
+  "#86E3D8",
+  "#3FCDC4",
+  "#22AEB0",
+  "#138A93"
  ]
 }

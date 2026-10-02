@@ -303,9 +303,15 @@ export function taoCauCa(canh, moc) {
     if (dep) chuTrenDau('<b>Quăng đẹp!</b>');
   }
 
-  // Phao vừa rơi hoặc cá vừa bỏ đi: chọn con kế tiếp dưới phao, thời gian chờ, các lần rỉa, cửa sổ giật.
+  // Phao vừa rơi hoặc cá vừa bỏ đi: chọn con kế tiếp dưới phao, thời gian chờ, các lần rỉa, cửa sổ giật. Map không có loài nào
+  // (chonCa trả null) thì báo, cất cần và trả false để vòng câu không kẹt.
   function choCa(them = 0) {
     cau.loai = moc.chonCa(canh.T.M.id, cau.nuoc, { dep: cau.dep, phao: cau.phaoGoc });
+    if (!cau.loai) {
+      moc.thongBao('Chỗ này chưa có cá nào');
+      ketThuc({ lyDo: 'khongCa' });
+      return false;
+    }
     const d = moc.doKho(cau.loai);
     cau.hiem = d.hiem;
     cau.keo = d.keo;
@@ -313,6 +319,7 @@ export function taoCauCa(canh, moc) {
     cau.rinh = lucRia(cau.keo, cau.cho, rng);
     cau.cuaSo = cuaSoGiat(cau.keo, cau.can);
     datBongCa();
+    return true;
   }
 
   function nhanNut() {
@@ -330,7 +337,7 @@ export function taoCauCa(canh, moc) {
   function giatSom() {
     chuTrenDau('Giật sớm quá, cá sợ chạy rồi!');
     canh.gonNuoc(cau.phaoGoc.x, cau.phaoGoc.y, 1);
-    choCa(CHO.soThem);
+    if (!choCa(CHO.soThem)) return;
     cau.giatHut = 0.3;
     phao.chim = 0;
     nv.batDau('keo');
@@ -477,10 +484,11 @@ export function taoCauCa(canh, moc) {
         if (kk >= 1) {
           canh.gonNuoc(cau.dich.x, cau.dich.y, 1.4);
           cau.phaoGoc = { x: cau.dich.x, y: cau.dich.y };
-          choCa();
-          nv.batDau('cho');
-          doiBuoc('cho', { lyDo: 'phaoRoi' });
-          am('phaoRoi');
+          if (choCa()) {
+            nv.batDau('cho');
+            doiBuoc('cho', { lyDo: 'phaoRoi' });
+            am('phaoRoi');
+          }
         }
       }
     } else if (cau.buoc === 'cho') {
@@ -512,10 +520,11 @@ export function taoCauCa(canh, moc) {
       if ((cau.t * 4) % 1 < dt * 4) canh.gonNuoc(cau.phaoGoc.x, cau.phaoGoc.y, 0.8);
       if (cau.t > cau.cuaSo) {
         chuTrenDau('Chậm tay, cá chạy mất rồi!');
-        choCa();
-        phao.chim = 0;
-        nv.batDau('cho');
-        doiBuoc('cho', { lyDo: 'tre' });
+        if (choCa()) {
+          phao.chim = 0;
+          nv.batDau('cho');
+          doiBuoc('cho', { lyDo: 'tre' });
+        }
       }
     } else if (cau.buoc === 'keo') {
       const T = cau.tran;
@@ -674,7 +683,9 @@ export function taoCauCa(canh, moc) {
       const y = n.dich.y + (bo.y - n.dich.y) * kk * 0.5;
       if (trongNuoc(x, y)) datPhao(n.phao, x, y);
       if (thay && (n.t * 3) % 1 < dt * 3) canh.gonNuoc(n.phao.x, n.phao.y, 0.7);
-      if (kk >= 1 && rng() < SONG_NGUOI_GIA) {
+      // sổng (hoặc map không có loài nào cho người giả): giơ tay không rồi quăng lại
+      const id = kk >= 1 && rng() >= SONG_NGUOI_GIA ? moc.chonCa(canh.T.M.id, n.nuoc, { gia: true, phao: n.dich }) : null;
+      if (kk >= 1 && !id) {
         n.nv.dangKeo = false;
         Object.assign(n, { buoc: 'gio', t: 1.2 });
         n.phao.visible = false;
@@ -684,7 +695,6 @@ export function taoCauCa(canh, moc) {
           moc.chuBay(d.x, d.y - 10 * u, 'Sổng rồi!', 'nhat');
         }
       } else if (kk >= 1) {
-        const id = moc.chonCa(canh.T.M.id, n.nuoc, { gia: true, phao: n.dich });
         const c = moc.texCa(id);
         const cm = c.cm ? Math.round(ngauNhien(c.cm[0], c.cm[1])) : null;
         n.ca.texture = c.tex;

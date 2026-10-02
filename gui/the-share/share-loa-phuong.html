@@ -3,74 +3,34 @@
 <head>
 <meta charset="utf-8">
 <title>Thẻ share: Tin loa phường</title>
+<!-- Mẫu thẻ tin loa phường (kiểu bản mới, 360x450 px CSS, xuất gấp 3 = 1080x1350): vẽ bằng đúng hàm của game
+     (game/the-share.js veTheLoa), nên mẫu và ảnh game xuất khi bấm Khoe luôn giống nhau. ?the=ca: tin câu được cá. -->
 <link rel="stylesheet" href="../../game/tokens.css">
 <style>
   html, body { width: 360px; height: 450px; }
-  .the {
-    position: relative; width: 360px; height: 450px; overflow: hidden;
-    display: flex; flex-direction: column; padding: 14px 16px 12px;
-    background:
-      radial-gradient(circle at 20% 10%, rgba(255,255,255,.55), transparent 40%),
-      repeating-linear-gradient(0deg, rgba(107,64,40,.05) 0 2px, transparent 2px 5px),
-      #f3e1bb;
-    border: 6px solid #b3202c;
-    box-shadow: inset 0 0 0 3px #f3e1bb, inset 0 0 0 5px #b3202c;
-  }
-  .dau {
-    display: flex; align-items: center; gap: 8px; padding: 6px 12px 6px 6px;
-    background: #b3202c; color: #fff6e0; border: 2px solid var(--vien); border-radius: 10px; box-shadow: 0 3px 0 var(--vien), inset 0 2px 0 rgba(255, 200, 190, .25);
-  }
-  .dau img { width: 36px; height: 36px; margin: -4px 0; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(42, 26, 20, .5)); }
-  .dau .ten { font-family: var(--font-tieu-de); font-weight: 800; font-size: 22px; letter-spacing: 1px; line-height: 1; color: #ffe08a; text-shadow: 0 1px 2px rgba(42, 26, 20, .6); }
-  .dau .gio { margin-left: auto; font-size: 12px; font-weight: 700; opacity: .92; text-align: right; line-height: 1.3; }
-  .tin { margin-top: 10px; font-family: var(--font-tieu-de); font-weight: 800; font-size: 18px; line-height: 1.22; color: var(--vien); text-wrap: balance; }
-  .tin b { color: #b3202c; }
-  .canh {
-    position: relative; margin-top: 10px; height: 206px; border: 3px solid var(--vien); border-radius: 12px; overflow: hidden;
-    background: url(anh/nen-ben-song.png) -150px -222px / 720px 1280px no-repeat;
-    image-rendering: pixelated; box-shadow: 0 3px 0 var(--vien); flex: none;
-  }
-  .canh::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 44% 46%, rgba(255,245,150,.6), rgba(255,240,120,0) 52%); mix-blend-mode: screen; }
-  .nv { position: absolute; left: 84px; top: 20px; width: 132px; height: auto; transform: rotate(-5deg); z-index: 2; }
-  .set { position: absolute; z-index: 3; }
-  .choang {
-    position: absolute; right: 8px; bottom: 8px; z-index: 4;
-    background: #fff6e0; border: 2px solid var(--vien); border-radius: 999px; padding: 4px 10px;
-    font-family: var(--font-tieu-de); font-weight: 800; font-size: 13px; line-height: 1.1; color: #b3202c; box-shadow: 0 2px 0 var(--vien);
-  }
-  .danh-hieu {
-    display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 6px 12px 6px 8px; white-space: nowrap;
-    background: #2a1a14; color: #ffe08a; border-radius: 10px; font-size: 12px; font-weight: 800;
-  }
-  .danh-hieu img { width: 22px; height: 22px; object-fit: contain; }
-  .danh-hieu span { color: #fff6e0; font-weight: 600; margin-left: auto; }
-  .chan { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
-  .logo { font-family: var(--font-tieu-de); font-weight: 800; font-size: 20px; color: var(--go-dam); line-height: 1; }
-  .logo small { display: block; font-family: var(--font-chu); font-weight: 700; font-size: 12px; color: var(--chu-nhat); margin-top: 3px; }
-  .choi { flex: none; font-size: 12px; font-weight: 800; color: #b3202c; white-space: nowrap; }
+  canvas { display: block; width: 360px; height: 450px; }
 </style>
 </head>
 <body>
-<div class="the">
-  <div class="dau">
-    <img src="../anh/icon/loa-phuong.webp" alt="">
-    <div class="ten">LOA PHƯỜNG</div>
-    <div class="gio">17:42 · 30/09<br>Ao Làng</div>
-  </div>
-  <div class="tin">Alo alo! <b>thuthu01</b> bị điện giật bất tỉnh 10 giây vì có người chích cá kế bên!</div>
-  <div class="canh">
-    <img class="nv px" src="anh/nv-non-la.png" alt="">
-    <svg class="set" style="left:44px;top:32px" width="40" height="60" viewBox="0 0 10 15"><path d="M6 0 L1 8 L4 8 L2 15 L9 5 L6 5 L8 0 Z" fill="#ffe14d" stroke="#2a1a14" stroke-width=".8" stroke-linejoin="round"/></svg>
-    <svg class="set" style="left:218px;top:24px" width="34" height="52" viewBox="0 0 10 15"><path d="M6 0 L1 8 L4 8 L2 15 L9 5 L6 5 L8 0 Z" fill="#ffe14d" stroke="#2a1a14" stroke-width=".8" stroke-linejoin="round"/></svg>
-    <svg class="set" style="left:196px;top:112px" width="26" height="40" viewBox="0 0 10 15"><path d="M6 0 L1 8 L4 8 L2 15 L9 5 L6 5 L8 0 Z" fill="#fff6a8" stroke="#2a1a14" stroke-width=".8" stroke-linejoin="round"/></svg>
-    <svg class="set" style="left:30px;top:124px" width="22" height="34" viewBox="0 0 10 15"><path d="M6 0 L1 8 L4 8 L2 15 L9 5 L6 5 L8 0 Z" fill="#fff6a8" stroke="#2a1a14" stroke-width=".8" stroke-linejoin="round"/></svg>
-    <div class="choang">Choáng 10 giây</div>
-  </div>
-  <div class="danh-hieu"><img src="../anh/icon/cup.webp" alt="">Danh hiệu "Người Dẫn Điện"<span>bị giật 1/10 lần</span></div>
-  <div class="chan">
-    <div class="logo">Xóm Câu<small>câu cá chill, không đổi thưởng</small></div>
-    <div class="choi">Chơi ngay trên trình duyệt</div>
-  </div>
-</div>
+<canvas id="the"></canvas>
+<script type="module">
+  import { dungThe } from '../../game/the-share.js';
+  const moi = {
+    link: 'https://xom-cau.vercel.app/?phong=ben-ong-ba-2&moi=thuthu01',
+    dong: '<b>thuthu01</b> rủ bạn câu ở Bến&nbsp;Ông&nbsp;Ba&nbsp;·&nbsp;Phòng&nbsp;2',
+    phu: 'Quét mã là vào cùng phòng, không cần tải app',
+  };
+  const DATA = {
+    giat: { html: 'Alo alo! <b>thuthu01</b> bị điện giật bất tỉnh 10 giây vì có người chích cá kế bên!', chip: 'Choáng 10 giây' },
+    ca: { html: '<b>thuthu01</b> vừa câu được <b>Cá Bống Của Tấm</b> 12 cm ở Bến Ông Ba, cả xóm ra xem!', chip: 'Huyền Thoại', canh: { ca: 'ca-bong-cua-tam' } },
+  };
+  const d = DATA[new URLSearchParams(location.search).get('the') || 'giat'];
+  const { cv } = await dungThe('loa', { ...d, luc: '17:42', ngay: '30/09', map: 'Bến Ông Ba', moi });
+  const the = document.getElementById('the');
+  the.width = cv.width;
+  the.height = cv.height;
+  the.getContext('2d').drawImage(cv, 0, 0);
+  document.body.dataset.xong = '1';
+</script>
 </body>
 </html>
