@@ -96,7 +96,6 @@ export async function taoCanh(tuyChon) {
   }
   const [rig, atlas] = await Promise.all([taiRigLai(), layJson(o.vatCu)]);
   // nét vẽ bằng code của rig (cần câu) dày đúng 1 pixel nghệ thuật của nhân vật
-  if (RigMod.TUY_CHON) RigMod.TUY_CHON.netVe = rig.pixel || 1;
   const gocVatCu = gocCua(o.vatCu);
   const trangAtlas = await Promise.all(atlas.trang.map((t) => taiTex(new URL(t.anh, gocVatCu).href)));
   const texVat = new Map();
@@ -147,6 +146,33 @@ export async function taoCanh(tuyChon) {
   o.san.appendChild(app.canvas);
   if (o.chayTay) app.ticker.stop();
 
+  // ---------- lớp mịn ----------
+  // Cần câu, dây, phao, vòng đếm cổng không pixel: vẽ mịn, khử răng cưa bằng Canvas2D trên một canvas riêng nằm trên canvas
+  // pixel, ở độ phân giải thiết bị nhưng tối đa DPR_MIN_TOI_DA (canvas cỡ px thiết bị phủ cả màn làm chậm máy yếu).
+  // Canvas pixel (Pixi) giữ nguyên: map lưới ô vẽ ở cỡ ô rồi CSS phóng nguyên lần, map cũ vẽ vào rt.
+  // MIN là khung vẽ chung: g (Canvas2D), k (px bitmap mỗi đơn vị thế giới), ox và oy (px bitmap của gốc thế giới), netVe (đơn vị
+  // rig mỗi px bitmap), pd (px bitmap mỗi px thiết bị), r (px bitmap mỗi px CSS).
+  const DPR_MIN_TOI_DA = 2;
+  const lopMinEl = document.createElement('canvas');
+  lopMinEl.className = 'lop-min';
+  lopMinEl.style.cssText = 'position:absolute;left:0;top:0;pointer-events:none';
+  o.san.appendChild(lopMinEl);
+  const g2 = lopMinEl.getContext('2d');
+  const MIN = { g: g2, k: 1, ox: 0, oy: 0, netVe: 1, pd: 1, r: 1, w: 0, h: 0 };
+  function doiCoMin() {
+    const d = window.devicePixelRatio || 1;
+    const r = Math.min(d, DPR_MIN_TOI_DA);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    if (r === MIN.r && w === MIN.w && h === MIN.h && lopMinEl.width) return;
+    Object.assign(MIN, { r, w, h, pd: r / d });
+    lopMinEl.width = Math.round(w * r);
+    lopMinEl.height = Math.round(h * r);
+    lopMinEl.style.width = `${w}px`;
+    lopMinEl.style.height = `${h}px`;
+  }
+  doiCoMin();
+
   // thế giới vẽ vào rt (nearest, hệ số chẵn), rt hiện ra màn bằng sprite lọc tuyến tính.
   // Đổi cỡ thì tạo rt mới. rt phải được vẽ vào (làm đích) trước lần đầu sprite lấy mẫu, nếu không Pixi 8.21 tạo hai
   // texture GPU khác nhau cho cùng rt và sprite chỉ thấy texture rỗng.
@@ -193,6 +219,7 @@ export async function taoCanh(tuyChon) {
   })();
   function taoNhanVat(tp) {
     const n = new NhanVat(rig, tp);
+    n.lopMin = MIN;
     n.removeChildAt(0).destroy();
     const bong = new Sprite(texBong);
     bong.anchor.set(0.5);
@@ -203,9 +230,7 @@ export async function taoCanh(tuyChon) {
   }
 
   const nv = taoNhanVat(o.trangPhuc || rig.macDinh.nam);
-  const vongDem = new Graphics();
-  vongDem.zIndex = 1e7;
-  lopY.addChild(nv, vongDem);
+  lopY.addChild(nv);
 
   // ---------- trạng thái ----------
   const T = {
@@ -290,6 +315,7 @@ export async function taoCanh(tuyChon) {
 
     const themNguoi = (n, laNpc) => {
       const nguoi = taoNhanVat(tenTrangPhuc(n.tp || {}));
+      nguoi.kieuCan = n.kieuCan || 'can-tre';
       nguoi.position.set(n.x, n.y);
       nguoi.datHuong(n.huong || 'xuong');
       nguoi.zIndex = n.y;
@@ -513,6 +539,7 @@ export async function taoCanh(tuyChon) {
     const hopChan = (n) => [n.x - HO.CHAN_X, n.y - HO.CHAN_Y, n.x + HO.CHAN_X, n.y + HO.CHAN_Y];
     const themNguoiO = (n, laNpc) => {
       const nguoi = taoNhanVat(tenTrangPhuc(n.tp || {}));
+      nguoi.kieuCan = n.kieuCan || 'can-tre';
       nguoi.scale.set(tl);
       nguoi.luoiO = true;
       nguoi.position.set(n.x, n.y);
@@ -1246,15 +1273,29 @@ export async function taoCanh(tuyChon) {
     capNhatCong(h);
   }
 
+  // vòng đếm khi đứng trước cổng: vẽ mịn ở lớp mịn (nền mờ và cung vàng tiến theo thời gian đứng)
   function veVongDem() {
-    vongDem.clear();
     if (!T.dem.id || T.chuyen) return;
     const cg = T.M.cong.find((c) => c.id === T.dem.id);
     const p = Math.min(1, T.dem.t / (cg?.chamGiay ?? 0.35));
     const u = T.M.tl;
-    const cx = nv.x, cy = nv.y - 52 * u, r = 26 * u;
-    vongDem.circle(cx, cy, r).stroke({ color: 0x2a1a14, width: Math.max(1, 7 * u), alpha: 0.35 });
-    if (p > 0.001) vongDem.moveTo(cx, cy - r).arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p).stroke({ color: 0xf8c24a, width: Math.max(1, 4 * u), cap: 'round' });
+    const cx = MIN.ox + MIN.k * nv.x;
+    const cy = MIN.oy + MIN.k * (nv.y - 52 * u);
+    const r = MIN.k * 26 * u;
+    g2.setTransform(1, 0, 0, 1, 0, 0);
+    g2.lineCap = 'round';
+    g2.lineWidth = Math.max(1, 7 * u) * MIN.k;
+    g2.strokeStyle = 'rgba(42, 26, 20, 0.35)';
+    g2.beginPath();
+    g2.arc(cx, cy, r, 0, 2 * Math.PI);
+    g2.stroke();
+    if (p > 0.001) {
+      g2.lineWidth = Math.max(1, 4 * u) * MIN.k;
+      g2.strokeStyle = '#f8c24a';
+      g2.beginPath();
+      g2.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p);
+      g2.stroke();
+    }
   }
 
   function capNhat(dt) {
@@ -1302,7 +1343,6 @@ export async function taoCanh(tuyChon) {
       capNhatManh(M, dt, M.def.taiNguyen?.baoTruoc ?? 400);
     }
     veNuoc(dt);
-    veVongDem();
     if (T.goLoi) {
       diemChanGoLoi.clear();
       const chan = M.o ? [[0, 0], [-HO.CHAN_X, 0], [HO.CHAN_X, 0], [0, -HO.CHAN_Y], [0, HO.CHAN_Y]] : [[0, 0], [-11, 0], [11, 0], [0, -5], [0, 5]];
@@ -1333,9 +1373,65 @@ export async function taoCanh(tuyChon) {
     for (let i = 0; i < luuViTri.length; i += 3) luuViTri[i].position.set(luuViTri[i + 1], luuViTri[i + 2]);
     luuViTri.length = 0;
   }
+  // Lớp mịn, vẽ lại cả lớp mỗi khung theo thứ tự y từ sau ra trước (như thuật toán hoạ sĩ) để vật ở trước vẫn che cần, dây, phao:
+  // việc "vẽ" của cần (mỗi người cầm cần), dây và phao (khiVeMin) xen kẽ với việc "xoá": vật có y lớn hơn thì xoá phần mình phủ
+  // khỏi những gì đã vẽ (destination-out với hình vật, theo độ trong suốt đang hiện). Người đứng trước không che cần của người
+  // đứng sau (chỉ vật); cả lớp vẽ sau lamTron nên cần khớp bàn tay vừa vẽ.
+  function capNhatLopMin() {
+    doiCoMin();
+    g2.setTransform(1, 0, 0, 1, 0, 0);
+    g2.clearRect(0, 0, lopMinEl.width, lopMinEl.height);
+    const M = T.M;
+    if (!M || T.chuyen) return;
+    const k = kh();
+    MIN.k = T.zoom * MIN.r;
+    MIN.ox = -k.trai * MIN.k;
+    MIN.oy = -k.tren * MIN.k;
+    MIN.netVe = 1 / (MIN.k * M.tl);
+    const ds = [];
+    const u = M.tl;
+    for (const d of [nv, ...M.npcs.map((q) => q.nv)]) {
+      if (d.destroyed || !d.tinhCanMin(lopY)) continue;
+      const g = d.ngonMin;
+      ds.push({ z: d.y, hop: [Math.min(d.x, g.x) - 8 * u, Math.min(d.y, g.y) - 8 * u - 40 * u, Math.max(d.x, g.x) + 8 * u, Math.max(d.y, g.y) + 8 * u], ve: () => d.veCanMin(MIN) });
+    }
+    o.khiVeMin?.(MIN, ds);
+    if (ds.length) {
+      // vật chỉ là việc xoá khi có thứ đã vẽ chồng lên hộp của nó
+      for (const v of M.vats) {
+        if (v.sp.visible === false || v.sp.destroyed) continue;
+        const hop = v.anh || v.ban;
+        if (ds.some((q) => q.z < v.sp.zIndex && giaoHop(q.hop, hop))) ds.push({ z: v.sp.zIndex, hop, xoa: v });
+      }
+      ds.sort((a, b) => a.z - b.z || (a.xoa ? 1 : 0) - (b.xoa ? 1 : 0));
+      for (const q of ds) {
+        if (q.xoa) xoaVatMin(q.xoa);
+        else q.ve();
+      }
+    }
+    veVongDem();
+  }
+  function xoaVatMin(v) {
+    const sp = v.sp;
+    const tex = sp.texture;
+    const src = tex?.source?.resource;
+    if (!src || !src.width) return;
+    sp.updateLocalTransform();
+    const m = sp.localTransform;
+    const k = MIN.k;
+    const f = tex.frame;
+    g2.setTransform(k * m.a, k * m.b, k * m.c, k * m.d, MIN.ox + k * m.tx, MIN.oy + k * m.ty);
+    g2.globalCompositeOperation = 'destination-out';
+    g2.globalAlpha = sp.alpha;
+    g2.imageSmoothingEnabled = false;
+    g2.drawImage(src, f.x, f.y, f.width, f.height, -sp.anchor.x * f.width, -sp.anchor.y * f.height, f.width, f.height);
+    g2.globalCompositeOperation = 'source-over';
+    g2.globalAlpha = 1;
+  }
   function ve() {
     veTheGioi();
     lamTron();
+    capNhatLopMin();
     app.renderer.render(app.stage);
     traLai();
   }
@@ -1402,6 +1498,7 @@ export async function taoCanh(tuyChon) {
       veTheGioi();
     });
     app.ticker.add(lamTron, undefined, -24);
+    app.ticker.add(capNhatLopMin, undefined, -24.5);
     app.ticker.add(traLai, undefined, -26);
     app.ticker.add(() => {
       veNhan();
@@ -1410,7 +1507,7 @@ export async function taoCanh(tuyChon) {
   }
 
   return {
-    app, rig, atlas, T, nv, lopY, theGioi, layMap, napMap, kh, datCamera, raManHinh, datNhan, datNhanMan, veNhan,
+    app, rig, atlas, T, nv, lopY, theGioi, min: MIN, layMap, napMap, kh, datCamera, raManHinh, datNhan, datNhanMan, veNhan,
     capNhat, ve, veTheGioi, phim, diToi, diToiDiem, datViTri, datGocNhin, datGocTuDo, goLoi, batDauChuyen,
     laNuocCua, trenNuoc, khoangCachNuoc, ganNuoc, diemDungCau, npcTai, gonNuoc, veVongPixel, veCongPixel, chanDiDuoc,
     tl: () => T.M?.tl ?? 1, // ô map (hoặc px thế giới) mỗi px thế giới của map cũ: 1 trên map cũ, 1 / rig.pixel trên map lưới ô

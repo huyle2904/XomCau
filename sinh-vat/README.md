@@ -54,8 +54,33 @@ Vật phẩm (cần, skin cần, mèo mướp) nằm ở `vat-pham/`, không n�
 ## Bảng màu
 
 - `cong-cu-chung/bang-mau-chung.npy`, 105 màu, chỉ được nối thêm ở cuối, không đổi thứ tự màu có sẵn.
-- 96 màu đầu (`BANG_CU`) là bảng gốc: mọi ảnh dựng trước khi nối (sinh vật đợt 1, 2, icon GUI) dùng đúng chừng đó để xuất lại vẫn y nguyên.
+- 96 màu đầu (`BANG_CU`) là bảng gốc: mọi ảnh dựng trước khi nối (sinh vật đợt 1, 2) dùng đúng chừng đó để xuất lại vẫn y nguyên.
 - Sheet đợt 3 (`SHEET_BANG_DU`) dùng 104 màu đầu (thêm hồng phấn, xanh dương, xanh ngọc); màu thứ 105 (hồng đậm) chỉ dùng khi sửa tay môi cá hường.
+
+## Ảnh thẻ (nét)
+
+GUI vẽ mịn (không pixel), nên mọi chỗ hiện sinh vật to trong GUI (thẻ cá, sổ cá, giỏ cá, chợ, thẻ share, bóng mục chưa mở) dùng ảnh thẻ cắt thẳng từ sheet AI gốc thay cho x1 phóng to; x1, bóng x1, bản trong cảnh giữ nguyên.
+
+| Đường | Nội dung |
+| --- | --- |
+| `anh/the/<id>.webp` | Ảnh thẻ 52 con: webp có alpha mịn, cạnh dài tối đa 384 px (ô gốc nhỏ hơn thì giữ cỡ gốc, nhỏ nhất 275 px), đầu quay phải như x1. |
+| `anh/the-bong/<id>.webp` | Bóng mục chưa mở: cùng hình, một màu `#16262C`, alpha mịn nhân 235/255 như bóng x1. |
+| `cong-cu/xuat_the.py` | Lệnh dựng ảnh thẻ và bóng cho sinh vật và vật phẩm. |
+| `xem/the-net.png` | Ảnh duyệt: mỗi ô là ảnh thẻ cạnh x1, tên dưới; hàng cuối là vật phẩm. |
+
+- Cách cắt: ô theo `dung.sheet`, `dung.o`, chọn mảng như `extract_sprites` (vụn nhỏ như tia lấp lánh cá chép hóa rồng, hạt cơm cặp lồng bị bỏ như x1), giữ mép mềm 3 px, alpha kéo về 0 hoặc 255 ở ngoài và trong vật, mép nửa trong suốt sáng hơn điểm đặc gần nhất lấy màu điểm đó (không viền trắng), vùng gần đen nâng về nâu than `#362824`, kéo dọc 1,15 với cá lìm kìm như x1, thu nhỏ trên kênh đã nhân alpha (LANCZOS).
+- Không pixel hoá, không ép bảng màu, không làm mờ; ảnh thẻ mang đúng nét vẽ của sheet AI.
+- Dựng lại: `python sinh-vat/cong-cu/xuat_the.py [id ...]` (không có id: mọi sinh vật và vật phẩm, khoảng 30 giây, rồi dựng lại `xem/the-net.png`); chỉ dựng lại ảnh duyệt: `--xem`.
+- Con mới: khai `dung.sheet`, `dung.o` trong `du-lieu.json` như x1 rồi chạy lệnh trên.
+
+Con có ảnh gốc khác x1 (x1 đã sửa tay trên lưới trong `SUA_X1`, ảnh thẻ chỉ có nét của sheet AI), chờ người dùng chọn giữ hay vẽ lại ô gốc:
+
+- Cá Thát Lát Cườm: ảnh gốc thân trơn bạc, thiếu đốm đen viền trắng nửa sau thân (nét nhận diện loài).
+- Cá Chạch Lấu: ảnh gốc thân trơn vàng, thiếu lưới nâu.
+- Cá Bống Tượng: ảnh gốc thân trơn nâu, thiếu vằn yên ngựa nâu đen.
+- Cá Leo: ảnh gốc không có râu (x1 có râu dài sát má, râu cằm).
+- Ba Ba: đốm mai trong ảnh gốc xếp hàng đều, x1 rải tự nhiên (khác nhẹ).
+- Cá Hường, Cá Lìm Kìm khớp x1; 45 con còn lại cắt từ cùng ô với x1 nên cùng dáng, màu, hướng.
 
 ## Dựng lại
 

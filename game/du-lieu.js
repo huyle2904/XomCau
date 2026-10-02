@@ -13,8 +13,9 @@ export const DUONG = {
   theLoa: url('../gui/the-share/share-loa-phuong.html'),
   rig: url('../nhan-vat/anh/rig.json'),
   anhCa: url('../sinh-vat/anh/canh/'), // cá trong cảnh (rig.json trường ca)
-  sinhVat: { x1: url('../sinh-vat/anh/x1/'), bong: url('../sinh-vat/anh/bong/'), dotBien: url('../sinh-vat/anh/dot-bien/') },
-  vatPham: { x1: url('../vat-pham/anh/x1/'), bong: url('../vat-pham/anh/bong/') },
+  // sinh vật: x1 cho cảnh (choi.js); GUI dùng ảnh thẻ nét `the` và bóng mục chưa mở `theBong` (sinh-vat/cong-cu/xuat_the.py)
+  sinhVat: { x1: url('../sinh-vat/anh/x1/'), the: url('../sinh-vat/anh/the/'), theBong: url('../sinh-vat/anh/the-bong/') },
+  vatPham: { the: url('../vat-pham/anh/the/'), theBong: url('../vat-pham/anh/the-bong/') },
   // map: đường ảnh trong JSON tính từ thư mục chứa JSON; có `vat` là map lưới ô (v2), không có là map cũ (đóng băng)
   maps: {
     'ben-ong-ba': { json: url('../map/ben-ong-ba/ben-ong-ba.json'), vat: url('../map/ben-ong-ba/vat.json') },

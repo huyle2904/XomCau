@@ -1,4 +1,4 @@
-"""Hàm dùng chung để biến ảnh AI thành sprite pixel art cho game Xóm Câu (sinh vật, vật phẩm, icon GUI).
+"""Hàm dùng chung để biến ảnh AI thành sprite pixel art cho game Xóm Câu (sinh vật, vật phẩm, nhân vật).
 
 Quy trình:
 1. Tách từng sprite ra khỏi tấm sheet (theo lưới, bỏ vệt rác nhỏ): `extract_sprites`, `tach_sheet`.
@@ -6,7 +6,7 @@ Quy trình:
 3. Ép màu về bảng màu chung của cả game (không hòa trộn, không dithering): `tai_bang_mau`, `nearest_palette`.
 4. Alpha nhị phân (pixel art không có bán trong suốt) + viền tối 1 px: `them_vien`.
 5. Gom sprite vào atlas + JSON: `pack_atlas`.
-Lệnh xuất sinh vật ở sinh-vat/cong-cu/xuat_sinh_vat.py, icon GUI ở gui/cong-cu/gui_kit.py.
+Lệnh xuất sinh vật ở sinh-vat/cong-cu/xuat_sinh_vat.py (icon GUI là ảnh mịn, dựng riêng ở gui/cong-cu/lam_icon.py).
 """
 from __future__ import annotations
 
@@ -158,7 +158,7 @@ def pack_atlas(sprites: dict[str, Image.Image], out_png: Path, out_json: Path, p
 # ---------- bảng màu chung, sheet sinh vật ----------
 
 BANG_MAU = CONG_CU_CHUNG / "bang-mau-chung.npy"  # chỉ nối thêm màu ở cuối, không đổi thứ tự màu có sẵn
-BANG_CU = 96  # số màu đầu (bảng gốc): mọi ảnh dựng trước khi nối thêm màu (icon GUI, sinh vật đợt đầu) dùng đúng chừng đó
+BANG_CU = 96  # số màu đầu (bảng gốc): mọi ảnh dựng trước khi nối thêm màu (sinh vật đợt đầu) dùng đúng chừng đó
 
 
 def tai_bang_mau() -> np.ndarray:

@@ -11,9 +11,10 @@
 // `luoiO` (game, map lưới ô): mọi dịch chuyển (nhấp thở, nảy khi đi, nhấc chân) làm tròn về pixel nghệ thuật và đứng
 // yên không lắc tay, cần bằng góc lẻ, để cảnh phóng nguyên lần không có hàng pixel nhảy; xoay chân tay lúc đi, quăng,
 // kéo vẫn giữ.
-import { Assets, Container, Graphics, Sprite } from './vendor/pixi-8.21.0.min.js';
+import { Assets, Container, Graphics, Point, Sprite } from './vendor/pixi-8.21.0.min.js';
+import { DAI_CAN, DUOI_CAN, layBanVeCan, layContextCan } from './can-cau.js';
 
-// Tuỳ chọn cho trang vẽ ở độ phân giải nghệ thuật: độ dày nét vẽ bằng code của cần câu (px thế giới). Mặc định 1 như cũ.
+// Tuỳ chọn: độ dài 1 px màn hình theo đơn vị rig, để nét viền cần câu (vẽ mịn bằng code, can-cau.js) dày khoảng 1 px. Mặc định 1.
 export const TUY_CHON = { netVe: 1 };
 
 // Tốc độ đi của mọi nhân vật (px thế giới mỗi giây), dùng chung cho game và các trang xem.
@@ -24,8 +25,6 @@ const NHIP_DI = TOC_DO / DAI_CHU_KY; // chu kỳ mỗi giây
 
 const DO = Math.PI / 180;
 const HUONG_GOC = { xuong: 'xuong', len: 'len', trai: 'trai', phai: 'trai' };
-const DAI_CAN = 84; // px: chiều dài cần câu
-const DUOI_CAN = 7; // px: phần cán thò ra sau nắm tay
 export const O_DO = ['toc', 'ao', 'quan', 'dep', 'non']; // các ô trang phục
 const THU_TU_LOP = ['quan', 'ao', 'dep', 'mat', 'toc', 'non']; // thứ tự vẽ các lớp trên cùng một xương
 
@@ -70,6 +69,11 @@ function manhCua(mon) {
   return Object.entries(mon).filter(([, p]) => p && p.anh);
 }
 
+const DIEM_0 = new Point(0, 0);
+const DIEM_X = new Point(1, 0);
+const DIEM_Y = new Point(0, 1);
+const DIEM_A = new Point();
+const DIEM_B = new Point();
 const em = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const tron = (a, b, t) => a + (b - a) * t;
 
@@ -106,6 +110,14 @@ export class NhanVat extends Container {
     this.tChop = 2.5;
     this.dangKeo = false;
     this.luoiO = false;
+    // cần câu vẽ mịn (can-cau.js): kieuCan là id cần hoặc skin; lopMin (do canh.js đặt) là khung vẽ của lớp mịn Canvas2D độ phân
+    // giải thiết bị: có thì cần vẽ ở đó (veCanMin) còn trong cảnh chỉ giữ nút `can` làm gốc toạ độ; không có (trang thử nhân
+    // vật) thì vẽ ngay trong cảnh bằng GraphicsContext
+    this.kieuCan = 'can-tre';
+    this.lopMin = null;
+    this.ngonMin = null; // ngọn cần trong toạ độ thế giới, theo đúng chỗ đã vẽ ở lớp mịn
+    this.canMa = null; // ma trận rig sang thế giới của cần (tinhCanMin)
+    this.canThongSo = null;
     this.datTrangPhuc(trangPhuc || rig.macDinh.nam);
     this.#hienHuong();
   }
@@ -415,41 +427,59 @@ export class NhanVat extends Container {
     tt.chan2.dy = this.#veLuoi(tt.chan2.dy);
   }
 
-  // Cần tre thon dần; khi kéo, ngọn cong về phía phao.
+  // Thông số cần: khi kéo, ngọn cong về phía phao. Hình vẽ ở can-cau.js (một context dùng chung cho mỗi kiểu cần).
   #veCan(g, cong, keoVe) {
     let chieu = 1;
     if (keoVe && cong > 0) chieu = g.toLocal(keoVe).y >= 0 ? 1 : -1;
-    const n = 12;
-    const lech = cong * 13 * chieu;
-    const diem = [];
-    for (let i = 0; i <= n; i++) {
-      const s = i / n;
-      diem.push({ x: -DUOI_CAN + s * DAI_CAN, y: lech * s * s, r: tron(1.9, 0.75, s) });
+    g.ngon = { x: -DUOI_CAN + DAI_CAN, y: cong * 13 * chieu };
+    this.canThongSo = { cong, chieu };
+    if (this.lopMin) {
+      if (!g.trong) {
+        g.clear();
+        g.trong = true;
+      }
+      return;
     }
-    const trai = [];
-    const phai = [];
-    const phap = [];
-    for (let i = 0; i <= n; i++) {
-      const p = diem[i];
-      const q = diem[Math.min(n, i + 1)];
-      const o = diem[Math.max(0, i - 1)];
-      const dx = q.x - o.x;
-      const dy = q.y - o.y;
-      const dd = Math.hypot(dx, dy) || 1;
-      const nx = -dy / dd;
-      const ny = dx / dd;
-      phap.push([nx, ny]);
-      trai.push(p.x + nx * p.r, p.y + ny * p.r);
-      phai.unshift(p.x - nx * p.r, p.y - ny * p.r);
+    g.trong = false;
+    // máy quay và khoen về phía dưới màn hình
+    const mat = g.toGlobal({ x: 0, y: 1 }).y >= g.toGlobal({ x: 0, y: 0 }).y ? 1 : -1;
+    const ctx = layContextCan(this.kieuCan, cong, chieu, mat, TUY_CHON.netVe);
+    if (g.context !== ctx) g.context = ctx;
+  }
+
+  // Cần ở lớp mịn `MIN` (canh.js: Canvas2D `g`, k px bitmap mỗi đơn vị thế giới, ox và oy: gốc thế giới, netVe: đơn vị rig mỗi px
+  // bitmap): lấy khung toạ độ của nút `can` trong `trong` (lớp y của cảnh). Gọi mỗi khung SAU khi vị trí người đã làm tròn (bàn
+  // tay vừa vẽ). Đặt ngonMin (cho dây câu) và canMa (ma trận rig sang thế giới); trả về false nếu không có cần để vẽ.
+  tinhCanMin(trong) {
+    const can = this.#b.can;
+    if (!this.visible || this.destroyed || !can.visible || !can.ngon || !this.canThongSo) {
+      this.ngonMin = null;
+      this.canMa = null;
+      return false;
     }
-    g.clear();
-    g.poly([...trai, ...phai]).fill({ color: 0xd8b068 }).stroke({ color: 0x5e3f28, width: TUY_CHON.netVe });
-    for (const s of [0.25, 0.5, 0.75]) {
-      const i = Math.round(s * n);
-      const p = diem[i];
-      const [nx, ny] = phap[i];
-      g.moveTo(p.x + nx * p.r, p.y + ny * p.r).lineTo(p.x - nx * p.r, p.y - ny * p.r).stroke({ color: 0x8e6a36, width: TUY_CHON.netVe });
-    }
-    g.ngon = { x: diem[n].x, y: diem[n].y };
+    const p0 = trong.toLocal(can.toGlobal(DIEM_0, DIEM_A), undefined, DIEM_B);
+    const tx = p0.x;
+    const ty = p0.y;
+    // toLocal trả về chính DIEM_B mỗi lần: đọc ngay trước lần gọi kế
+    const px = trong.toLocal(can.toGlobal(DIEM_X, DIEM_A), undefined, DIEM_B);
+    const a = px.x - tx;
+    const b = px.y - ty;
+    const py = trong.toLocal(can.toGlobal(DIEM_Y, DIEM_A), undefined, DIEM_B);
+    const c = py.x - tx;
+    const d = py.y - ty;
+    this.canMa = [a, b, c, d, tx, ty];
+    this.ngonMin = { x: a * can.ngon.x + c * can.ngon.y + tx, y: b * can.ngon.x + d * can.ngon.y + ty };
+    return true;
+  }
+
+  // Phát lại hình cần dùng chung (can-cau.js) với ma trận của tinhCanMin; `MIN.netVe` giữ nét viền khoảng 1 px bitmap.
+  veCanMin(MIN) {
+    if (!this.canMa) return;
+    const [a, b, c, d, tx, ty] = this.canMa;
+    const { cong, chieu } = this.canThongSo;
+    const hinh = layBanVeCan(this.kieuCan, cong, chieu, d >= 0 ? 1 : -1, MIN.netVe);
+    const k = MIN.k;
+    MIN.g.setTransform(k * a, k * b, k * c, k * d, MIN.ox + k * tx, MIN.oy + k * ty);
+    hinh.ve(MIN.g);
   }
 }

@@ -36,8 +36,9 @@ Khi sinh ảnh bằng AI (GPT Image), luôn đưa ảnh chuẩn liên quan vào 
 
 ## 3. Phong cách chung (mọi asset)
 
-- Pixel 2D chibi, nhìn chéo từ trên xuống (góc 3/4) như phòng câu của Avatar (TeaMobi).
-- Cả cảnh chung một lưới pixel: lưới map 960x540 ô cho một màn, 1 ô = 1672/960 px thế giới, phóng nguyên lần lên màn hình; người cao khoảng 57 ô và 1 pixel nhân vật = 1 ô map.
+- Thế giới game (map, nhân vật, NPC, con vật, vật map, sinh vật trong cảnh) là pixel 2D chibi, nhìn chéo từ trên xuống (góc 3/4) như phòng câu của Avatar (TeaMobi).
+- Cả thế giới chung một lưới pixel: lưới map 960x540 ô cho một màn, 1 ô = 1672/960 px thế giới, phóng nguyên lần lên màn hình; người cao khoảng 57 ô và 1 pixel nhân vật = 1 ô map.
+- KHÔNG pixel (người dùng chốt, vì kiểu pixel bị răng cưa, vỡ nét, khó đọc): toàn bộ GUI, mọi chữ (kể cả tên trên đầu, chữ bay), cần câu trên tay, dây câu, phao; những thứ này vẽ mịn, nét ở độ phân giải thật của màn (mục 8).
 - Pixel sắc như ben-dua (`tai-lieu/tham-khao/ben-dua/bao-cao.md`) nhưng nét hơn một chút: lưới đều, alpha cứng (0 hoặc 255), không dither, không làm mờ, bảng màu dùng chung cho cả nhóm asset.
 - Các kiểu đã bị loại, không làm lại: pixel hoá lại ảnh vốn đã là pixel, ép bảng màu riêng cho từng ảnh (cỏ thành đốm cam), phóng không nguyên lần (răng cưa), "pixel mềm", nhân vật vẽ từng khung kiểu "nhân vật A", lưới 640x360.
 - Không đen tuyền: viền và mảng tối là nâu than.
@@ -112,45 +113,19 @@ Chi tiết lưới, cách vẽ, định dạng JSON, lệnh dựng: `map/README.
 
 ## 8. GUI
 
-Chi tiết bộ khung, icon, lệnh dựng: `gui/README.md`.
-Bản GUI cũ (bảng giấy bo tròn mịn, chip viên thuốc, nút phẳng, chữ chỉ dùng font tròn) bị chê đơn điệu, không quay lại kiểu đó.
+Chi tiết kiểu dáng, font, icon, cỡ theo thiết bị, lệnh dựng: `gui/README.md`.
 
-Khung, nút, thanh:
-
-- Vẽ bằng code (`gui/cong-cu/gui_kit.py`, ra `gui/anh/khung/`), không vẽ bằng AI vì cắt 9 mảnh cần mép đều từng pixel.
-- 1 pixel nghệ thuật = 1 px ảnh; CSS phóng nguyên lần bằng `border-image` với `image-rendering: pixelated`.
-- Chất liệu làng quê, mỗi chất liệu một vai:
-  - Gỗ đinh tán `khung-go`: bảng HUD, bảng bên (tủ đồ).
-  - Gỗ mỏng `khung-go-mong`: bảng nhỏ (thẻ người chơi, chọn mồi, báo cá).
-  - Tre buộc dây đay `khung-tre`: hộp thoại.
-  - Giấy dó `khung-giay`: ô, dòng trong hộp thoại; viền vàng `khung-vang` (ô HUD là `o-vang`) cho thứ đang chọn.
-  - Gỗ tối trong mờ `khung-toi`: chat, gợi ý, chú thích, ô tiền.
-  - Sơn mài đỏ viền vàng `khung-do`: loa phường, phần thưởng.
-  - Ruy băng đỏ `ruy-bang`: tiêu đề hộp thoại, kèm icon cỡ 20 bên trái chữ.
-- Nút nào cũng có gờ dày phía dưới và tụt xuống khi bấm; nút tròn câu đổi màu theo bước (cam để câu, gỗ khi chờ, đỏ nhún khi cần giật, xanh lá khi kéo).
-- Lớp CSS dùng chung ở `game/gui-pixel.css`; màn mới dùng lại các lớp này, không tự làm khung bằng `border-radius`, viền CSS hay bóng mờ.
-
-Icon:
-
-- Nguồn là các sheet AI trong `gui/nguon/`; dựng ra `gui/anh/icon/<tên>-{12,20,32}.png` (12 đi kèm chữ, 20 cho nút HUD và tiêu đề, 32 cho ô lớn), phóng nguyên lần.
-- Icon mới: sinh thêm sheet cùng kiểu với `gui/nguon/sheet-icon.webp` làm tham chiếu.
-
-Chữ:
-
-- Chữ GUI là chữ vector vẽ đúng độ phân giải màn, không vẽ thành bitmap rồi phóng (kiểu chữ pixel cắt ngưỡng đã bị chê vỡ nét, khó nhìn, không quay lại).
-- Baloo 2 800 cho tiêu đề, nhãn nút, chip, tên vật phẩm; Nunito 900 cho tên và số; Be Vietnam Pro cho chữ dài (mô tả, tin, lời thoại).
-- "Chút pixel" nằm ở viền cứng và bóng đặc lệch xuống (blur 0, dày nguyên px thiết bị: chữ nhỏ 1, tiêu đề 2); nhãn nhỏ (nhãn nút HUD, tên trên đầu, chữ bay) viền mảnh để nét chữ thoáng; chi tiết ở `gui/README.md` mục Chữ.
-- Dấu tiếng Việt phải đọc rõ ở cỡ nhỏ nhất (điện thoại ngang); font pixel sẵn có thiếu hoặc nát dấu nên không dùng.
-
-Màu và bố cục:
-
-- Màu và font lấy từ `game/tokens.css`; màu ngoài token chỉ được là sắc sáng, tối của một token, màu nhận diện của một mẫu thẻ có sẵn hoặc bảng màu chất liệu trong `gui_kit.py`.
-- Độ hiếm luôn dùng `--r-rac`, `--r-thuong`, `--r-kha`, `--r-hiem`, `--r-quy`, `--r-huyen-thoai`, `--r-than-thoai`.
-- HUD bốn góc: trên trái thẻ người chơi, giữa trên loa phường, trên phải bảng tiền và 8 nút icon, dưới trái chat và gợi ý, dưới phải nút mồi và nút câu.
-- Bảng đặt ở rìa, gọn; không che lối đi và mặt nước.
-- Hình trong GUI: sinh vật và vật phẩm là sprite x1 phóng nguyên lần; nhân vật là ảnh ghép từ rig.
-- Thẻ share: 360x450 px CSS, xuất gấp 3 (1080x1350).
-- Cấm kiểu "AI slop": kính mờ, gradient neon, bảng tối kiểu dashboard, bóng mờ lan, khung bo tròn không viền.
+- GUI và chữ không pixel: mịn, nét, không răng cưa ở mọi màn (máy tính và điện thoại DPR 3); không `image-rendering: pixelated`, không khung pixel cắt 9 mảnh, không viền chữ kiểu pixel.
+- Gốc kiểu dáng là bản GUI mịn ở commit `c3a3f79` (bảng giấy kem bo tròn, viền nâu mảnh, nút cam, chip tròn), thêm chút chất làng quê mịn; ảnh GUI (nếu cần) sinh bằng GPT Image 2 ở độ phân giải đủ cho DPR 3.
+- Icon là ảnh mịn tách từ sheet AI độ phân giải cao trong `gui/nguon/`, xoá nền sạch mép, không pixel hoá.
+- Font dễ thương kiểu chibi, đủ dấu tiếng Việt, đọc rõ ở cỡ nhỏ trên điện thoại; khai báo bằng biến `--font-chu`, `--font-tieu-de` trong `game/tokens.css`, chữ vẽ trong canvas dùng cùng biến.
+- Cỡ GUI tự hợp với từng thiết bị (`game/gui-co.js` là nơi duy nhất quyết định): ở điện thoại ngang HUD không che quá khoảng 20% màn, nút chạm nhỏ nhất khoảng 40 px CSS, chữ nhỏ nhất khoảng 11-12 px CSS; GUI nằm trong vùng an toàn (tai thỏ).
+- Màu và font lấy từ `game/tokens.css`; độ hiếm luôn dùng `--r-rac`, `--r-thuong`, `--r-kha`, `--r-hiem`, `--r-quy`, `--r-huyen-thoai`, `--r-than-thoai`.
+- HUD bốn góc: trên trái thẻ người chơi, giữa trên loa phường, trên phải tiền và nút chức năng, dưới trái chat và gợi ý, dưới phải nút mồi và nút câu; trên điện thoại được gom gọn.
+- Bảng đặt ở rìa, gọn; không che lối đi và mặt nước; hộp thoại dài thì cuộn bên trong.
+- Hình trong GUI: sinh vật và vật phẩm hiện là sprite x1; nhân vật là ảnh ghép từ rig.
+- Thẻ share: 360x450 px CSS, xuất gấp 3 (1080x1350), cùng kiểu với GUI.
+- Cấm kiểu "AI slop": kính mờ, gradient neon, bảng tối kiểu dashboard, bóng mờ lan.
 - Chữ tiếng Việt, giọng vui, gần gũi; không dùng em dash, dùng "-" hoặc ":".
 
 ## 9. Code game
@@ -158,7 +133,8 @@ Màu và bố cục:
 Chi tiết module, tham số, lưu tiến trình: `game/README.md`.
 
 - Game là web chạy được trên điện thoại: mọi màn hình phải vừa, không dải đen; tối ưu tải và bộ nhớ.
-- Vẽ theo lưới ô: camera, vật, nhân vật, phao, dây làm tròn về ô, hệ số phóng nguyên.
+- Điện thoại: cầm dọc thì hiện màn yêu cầu xoay ngang, chỉ chơi khi ngang; toàn màn hình khi được (Android tự vào, iPhone qua "Thêm vào Màn hình chính"); game phủ cả vùng tai thỏ, GUI nằm trong vùng an toàn.
+- Thế giới pixel vẽ theo lưới ô: camera, vật, nhân vật làm tròn về ô, hệ số phóng nguyên, ảnh lọc nearest; cần câu, dây, phao, chữ trong canvas vẽ mịn ở độ phân giải thiết bị.
 - Dữ liệu đọc từ `du-lieu.json` của từng phần, không chép cứng số liệu vào code.
 - Chơi nhiều người thật (server) làm sau; hiện dùng người câu giả (`?nguoi=N`) để thử độ thoáng.
 
@@ -167,7 +143,7 @@ Chi tiết module, tham số, lưu tiến trình: `game/README.md`.
 - Chạy thật trong trình duyệt ở cỡ cửa sổ thật (ví dụ 1568x712 màn 125%, 1920x970, điện thoại ngang 844x390 DPR 3): mọi hướng, tư thế, trạng thái liên quan; soi phóng to.
 - Không được lộ: khe hở khớp, đồ xuyên chân, viền đen tuyền, mép răng cưa hoặc nhoè khác nền.
 - Không có lỗi JS; mọi ảnh tải được.
-- GUI: chữ nét ở mọi cỡ màn, icon và khung hiện đúng bội số nguyên px thiết bị, ruy băng và nút đóng không bị cắt.
+- GUI: chữ, khung, icon nét, không răng cưa ở mọi cỡ màn; HUD điện thoại không che quá khoảng 20% màn; ruy băng và nút đóng không bị cắt.
 - Script dựng chạy lại được và ra đúng đầu ra.
 - Cập nhật `README.md` của phần đã sửa; thay ảnh duyệt cũ trong `xem/` bằng ảnh mới; xoá file tạm.
 - Commit không ghi agent làm đồng tác giả.

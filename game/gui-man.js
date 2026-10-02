@@ -17,25 +17,16 @@ const BAC = Object.keys(HIEM);
 export const LOAI = Object.entries(SV).map(([id, s]) => ({ id, ...s, vung: s.map, cm: s.cm?.[1] ? s.cm : undefined }));
 export const loai = (id) => LOAI.find((l) => l.id === id);
 
-// ảnh x1 và bóng: sinh vật ở sinh-vat/anh, vật phẩm (cần, skin, bạn đồng hành) ở vat-pham/anh
+// ảnh thẻ nét: sinh vật ở sinh-vat/anh/the, vật phẩm (cần, skin, bạn đồng hành) ở vat-pham/anh/the, bóng mục chưa mở ở the-bong
+// (dựng bằng sinh-vat/cong-cu/xuat_the.py, cạnh dài tới 384 px); vẽ mịn, CSS `.anh-the` thu vừa khung, giữ tỉ lệ, căn giữa
 const ID_VAT_PHAM = new Set([...VP.can, ...VP.skin, ...VP.banDongHanh].map((x) => x.id));
-const thuMucAnh = (id) => (ID_VAT_PHAM.has(id) ? DUONG.vatPham : DUONG.sinhVat);
-
-// bề rộng ảnh x1 của từng loài (chọn hệ số phóng trong khung chi tiết), đọc lúc nạp trang
-const rongX1 = {};
-await Promise.all(LOAI.map((l) => new Promise((xong) => {
-  const anh = new Image();
-  anh.onload = () => {
-    rongX1[l.id] = anh.naturalWidth;
-    xong();
-  };
-  anh.onerror = xong;
-  anh.src = `${DUONG.sinhVat.x1}${l.id}.png`;
-})));
-const kTo = (id) => ((rongX1[id] || 60) <= 40 ? 4 : 3); // phóng to trong khung chi tiết: vật nhỏ x4, cá x3
+const anhThe = (id, { chuaMo = false, lop = '' } = {}) => {
+  const d = ID_VAT_PHAM.has(id) ? DUONG.vatPham : DUONG.sinhVat;
+  return `<img class="anh-the ${lop}" src="${chuaMo ? d.theBong : d.the}${id}.webp" alt="" decoding="async">`;
+};
 
 const DOT_BIEN_TEN = [['goc', 'Gốc'], ['vay-vang', 'Vảy Vàng'], ['do-tet', 'Đỏ Tết'], ['phat-sang', 'Phát Sáng'], ['bach-tang', 'Bạch Tạng'], ['nhiem-xa', 'Nhiễm Xạ'], ['pha-le', 'Pha Lê']];
-const CO_DOT_BIEN = ['ca-ro-dong', 'ca-chep']; // loài đã có ảnh đột biến trong sinh-vat/anh/dot-bien
+const CO_DOT_BIEN = ['ca-ro-dong', 'ca-chep']; // loài đã có đột biến; ảnh đột biến là ảnh thẻ tô lại bằng lớp `.db-<đột biến>` (gui-man.css)
 
 // vật phẩm: cần, skin, mồi, vật liệu từ vat-pham/du-lieu.json
 export const CAN = VP.can;
@@ -126,13 +117,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const so = (n) => n.toLocaleString('vi-VN');
 const mau = (h) => `--mau: var(--r-${h})`;
 const nhanHiem = (h) => `<span class="nhan-hiem" style="${mau(h)}">${HIEM[h]}</span>`;
-const px = (src, k, lop = '') => `<img class="px ${lop}" src="${src}" data-k="${k}" alt="">`;
-const spr = (id, k = 1) => px(`${thuMucAnh(id).x1}${id}.png`, k);
-const bong = (id, k = 1) => px(`${thuMucAnh(id).bong}${id}.png`, k);
-// icon GUI pixel: cỡ 12 đi kèm chữ, 20 cho nút và tiêu đề, 32 cho ô lớn; luôn phóng x2 như khung
-const ic = (ten, co = 12, k = 2) => px(`${ICON}${ten}-${co}.png`, k);
-// tiêu đề ruy băng đỏ đè lên cây tre trên của hộp thoại
-const ruy = (tieuDe, icon = '') => `<h2 class="ruy">${icon ? ic(icon, 20) : ''}<span class="tx-ruy">${tieuDe}</span></h2>`;
+// icon GUI mịn (gui/anh/icon/<tên>.webp, 160x160): cỡ mặc định 26 px, 'nho' 18 px đi kèm chữ, 'lon' 40 px (gui.css)
+const ic = (ten, lop = '') => `<img class="ic ${lop}" src="${ICON}${ten}.webp" alt="">`;
+// tiêu đề hộp thoại: bảng tên gỗ đè lên thanh tre trên của hộp
+const ruy = (tieuDe, icon = '') => `<h2 class="ruy">${icon ? ic(icon) : ''}<span>${tieuDe}</span></h2>`;
 const tabs = (ds, dang) => ds.map(([id, ten]) => `<button class="chip ${id === dang ? 'bat' : ''}" data-tab="${id}">${ten}</button>`).join('');
 const thamSoJson = (o) => JSON.stringify(o).replace(/"/g, '&quot;');
 
@@ -153,10 +141,10 @@ function hop({ lop = '', rong, tieuDe, icon = '', phu = '', tab = '', than, chan
   </section>`;
 }
 
-function khungHiem(id, hiem, k, chuaMo = false) {
+function khungHiem(id, hiem, chuaMo = false) {
   return chuaMo
-    ? `<div class="khung-hiem chua-mo">${bong(id, k)}</div>`
-    : `<div class="khung-hiem" style="${mau(hiem)}"><div class="tia"></div>${spr(id, k)}</div>`;
+    ? `<div class="khung-hiem chua-mo">${anhThe(id, { chuaMo: true })}</div>`
+    : `<div class="khung-hiem" style="${mau(hiem)}"><div class="tia"></div>${anhThe(id)}</div>`;
 }
 
 const SAO = [[62, 92], [298, 70], [276, 214], [44, 214], [318, 150], [120, 60]];
@@ -166,7 +154,7 @@ export function theCa(id, cm, nguoi = S.ten) {
   return `<div class="the-ca" style="${mau(l.hiem)}">
     <div class="tia"></div>
     <div class="dau"><div class="logo-nho">Xóm Câu</div><div class="nhan">THẺ CÁ · ${HIEM[l.hiem].toUpperCase()}</div></div>
-    ${px(`${DUONG.sinhVat.x1}${id}.png`, 4, 'ca')}
+    <img class="ca" src="${DUONG.sinhVat.the}${id}.webp" alt="">
     ${SAO.map(([x, y]) => `<i class="sao" style="left:${x}px;top:${y}px"></i>`).join('')}
     <div class="khoi">
       <div class="ten">${l.ten}</div>
@@ -257,7 +245,38 @@ export function ket(r) {
   lop.addEventListener('click', bamTrongHop);
   bangBen.addEventListener('click', bamTrongBen);
   bangMoi.addEventListener('click', bamTrongMoi);
+  ketHudDienThoai();
   capNhatHud();
+}
+
+// HUD điện thoại (CSS ở choi.css, #gui.dien-thoai): nút Túi bật bảng 8 nút, nút chat mở ô chat (điện thoại không có phím
+// Enter), gợi ý tự ẩn sau vài giây mỗi lần đổi chữ.
+function ketHudDienThoai() {
+  const gui = $('#gui');
+  const nutTui = $('#nut-tui');
+  const datTui = (mo) => {
+    gui.classList.toggle('mo-tui', mo);
+    nutTui.setAttribute('aria-expanded', String(mo));
+  };
+  nutTui.addEventListener('click', () => datTui(!gui.classList.contains('mo-tui')));
+  $('.luoi-menu').addEventListener('click', (e) => {
+    if (e.target.closest('[data-mo]')) datTui(false);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (gui.classList.contains('mo-tui') && !e.target.closest('#nut-tui, .luoi-menu')) datTui(false);
+  });
+  $('#nut-chat').addEventListener('click', () => {
+    const o = $('#o-chat');
+    o.hidden = !o.hidden;
+    if (!o.hidden) $('#chat-vao').focus();
+  });
+  const goiY = $('#goi-y');
+  let hen = 0;
+  new MutationObserver(() => {
+    goiY.classList.remove('tat');
+    clearTimeout(hen);
+    hen = setTimeout(() => goiY.classList.add('tat'), 6000);
+  }).observe(goiY, { childList: true, characterData: true, subtree: true });
 }
 
 export const dangMo = () => dangMoTen;
@@ -318,9 +337,10 @@ export function capNhatHud() {
   $('#so-moi-hud').textContent = S.soMoi[S.moi];
   $('#so-moi-nut').textContent = S.soMoi[S.moi];
   const moi = MOI.find((m) => m.id === S.moi);
-  for (const id of ['#icon-moi-hud', '#icon-moi-nut']) $(id).src = `${ICON}${moi.icon}-20.png`;
+  for (const id of ['#icon-moi-hud', '#icon-moi-nut']) $(id).src = `${ICON}${moi.icon}.webp`;
   $('#dem-gio').textContent = S.gio.length ? S.gio.length : '';
   $('#moi-so-ca').hidden = !S.moiMo.size;
+  $('#cham-tui').hidden = !S.moiMo.size;
   $('#so-cap').textContent = S.cap;
   const kn = $('.the-nguoi-choi .dong-kn');
   if (kn) {
@@ -377,7 +397,7 @@ function veKetQua({ id, cm, lanDau, kyLuc }) {
 function oCa(c, i, chon) {
   const l = loai(c.id);
   return `<button class="o-vat ${i === chon ? 'bat' : ''}" style="${mau(l.hiem)}" data-chon="${i}">
-    <span class="cham"></span><span class="anh">${spr(c.id)}</span>
+    <span class="cham"></span><span class="anh">${anhThe(c.id)}</span>
     <span class="chu"><b>${l.ten}</b><small>${c.cm ? `${c.cm} cm` : 'rác'} · ${so(giaBan(c))} xu</small></span>
   </button>`;
 }
@@ -387,7 +407,7 @@ function chiTietCa(c) {
   const l = loai(c.id);
   const gia = giaBan(c);
   return `<div class="hop chi-tiet">
-    ${khungHiem(c.id, l.hiem, kTo(c.id))}
+    ${khungHiem(c.id, l.hiem)}
     <h3>${l.ten}</h3>
     <div class="hang-chip">${nhanHiem(l.hiem)}<span class="chip-thong-tin">${c.cm ? `${c.cm} cm` : 'rác'}</span><span class="chip-thong-tin">câu lúc ${c.luc}</span></div>
     <dl class="dong-tt"><dt>Giá bán</dt><dd><b>${so(gia)} xu</b>${c.id === 'ca-chep' ? ' · chợ đang trả gấp đôi' : ''}</dd><dt>Kỷ lục của bạn</dt><dd>${S.kyLuc[c.id] ? `${S.kyLuc[c.id]} cm` : 'chưa có'}</dd></dl>
@@ -400,7 +420,7 @@ function chiTietCa(c) {
 function hangMoi(m, nutPhai) {
   const khoa = m.capMo && S.cap < m.capMo;
   return `<div class="dong-hang ${S.moi === m.id ? 'bat' : ''}">
-    <span class="khung-nho">${ic(m.icon, 20)}</span>
+    <span class="khung-nho">${ic(m.icon)}</span>
     <span><b>${m.ten}</b> <span class="nhat">×${S.soMoi[m.id]}</span><small>${m.ghiChu}${khoa ? ` · mở ở Cấp ${m.capMo}` : ''}</small></span>
     <span class="gia">${so(m.gia)} xu</span>
     ${nutPhai(m, khoa)}
@@ -416,7 +436,7 @@ function veGio({ tab = 'ca', chon = 0 }) {
     than = `<div class="danh-sach">${MOI.map((m) => hangMoi(m, (x, khoa) => (S.moi === x.id ? '<span class="chip bat">Đang dùng</span>' : `<button class="chip ${khoa || !S.soMoi[x.id] ? 'khoa' : ''}" data-lam="dung-moi" data-moi="${x.id}" ${khoa || !S.soMoi[x.id] ? 'disabled' : ''}>Dùng</button>`))).join('')}</div>
       <div class="hop chi-tiet"><h3>Mồi nào cá nấy</h3><p class="meme">Mồi hết thì vẫn câu được bằng tay không, nhưng chỉ ra rác với cá Thường. Mua thêm mồi ở Chợ cá Bà Năm.</p><button class="nut-chinh" data-mo="cho" data-tham="${thamSoJson({ tab: 'moi' })}">Ra chợ mua mồi</button></div>`;
   } else {
-    than = `<div class="danh-sach">${VAT_LIEU.map((v) => `<div class="dong-hang"><span class="khung-nho">${ic(v.icon, 20)}</span><span><b>${v.ten}</b> <span class="nhat">×${S.vatLieu[v.id] || 0}</span><small>${v.ghiChu}</small></span><span></span><span></span></div>`).join('')}</div>
+    than = `<div class="danh-sach">${VAT_LIEU.map((v) => `<div class="dong-hang"><span class="khung-nho">${ic(v.icon)}</span><span><b>${v.ten}</b> <span class="nhat">×${S.vatLieu[v.id] || 0}</span><small>${v.ghiChu}</small></span><span></span><span></span></div>`).join('')}</div>
       <div class="hop chi-tiet"><h3>Vật liệu</h3><p class="meme">Dùng để nâng cấp cần ở mục Cần câu. Thả cá về ao là cách nhanh nhất để có vảy cá.</p><button class="nut-phu" data-mo="can-cau">Mở Cần câu</button></div>`;
   }
   return hop({
@@ -443,7 +463,7 @@ function veCan({ tab = 'can', chon = null }) {
   else if (m.gia) hanhDong = `<button class="nut-chinh" data-lam="mua-can" data-id="${id}" ${khoaCap || S.xu < m.gia ? 'disabled' : ''}>Mua · ${so(m.gia)} xu</button>${khoaCap ? `<small class="nhat">Cấp ${m.capMo} mới mua được</small>` : ''}`;
   else hanhDong = `<span class="chip-thong-tin">${m.nguon}</span>`;
   const trai = `<div class="hop trung-bay">
-    <div class="khung-can">${co || m.gia ? spr(id, 3) : bong(id, 3)}</div>
+    <div class="khung-can">${anhThe(id, { chuaMo: !co && !m.gia })}</div>
     <h3>${m.ten}${tab === 'can' && dang ? ` +${S.capCan}` : ''} ${nhanHiem(m.hiem)}</h3>
     <div class="hang-chip">${tab === 'can' ? `<span class="chip-thong-tin">Hợp: ${m.hop}</span>` : `<span class="chip-thong-tin">${m.ghiChu}</span>`}${hanhDong}</div>
     ${tab === 'can' ? `<div class="chi-so">${m.chiSo.map(([ten, v, chu]) => `<span>${ten}</span><span class="thanh"><i style="width:${v}%"></i></span><b>${chu}</b>`).join('')}</div>
@@ -455,7 +475,7 @@ function veCan({ tab = 'can', chon = null }) {
     const dangX = tab === 'can' ? S.can === x.id : S.skin === x.id;
     const chuaMo = !coX && !x.gia;
     return `<button class="o-vat ${x.id === id ? 'bat' : ''} ${chuaMo ? 'chua-mo' : ''}" style="${mau(x.hiem)}" data-chon="${x.id}">
-      <span class="cham"></span><span class="anh">${chuaMo ? bong(x.id) : spr(x.id)}</span>
+      <span class="cham"></span><span class="anh">${anhThe(x.id, { chuaMo })}</span>
       <span class="chu"><b>${x.ten}</b><small>${dangX ? 'Đang dùng' : coX ? 'Đã có' : x.gia ? `${so(x.gia)} xu` : x.nguon}</small></span>
     </button>`;
   };
@@ -464,7 +484,7 @@ function veCan({ tab = 'can', chon = null }) {
     phu: tab === 'can' ? `Đang dùng <b>${CAN.find((c) => c.id === S.can).ten} +${S.capCan}</b>` : 'Skin chỉ đổi dáng cần, không đổi chỉ số',
     tab: tabs([['can', 'Cần câu'], ['skin', 'Skin cần']], tab),
     than: `${trai}<div><div class="nhom-tieu-de">${tab === 'can' ? 'Cần trong túi' : 'Skin'} <small>${tab === 'can' ? `${S.canCo.size}/${CAN.length} cần` : `${S.skinCo.size}/${SKIN.length} skin`}</small></div><div class="luoi-o">${ds.map(o).join('')}</div>
-      <div class="hop meo-can"><div class="nhom-tieu-de">Vật liệu nâng cấp <small>trong giỏ</small></div><div class="hang-chip">${VAT_LIEU.slice(0, 2).map((v) => `<span class="chip-thong-tin">${ic(v.icon)}${v.ten} ×${S.vatLieu[v.id] || 0}</span>`).join('')}</div>
+      <div class="hop meo-can"><div class="nhom-tieu-de">Vật liệu nâng cấp <small>trong giỏ</small></div><div class="hang-chip">${VAT_LIEU.slice(0, 2).map((v) => `<span class="chip-thong-tin">${ic(v.icon, 'nho')}${v.ten} ×${S.vatLieu[v.id] || 0}</span>`).join('')}</div>
       <p class="meme">${tab === 'can' ? 'Mẹo: cần hợp vùng thì cá cắn nhanh hơn. Cần Máy kéo nổi cá Bờ Sông, Cần Nam Châm câu rác ra đồ xịn.' : 'Skin mặc lên cần nào cũng được, đổi lúc nào cũng được, không tốn gì.'}</p></div></div>`,
   });
 }
@@ -481,19 +501,19 @@ function veSoCa({ tab = VUNG.some((v) => v.id === S.map) ? S.map : VUNG[0].id, c
     const moX = S.daMo.has(x.id);
     return `<button class="o-vat ${x.id === id ? 'bat' : ''} ${moX ? '' : 'chua-mo'}" style="${mau(x.hiem)}" data-chon="${x.id}" ${moX ? '' : `data-chu-thich="<b>Chưa mở.</b> ${x.goiY || 'Câu thêm ở khu này nha.'}"`}>
       ${moX ? '<span class="cham"></span>' : ''}${S.moiMo.has(x.id) ? '<span class="cham-do">Mới</span>' : ''}
-      <span class="anh">${moX ? spr(x.id) : bong(x.id)}</span>
+      <span class="anh">${anhThe(x.id, { chuaMo: !moX })}</span>
       <span class="chu"><b>${moX ? x.ten : '???'}</b><small>${moX ? `${HIEM[x.hiem]}${S.kyLuc[x.id] ? ` · ${S.kyLuc[x.id]} cm` : ''}` : 'chưa câu được'}</small></span>
     </button>`;
   };
   const dotBien = CO_DOT_BIEN.includes(id)
     ? DOT_BIEN_TEN.map(([k, ten]) => {
       const co = mo && S.dotBien[id]?.includes(k);
-      return `<span class="o-db ${co ? 'co' : ''}" ${co ? '' : `data-chu-thich="Chưa gặp <b>${ten}</b>. Đột biến hiện ngẫu nhiên khi câu."`}><span>${co ? px(`${DUONG.sinhVat.dotBien}${id}--${k}.png`, 1) : bong(id)}</span><small>${co ? ten : '???'}</small></span>`;
+      return `<span class="o-db ${co ? 'co' : ''}" ${co ? '' : `data-chu-thich="Chưa gặp <b>${ten}</b>. Đột biến hiện ngẫu nhiên khi câu."`}><span>${anhThe(id, { chuaMo: !co, lop: co ? `db-${k}` : '' })}</span><small>${co ? ten : '???'}</small></span>`;
     }).join('')
-    : DOT_BIEN_TEN.map(([k, ten], i) => `<span class="o-db ${mo && i === 0 ? 'co' : ''}"><span>${mo && i === 0 ? spr(id) : bong(id)}</span><small>${mo && i === 0 ? 'Gốc' : '???'}</small></span>`).join('');
+    : DOT_BIEN_TEN.map(([k, ten], i) => `<span class="o-db ${mo && i === 0 ? 'co' : ''}"><span>${anhThe(id, { chuaMo: !(mo && i === 0) })}</span><small>${mo && i === 0 ? 'Gốc' : '???'}</small></span>`).join('');
   const chiTiet = mo
     ? `<div class="hop chi-tiet">
-        ${khungHiem(id, l.hiem, kTo(id))}
+        ${khungHiem(id, l.hiem)}
         <h3>${l.ten}</h3>
         <div class="hang-chip">${nhanHiem(l.hiem)}${l.cm ? `<span class="chip-thong-tin">${l.cm[0]}-${l.cm[1]} cm</span>` : ''}<span class="chip-thong-tin">${l.noi}</span></div>
         <dl class="dong-tt"><dt>Kỷ lục của bạn</dt><dd><b>${S.kyLuc[id] ? `${S.kyLuc[id]} cm` : 'rác thì không đo'}</b></dd><dt>Đã câu</dt><dd>${S.soCon[id] || 1} lần</dd><dt>Khi câu</dt><dd>${l.hanhVi}</dd></dl>
@@ -503,7 +523,7 @@ function veSoCa({ tab = VUNG.some((v) => v.id === S.map) ? S.map : VUNG[0].id, c
         <button class="nut-phu" data-lam="khoe" data-id="${id}" data-cm="${S.kyLuc[id] || ''}">Khoe thẻ cá</button>
       </div>`
     : `<div class="hop chi-tiet">
-        ${khungHiem(id, l.hiem, kTo(id), true)}
+        ${khungHiem(id, l.hiem, true)}
         <h3>???</h3>
         <div class="hang-chip"><span class="chip-thong-tin">Độ hiếm: ???</span><span class="chip-thong-tin">${VUNG.find((v) => v.id === tab).ten}</span></div>
         <p class="meme">Gợi ý: ${l.goiY || 'câu thêm ở khu này nha.'}</p>
@@ -536,7 +556,7 @@ function veCho({ tab = 'ban', npc = 'ba-nam' }) {
     than = `<div class="danh-sach hai-cot">${S.gio.map((c, i) => {
       const l = loai(c.id);
       const g = giaBan(c);
-      return `<div class="dong-hang" style="${mau(l.hiem)}"><span class="khung-nho">${spr(c.id)}</span>
+      return `<div class="dong-hang" style="${mau(l.hiem)}"><span class="khung-nho">${anhThe(c.id)}</span>
         <span><b>${l.ten}</b>${c.id === 'ca-chep' ? '<span class="tag-do">x2 giá</span>' : ''}<small>${c.cm ? `${c.cm} cm` : 'rác'} · ${HIEM[l.hiem]}</small></span>
         <span class="gia">${c.id === 'ca-chep' ? `<s>${so(g / 2)}</s>` : ''}${so(g)} xu</span>
         <button class="chip" data-lam="ban-cho" data-i="${i}">Bán</button></div>`;
@@ -552,7 +572,7 @@ function veCho({ tab = 'ban', npc = 'ba-nam' }) {
     than = `<div class="luoi-o">${ds.map((x) => {
       const co = S.canCo.has(x.id) || S.skinCo.has(x.id);
       const khoa = x.capMo && S.cap < x.capMo;
-      return `<div class="o-vat" style="${mau(x.hiem)}"><span class="cham"></span><span class="anh">${spr(x.id)}</span>
+      return `<div class="o-vat" style="${mau(x.hiem)}"><span class="cham"></span><span class="anh">${anhThe(x.id)}</span>
         <span class="chu"><b>${x.ten}</b><small>${HIEM[x.hiem]}${khoa ? ` · Cấp ${x.capMo}` : ''}</small>
         ${co ? '<span class="chip bat">Đã có</span>' : `<button class="chip ${khoa ? 'khoa' : ''}" data-lam="mua-can" data-id="${x.id}" ${khoa ? `disabled data-chu-thich="Cần đạt <b>Cấp ${x.capMo}</b>"` : ''}>${so(x.gia)} xu</button>`}</span></div>`;
     }).join('')}</div>`;
@@ -590,7 +610,7 @@ function veBanDo() {
     if (dang) duoi = '<span class="chip bat">Bạn đang ở đây</span>';
     else if (daDen) duoi = `<button class="nut-phu" data-lam="di-vung" data-map="${v.id}">Đi nhanh tới</button>`;
     else duoi = '<span class="chip-thong-tin">Chưa tới: đi bộ qua cổng</span>';
-    const canh = dang || daDen ? `<canvas class="px ban-do-nho" data-ban-do="${v.id}"></canvas>` : bong(v.dacSan, 2);
+    const canh = dang || daDen ? `<canvas class="px ban-do-nho" data-ban-do="${v.id}"></canvas>` : anhThe(v.dacSan, { chuaMo: true });
     return `<article class="the-vung ${dang ? 'dang-o' : ''}">
       <div class="canh">${canh}${dang || daDen ? '' : '<span class="bi-an chip-thong-tin">Chưa tới</span>'}</div>
       <div class="tt">
@@ -625,7 +645,7 @@ function veLoa() {
   return `<section class="hop-thoai loa-phuong" style="width:740px" role="dialog" aria-label="Loa phường">
     <button class="nut-dong" data-dong aria-label="Đóng">×</button>
     ${ruy('Loa phường', 'loa-phuong')}
-    <div class="dau-loa"><span class="ten tx-ruy">Tin trong xóm</span><span class="gio">${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · ${homNay()}<br>${VUNG.find((v) => v.id === S.map)?.ten || 'Ao Làng'}</span></div>
+    <div class="dau-loa"><span class="ten">Tin trong xóm</span><span class="gio">${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })} · ${homNay()}<br>${VUNG.find((v) => v.id === S.map)?.ten || 'Ao Làng'}</span></div>
     <div class="danh-sach">${ds}</div>
     <footer class="chan-hop"><span class="phu">Tin mới đọc trên loa là cả xóm nghe. Tin nào vui thì <b>khoe</b> thành thẻ.</span></footer>
   </section>`;
@@ -644,9 +664,9 @@ function thongKe() {
 function veHoSo({ tab = 'ho-so' }) {
   const tk = thongKe();
   const toNhat = tk.toNhat ? `${loai(tk.toNhat.id).ten} ${tk.toNhat.cm} cm` : 'chưa có';
-  const trai = `<div class="hop" style="padding:10px;display:grid;gap:10px;align-content:start">
+  const trai = `<div class="hop trai">
     <div class="xem-nv">${canvasNv(S.trangPhuc, 'toan', 'data-mat="vui"')}</div>
-    <div class="dong-ten" style="justify-content:space-between"><b class="tx-tieu-de">${S.ten}</b><span class="chip-thong-tin">${ic('sao')} Cấp ${S.cap}</span></div>
+    <div class="dong-ten"><b class="tx-tieu-de">${S.ten}</b><span class="chip-thong-tin">${ic('sao', 'nho')} Cấp ${S.cap}</span></div>
     <div class="dong-kn"><span class="thanh"><i style="width:${Math.round((S.kn / S.knMax) * 100)}%"></i></span><small class="nhat">${S.kn}/${S.knMax}</small></div>
     <span class="hang-chip"><span class="chip-thong-tin">Danh hiệu: ${S.danhHieu}</span><span class="chip-thong-tin">Hạng tuần #${tk.hang} · ${so(tk.diem)} điểm</span></span>
   </div>`;
@@ -662,7 +682,7 @@ function veHoSo({ tab = 'ho-so' }) {
         <div><small>Bảng vàng tuần</small><b>#${tk.hang} <span>${so(tk.diem)} điểm</span></b></div>
       </div>
       <div class="nhom-tieu-de">Bạn đồng hành</div>
-      ${VP.banDongHanh.map((b) => `<div class="hop ban-dong-hanh"><span class="khung-nho">${spr(b.id)}</span><span><b style="font:800 16px/1.1 var(--font-tieu-de)">${b.ten}</b><small class="nhat" style="display:block;margin-top:3px;font:600 12px/1.35 var(--font-chu)">${b.moTa}</small></span></div>`).join('')}
+      ${VP.banDongHanh.map((b) => `<div class="hop ban-dong-hanh"><span class="khung-nho">${anhThe(b.id)}</span><span><b>${b.ten}</b><small>${b.moTa}</small></span></div>`).join('')}
     </div>`;
   } else if (tab === 'danh-hieu') {
     phai = `<div class="luoi-danh-hieu">${DANH_HIEU.map((d) => {
@@ -675,7 +695,7 @@ function veHoSo({ tab = 'ho-so' }) {
   }
   return hop({
     lop: 'ho-so', rong: 960, tieuDe: 'Hồ sơ', icon: 'ho-so',
-    phu: tab === 'bang-vang' ? `${ic('cup')} Bảng vàng Xóm Câu · tuần này` : '',
+    phu: tab === 'bang-vang' ? `${ic('cup', 'nho')} Bảng vàng Xóm Câu · tuần này` : '',
     tab: tabs([['ho-so', 'Hồ sơ'], ['danh-hieu', 'Danh hiệu'], ['bang-vang', 'Bảng vàng']], tab),
     than: `${trai}${phai}`,
   });
@@ -923,7 +943,7 @@ function veTuDo() {
   const dangMac = ['ao', 'non'].map((x) => tp[x] && tenMon(tp[x])).filter(Boolean).join(' · ') || 'Đồ ở nhà';
   bangBen.hidden = false;
   bangBen.innerHTML = `
-    <div class="dau-bang"><b>${ic('tu-do', 20)}<span class="tx-tieu-de">Tủ đồ</span></b><span class="hang-chip"><button class="chip" data-mo="cho" data-tham="${thamSoJson({ tab: 'do' })}">Mua thêm</button><button class="chip vuong dong" data-dong-ben aria-label="Đóng">×</button></span></div>
+    <div class="dau-bang"><b>${ic('tu-do')}<span>Tủ đồ</span></b><span class="hang-chip"><button class="chip" data-mo="cho" data-tham="${thamSoJson({ tab: 'do' })}">Mua thêm</button><button class="chip vuong dong" data-dong-ben aria-label="Đóng">×</button></span></div>
     <div class="xem-nv">${canvasNv(tp, 'toan', `data-huong="${huong}" data-mat="${S.mat || 'binh-thuong'}"`)}
       <div class="ten-bo">Đang mặc<small>${dangMac}</small></div>
       <div class="xoay">${[['xuong', '↓'], ['trai', '←'], ['phai', '→'], ['len', '↑']].map(([h, k]) => `<button class="chip vuong ${h === huong ? 'bat' : ''}" data-huong="${h}" data-chu-thich="Xoay xem">${k}</button>`).join('')}</div>
@@ -968,13 +988,12 @@ function batTatMoi() {
 }
 
 function veMoi() {
-  bangMoi.innerHTML = `<div class="dau-bang"><b>${ic('moi-giun', 20)}<span class="tx-tieu-de">Chọn mồi</span></b></div>
+  bangMoi.innerHTML = `<div class="dau-bang"><b>${ic('moi-giun')}<span>Chọn mồi</span></b></div>
     ${MOI.map((m) => {
       const khoa = (m.capMo && S.cap < m.capMo) || !S.soMoi[m.id];
-      return `<button class="dong-moi ${S.moi === m.id ? 'bat' : ''} ${khoa ? 'khoa' : ''}" data-moi="${m.id}" ${khoa ? `data-chu-thich="${m.capMo && S.cap < m.capMo ? `Cấp ${m.capMo} mới dùng được` : 'Hết mồi, mua ở Chợ cá'}"` : ''}>${ic(m.icon, 20)}<b>${m.ten}</b><span class="so">×${S.soMoi[m.id]}</span><small>${m.ghiChu}</small></button>`;
+      return `<button class="dong-moi ${S.moi === m.id ? 'bat' : ''} ${khoa ? 'khoa' : ''}" data-moi="${m.id}" ${khoa ? `data-chu-thich="${m.capMo && S.cap < m.capMo ? `Cấp ${m.capMo} mới dùng được` : 'Hết mồi, mua ở Chợ cá'}"` : ''}>${ic(m.icon)}<b>${m.ten}</b><span class="so">×${S.soMoi[m.id]}</span><small>${m.ghiChu}</small></button>`;
     }).join('')}
     <button class="chip" data-mo="cho" data-tham="${thamSoJson({ tab: 'moi' })}">Mua thêm ở Chợ cá</button>`;
-  R.goi.khopPixel(bangMoi);
 }
 
 function bamTrongMoi(e) {
@@ -1022,8 +1041,7 @@ export function baoCa(id, cm) {
   el.hidden = false;
   el.className = 'bao-ca bang-giay';
   el.style.cssText = mau(l.hiem);
-  el.innerHTML = `<span class="khung-anh">${spr(id)}</span><b>${l.ten}</b><small>${cm ? `${cm} cm` : 'rác'} · đã vào giỏ</small>${nhanHiem(l.hiem)}`;
-  R.goi.khopPixel(el);
+  el.innerHTML = `<span class="khung-anh">${anhThe(id)}</span><b>${l.ten}</b><small>${cm ? `${cm} cm` : 'rác'} · đã vào giỏ</small>${nhanHiem(l.hiem)}`;
   clearTimeout(baoCa.hen);
   baoCa.hen = setTimeout(() => {
     el.hidden = true;

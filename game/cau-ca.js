@@ -1,8 +1,10 @@
 // Vòng câu cá trên cảnh map: quăng, chờ (phao nhấp khi cá rỉa),
 // cá cắn "!", giật trong cửa sổ, giữ để kéo, cá bay lên đầu, khoe rồi vào giỏ. Có cả người câu giả đứng ở chỗ câu.
-// Mọi thứ vẽ trong cảnh (phao, dây, cá) đi theo lưới nghệ thuật: phao là sprite pixel cùng lưới nhân vật,
-// dây câu là chuỗi ô 1 pixel nghệ thuật.
-import { Graphics, Sprite, Texture } from './vendor/pixi-8.21.0.min.js';
+// Cá giơ lên là sprite pixel trong cảnh (cùng lưới nhân vật). Phao và dây câu không pixel: vẽ mịn, khử răng cưa ở lớp mịn
+// của canh.js (Canvas2D ở độ phân giải thiết bị, toạ độ thế giới không làm tròn; hàm veMin): phao tròn hai màu có chóp nhấp
+// nhô mượt, dây là đường cong mảnh khoảng 1 đến 1,5 px thiết bị, nối từ ngọn cần (canh vẽ cần ở cùng lớp) tới chóp phao.
+import { Sprite } from './vendor/pixi-8.21.0.min.js';
+import { Ghi } from './can-cau.js';
 import { MOC_THA_PHAO } from './rig-nhan-vat.js';
 import { HUONG_VEC, TAM_QUANG, diemRoiPhao, huongRaNuoc, huongTheo, kep } from './hinh-hoc.js';
 import * as HO from './hinh-hoc-o.js';
@@ -10,33 +12,50 @@ import * as HO from './hinh-hoc-o.js';
 export const CUA_SO_GIAT = 1.1; // giây được phép giật sau khi cá cắn
 const BUOC_CO_PHAO = ['quang', 'cho', 'can', 'keo'];
 
-// Phao pixel 7x9 ô (lưới nhân vật): đỏ trên, trắng lụa dưới, viền nâu than, cần nhô trên đỉnh. Neo ở mặt nước (hàng 6).
-const HINH_PHAO = [
-  '...v...',
-  '...v...',
-  '..vvv..',
-  '.vdddv.',
-  'vdsddv.',
-  'vdddddv',
-  'vtttttv',
-  '.vtttv.',
-  '..vvv..',
-];
-const MAU_PHAO = { v: '#3f2e2b', d: '#e8483c', s: '#ffb0a0', t: '#f6f2e8' };
+// Phao vẽ mịn, đơn vị "pixel nhân vật" (P() đơn vị thế giới): bóng tròn đỏ trên, trắng lụa dưới, que có chóp, viền nâu than; gốc
+// toạ độ ở mặt nước. `px`: độ dài 1 px thiết bị theo đơn vị này, để nét viền luôn khoảng 1 px.
+const R_PHAO = 3.2;
+const TAM_PHAO = -0.8;
+const CHOP_PHAO = TAM_PHAO - R_PHAO - 2.7; // đỉnh que phao, chỗ buộc dây
+function veLenPhao(c, px) {
+  const vien = Math.max(px * 1.05, 0.28);
+  const NET = 0x3b2a22;
+  c.ellipse(0.2, 1.7, R_PHAO * 1.3, R_PHAO * 0.4).fill({ color: 0x14424a, alpha: 0.3 });
+  // que phao: thân trắng, đầu đỏ
+  c.roundRect(-0.6, CHOP_PHAO, 1.2, 3.3, 0.5).fill({ color: 0xf6f2e8 }).stroke({ color: NET, width: vien, join: 'round' });
+  c.roundRect(-0.6, CHOP_PHAO, 1.2, 1.5, 0.5).fill({ color: 0xe8483c });
+  // bóng phao: trắng dưới, đỏ trên
+  c.circle(0, TAM_PHAO, R_PHAO).fill({ color: 0xf6f2e8 });
+  c.moveTo(-R_PHAO, TAM_PHAO).arc(0, TAM_PHAO, R_PHAO, Math.PI, 0).closePath().fill({ color: 0xe8483c });
+  c.ellipse(-1.05, TAM_PHAO - 1.35, 0.95, 0.55).fill({ color: 0xffb0a0, alpha: 0.9 });
+  c.moveTo(-R_PHAO + 0.15, TAM_PHAO).lineTo(R_PHAO - 0.15, TAM_PHAO).stroke({ color: NET, width: vien * 0.8, alpha: 0.55 });
+  c.circle(0, TAM_PHAO, R_PHAO).stroke({ color: NET, width: vien, join: 'round' });
+}
+let banPhao = null;
+let pxPhao = 0;
+// hình phao dùng chung, dựng lại khi đổi cỡ màn (px bitmap mỗi đơn vị phao) để nét viền vẫn khoảng 1 px
+function layBanPhao(px) {
+  if (!banPhao || Math.abs(px - pxPhao) > pxPhao * 0.02) {
+    banPhao?.destroy();
+    pxPhao = px;
+    banPhao = new Ghi();
+    veLenPhao(banPhao, px);
+  }
+  return banPhao;
+}
+// Điểm phao: chỉ giữ trạng thái (x, y, visible); `position` trả về chính nó để dùng như một Point.
+class DiemPhao {
+  constructor() {
+    this.x = 0;
+    this.y = 0;
+    this.visible = false;
+    this.position = this;
+  }
 
-function taoTexPhao() {
-  const c = document.createElement('canvas');
-  c.width = HINH_PHAO[0].length;
-  c.height = HINH_PHAO.length;
-  const g = c.getContext('2d');
-  HINH_PHAO.forEach((dong, y) => [...dong].forEach((k, x) => {
-    if (!MAU_PHAO[k]) return;
-    g.fillStyle = MAU_PHAO[k];
-    g.fillRect(x, y, 1, 1);
-  }));
-  const t = Texture.from(c);
-  t.source.scaleMode = 'nearest';
-  return t;
+  set(x, y) {
+    this.x = x;
+    this.y = y;
+  }
 }
 
 // canh: đối tượng trả về từ taoCanh. moc:
@@ -53,27 +72,21 @@ export function taoCauCa(canh, moc) {
   const tl = () => canh.T.M?.tl ?? 1;
   const P = () => (rig.pixel || 1) * tl(); // cỡ 1 pixel nhân vật theo đơn vị của map: rig.pixel px trên map cũ, 1 ô trên map lưới ô
   const tronO = (v) => (laO() ? Math.round(v) : v);
-  const datPhao = (sp, x, y) => sp.position.set(tronO(x), tronO(y));
+  const datPhao = (sp, x, y) => sp.position.set(x, y); // phao, lớp mịn: không làm tròn
+  const datCa = (sp, x, y) => sp.position.set(tronO(x), tronO(y)); // cá: sprite pixel trong cảnh, ở ô nguyên
   // điểm cuối của dây câu kéo cần cong về phía phao: nhận toạ độ màn hình (toàn cục)
   const keoVe = (p) => (!p.visible ? undefined : laO() ? lopY.toGlobal(p.position) : p.position);
-  const texPhao = taoTexPhao();
-  const rng = Math.random;
+    const rng = Math.random;
   const ngauNhien = (a, b) => a + rng() * (b - a);
   const LE_PHAO_O = { x: 4, y: 6 }; // phao 7x9 ô, neo hàng 6: nước rộng ±4 ô ngang và 6 ô phía trên điểm rơi cho cả hình phao
 
-  const taoPhao = () => {
-    const s = new Sprite(texPhao);
-    s.anchor.set(3.5 / 7, 6 / 9);
-    s.scale.set(P());
-    s.visible = false;
-    return s;
-  };
+  // phao ở lớp mịn (không phải sprite trong cảnh): chỉ giữ vị trí, hình vẽ ở veMin
+  const taoPhao = () => new DiemPhao();
   const phao = taoPhao();
-  const day = new Graphics();
   const ca = new Sprite();
   ca.anchor.set(0.5);
   ca.visible = false;
-  lopY.addChild(phao, day, ca);
+  lopY.addChild(ca);
 
   const cau = { buoc: 'khong', t: 0, dich: null, bay: null, cho: 0, rinh: [], tien: 0, dangGiu: false, ca: null, cm: null, tu: null, phaoGoc: null, phaoDich: null, f: null, kq: null, nuoc: null };
 
@@ -178,7 +191,6 @@ export function taoCauCa(canh, moc) {
     cau.buoc = 'khong';
     cau.kq = null;
     phao.visible = false;
-    day.clear();
     ca.visible = false;
     if (['quang', 'cho', 'can', 'keo', 'gioCa'].includes(nv.trangThai)) nv.batDau('dung');
     if (kq?.moKetQua) moc.baoCa?.(kq);
@@ -200,7 +212,6 @@ export function taoCauCa(canh, moc) {
     cau.buoc = 'len';
     cau.t = 0;
     cau.phaoDich = null;
-    day.clear();
     canh.gonNuoc(phao.x, phao.y, 1.6);
     ca.texture = c.tex;
     ca.scale.set(nv.huong === 'trai' ? -c.k : c.k, c.k);
@@ -215,14 +226,13 @@ export function taoCauCa(canh, moc) {
     const u = tl();
     if (cau.buoc === 'quang') {
       if (!cau.bay && cau.t >= MOC_THA_PHAO) {
-        cau.bay = { tu: nv.ngonCan(lopY) || { x: nv.x, y: nv.y - 80 * u }, t: 0 };
+        cau.bay = { tu: nv.ngonMin || nv.ngonCan(lopY) || { x: nv.x, y: nv.y - 80 * u }, t: 0 };
         phao.visible = true;
       }
       if (cau.bay) {
         cau.bay.t += dt;
         const kk = Math.min(1, cau.bay.t / 0.5);
         datPhao(phao, cau.bay.tu.x + (cau.dich.x - cau.bay.tu.x) * kk, cau.bay.tu.y + (cau.dich.y - cau.bay.tu.y) * kk - 70 * u * Math.sin(Math.PI * kk));
-        phao.zIndex = 1e6;
         if (kk >= 1) {
           canh.gonNuoc(cau.dich.x, cau.dich.y, 1.4);
           Object.assign(cau, { buoc: 'cho', t: 0, cho: ngauNhien(1.8, 4.2), phaoGoc: { x: cau.dich.x, y: cau.dich.y } });
@@ -231,11 +241,11 @@ export function taoCauCa(canh, moc) {
         }
       }
     } else if (cau.buoc === 'cho') {
-      // map lưới ô: phao nhấp từng ô (1 ô khi nổi nhấp nhô, 3 ô khi cá rỉa), không dịch lẻ
-      let lun = laO() ? (Math.sin(cau.t * 2.2) > 0.6 ? 1 : 0) : 0.8 * Math.sin(cau.t * 2.2);
+      // phao nhấp nhô mượt (1 ô khi nổi, 3 ô khi cá rỉa)
+      let lun = (laO() ? 1 : 0.8) * Math.sin(cau.t * 2.2);
       for (const rr of cau.rinh) {
         const d = cau.t - rr;
-        if (d > 0 && d < 0.2) lun = laO() ? 3 : lun + 2.2 * Math.sin((d / 0.2) * Math.PI);
+        if (d > 0 && d < 0.2) lun += (laO() ? 3 : 2.2) * Math.sin((d / 0.2) * Math.PI);
         if (d > 0 && d < dt) canh.gonNuoc(cau.phaoGoc.x, cau.phaoGoc.y, 0.6);
       }
       datPhao(phao, cau.phaoGoc.x, cau.phaoGoc.y + lun);
@@ -246,7 +256,7 @@ export function taoCauCa(canh, moc) {
         canh.gonNuoc(cau.phaoGoc.x, cau.phaoGoc.y, 1.2);
       }
     } else if (cau.buoc === 'can') {
-      datPhao(phao, cau.phaoGoc.x + (laO() ? (Math.floor(cau.t * 20) % 2 ? 1 : -1) : Math.sin(cau.t * 40) * 0.8), cau.phaoGoc.y + (laO() ? 3 : 4.5));
+      datPhao(phao, cau.phaoGoc.x + Math.sin(cau.t * 40) * (laO() ? 1 : 0.8), cau.phaoGoc.y + (laO() ? 3 : 4.5));
       if ((cau.t * 4) % 1 < dt * 4) canh.gonNuoc(cau.phaoGoc.x, cau.phaoGoc.y, 0.8);
       if (cau.t > CUA_SO_GIAT) {
         const d = nv.dinhDau(lopY);
@@ -273,7 +283,6 @@ export function taoCauCa(canh, moc) {
       f.x += (dx / d) * b;
       f.y += (dy / d) * b;
       datPhao(phao, f.x, f.y);
-      phao.zIndex = phao.y;
       if ((cau.t * 3) % 1 < dt * 3) canh.gonNuoc(phao.x, phao.y, 0.7);
       if (cau.tien >= 1) {
         cau.f = null;
@@ -288,7 +297,7 @@ export function taoCauCa(canh, moc) {
       const kk = Math.min(1, cau.t / 0.6);
       const tren = nv.dinhDau(lopY);
       const dich = { x: tren.x, y: tren.y - 24 * u };
-      datPhao(ca, cau.tu.x + (dich.x - cau.tu.x) * kk, cau.tu.y + (dich.y - cau.tu.y) * kk - 80 * u * Math.sin(Math.PI * kk));
+      datCa(ca, cau.tu.x + (dich.x - cau.tu.x) * kk, cau.tu.y + (dich.y - cau.tu.y) * kk - 80 * u * Math.sin(Math.PI * kk));
       ca.rotation = laO() ? 0 : (1 - kk) * 2.4 * Math.PI; // map lưới ô không xoay hình
       ca.zIndex = 1e6;
       if (kk >= 1) {
@@ -299,7 +308,7 @@ export function taoCauCa(canh, moc) {
       }
     } else if (cau.buoc === 'khoe') {
       const tren = nv.dinhDau(lopY);
-      datPhao(ca, tren.x, tren.y - 24 * u - (laO() ? (Math.sin(cau.t * 5) > 0 ? 1 : 0) : 2 * Math.abs(Math.sin(cau.t * 5))));
+      datCa(ca, tren.x, tren.y - 24 * u - (laO() ? (Math.sin(cau.t * 5) > 0 ? 1 : 0) : 2 * Math.abs(Math.sin(cau.t * 5))));
       ca.zIndex = nv.y + 1;
       if (cau.t > 1.8) {
         ca.visible = false;
@@ -311,45 +320,58 @@ export function taoCauCa(canh, moc) {
       }
     }
     phao.visible = BUOC_CO_PHAO.includes(cau.buoc) && (cau.buoc !== 'quang' || !!cau.bay);
-    if (phao.visible && cau.buoc !== 'quang') phao.zIndex = phao.y;
   }
 
-  // Dây câu từ ngọn cần tới phao: chuỗi ô 1 pixel nhân vật (1 ô trên map lưới ô), võng xuống khi chờ.
-  function veDay(g, nguoi, p, buoc) {
-    g.clear();
+  // Dây câu từ ngọn cần (đúng chỗ đã vẽ ở lớp mịn: nguoi.ngonMin) tới chóp phao: đường cong mịn mảnh, võng xuống khi chờ.
+  // Một nét tối rất nhạt dưới nét sáng để dây vẫn thấy trên nền cát sáng. MIN: khung vẽ của canh.js.
+  function veDay(MIN, nguoi, p, buoc) {
     if (!BUOC_CO_PHAO.includes(buoc)) return;
-    const ngon = nguoi.ngonCan(lopY);
+    const ngon = nguoi.ngonMin;
     if (!ngon) return;
-    const px = P();
-    const cuoi = p.visible ? { x: p.x, y: p.y - 4 * px } : ngon;
+    const cuoi = p.visible ? { x: p.x, y: p.y + CHOP_PHAO * P() } : ngon;
     const chung = (buoc === 'keo' ? 0 : buoc === 'can' ? 4 : 16) * tl();
     const giua = { x: (ngon.x + cuoi.x) / 2, y: (ngon.y + cuoi.y) / 2 + chung };
-    canh.veCongPixel(g, ngon, giua, cuoi, px, laO() ? 0xf6f2e8 : 0xfbf6e8, laO() ? 1 : 0.9);
-    g.zIndex = nguoi.huong === 'len' ? nguoi.y - 0.5 : nguoi.y + 0.5;
+    const g = MIN.g;
+    const X = (x) => MIN.ox + MIN.k * x;
+    const Y = (y) => MIN.oy + MIN.k * y;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(X(ngon.x), Y(ngon.y));
+    g.quadraticCurveTo(X(giua.x), Y(giua.y), X(cuoi.x), Y(cuoi.y));
+    g.strokeStyle = 'rgba(42, 26, 20, 0.16)';
+    g.lineWidth = 2.4 * MIN.pd;
+    g.stroke();
+    g.strokeStyle = 'rgba(250, 246, 236, 0.96)';
+    g.lineWidth = 1.25 * MIN.pd;
+    g.stroke();
+  }
+
+  function vePhao(MIN, p) {
+    if (!p.visible) return;
+    const k = MIN.k * P(); // px bitmap mỗi đơn vị phao
+    MIN.g.setTransform(k, 0, 0, k, MIN.ox + MIN.k * p.x, MIN.oy + MIN.k * p.y);
+    layBanPhao(1 / k).ve(MIN.g);
   }
 
   // ---------- người câu giả (đứng câu, đi lại) ----------
-  const phuKien = new Map(); // người -> { phao, day, ca }
+  const phuKien = new Map(); // người -> { p (phao), c (cá) }
   function ganNguoi(n) {
     const p = taoPhao();
     p.position.set(n.dich.x, n.dich.y);
     p.visible = true;
-    const d = new Graphics();
     const c = new Sprite();
     c.anchor.set(0.5);
     c.visible = false;
-    lopY.addChild(p, d, c);
-    Object.assign(n, { phao: p, day: d, ca: c, buoc: 'cho', t: ngauNhien(0, 10), hen: ngauNhien(12, 50) });
-    phuKien.set(n, { p, d, c });
+    lopY.addChild(c);
+    Object.assign(n, { phao: p, ca: c, buoc: 'cho', t: ngauNhien(0, 10), hen: ngauNhien(12, 50) });
+    phuKien.set(n, { p, c });
     n.nv.batDau('cho');
   }
   // bỏ phụ kiện của người không còn trong map đang chạy
   function donMap(M) {
-    phao.scale.set(P()); // đổi map: phao của người chơi theo cỡ pixel nhân vật của map mới
     for (const [n, pk] of phuKien) {
       if (M.npcs.includes(n)) continue;
-      pk.p.destroy();
-      pk.d.destroy();
       pk.c.destroy();
       phuKien.delete(n);
     }
@@ -362,14 +384,14 @@ export function taoCauCa(canh, moc) {
     const u = tl();
     n.t += dt;
     if (n.buoc === 'cho') {
-      datPhao(n.phao, n.dich.x, n.dich.y + (laO() ? (Math.sin(n.t * 2.2) > 0.6 ? 1 : 0) : 0.8 * Math.sin(n.t * 2.2)));
+      datPhao(n.phao, n.dich.x, n.dich.y + (laO() ? 1 : 0.8) * Math.sin(n.t * 2.2));
       if (n.t > n.hen) {
         Object.assign(n, { buoc: 'can', t: 0 });
         n.nv.batDau('can');
         if (thay) canh.gonNuoc(n.dich.x, n.dich.y, 1.1);
       }
     } else if (n.buoc === 'can') {
-      datPhao(n.phao, n.dich.x + (laO() ? (Math.floor(n.t * 20) % 2 ? 1 : -1) : Math.sin(n.t * 40) * 0.8), n.dich.y + (laO() ? 3 : 4.5));
+      datPhao(n.phao, n.dich.x + Math.sin(n.t * 40) * (laO() ? 1 : 0.8), n.dich.y + (laO() ? 3 : 4.5));
       if (n.t > 0.55) {
         Object.assign(n, { buoc: 'keo', t: 0 });
         n.nv.batDau('keo');
@@ -402,7 +424,7 @@ export function taoCauCa(canh, moc) {
       }
     } else if (n.buoc === 'gio') {
       const tren = n.nv.dinhDau(lopY);
-      datPhao(n.ca, tren.x, tren.y - 24 * u - (laO() ? (Math.sin(n.t * 5) > 0 ? 1 : 0) : 2 * Math.abs(Math.sin(n.t * 5))));
+      datCa(n.ca, tren.x, tren.y - 24 * u - (laO() ? (Math.sin(n.t * 5) > 0 ? 1 : 0) : 2 * Math.abs(Math.sin(n.t * 5))));
       n.ca.zIndex = n.nv.y + 1;
       if (n.t > 1.8) {
         Object.assign(n, { buoc: 'quang', t: 0 });
@@ -418,11 +440,10 @@ export function taoCauCa(canh, moc) {
         n.nv.batDau('cho');
       }
     }
-    n.phao.zIndex = n.phao.y;
-    if (thay) {
-      n.nv.capNhat(dt, keoVe(n.phao));
-      veDay(n.day, n.nv, n.phao, n.buoc === 'gio' || n.buoc === 'quang' ? 'khong' : n.buoc);
-    } else n.day.clear();
+    // dây vẽ ở veMin (sau khi cần đã đặt ở lớp mịn)
+    n.buocDay = n.buoc === 'gio' || n.buoc === 'quang' ? 'khong' : n.buoc;
+    n.hienDay = !!thay;
+    if (thay) n.nv.capNhat(dt, keoVe(n.phao));
     return true;
   }
 
@@ -486,11 +507,32 @@ export function taoCauCa(canh, moc) {
   function capNhat(dt) {
     if (cau.buoc !== 'khong') capNhatNguoiChoi(dt);
     nv.capNhat(dt, keoVe(phao));
-    veDay(day, nv, phao, cau.buoc);
+  }
+
+  // Lớp mịn: dây và phao của người chơi và người câu giả, trả về từng việc vẽ { z, hop, ve } để canh.js xếp theo y cùng cần câu và
+  // vật trong cảnh (vật ở trước thì che dây, phao). z: dây = y của người, phao = y của phao; hop: hộp chứa (toạ độ thế giới).
+  // Gọi mỗi khung từ canh (khiVeMin) SAU khi cần của mọi người đã đặt (cần cho biết ngọn cần, chỗ buộc dây).
+  function dsMin(MIN, ds) {
+    const them = (nguoi, p, buoc) => {
+      if (!BUOC_CO_PHAO.includes(buoc)) return;
+      const ngon = nguoi.ngonMin;
+      if (!ngon) return;
+      const px = P();
+      const x0 = Math.min(ngon.x, p.visible ? p.x : ngon.x) - 6 * px;
+      const x1 = Math.max(ngon.x, p.visible ? p.x : ngon.x) + 6 * px;
+      const y0 = Math.min(ngon.y, p.visible ? p.y + CHOP_PHAO * px : ngon.y) - 4 * px;
+      const y1 = Math.max(ngon.y, p.visible ? p.y + 4 * px : ngon.y) + 20 * tl();
+      ds.push({ z: nguoi.y + (nguoi.huong === 'len' ? -0.5 : 0.5), hop: [x0, y0, x1, y1], ve: () => veDay(MIN, nguoi, p, buoc) });
+      if (p.visible) ds.push({ z: p.y, hop: [p.x - 6 * px, p.y + CHOP_PHAO * px - 1, p.x + 6 * px, p.y + 4 * px], ve: () => vePhao(MIN, p) });
+    };
+    them(nv, phao, cau.buoc);
+    for (const [n] of phuKien) {
+      if (n.hienDay && n.phao && n.nv.visible) them(n.nv, n.phao, n.buocDay);
+    }
   }
 
   return {
-    cau, phao, nhanNut, thaNut, huyCau, batDauCau, capNhat, capNhatNguoi, datNguoiGia, datNguoiGiaO, donMap,
+    cau, phao, nhanNut, thaNut, huyCau, batDauCau, capNhat, dsMin, capNhatNguoi, datNguoiGia, datNguoiGiaO, donMap,
     tienKeo: () => kep(cau.tien, 0, 1),
     dangCau: () => cau.buoc !== 'khong',
     viTriPhao: () => (phao.visible ? { x: phao.x, y: phao.y } : null),

@@ -1,7 +1,10 @@
-/* Xóm Câu: token giao diện dùng chung cho GUI, thẻ share và trang chạy thử nhân vật.
-   Sprite, icon và khung GUI là pixel art (bộ ở gui-pixel.css); chữ dài vẫn nét, mịn để dễ đọc.
-   Nunito 900 cho tên và số, cả trên cảnh lẫn trong GUI. */
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Nunito:wght@800;900&display=swap');
+/* Xóm Câu: token giao diện dùng chung cho GUI, thẻ share và trang chạy thử.
+   GUI và chữ là kiểu mịn (không pixel): bảng giấy kem bo tròn, viền nâu mảnh, nút cam, chip tròn (game/gui.css).
+   Map, nhân vật, sinh vật vẫn là pixel art (lớp .px).
+   Font: --font-tieu-de là Baloo 2 (tiêu đề, tên, số, nút, chip), --font-chu là Nunito (chữ thường); cả hai đủ dấu tiếng Việt.
+   Chữ vẽ trong canvas (tên trên đầu, chữ bay, bong bóng) đọc hai biến này bằng getComputedStyle.
+   Be Vietnam Pro chỉ còn cho chữ canvas của trang duyệt sinh vật (sinh-vat/xem/). --vien-mem là viền chữ mềm cho chữ đè lên cảnh. */
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&family=Be+Vietnam+Pro:wght@500;600;700&display=swap');
 
 :root {
   --go-dam: #6b4028;
@@ -10,9 +13,12 @@
   --vien: #2a1a14;
   --giay: #f6e7c8;
   --giay-dam: #e8d2a6;
+  --kem: #fffaf0;
   --vang: #f8c24a;
   --cam: #ef8a4c;
   --do: #d62839;
+  --do-loa: #b3202c;
+  --xanh: #6cbf5a;
   --nuoc: #1f8a84;
   --nuoc-sau: #0f5157;
   --nuoc-dem: #06232a;
@@ -29,13 +35,17 @@
   --r-huyen-thoai: #f59e2e;
   --r-than-thoai: #ff4d6d;
 
-  --font-tieu-de: 'Baloo 2', system-ui, sans-serif;
-  --font-chu: 'Be Vietnam Pro', system-ui, sans-serif;
+  --font-tieu-de: 'Baloo 2', 'Nunito', system-ui, sans-serif;
+  --font-chu: 'Nunito', system-ui, sans-serif;
+
+  /* viền chữ mềm cho chữ đè lên cảnh hoặc nền màu (GUI, thẻ share): bóng mờ quanh chữ, không cạnh cứng */
+  --vien-mem: 0 0 1.5px rgba(42, 26, 20, .95), 0 0 3px rgba(42, 26, 20, .75), 0 1px 2px rgba(42, 26, 20, .85);
+  --vien-mem-dam: 0 0 2px rgba(42, 26, 20, .95), 0 0 4px rgba(42, 26, 20, .8), 0 2px 3px rgba(42, 26, 20, .85);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { overflow: hidden; background: #000; }
-body { font-family: var(--font-chu); color: var(--chu); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-chu); color: var(--chu); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
 
-/* sprite pixel art: luôn hiển thị đúng bội số nguyên của cỡ gốc */
+/* sprite pixel art (sinh vật, vật phẩm, nhân vật): luôn hiển thị đúng bội số nguyên của cỡ gốc */
 .px { image-rendering: pixelated; }

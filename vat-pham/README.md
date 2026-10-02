@@ -14,7 +14,7 @@ Luật hình ảnh chung ở `AGENTS.md`.
 | `nguon/sheet-can-cau.webp` | Sheet AI gốc của cần, skin, mèo mướp. |
 | `README.md` | File này. |
 
-- Ảnh mồi và vật liệu là icon GUI ở `gui/anh/icon/<icon>-20.png`, không có ảnh trong thư mục này.
+- Ảnh mồi và vật liệu là icon GUI mịn ở `gui/anh/icon/<icon>.webp`, không có ảnh trong thư mục này.
 - Ảnh đồ mặc nằm trong rig (`nhan-vat/anh/do/<ô>/<món>-<hướng>-<xương>.png`); ở đây chỉ có giá và trạng thái phát hành của món.
 - Không có script dựng lại x1 và bóng của 7 món này: chúng là ảnh đã chốt từ `nguon/sheet-can-cau.webp`, giữ nguyên như tài sản gốc.
 
@@ -42,11 +42,25 @@ Cách game dùng:
 - `choi.js` chọn bộ đồ người câu giả từ mọi món của rig trừ món `phatHanh: false`.
 - Trạng thái người chơi (`S.canCo`, `S.skinCo`, `S.soMoi`, `S.vatLieu`, `S.doCo`) lưu theo id, nên đổi `id` là mất món trong bản lưu cũ.
 
+## Ảnh thẻ (nét)
+
+GUI vẽ mịn, nên thẻ cần câu, skin, mèo mướp (giỏ, cần câu, chợ, hồ sơ, bóng mục chưa có) dùng ảnh thẻ thay cho x1 phóng to; x1 và bóng x1 giữ nguyên.
+
+| Đường | Nội dung |
+| --- | --- |
+| `anh/the/<id>.webp` | Ảnh thẻ 7 món: webp có alpha mịn, cạnh dài 384 px. |
+| `anh/the-bong/<id>.webp` | Bóng mục chưa có: cùng hình, một màu `#16262C`, alpha mịn nhân 235/255. |
+| `nguon/meo-muop.webp` | Ảnh gốc mèo mướp (GPT Image 2, nền trắng, lấy x1 phóng to làm tham chiếu dáng, màu, tư thế; cùng kiểu `sheet-can-cau.webp`, `sinh-vat/nguon/sheet-ca-rac.webp`). |
+
+- `nguon/sheet-can-cau.webp` chỉ có 6 cần xếp 3 cột x 2 hàng: Cần Tre, Cần Máy, Cần Nam Châm, Cần Khương Tử Nha, Neon Sài Gòn, Xương Kraken; mèo mướp không nằm trong sheet này (x1 cũ không còn ảnh gốc), nên có ảnh gốc riêng `nguon/meo-muop.webp`.
+- Ô của từng món khai ở `NGUON_VAT_PHAM` trong `sinh-vat/cong-cu/xuat_the.py`; ảnh nguồn nền trắng được xoá nền (vùng gần trắng nối ra mép ảnh, mép vật nhận alpha theo độ khác trắng) rồi cắt như sinh vật (`sinh-vat/README.md`, mục Ảnh thẻ).
+- Dựng lại: `python sinh-vat/cong-cu/xuat_the.py [id ...]`; món mới thêm vào `NGUON_VAT_PHAM` rồi chạy lệnh.
+
 ## Thêm vật phẩm mới
 
 - Cần hoặc skin: thêm ảnh x1 và bóng cùng tên `<id>.png` vào `anh/x1/`, `anh/bong/` (viền 1 px `#2A1A14`, alpha 0 hoặc 255, bảng màu chung `cong-cu-chung/bang-mau-chung.npy`), rồi thêm mục vào `can` hoặc `skin`; giữ ảnh nguồn ở `nguon/`.
   Cần có `chiSo` đủ 4 hàng và `net`; chưa có cơ chế đổi hình cần trong cảnh (cần trong tay vẽ bằng code theo rig).
-- Mồi: thêm icon vào `gui/anh/icon/` (`<icon>-20.png`; icon sinh từ `gui/cong-cu/gui_kit.py`), thêm mục vào `moi`, và nếu người mới có sẵn thì thêm vào `nguoiMoi.soMoi`.
+- Mồi: thêm icon `gui/anh/icon/<icon>.webp` (cách vẽ và lệnh dựng ở `gui/README.md`, mục Icon), thêm mục vào `moi`, và nếu người mới có sẵn thì thêm vào `nguoiMoi.soMoi`.
   Độ hiệu quả của mồi theo loài chưa nối vào code: chỉ có mồi hết thì ra rác và cá Thường (xem `choi.js`, hàm `chonCa`).
 - Vật liệu: thêm icon và mục vào `vatLieu`; vật liệu nào tiêu ở đâu là luật trong `gui-man.js` (hiện chỉ vảy cá dùng để nâng cấp cần).
 - Đồ mặc mới: làm trong rig (`nhan-vat/README.md`, mục thêm món), rồi thêm `"<id món>": { "gia": ... }` vào `do` để bán ở chợ, hoặc `{ "phatHanh": false, ... }` nếu chưa bán.

@@ -1,0 +1,75 @@
+/* Xóm Câu: khung chạy trên điện thoại. Lớp phủ bắt xoay ngang, nút vào lại toàn màn hình, gợi ý cài lên Màn hình chính
+   iPhone, chặn kéo trang, chụm phóng to, chạm giữ chọn chữ. Logic ở khung-chay.js; lớp phủ xoay hiện bằng CSS thuần để
+   không có khoảnh khắc nào game lộ ra khi cầm dọc, kể cả trước khi JS chạy. */
+
+/* vùng an toàn (tai thỏ, thanh Home): GUI đặt trong vùng này bằng các biến --an-*; canvas game luôn phủ kín cả vùng tai thỏ */
+:root {
+  --an-trai: env(safe-area-inset-left, 0px);
+  --an-phai: env(safe-area-inset-right, 0px);
+  --an-tren: env(safe-area-inset-top, 0px);
+  --an-duoi: env(safe-area-inset-bottom, 0px);
+}
+
+/* không kéo trang, không rubber band, không chọn chữ, không menu chạm giữ trên vùng chơi */
+html, body {
+  width: 100%; height: 100%; margin: 0; overflow: hidden;
+  background: #77c947; overscroll-behavior: none; touch-action: none;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+  -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+}
+body { position: fixed; inset: 0; }
+input, textarea { -webkit-user-select: text; user-select: text; touch-action: manipulation; }
+/* vùng cuộn trong hộp thoại: cho cuộn dọc bằng ngón tay (body đang touch-action none) */
+.than-hop, .bang-ben, .luoi-o, .danh-sach { touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+
+/* ---------- lớp phủ xoay ngang ---------- */
+#man-xoay {
+  position: fixed; inset: 0; z-index: 3000; display: none; flex-direction: column; align-items: center; justify-content: center;
+  gap: clamp(10px, 3.4vmin, 22px); padding: 24px; text-align: center; touch-action: none;
+  background:
+    radial-gradient(120% 55% at 50% 108%, #6cbd3f 0 58%, transparent 59%),
+    radial-gradient(90% 40% at 12% 106%, #86d957 0 60%, transparent 61%),
+    radial-gradient(90% 40% at 92% 104%, #86d957 0 60%, transparent 61%),
+    linear-gradient(#aee0ff 0, #d9f2ff 62%, #f4fbff 100%);
+  font-family: var(--font-tieu-de, 'Baloo 2'), 'Baloo 2', system-ui, sans-serif;
+}
+@media (pointer: coarse) and (orientation: portrait) { #man-xoay { display: flex; } }
+#man-xoay .dt { width: clamp(130px, 44vmin, 220px); height: clamp(130px, 44vmin, 220px); overflow: visible; filter: drop-shadow(0 8px 0 rgba(42, 26, 20, .16)); }
+#man-xoay .dt .may { transform-origin: 100px 100px; animation: xoay-may 2.8s cubic-bezier(.6, 0, .25, 1) infinite; }
+@keyframes xoay-may { 0%, 18% { transform: rotate(0deg); } 52%, 82% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+#man-xoay .dt .mui { animation: xoay-mui 2.8s ease-in-out infinite; transform-origin: 100px 100px; }
+@keyframes xoay-mui { 0%, 18% { opacity: 0; } 30%, 70% { opacity: 1; } 82%, 100% { opacity: 0; } }
+#man-xoay .tieu-de {
+  margin: 0; max-width: 14em; font-weight: 800; font-size: clamp(26px, 8.4vw, 48px); line-height: 1.12; color: #5a3a24;
+  paint-order: stroke fill; -webkit-text-stroke: .2em #fff; text-shadow: 0 .09em 0 rgba(255, 255, 255, .9), 0 .16em .3em rgba(42, 26, 20, .12);
+}
+#man-xoay .phu {
+  margin: 0; font-family: var(--font-chu, 'Be Vietnam Pro'), 'Be Vietnam Pro', system-ui, sans-serif; font-weight: 600;
+  font-size: clamp(14px, 4.2vw, 20px); color: #6b5443;
+}
+@media (prefers-reduced-motion: reduce) { #man-xoay .dt .may, #man-xoay .dt .mui { animation: none; } #man-xoay .dt .may { transform: rotate(-90deg); } }
+
+/* ---------- nút vào lại toàn màn hình (Android) ---------- */
+#nut-toan-man {
+  position: fixed; z-index: 900; right: calc(var(--an-phai) + 8px); top: 50%; transform: translateY(-50%); width: 42px; height: 42px;
+  display: none; place-items: center; padding: 0; border: 2px solid #2a1a14; border-radius: 50%; cursor: pointer;
+  background: rgba(255, 246, 224, .92); box-shadow: 0 3px 0 rgba(42, 26, 20, .35); touch-action: manipulation;
+}
+#nut-toan-man.hien { display: grid; }
+#nut-toan-man svg { width: 22px; height: 22px; }
+#nut-toan-man:active { transform: translateY(calc(-50% + 2px)); box-shadow: 0 1px 0 rgba(42, 26, 20, .35); }
+
+/* ---------- gợi ý cài lên Màn hình chính (iPhone) ---------- */
+#goi-y-cai {
+  position: fixed; z-index: 950; left: 50%; bottom: calc(var(--an-duoi) + 12px); transform: translateX(-50%); display: none; align-items: center; gap: 10px;
+  max-width: min(560px, calc(100vw - var(--an-trai) - var(--an-phai) - 24px)); padding: 9px 10px 9px 14px;
+  border: 2px solid #2a1a14; border-radius: 16px; background: #fff6e0; box-shadow: 0 4px 0 rgba(42, 26, 20, .3);
+  font: 600 14px/1.3 var(--font-chu, 'Be Vietnam Pro'), system-ui, sans-serif; color: #2a1a14;
+}
+#goi-y-cai.hien { display: flex; }
+#goi-y-cai b { font-weight: 800; color: #b3202c; }
+#goi-y-cai button {
+  flex: none; width: 30px; height: 30px; border: 2px solid #2a1a14; border-radius: 50%; background: #ef8a4c; color: #fff;
+  font: 800 16px/1 var(--font-tieu-de, 'Baloo 2'), system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
+}

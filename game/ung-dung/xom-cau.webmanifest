@@ -1,0 +1,19 @@
+{
+  "name": "Xóm Câu",
+  "short_name": "Xóm Câu",
+  "description": "Game câu cá chibi làng quê sông nước Việt Nam",
+  "lang": "vi",
+  "start_url": "../../index.html",
+  "scope": "../../",
+  "id": "../../",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#77c947",
+  "theme_color": "#77c947",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -9,6 +9,9 @@ import { taoCanh } from './canh.js';
 import { taoCauCa } from './cau-ca.js';
 import { huongTheo, taoNgauNhien } from './hinh-hoc.js';
 import { O_DO } from './rig-nhan-vat.js';
+import { khoiDongKhungChay } from './ung-dung/khung-chay.js';
+import { kieuCanTu } from './can-cau.js';
+import { datCoGui, heSoGui } from './gui-co.js';
 
 const { npc: NPC, vatPham: VP } = await taiDuLieu();
 
@@ -32,6 +35,16 @@ window.addEventListener('error', (e) => {
   else ghiLoi(`${e.message} (${e.filename}:${e.lineno})`);
 }, true);
 window.addEventListener('unhandledrejection', (e) => ghiLoi(`promise: ${e.reason?.stack || e.reason}`));
+// ---------- khung chạy trên điện thoại: bắt xoay ngang (lớp phủ ở index.html), toàn màn hình, chặn cử chỉ ----------
+// Cầm dọc thì lớp phủ phủ kín (CSS) và game dừng hẳn (ticker dừng, không nhận thao tác); xoay ngang thì chơi tiếp.
+let dangXoayDoc = false;
+let tickerGame = null;
+khoiDongKhungChay({
+  khiDoiHuong: (doc) => {
+    dangXoayDoc = doc;
+    if (tickerGame) (doc ? tickerGame.stop() : tickerGame.start());
+  },
+});
 const xomCau = { logLoi, san: null };
 window.xomCau = xomCau;
 
@@ -54,11 +67,13 @@ G.datNguoiMoi(GOC_MAC_DINH);
 if (luu) G.napS(luu);
 if (!GOC_NHIN.some(([v]) => v === S.caiDat.gocNhin)) S.caiDat.gocNhin = GOC_MAC_DINH;
 
-// ---------- GUI: zoom nguyên lần theo px thiết bị ----------
-// k = n / (2 * DPR): mỗi pixel nghệ thuật của GUI (2 px thiết kế) là n px thiết bị (n nguyên).
-// n chọn để GUI cỡ vừa với khung: khung thiết kế khoảng 1600x860 thì n = 2 * DPR (k = 1).
+// ---------- GUI: cỡ do gui-co.js quyết định ----------
+// datCoGui() đặt zoom, rộng, cao của #gui (và zoom #chu-thich) theo thiết bị rồi tự theo dõi đổi cỡ; k = hệ số zoom hiện tại
+// (1 px thiết kế = k px CSS). Ở đây chỉ còn việc đặt lại ảnh pixel nguyên lần (sprite cá, vật phẩm, nhân vật trong GUI).
 const gui = $('#gui');
-let k = 1;
+const chuThich = $('#chu-thich');
+datCoGui();
+let k = heSoGui();
 function khopPixel(goc) {
   const dpr = window.devicePixelRatio || 1;
   const ds = goc.matches?.('[data-k]') ? [goc] : [];
@@ -75,52 +90,11 @@ function khopPixel(goc) {
     else el.addEventListener('load', dat, { once: true });
   }
 }
-// Chữ GUI là chữ vector vẽ đúng độ phân giải màn (không bitmap cắt ngưỡng). "Chút pixel" nằm ở viền cứng và bóng đặc lệch
-// xuống: mọi độ lệch là số nguyên px thiết bị, không blur. d = 1 px thiết bị tính bằng px thiết kế, w = bề dày viền nhỏ
-// (px thiết bị): 1 khi n < 4, gấp đôi khi n >= 4 (điện thoại DPR 3) để cùng tỉ lệ với chữ. Các biến --tv* là danh sách
-// text-shadow dùng ở gui-pixel.css, gui-man.css, choi.css: tv1 viền mảnh, tv1b viền mảnh + bóng, tv2b viền dày gấp đôi
-// + bóng (tiêu đề), tv2r như tv2b nhưng bóng đỏ thẫm (ruy băng), tv4b viền dày gấp bốn (logo).
-function datVienChu(n, d) {
-  const w = Math.max(1, Math.floor(n / 2));
-  const px = (v) => `${+(v * d).toFixed(5)}px`;
-  const bong = (t, mauBong = null) => {
-    const ds = [];
-    for (let dy = -t; dy <= t; dy++) for (let dx = -t; dx <= t; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === t) ds.push(`${px(dx)} ${px(dy)} 0 var(--vien)`);
-    if (mauBong) for (let dy = t + 1; dy <= 2 * t; dy++) for (let dx = -t; dx <= t; dx++) ds.push(`${px(dx)} ${px(dy)} 0 ${mauBong}`);
-    return ds.join(', ');
-  };
-  const kieu = gui.style;
-  kieu.setProperty('--d', px(1));
-  kieu.setProperty('--w1', px(w));
-  kieu.setProperty('--tv1', bong(w));
-  kieu.setProperty('--tv1b', bong(w, 'var(--vien)'));
-  kieu.setProperty('--tv2b', bong(2 * w, 'var(--vien)'));
-  kieu.setProperty('--tv2r', bong(2 * w, '#5a0f18'));
-  kieu.setProperty('--tv4b', bong(4 * w, 'var(--vien)'));
-}
-const chuThich = $('#chu-thich');
-function coGian() {
-  const w = window.innerWidth;
-  const h = window.innerHeight;
-  const dpr = window.devicePixelRatio || 1;
-  const s = Math.max(0.6, Math.min(w / 1600, h / 860));
-  const n = Math.max(1, Math.round(2 * dpr * s));
-  // làm tròn LÊN 6 chữ số: viền khung là floor(px thiết kế x k x DPR) px thiết bị, sai số float xuống dưới số nguyên làm mất 1 px viền
-  k = Math.ceil((n / (2 * dpr)) * 1e6) / 1e6;
-  gui.style.zoom = k;
-  gui.style.width = `${w / k}px`;
-  gui.style.height = `${h / k}px`;
-  // chú thích khi rê chuột nằm ngoài #gui nhưng zoom cùng hệ số để khung chú thích cũng đúng bội số nguyên
-  chuThich.style.zoom = k;
-  // khung thiết kế thấp hoặc hẹp: HUD gọn một hàng, hộp thoại cuộn bên trong
-  gui.classList.toggle('gon', h / k < 800 || w / k < 1300);
-  datVienChu(n, 1 / (k * dpr));
+khopPixel(gui);
+window.addEventListener('gui-doi-co', () => {
+  k = heSoGui();
   khopPixel(gui);
-}
-coGian();
-window.addEventListener('resize', coGian);
-const theoDpr = () => matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`).addEventListener('change', () => { coGian(); theoDpr(); }, { once: true });
-theoDpr();
+});
 
 // ---------- người câu giả ----------
 const LOI_CHAT = ['ai chỉ chỗ câu cá chép với', 'hôm nay cá ăn quá trời', 'trúng con trê trâu rồi!!', 'Bà Năm ơi mua cá hông', 'kèo giải 20h nha ae', 'mồi tép xài ngon ghê', 'câu nãy giờ toàn rác :(', 'ai qua Bờ Sông câu cá hô chưa'];
@@ -164,6 +138,13 @@ const DANH_HIEU = ['', '', '', 'Tay Câu Ao Làng', 'Khắc Tinh Cá Trê', 'Ng�
 const DIEM_DEN = new Set(['quan-nuoc', 'gieng', 'nha-la', 'ghe-dau', 'ghe-dau-2', 'bang-go', 'bang-go-doi', 'choi-luoi', 'gian-luoi', 'chuong-ga', 'cay-gao', 'chieu-co']);
 
 // n hồ sơ không trùng tên, không trùng bộ (tóc, áo, quần, dép, nón); dùng cho người câu giả ở mọi map
+// cần của người câu giả: phần lớn cần tre, thỉnh thoảng cần xịn hoặc skin cho đời
+const CAN_NGUOI_GIA = [['can-tre', 60], ['can-may', 18], ['can-nam-cham', 8], ['skin-can-neon', 8], ['skin-can-xuong-kraken', 4], ['can-khuong-tu-nha', 2]];
+function chonCan(rng) {
+  let r = rng() * CAN_NGUOI_GIA.reduce((t, [, w]) => t + w, 0);
+  for (const [id, w] of CAN_NGUOI_GIA) if ((r -= w) < 0) return id;
+  return 'can-tre';
+}
 function taoHoSoNguoi(n, rng) {
   const chon = (ds) => ds[Math.floor(rng() * ds.length)];
   const bo = doNguoi();
@@ -178,7 +159,7 @@ function taoHoSoNguoi(n, rng) {
     let tp;
     do tp = Object.fromEntries(Object.entries(bo).map(([o, ds]) => [o, chon(ds)])); while (daBo.has(JSON.stringify(tp)) && daBo.size < tongBo);
     daBo.add(JSON.stringify(tp));
-    ra.push({ ten, danhHieu: chon(DANH_HIEU), tp });
+    ra.push({ ten, danhHieu: chon(DANH_HIEU), tp, kieuCan: chonCan(rng) });
   }
   return ra;
 }
@@ -266,15 +247,17 @@ const canh = await taoCanh({
   goc: S.caiDat.gocNhin,
   ghiLoi,
   heSoNhan: () => k,
-  coDieuKhien: () => !G.dangMo() && document.activeElement?.id !== 'chat-vao',
+  coDieuKhien: () => !dangXoayDoc && !G.dangMo() && document.activeElement?.id !== 'chat-vao',
   taoNhanNpc: (n) => (n.laNpc ? taoTen(n.ten || n.id, NPC[n.id]?.vai || '', 'npc') : taoTen(n.ten, n.danhHieu)),
   themNguoi: (M, def) => (M.o ? chonNguoiGiaO(M, def) : chonNguoiGia(M, def)),
   capNhatNguoi: (n, dt, thay) => cauCa.capNhatNguoi(n, dt, thay),
   tuCapNhatNv: true,
   khiCapNhat: (dt) => {
+    nv.kieuCan = kieuCanTu(S.can, S.skin); // cần hoặc skin đang dùng quyết định hình cần trên tay
     cauCa.capNhat(dt);
     if (cauCa.dangCau()) S.giayCau = (S.giayCau || 0) + dt;
   },
+  khiVeMin: (min, ds) => cauCa?.dsMin(min, ds), // dây, phao ở lớp mịn sau khi cần của mọi người đã đặt
   khiVeXong: () => sanSangHtml && veHtml(),
   khiThongBao: (chu) => thongBao(chu),
   khiDi: () => cauCa?.huyCau(),
@@ -292,6 +275,8 @@ const canh = await taoCanh({
 });
 const { nv, rig } = canh;
 xomCau.canh = canh;
+tickerGame = canh.app.ticker;
+if (dangXoayDoc) tickerGame.stop();
 
 // ---------- cá: bảng loài theo map, ảnh trong cảnh ----------
 S.gio = S.gio.filter((c) => G.loai(c.id)); // bỏ món không còn trong bảng loài (bản lưu cũ)
@@ -396,7 +381,7 @@ const tenCa = (id, cm) => {
 const gioPhut = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 const loaBang = $('#loa-bang');
 function hienLoa(t) {
-  loaBang.innerHTML = `<img class="px" src="${ICON}loa-phuong-20.png" data-k="2" alt=""><span><span class="ten">LOA PHƯỜNG · ${t.luc}</span><br><span class="tin">${t.html}</span></span>${t.hieuLuc ? `<span class="choang">${t.hieuLuc}</span>` : ''}`;
+  loaBang.innerHTML = `<img class="ic" src="${ICON}loa-phuong.webp" alt=""><span><span class="ten">LOA PHƯỜNG · ${t.luc}</span><br><span class="tin">${t.html}</span></span>${t.hieuLuc ? `<span class="choang">${t.hieuLuc}</span>` : ''}`;
   loaBang.classList.remove('di');
   loaBang.hidden = false;
   khopPixel(loaBang);
@@ -762,12 +747,12 @@ document.addEventListener('pointerdown', (e) => {
 
 // người câu giả nói chuyện, loa phường đọc tin
 setInterval(() => {
-  if (!daVao || document.hidden) return;
+  if (!daVao || document.hidden || dangXoayDoc) return;
   const ds = canh.T.M?.npcs.filter((n) => n.gia && n.buoc === 'cho' && n.nv.visible) || [];
   if (ds.length) noi(chon1(ds), chon1(LOI_CHAT));
 }, 15000);
 setInterval(() => {
-  if (!daVao || document.hidden) return;
+  if (!daVao || document.hidden || dangXoayDoc) return;
   hienLoa(chon1(G.tinLoa().slice(1)));
 }, 50000);
 
