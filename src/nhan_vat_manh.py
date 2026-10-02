@@ -17,7 +17,8 @@ Ra (03-asset-xu-ly/nhan-vat/manh/, xoá và xuất lại mỗi lần chạy):
 - xem-nam.png, xem-nu.png: ảnh chọn nhân vật.
 - rig.json: xương (ảnh nền, khớp xoay), thứ tự vẽ, đồ theo ô và theo xương, vùng tóc được hiện khi đội
   nón, ô bị che và xương bị ẩn ảnh nền khi mặc món, danh mục tủ đồ, trang phục mặc định của nam và nữ.
-Mảnh nhân vật và đồ là pixel art: 1 pixel nghệ thuật = PIXEL px thế giới (1.5: người cao khoảng 67 pixel nghệ thuật).
+Mảnh nhân vật và đồ là pixel art: 1 pixel nghệ thuật = PIXEL px thế giới = 1 ô của map bản mới (1672 px thế giới = 960 ô,
+người cao khoảng 57 pixel nghệ thuật), nên người và map chung một lưới.
 Mỗi mảnh dựng ở độ phân giải khung gốc rồi thu thẳng về lưới nghệ thuật chung (neo chân nằm đúng góc ô), mọi màu ánh
 xạ về một bảng màu nhân vật dùng chung (src/bang-mau-nhan-vat.npy) không dither, alpha cứng, bỏ điểm lẻ, viền ngoài kín
 1 ô #3F2E2B; file ghi ở đúng cỡ nghệ thuật, rig.json có trường "pixel" để rig vẽ phóng PIXEL lần (nearest), toạ độ góc
@@ -335,7 +336,7 @@ NET_MAT = {  # cỡ nét mặt gốc đo trên khung gốc (px): mắt theo hư�
 
 
 def ve_mat_nghe_thuat(khung: Khung, huong: str, tam: dict, kieu: str, cac_may: list[tuple[float, float, int]]) -> np.ndarray:
-    """Lớp mặt vẽ thẳng trên lưới nghệ thuật tại vị trí nét mặt gốc, cỡ theo nét gốc (PIXEL 1.5: mắt 4x6, nghiêng 3x6):
+    """Lớp mặt vẽ thẳng trên lưới nghệ thuật tại vị trí nét mặt gốc, cỡ theo nét gốc (PIXEL 1672/960: mắt 4x5, nghiêng 3x5):
     lông mày 1 ô nâu than, mắt nâu đậm bo góc có điểm sáng, má hồng, miệng cười chữ U. Vui: mắt cười hình ^, miệng mở
     có lưỡi. Ngạc nhiên: lông mày nhướn, mắt cao hơn 1 ô, miệng tròn. Chớp mắt: mắt là vạch ngang. Trả về ảnh RGBA cỡ
     lưới nghệ thuật."""
@@ -358,15 +359,23 @@ def ve_mat_nghe_thuat(khung: Khung, huong: str, tam: dict, kieu: str, cac_may: l
         lw = max(2, min(mw, round(rong * s * 0.8)))
         x0, y0 = giua(cx, cy, lw, 1)
         to(x0, y0 - (kieu == "ngac-nhien"), lw, 1, MAU_TOI)
+    if huong == "xuong":  # má vẽ trước, mắt đè lên: ở lưới 57 ô má rộng phủ kín hàng đáy mắt, mắt còn trọn dáng bầu dục
+        bw, bh = co("ma", (2, 1))
+        for i in (2, 3):
+            x0, y0 = giua(*tam[i], bw, bh)
+            to(x0, y0, bw, 1, MAU_MA)
+            if bh >= 2:
+                to(x0 + 1, y0 + 1, bw - 2, bh - 1, MAU_MA)
     for cx, cy in ([tam[0], tam[1]] if huong == "xuong" else [tam[0]]):
         x0, y0 = giua(cx, cy, mw, mh)
         if kieu in ("binh-thuong", "ngac-nhien"):
             cao = mh + (kieu == "ngac-nhien")
             y0 -= cao - mh
+            truoc = a.copy()
             to(x0, y0, mw, cao, MAU_MAT)
-            if mw >= 3 and cao >= 4:  # bo bốn góc cho tròn
+            if mw >= 3 and cao >= 4:  # bo bốn góc cho tròn; góc trả lại ô bên dưới (má) chứ không đục lỗ
                 for gx, gy in ((x0, y0), (x0 + mw - 1, y0), (x0, y0 + cao - 1), (x0 + mw - 1, y0 + cao - 1)):
-                    a[gy, gx] = 0
+                    a[gy, gx] = truoc[gy, gx]
             to(x0 + (1 if mw >= 4 else 0), y0 + 1, 1, 1, MAU_SANG)
         elif kieu == "vui":  # mắt cười ^
             to(x0 + 1, y0 + mh // 2 - 1, mw - 2, 1, MAU_MAT)
@@ -375,12 +384,6 @@ def ve_mat_nghe_thuat(khung: Khung, huong: str, tam: dict, kieu: str, cac_may: l
         else:  # chop-mat
             to(x0, y0 + mh // 2 + 1, mw, 1, MAU_MAT)
     if huong == "xuong":
-        bw, bh = co("ma", (2, 1))
-        for i in (2, 3):
-            x0, y0 = giua(*tam[i], bw, bh)
-            to(x0, y0, bw, 1, MAU_MA)
-            if bh >= 2:
-                to(x0 + 1, y0 + 1, bw - 2, bh - 1, MAU_MA)
         rw, _ = co("mieng", (3, 2))
         x0, y0 = giua(*tam[4], rw, 2)
         if kieu == "vui":  # miệng mở có lưỡi
@@ -928,7 +931,7 @@ def quan_dai_den(huong: str, anh_than: np.ndarray, than: np.ndarray, nhan: np.nd
 
 # ---------- lưới pixel nghệ thuật ----------
 
-PIXEL = 1.5  # px thế giới cho mỗi pixel nghệ thuật (ghi ra rig.json trường "pixel"): 1.5 cho người cao ~67 pixel nghệ thuật
+PIXEL = 1672 / 960  # px thế giới cho mỗi pixel nghệ thuật (ghi ra rig.json trường "pixel"): đúng 1 ô map 960x540, người cao ~57 ô
 BANG_MAU = Path(__file__).with_name("bang-mau-nhan-vat.npy")
 SO_MAU_BANG = 224  # số màu nhắm tới của bảng màu nhân vật dùng chung, như nhân vật ben-dua (~200 màu), tối đa 256
 SO_MAU_TOI_DA = 256

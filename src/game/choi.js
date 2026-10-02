@@ -1,7 +1,7 @@
 // GAME XÓM CÂU (bản MVP): ghép cảnh 3 map (canh.js), vòng câu (cau-ca.js) và bộ GUI pixel (gui-xem-truoc-man.js)
 // thành một trang chơi duy nhất (choi.html). Lưu tiến trình vào localStorage; ?dev=1 hiện công cụ gỡ lỗi.
 // API kiểm tra tự động: window.xomCau.
-import { Assets } from '../vendor/pixi-8.21.0.min.js';
+import { Assets, Texture } from '../vendor/pixi-8.21.0.min.js';
 import * as G from './gui-man.js';
 import { TI_LE, khopChu, pixelHoa } from '../man-hinh/chu-pixel.js';
 import { taoCanh } from './canh.js';
@@ -10,8 +10,11 @@ import { huongTheo, taoNgauNhien } from './hinh-hoc.js';
 
 const query = new URLSearchParams(location.search);
 const DEV = query.get('dev') === '1';
+// ?nguoi=N: số người câu giả trên Bến Ông Ba (map lưới ô) để thử độ thoáng; không có thì vài người đứng câu như bản cũ
+const NGUOI = Math.max(0, Math.min(80, Math.floor(Number(query.get('nguoi')) || 0)));
 const KHOA_LUU = 'xom-cau:choi:v1';
 const ASSET = new URL('../../03-asset-xu-ly/', import.meta.url).href;
+const BAN_MOI = new URL('../../ban-moi/', import.meta.url).href; // map v2 (Bến Ông Ba) đọc thẳng từ đây, không sửa
 const ICON = `${ASSET}gui/icon/`;
 const $ = (s) => document.querySelector(s);
 const chon1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
@@ -31,10 +34,11 @@ const xomCau = { logLoi, san: null };
 window.xomCau = xomCau;
 
 // ---------- góc nhìn ----------
-// % của góc nhìn chuẩn (100 = thấy ít nhất 1672x941 px thế giới). Điện thoại mặc định gần hơn (ke-hoach-3-map 4.6).
-const GOC_NHIN = [[100, 'Xa'], [120, 'Vừa'], [150, 'Gần'], [200, 'Sát']];
+// Cấp góc nhìn (lưu số 0-3): map lưới ô thì s - 1, s, s + 1, s + 2 với s nguyên px thiết bị mỗi ô (canh.js, ban-moi/README
+// mục 1); map cũ thì 100, 120, 150, 200 % của góc nhìn chuẩn. Điện thoại mặc định gần hơn (ke-hoach-3-map 4.6).
+const GOC_NHIN = [[0, 'Xa'], [1, 'Vừa'], [2, 'Gần'], [3, 'Sát']];
 const laDienThoai = Math.min(window.innerWidth, window.innerHeight) < 520;
-const GOC_MAC_DINH = laDienThoai ? 120 : 100;
+const GOC_MAC_DINH = laDienThoai ? 2 : 1;
 
 // ---------- trạng thái lưu ----------
 const S = G.S;
@@ -128,6 +132,110 @@ function chonNguoiGia(M, def) {
   return ra;
 }
 
+// ---------- người câu giả trên map lưới ô ----------
+// Không tham số: NGUOI_MAC_DINH người đứng câu (như bản cũ). ?nguoi=N: khoảng một nửa đứng câu rải dọc bờ, cách nhau khoảng
+// 46 ô (tối thiểu hạ dần nếu bờ không đủ chỗ), số còn lại đi lại giữa các điểm đến (sân, lối, quán). Mỗi người một rig,
+// tóc, bộ đồ và tên riêng.
+const NGUOI_MAC_DINH = 4;
+const KHOANG_CACH_CAU = 46;
+const DO_NGUOI = {
+  toc: ['toc-ngan', 'toc-duoi-ngua'],
+  ao: ['ao-ba-lo-trang', 'ao-ba-lo-xanh', 'ao-ba-lo-soc', 'ao-dai-do', 'ao-ba-ba-nau'],
+  quan: ['quan-dui-xanh', 'quan-dui-do', 'quan-dui-kaki', 'quan-dai-den'],
+  dep: ['dep-lao-xanh', 'dep-lao-do'],
+  non: [null, 'non-la', 'mu-tai-beo', 'khan-dong-do'],
+};
+const HO_NGUOI = ['Bé', 'Sáu', 'Tư', 'Út', 'Hai', 'Bảy', 'Năm', 'Tám', 'Chín', 'Mười', 'Ba', 'Cu'];
+const TEN_RIENG = ['Na', 'Mít', 'Bống', 'Tèo', 'Lúa', 'Mận', 'Ổi', 'Su', 'Heo', 'Ngố', 'Nhím', 'Vịt', 'Gấu', 'Cà', 'Bin', 'Sen', 'Tép', 'Đậu', 'Mơ', 'Khoai'];
+const QUE_NGUOI = ['SàiGòn', 'CàMau', 'CầnThơ', 'BếnTre', 'LongXuyên', 'TràVinh', 'SaĐéc', 'CaoLãnh', 'MỹTho', 'VĩnhLong', 'Lớp5', 'Fisher'];
+const DANH_HIEU = ['', '', '', 'Tay Câu Ao Làng', 'Khắc Tinh Cá Trê', 'Người Gọi Bống', 'Thánh Câu Rác', 'Dân Ba Bến', 'Mưa Là Cá Lên'];
+// các vật là nơi người đi lại hay tới (đứng trước vật): quán, giếng, nhà, ghế, bảng, giàn lưới, chuồng
+const DIEM_DEN = new Set(['quan-nuoc', 'gieng', 'nha-la', 'ghe-dau', 'ghe-dau-2', 'bang-go', 'bang-go-doi', 'choi-luoi', 'gian-luoi', 'chuong-ga', 'cay-gao', 'chieu-co']);
+
+// n hồ sơ không trùng tên, không trùng bộ (tóc, áo, quần, dép, nón)
+function taoHoSoNguoi(n, rng) {
+  const chon = (ds) => ds[Math.floor(rng() * ds.length)];
+  const daTen = new Set();
+  const daBo = new Set();
+  const ra = [];
+  for (let i = 0; i < n; i++) {
+    let ten;
+    do ten = `${chon(HO_NGUOI)} ${chon(TEN_RIENG)}_${chon(QUE_NGUOI)}`; while (daTen.has(ten) && daTen.size < 2000);
+    daTen.add(ten);
+    let tp;
+    do tp = Object.fromEntries(Object.entries(DO_NGUOI).map(([o, ds]) => [o, chon(ds)])); while (daBo.has(JSON.stringify(tp)) && daBo.size < 300);
+    daBo.add(JSON.stringify(tp));
+    ra.push({ ten, danhHieu: chon(DANH_HIEU), tp });
+  }
+  return ra;
+}
+
+// điểm đến của người đi lại: spawn, cổng, trước mặt NPC, trước các vật trong DIEM_DEN, vài chỗ đi được xa nước; mỗi điểm
+// bám về tâm ô lưới tìm đường gần nhất đứng được
+function diemDiLai(M, def, rng) {
+  const ds = [];
+  const them = (x, y) => {
+    const c = M.luoi.gan(x, y, 12);
+    if (!c) return;
+    const p = M.luoi.tam(c.c, c.r);
+    if (M.vaCham.chanDiDuoc(p.x, p.y)) ds.push({ x: Math.round(p.x), y: Math.round(p.y) });
+  };
+  if (def.spawn) them(def.spawn.x, def.spawn.y);
+  for (const c of def.cong || []) if (c.spawn) them(c.spawn.x, c.spawn.y);
+  for (const n of def.npc || []) them(n.x, n.y + 24);
+  for (const v of def.vat || []) if (DIEM_DEN.has(v.id)) them(v.x, v.y + 14);
+  for (let thu = 0; thu < 300 && ds.length < 40; thu++) {
+    const x = Math.floor(rng() * M.rong), y = Math.floor(rng() * M.cao);
+    if (M.nuocO.khoangCach(x, y) > 40) them(x, y);
+  }
+  return ds;
+}
+
+function chonNguoiGiaO(M, def) {
+  const rng = taoNgauNhien((Math.random() * 2 ** 32) >>> 0);
+  const tong = NGUOI > 0 ? NGUOI : NGUOI_MAC_DINH;
+  const soCau = NGUOI > 0 ? Math.ceil(tong / 2) : tong;
+  const soDi = tong - soCau;
+  const tranh = [def.spawn, ...(def.cong || []).map((c) => c.spawn), ...(def.npc || [])].filter(Boolean);
+  // chỗ đứng câu: đi được, cách mép nước 3-22 ô (câu được từ 30 ô), xa spawn, cổng, NPC
+  const ung = [];
+  for (let y = 6; y < M.cao; y += 6) {
+    for (let x = 6; x < M.rong; x += 6) {
+      const d = M.nuocO.khoangCach(x, y);
+      if (d < 3 || d > 22 || !M.vaCham.chanDiDuoc(x, y)) continue;
+      if (tranh.every((p) => Math.hypot(p.x - x, p.y - y) > 60)) ung.push({ x, y });
+    }
+  }
+  ung.sort(() => rng() - 0.5);
+  const chon = [];
+  for (const kc of [KHOANG_CACH_CAU, 38, 30, 22, 14]) {
+    for (const c of ung) {
+      if (chon.length >= soCau) break;
+      if (chon.some((p) => Math.hypot(p.x - c.x, p.y - c.y) < kc)) continue;
+      const d = cauCa.datNguoiGiaO(M, c.x, c.y, rng);
+      if (d) chon.push(d);
+    }
+    if (chon.length >= soCau) break;
+  }
+  const hoSo = taoHoSoNguoi(chon.length + soDi, rng);
+  const ra = chon.map((d, i) => ({ id: `nguoi-${i}`, ...hoSo[i], ...d, gia: true }));
+  const diem = soDi ? diemDiLai(M, def, rng) : [];
+  for (let i = 0; i < soDi && diem.length; i++) {
+    const p = diem[Math.floor(rng() * diem.length)];
+    ra.push({ id: `nguoi-di-${i}`, ...hoSo[chon.length + i], x: p.x, y: p.y, huong: 'xuong', gia: true, di: true, diem });
+  }
+  return ra;
+}
+
+// NPC của map lưới ô (vị trí lấy từ mục npc của JSON v2): vẽ bằng rig của game, tên và bộ đồ theo vai
+const NPC_O = {
+  'ong-ba': { ten: 'Ông Ba', tp: { toc: 'toc-ong-ba', ao: 'ao-ba-ba-nau', quan: 'quan-dai-den', dep: 'dep-lao-xanh', non: 'non-la' } },
+  'chu-tu-luoi': { ten: 'Chú Tư Lưới', tp: { toc: 'toc-ngan', ao: 'ao-ba-lo-soc', quan: 'quan-dui-kaki', dep: 'dep-lao-do', non: 'mu-tai-beo' } },
+  'cu-tam': { ten: 'Cụ Tám', tp: { toc: 'toc-ong-ba', ao: 'ao-ba-ba-nau', quan: 'quan-dai-den', dep: 'dep-lao-xanh', non: null } },
+  'cu-chin': { ten: 'Cụ Chín', tp: { toc: 'toc-ong-ba', ao: 'ao-ba-lo-trang', quan: 'quan-dai-den', dep: 'dep-lao-do', non: 'khan-dong-do' } },
+  'be-bin': { ten: 'Bé Bin', tp: { toc: 'toc-ngan', ao: 'ao-ba-lo-xanh', quan: 'quan-dui-do', dep: 'dep-lao-do', non: 'non-la' } },
+};
+
 // ---------- nhãn tên trên đầu ----------
 const lopNhan = $('#nhan-canh');
 const lopCanh = $('#the-gioi');
@@ -148,12 +256,14 @@ const canh = await taoCanh({
   phu: $('#phu'),
   duLieu: `${ASSET}map/`,
   rig: `${ASSET}nhan-vat/manh/rig.json`,
+  mapO: { 'ben-ong-ba': { json: `${BAN_MOI}du-lieu/ben-ong-ba.json`, vat: `${BAN_MOI}asset/map/vat.json`, goc: BAN_MOI, moTa: 'Góc vườn nhà Ông Ba, hồ lớn và cầu gỗ cho người mới tập câu.' } },
+  hoSoNpc: (id) => NPC_O[id],
   goc: S.caiDat.gocNhin,
   ghiLoi,
   heSoNhan: () => k,
   coDieuKhien: () => !G.dangMo() && document.activeElement?.id !== 'chat-vao',
   taoNhanNpc: (n) => (n.laNpc ? taoTen(n.ten || n.id, NPC_CHO[n.id] || '', 'npc') : taoTen(n.ten, n.danhHieu)),
-  themNguoi: (M, def) => chonNguoiGia(M, def),
+  themNguoi: (M, def) => (M.o ? chonNguoiGiaO(M, def) : chonNguoiGia(M, def)),
   capNhatNguoi: (n, dt, thay) => cauCa.capNhatNguoi(n, dt, thay),
   tuCapNhatNv: true,
   khiCapNhat: (dt) => {
@@ -203,10 +313,35 @@ function chonCa(mapId, nuocId, laNguoiGia = false) {
   for (let i = 0; i < ds.length; i++) if ((r -= ts[i]) <= 0) return ds[i].id;
   return ds[ds.length - 1].id;
 }
+// Trên map lưới ô cá trong cảnh (bản mềm) thu về cỡ ô: vẽ co mịn rồi cắt alpha 0/255 để mép cá sắc, cùng lưới với cảnh
+const nhoCaO = new Map();
+function texCaLuoi(id, goc, tl) {
+  const key = `${id}@${tl}`;
+  if (!nhoCaO.has(key)) {
+    const f = goc.frame;
+    const w = Math.max(1, Math.round(f.width * tl)), h = Math.max(1, Math.round(f.height * tl));
+    const cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const g = cv.getContext('2d', { willReadFrequently: true });
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(goc.source.resource, f.x, f.y, f.width, f.height, 0, 0, w, h);
+    const anh = g.getImageData(0, 0, w, h);
+    for (let i = 3; i < anh.data.length; i += 4) anh.data[i] = anh.data[i] >= 128 ? 255 : 0;
+    g.putImageData(anh, 0, 0);
+    const t = Texture.from(cv);
+    t.source.scaleMode = 'nearest';
+    nhoCaO.set(key, t);
+  }
+  return nhoCaO.get(key);
+}
 function texCa(id) {
   const l = G.loai(id);
   const c = rig.ca[id];
-  return { tex: c ? rig.anh(c.anh) : texX1[id], ten: l.ten, cm: l.cm, k: 1 };
+  const goc = c ? rig.anh(c.anh) : texX1[id];
+  const tl = canh.tl();
+  return { tex: tl === 1 ? goc : texCaLuoi(id, goc, tl), ten: l.ten, cm: l.cm, k: 1 };
 }
 
 // ---------- câu cá ----------
@@ -328,14 +463,15 @@ function noi(ai, chu) {
 // ---------- đi tới NPC, chợ, đổi map ----------
 const tenMap = () => canh.T.M?.def.ten || '';
 function diToiNpc(n, xong) {
-  // đứng chéo trước mặt NPC (không che NPC và tên), quay mặt về NPC
-  const thu = [[48, 24], [-48, 24], [0, 64], [64, 0], [-64, 0]].map(([dx, dy]) => ({ x: n.x + dx, y: n.y + dy }));
+  // đứng chéo trước mặt NPC (không che NPC và tên), quay mặt về NPC; số đo cũ (px) đổi sang đơn vị map
+  const u = canh.tl();
+  const thu = [[48, 24], [-48, 24], [0, 64], [64, 0], [-64, 0]].map(([dx, dy]) => ({ x: n.x + dx * u, y: n.y + dy * u }));
   const dich = thu.find((p) => canh.chanDiDuoc(p.x, p.y)) || thu[2];
   const toi = () => {
     nv.datHuong(huongTheo(n.x - nv.x, n.y - nv.y));
     xong();
   };
-  if (Math.hypot(nv.x - dich.x, nv.y - dich.y) < 30) toi();
+  if (Math.hypot(nv.x - dich.x, nv.y - dich.y) < 30 * u) toi();
   else canh.diToiDiem(dich.x, dich.y, toi);
 }
 function moCho(t = {}) {
@@ -347,7 +483,7 @@ function moCho(t = {}) {
   }
   if (G.dangMo()) G.dong();
   if (G.dangMoBen()) G.dongBen();
-  if (Math.hypot(nv.x - n.x, nv.y - n.y) < 90) G.mo('cho', { ...t, taiCho: true, npc: n.id });
+  if (Math.hypot(nv.x - n.x, nv.y - n.y) < 90 * canh.tl()) G.mo('cho', { ...t, taiCho: true, npc: n.id });
   else {
     thongBao(`Đang ra chỗ <b>${n.ten}</b>...`);
     diToiNpc(n, () => G.mo('cho', { ...t, taiCho: true, npc: n.id }));
@@ -399,7 +535,7 @@ function layNenNho(def, w, h, s) {
           xong();
         };
         anh.onerror = () => xong();
-        anh.src = `${ASSET}map/${d.file}`;
+        anh.src = `${def.goc}${d.file}`;
       })));
       return g.getImageData(0, 0, w, h);
     })());
@@ -443,7 +579,7 @@ let can_luu = false;
 function luuNgay() {
   if (!daVao) return;
   S.map = canh.T.M?.id || S.map;
-  if (canh.T.M && !canh.T.chuyen) S.viTri = { x: Math.round(nv.x), y: Math.round(nv.y), huong: nv.huong };
+  if (canh.T.M && !canh.T.chuyen) S.viTri = { x: Math.round(nv.x), y: Math.round(nv.y), huong: nv.huong, ...(canh.T.M.o && { kieu: 'o' }) }; // kieu 'o': toạ độ ô của map lưới ô (bản lưu cũ không có)
   try {
     localStorage.setItem(KHOA_LUU, JSON.stringify(G.xuatS()));
   } catch (e) {
@@ -454,7 +590,7 @@ function luuNgay() {
 setInterval(() => {
   if (!daVao) return;
   const v = S.viTri;
-  if (can_luu || !v || Math.hypot(v.x - nv.x, v.y - nv.y) > 4 || v.huong !== nv.huong) luuNgay();
+  if (can_luu || !v || Math.hypot(v.x - nv.x, v.y - nv.y) > 4 * canh.tl() || v.huong !== nv.huong) luuNgay();
 }, 2000);
 window.addEventListener('pagehide', luuNgay);
 document.addEventListener('visibilitychange', () => document.hidden && luuNgay());
@@ -509,7 +645,9 @@ G.capNhatHud();
 
 // ---------- vào map ----------
 const mapDau = luu && S.map ? S.map : 'ben-ong-ba';
-await canh.napMap(mapDau, luu && S.viTri ? S.viTri : null, null).catch(async (e) => {
+// toạ độ lưu chỉ hợp với đúng hệ của map: map lưới ô cần kieu 'o' (bản lưu cũ có toạ độ px của Bến Ông Ba cũ thì về spawn)
+const viLuu = luu && S.viTri && (canh.laMapO(mapDau) ? S.viTri.kieu === 'o' : !S.viTri.kieu) ? S.viTri : null;
+await canh.napMap(mapDau, viLuu, null).catch(async (e) => {
   ghiLoi(`nạp map ${mapDau}: ${e?.message || e}`);
   await canh.napMap('ben-ong-ba', null, null);
 });
@@ -720,12 +858,16 @@ function veDev() {
     document.body.appendChild(dev);
     const thanh = dev.querySelector('#dev-goc');
     thanh.value = canh.T.goc;
-    thanh.addEventListener('input', () => canh.datGocNhin(Number(thanh.value)));
+    thanh.addEventListener('input', () => canh.datGocTuDo(Number(thanh.value)));
     dev.querySelector('#dev-g').addEventListener('click', () => canh.goLoi());
   }
   const tk = canh.T;
-  dev.querySelector('#dev-toa').textContent = `${tk.M.id} · x ${Math.round(nv.x)} · y ${Math.round(nv.y)} · ${Math.round(tk.fpsMuot)} fps · q ${tk.q} · zoom ${tk.zoom.toFixed(3)}`;
-  dev.querySelector('#dev-so').textContent = `${tk.goc}%`;
+  const o = tk.M.o;
+  dev.querySelector('#dev-toa').textContent = o
+    ? `${tk.M.id} · x ${Math.round(nv.x)} · y ${Math.round(nv.y)} · ${Math.round(tk.fpsMuot)} fps · s ${tk.s} · ${tk.vw}x${tk.vh} ô · ${tk.M.npcs.length} người`
+    : `${tk.M.id} · x ${Math.round(nv.x)} · y ${Math.round(nv.y)} · ${Math.round(tk.fpsMuot)} fps · q ${tk.q} · zoom ${tk.zoom.toFixed(3)}`;
+  dev.querySelector('#dev-so').textContent = o ? `(map lưới ô: s ${tk.s})` : `${tk.goc}%`;
+  dev.querySelector('#dev-goc').disabled = o;
 }
 
 // ---------- API kiểm tra ----------
@@ -736,7 +878,7 @@ Object.assign(xomCau, {
   trangThai: () => ({
     map: canh.T.M?.id, x: nv.x, y: nv.y, huong: nv.huong, dong: nv.trangThai, cau: cauCa.cau.buoc, tien: cauCa.tienKeo(),
     dangChuyen: !!canh.T.chuyen, dangMo: G.dangMo(), xu: S.xu, gio: S.gio.length, daMo: S.daMo.size,
-    zoom: canh.T.zoom, q: canh.T.q, gui: k,
+    zoom: canh.T.zoom, q: canh.T.q, gui: k, o: !!canh.T.M?.o, s: canh.T.s, vw: canh.T.vw, vh: canh.T.vh,
   }),
 });
 sanSangHtml = true;

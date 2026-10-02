@@ -12,6 +12,7 @@ import {
   buocTruot, diemGanNhat, dienTichDaGiac, doPhong, giaoHop, heSoVe, hopBaoDaGiac, hopTuXYWH, huongTheo, kep, kepCamera,
   khoangCachVien, taoLuoi, taoVaCham, timDuongTho, trongDaGiac, trongHop,
 } from './hinh-hoc.js';
+import * as HO from './hinh-hoc-o.js';
 
 export const GAN_NUOC = 50; // chân cách mép nước không quá chừng này px thì câu được
 
@@ -24,11 +25,15 @@ export const PHIM_DI = new Set(Object.keys(PHIM));
 const BO_TAM = { toc: 'toc-ngan', ao: 'ao-ba-lo-trang', quan: 'quan-dui-xanh', dep: 'dep-lao-xanh', non: 'non-la' };
 
 const tron2 = (v) => Math.round(v / LUOI_CANH) * LUOI_CANH; // về lưới nghệ thuật của cảnh
+const PT_GOC = [100, 120, 150, 200]; // cấp góc nhìn (Xa, Vừa, Gần, Sát) -> % của góc nhìn chuẩn trên map cũ
 
 // tuyChon:
 //   san: phần tử chứa canvas; lopNhan: phần tử chứa nhãn HTML (tên NPC, bảng); phu: lớp tối khi chuyển map
 //   duLieu: url thư mục map (có atlas vat/atlas.json và <id>.json); rig: url rig.json
-//   goc: góc nhìn % (100 = thấy ít nhất 1672x941 thế giới); rng: hàm ngẫu nhiên; chayTay: không tự chạy ticker
+//   goc: cấp góc nhìn 0-3 (Xa, Vừa, Gần, Sát): map lưới ô thì s - 1, s, s + 1, s + 2 (s nguyên px thiết bị mỗi ô),
+//   map cũ thì 100, 120, 150, 200 % của góc nhìn chuẩn (thấy ít nhất 1672x941 thế giới); rng: hàm ngẫu nhiên; chayTay: không tự chạy ticker
+//   mapO: { <id map>: { json, vat, goc, moTa } } các map lưới ô (ban-moi/du-lieu/<id>.json, asset/map/vat.json), thay map cũ cùng id
+//   hoSoNpc(id): { ten, tp } của NPC trong map lưới ô (vẽ bằng rig của game, không dùng hình NPC của ban-moi)
 //   heSoNhan(): chia toạ độ CSS khi đặt nhãn (lớp nhãn bị CSS zoom); taoNhanNpc(n): phần tử nhãn của NPC
 //   coDieuKhien(): false thì bỏ qua phím và bấm (đang mở hộp thoại)
 //   khiThongBao(chu), khiDi() (người chơi bắt đầu đi, đổi chỗ hoặc chuyển map), khiDoiMap(M)
@@ -50,8 +55,8 @@ export async function taoCanh(tuyChon) {
   const ghiLoi = o.ghiLoi || ((m) => console.error('[canh]', m));
 
   // ---------- tải dữ liệu ----------
-  const layJson = async (url) => {
-    const r = await fetch(url);
+  const layJson = async (url, opt) => {
+    const r = await fetch(url, opt);
     if (!r.ok) {
       ghiLoi(`${r.status} ${url}`);
       throw new Error(`${r.status} ${url}`);
@@ -119,7 +124,7 @@ export async function taoCanh(tuyChon) {
   const boNhoMap = new Map();
   const layMap = (id) => {
     if (!boNhoMap.has(id)) {
-      const p = layJson(`${GOC}${id}.json`);
+      const p = o.mapO?.[id] ? docMapO(id) : layJson(`${GOC}${id}.json`).then((d) => ((d.goc = GOC), d));
       p.catch(() => boNhoMap.delete(id));
       boNhoMap.set(id, p);
     }
@@ -200,7 +205,8 @@ export async function taoCanh(tuyChon) {
   const T = {
     M: null, // map đang chạy
     camX: 0, camY: 0, zoom: 1, q: 2, rongKhung: 1, caoKhung: 1,
-    goc: o.goc || 100,
+    cap: o.goc ?? 1, goc: PT_GOC[o.goc ?? 1], goTuDo: false, // cấp góc nhìn 0-3; map cũ theo % `goc`
+    cheDoO: false, s: 1, vw: 0, vh: 0, trai: 0, tren: 0, dprO: 0, // map lưới ô: s px thiết bị mỗi ô, cỡ khung nhìn (ô), góc trên trái camera (ô)
     duong: [], sauKhiToi: null,
     songs: [],
     dem: { id: null, t: 0 },
@@ -237,9 +243,10 @@ export async function taoCanh(tuyChon) {
   }
 
   function dungMap(def) {
+    if (def.o) return dungMapO(def);
     const rong = def.kichThuoc.w;
     const cao = def.kichThuoc.h;
-    const M = { id: def.id, def, rong, cao, tiles: [], vats: [], npcs: [], bangs: [], hopVat: [], nghi: {}, cong: def.cong || [], daBao: new Set(), nuoc: [], choCau: [] };
+    const M = { id: def.id, def, o: false, tl: 1, f: { buocTruot, timDuong: timDuongTho }, rong, cao, tiles: [], vats: [], npcs: [], bangs: [], hopVat: [], nghi: {}, cong: def.cong || [], daBao: new Set(), nuoc: [], choCau: [] };
     const mau = new Graphics().rect(0, 0, rong, cao).fill(MAU_CO);
     lopNen.addChild(mau);
     M.nenMau = mau;
@@ -331,6 +338,245 @@ export async function taoCanh(tuyChon) {
     return M;
   }
 
+  // ---------- map lưới ô (map v2 của ban-moi, chỉ đọc) ----------
+  // Dữ liệu đọc lại mỗi lần tải trang (no-cache); toạ độ tính bằng ô (1 ô = 1 pixel nghệ thuật = 1 pixel nhân vật):
+  // nền mảnh, vật xếp theo y, con vật đi theo đường, vùng đi được, nước theo loại và khoảng cách tới nước bằng raster ô.
+  async function docMapO(id) {
+    const cfg = o.mapO[id];
+    const [def, thuVien] = await Promise.all([layJson(cfg.json, { cache: 'no-cache' }), layJson(cfg.vat, { cache: 'no-cache' })]);
+    def.o = true;
+    def.goc = cfg.goc;
+    def.moTa = def.moTa || cfg.moTa || '';
+    // cổng của map lưới ô: vung là [x, y, w, h], den là một đích; đổi về dạng của map cũ (vung {x, y, w, h}, den danh sách)
+    def.cong = (def.cong || []).map((c) => {
+      const v = c.vung;
+      return { chamGiay: 0.35, trangThai: 'mo', ...c, vung: Array.isArray(v) ? { x: v[0], y: v[1], w: v[2], h: v[3] } : v, den: Array.isArray(c.den) ? c.den : c.den ? [c.den] : [] };
+    });
+    const dsFile = [...new Set(Object.values(thuVien).map((d) => d.file))];
+    const [nen, ...bangAnh] = await Promise.all([Promise.all((def.nen || []).map((d) => taiTex(`${cfg.goc}${d.file}`))), ...dsFile.map((f) => taiTex(`${cfg.goc}${f}`))]);
+    const bang = new Map(dsFile.map((f, i) => [f, bangAnh[i]]));
+    const nho = new Map();
+    def._tex = { nen };
+    def._vat = (vid) => {
+      if (!nho.has(vid)) {
+        const d = thuVien[vid];
+        if (!d) ghiLoi(`map ${id}: thiếu vật "${vid}" trong vat.json`);
+        nho.set(vid, d ? { d, khung: d.khung.map(([x, y, w, h]) => new Texture({ source: bang.get(d.file).source, frame: new Rectangle(x, y, w, h) })) } : null);
+      }
+      return nho.get(vid);
+    };
+    return def;
+  }
+  // sprite có neo, lật ngang quanh neo; toạ độ ô nguyên
+  function datSpriteO(sp, d, x, y, lat) {
+    const [nx, ny] = d.neo;
+    sp.scale.x = lat ? -1 : 1;
+    sp.position.set(Math.round(x) + (lat ? nx : -nx), Math.round(y) - ny);
+    sp.zIndex = Math.round(y);
+  }
+  // hộp chặn (có thể nhiều hộp) và hộp ảnh của một vật đặt tại v
+  function hopVatO({ d }, v) {
+    const [nx, ny] = d.neo;
+    const [, , kw, kh] = d.khung[0];
+    const x0 = Math.round(v.x) - (v.lat ? kw - nx : nx);
+    const hop = ([a, b, c, e]) => (v.lat ? [v.x - c, v.y + b, v.x - a, v.y + e] : [v.x + a, v.y + b, v.x + c, v.y + e]);
+    const chan = !d.chan ? [] : Array.isArray(d.chan[0]) ? d.chan.map(hop) : [hop(d.chan)];
+    return { chan, anh: [x0, v.y - ny, x0 + kw, v.y - ny + kh] };
+  }
+  // lưới ô tĩnh của map (không đổi theo người): tính một lần, dựng lại map thì dùng lại
+  function rasO(def) {
+    if (def._ras) return def._ras;
+    const W = def.kichThuoc.w, H = def.kichThuoc.h;
+    const vungDi = new Uint8Array(W * H);
+    for (const v of def.diDuoc || []) {
+      HO.toDaGiac(vungDi, W, H, v.ngoai, 1);
+      for (const lo of v.lo || []) HO.toDaGiac(vungDi, W, H, lo, 0);
+    }
+    const chanVat = new Uint8Array(W * H);
+    const anhVat = [];
+    for (const v of def.vat || []) {
+      const kv = def._vat(v.id);
+      if (!kv) continue;
+      const g = hopVatO(kv, v);
+      for (const h of g.chan) HO.toHop(chanVat, W, H, h, 1);
+      anhVat.push({ v, anh: g.anh });
+    }
+    const nuocR = new Uint8Array(W * H);
+    (def.nuoc || []).forEach((n, i) => HO.toDaGiac(nuocR, W, H, n.poly, i + 1));
+    const camR = new Uint8Array(W * H);
+    for (const p of def.camCau || []) HO.toDaGiac(camR, W, H, p, 1);
+    const cauR = new Uint8Array(W * H);
+    for (let i = 0; i < cauR.length; i++) cauR[i] = nuocR[i] && !vungDi[i] && !camR[i] && !chanVat[i] ? 1 : 0;
+    const kc = HO.truongKhoangCach(cauR, W, H);
+    // nước bị hình vật nổi trên nước che (đò, xuồng, lá sen: neo nằm trên nước) vẫn tính là gần nước, nhưng phao không rơi vào
+    const cheR = new Uint8Array(W * H);
+    for (const { v, anh } of anhVat) if (nuocR[Math.floor(v.y) * W + Math.floor(v.x)]) HO.toHop(cheR, W, H, anh, 1);
+    const diDuoc = vungDi.slice();
+    for (let i = 0; i < diDuoc.length; i++) if (chanVat[i]) diDuoc[i] = 0;
+    const chiSo = (x, y) => {
+      const c = Math.floor(x), r = Math.floor(y);
+      return c >= 0 && r >= 0 && c < W && r < H ? r * W + c : -1;
+    };
+    const nuoc = {
+      cau: (x, y) => { const i = chiSo(x, y); return i >= 0 && cauR[i] === 1 && !cheR[i]; },
+      trenNuoc: (x, y) => { const i = chiSo(x, y); return i >= 0 && nuocR[i] > 0; },
+      loai: (x, y) => { const i = chiSo(x, y); return i >= 0 && nuocR[i] ? def.nuoc[nuocR[i] - 1].loai : null; },
+      khoangCach: (x, y) => { const i = chiSo(x, y); return i >= 0 ? kc.d[i] : Infinity; },
+      // ô nước câu được gần nhất; ô bị hình vật nổi che (đò, xuồng) thì lấy ô nước không bị che gần đó (vòng 16 ô)
+      ganNhat: (x, y) => {
+        const i = chiSo(x, y);
+        const g = i >= 0 ? kc.gan[i] : -1;
+        if (g < 0) return null;
+        let gx = g % W, gy = Math.floor(g / W);
+        if (cheR[g]) {
+          let tot = null, td = Infinity;
+          for (let dy = -16; dy <= 16; dy++) {
+            for (let dx = -16; dx <= 16; dx++) {
+              const j = chiSo(gx + dx, gy + dy);
+              if (j >= 0 && cauR[j] === 1 && !cheR[j] && dx * dx + dy * dy < td) { td = dx * dx + dy * dy; tot = [gx + dx, gy + dy]; }
+            }
+          }
+          if (tot) [gx, gy] = tot;
+        }
+        return { x: gx + 0.5, y: gy + 0.5 };
+      },
+    };
+    def._ras = { vungDi, diDuoc, co: HO.taoVaCham(diDuoc, W, H).co, nuoc, chiSo };
+    return def._ras;
+  }
+
+  function dungMapO(def) {
+    const W = def.kichThuoc.w, H = def.kichThuoc.h;
+    const tl = 1 / (rig.pixel || 1); // ô map trên mỗi px thế giới của rig: 1 pixel nhân vật = 1 ô
+    const ras = rasO(def);
+    const M = {
+      id: def.id, def, o: true, tl, rong: W, cao: H, tiles: [], vats: [], conVat: [], dongHo: [], npcs: [], bangs: [], hopVat: [], nghi: {},
+      cong: def.cong || [], daBao: new Set(), nuoc: [], choCau: [], tg: 0, nuocO: ras.nuoc, f: { buocTruot: HO.buocTruot, timDuong: HO.timDuong },
+    };
+    const mau = new Graphics().rect(0, 0, W, H).fill(MAU_CO);
+    lopNen.addChild(mau);
+    M.nenMau = mau;
+    (def.nen || []).forEach((d, i) => {
+      const sp = new Sprite(def._tex.nen[i]);
+      sp.position.set(d.x, d.y);
+      lopNen.addChild(sp);
+      M.tiles.push({ d, sp, tex: null });
+    });
+    for (const v of def.vat || []) {
+      const kv = def._vat(v.id);
+      if (!kv) continue;
+      const sp = new Sprite(kv.khung[0]);
+      datSpriteO(sp, kv.d, v.x, v.y, v.lat);
+      lopY.addChild(sp);
+      const g = hopVatO(kv, v);
+      const q = { id: v.id, x: v.x, y: v.y, sp, d: kv.d, khung: kv.khung, mo: !!kv.d.mo, anh: g.anh, pha: Math.random() * 10 };
+      M.vats.push(q);
+      M.hopVat.push(...g.chan);
+      if (kv.khung.length > 1 && kv.d.fps) M.dongHo.push(q);
+    }
+    for (const cv of def.conVat || []) {
+      const kv = def._vat(cv.loai);
+      if (!kv || !cv.duong?.length) continue;
+      const sp = new Sprite(kv.khung[0]);
+      lopY.addChild(sp);
+      const doan = [];
+      let tong = 0;
+      for (let i = 0; i < cv.duong.length; i++) {
+        const a = cv.duong[i], b = cv.duong[(i + 1) % cv.duong.length];
+        const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        doan.push({ a, b, l, tu: tong });
+        tong += l;
+      }
+      if (tong > 0) M.conVat.push({ cv, d: kv.d, sp, khung: kv.khung, doan, tong, s: Math.random() * tong, pha: Math.random() * 10 });
+      else sp.destroy();
+    }
+
+    // va chạm: vùng đi được trừ hộp chặn của vật (đã co theo hộp chân); NPC và người thêm chặn đúng bằng hộp chân
+    const vc = HO.vaChamTu(ras.diDuoc.slice(), ras.co.slice(), W, H);
+    M.vaCham = {
+      diem: vc.diem,
+      chanDiDuoc: vc.chanDiDuoc,
+      chanThem: vc.chanThem,
+      trongVungDiDuoc: (x, y) => { const i = ras.chiSo(x, y); return i >= 0 && ras.vungDi[i] === 1; },
+    };
+    M.luoi = HO.taoLuoi(vc.chanDiDuoc, W, H);
+    const hopChan = (n) => [n.x - HO.CHAN_X, n.y - HO.CHAN_Y, n.x + HO.CHAN_X, n.y + HO.CHAN_Y];
+    const themNguoiO = (n, laNpc) => {
+      const nguoi = taoNhanVat(tenTrangPhuc(n.tp || {}));
+      nguoi.scale.set(tl);
+      nguoi.luoiO = true;
+      nguoi.position.set(n.x, n.y);
+      nguoi.datHuong(n.huong || 'xuong');
+      nguoi.zIndex = n.y;
+      lopY.addChild(nguoi);
+      const nhan = (o.taoNhanNpc || taoNhanMacDinh)({ ...n, laNpc });
+      nhan.hidden = true;
+      o.lopNhan.appendChild(nhan);
+      const q = { ...n, laNpc, nv: nguoi, nhan };
+      M.npcs.push(q);
+      return q;
+    };
+    for (const n of def.npc || []) {
+      const hs = o.hoSoNpc?.(n.id) || {};
+      themNguoiO({ ...n, ten: hs.ten || n.id, tp: hs.tp }, true);
+      vc.chanThem(hopChan(n));
+    }
+    for (const n of o.themNguoi?.(M, def) || []) {
+      themNguoiO(n, false);
+      if (!n.di) vc.chanThem(hopChan(n)); // người đứng câu chặn chỗ; người đi lại thì không
+    }
+    M.luoi.xoaNho();
+    return M;
+  }
+
+  function capNhatO(M, dt) {
+    M.tg += dt;
+    for (const v of M.dongHo) v.sp.texture = v.khung[Math.floor((M.tg + v.pha) * v.d.fps) % v.khung.length];
+    // mờ vật khi người đứng sau (chân người cao hơn neo vật, thân người chồng lên hình vật)
+    const u = M.tl;
+    const than = [nv.x - 14 * u, nv.y - 110 * u, nv.x + 14 * u, nv.y];
+    for (const v of M.vats) {
+      if (!v.mo) continue;
+      const sau = nv.y < v.y && than[0] < v.anh[2] && than[2] > v.anh[0] && than[1] < v.anh[3] && than[3] > v.anh[1];
+      v.sp.alpha = sau ? 0.5 : 1;
+    }
+    for (const c of M.conVat) {
+      c.s = (c.s + (c.cv.tocDo || 6) * dt) % c.tong;
+      const d = c.doan.find((x) => c.s >= x.tu && c.s < x.tu + x.l) || c.doan[0];
+      const t = d.l ? (c.s - d.tu) / d.l : 0;
+      c.sp.texture = c.khung[c.d.fps ? Math.floor((M.tg + c.pha) * c.d.fps) % c.khung.length : 0];
+      // hình vẽ quay trái; đi sang phải thì lật
+      datSpriteO(c.sp, c.d, d.a[0] + (d.b[0] - d.a[0]) * t, d.a[1] + (d.b[1] - d.a[1]) * t, d.b[0] > d.a[0]);
+    }
+  }
+
+  // gợn nước khi phao rơi, cá cắn: 4 khung vòng elip nở dần (gạch trắng ngắn rồi xanh nhạt), mỗi nét 1 ô, màu đặc
+  function veGonO(dt) {
+    const g = gonSong;
+    g.clear();
+    for (let i = T.songs.length - 1; i >= 0; i--) {
+      const s = T.songs[i];
+      s.t += dt;
+      const f = Math.floor(s.t / 0.14);
+      if (f >= 4) {
+        T.songs.splice(i, 1);
+        continue;
+      }
+      const rx = 3 + f * 3, ry = 2 + Math.round(f * 1.5);
+      const cx = Math.round(s.x), cy = Math.round(s.y);
+      const co = new Set();
+      for (let a = 0; a < 128; a++) {
+        const t = (a / 128) * Math.PI * 2;
+        if (Math.abs(Math.sin(t)) > 0.75 && f > 1) continue;
+        const x = Math.round(cx + rx * Math.cos(t)), y = Math.round(cy + ry * Math.sin(t));
+        if (co.has(x * 65536 + y)) continue;
+        co.add(x * 65536 + y);
+        g.rect(x, y, 1, 1);
+      }
+      g.fill({ color: f < 2 ? 0xf6f2e8 : 0xb2e7f7 });
+    }
+  }
+
   // `giu`: url mảnh nền map mới cũng dùng (nạp lại cùng map) -> chỉ bỏ sprite, không huỷ texture trong cache.
   function huyMap(M, giu = new Set()) {
     for (const m of M.tiles) {
@@ -348,11 +594,13 @@ export async function taoCanh(tuyChon) {
       n.nv.destroy({ children: true });
       n.nhan.remove();
     }
+    for (const c of M.conVat || []) c.sp.destroy();
     M.huy = true;
   }
 
   // Tải mảnh nền giao khung nhìn mở rộng; hủy mảnh đã ra ngoài quá 3 giây.
   function capNhatManh(M, dt, bao) {
+    if (M.o) return; // map lưới ô nạp đủ mảnh nền khi dựng
     const k = kh();
     const mo = [k.trai - bao, k.tren - bao, k.phai + bao, k.duoi + bao];
     for (const m of M.tiles) {
@@ -419,6 +667,9 @@ export async function taoCanh(tuyChon) {
     const cu = T.M;
     const M = dungMap(def);
     T.M = M;
+    datCheDo(!!M.o);
+    nv.scale.set(M.tl);
+    nv.luoiO = !!M.o;
     if (cu) huyMap(cu, new Set(M.tiles.map((m) => m.url)));
     T.duong = [];
     T.sauKhiToi = null;
@@ -426,12 +677,14 @@ export async function taoCanh(tuyChon) {
     T.songs.length = 0;
     T.tBatDauMap = performance.now();
     T.khungDem = 0;
-    const sp = vao || def.spawn || { x: def.kichThuoc.w / 2, y: def.kichThuoc.h / 2 };
+    let sp = vao || def.spawn || { x: def.kichThuoc.w / 2, y: def.kichThuoc.h / 2 };
+    // chỗ đứng lưu từ bản cũ (toạ độ khác lưới) hoặc từ map đã đổi: không đứng được trên map lưới ô thì về spawn
+    if (M.o && def.spawn && !M.vaCham.chanDiDuoc(sp.x, sp.y)) sp = def.spawn;
     datViTri(sp.x, sp.y, sp.huong || 'xuong');
     if (congNghi && M.cong.some((c) => c.id === congNghi)) M.nghi[congNghi] = { ra: 0 };
     if (T.goLoi) dungGoLoi();
     o.khiDoiMap?.(M);
-    dungMatNuoc(M).catch((e) => ghiLoi(`mặt nước ${id}: ${e?.message || e}`));
+    if (!M.o) dungMatNuoc(M).catch((e) => ghiLoi(`mặt nước ${id}: ${e?.message || e}`));
     // đợi mảnh nền trong khung đầu tiên
     capNhatManh(M, 0, def.taiNguyen?.baoTruoc ?? 400);
     await Promise.all(M.tiles.filter((m) => m.hua).map((m) => m.hua));
@@ -440,16 +693,72 @@ export async function taoCanh(tuyChon) {
   }
 
   // ---------- camera ----------
+  // Map cũ: góc nhìn % kiểu "sharp bilinear" (rt). Map lưới ô: 1 ô = s px thiết bị (s nguyên), canvas cỡ ô (vw x vh) vẽ thẳng
+  // theGioi (scale 1, nearest), CSS phóng đúng s px thiết bị mỗi ô; camera làm tròn về ô; khung nhìn không lớn hơn map
+  // nên không có dải nền thừa; màn rộng thì thấy thêm map.
+  let coThietBi = null; // cỡ px thiết bị đo bằng ResizeObserver (chính xác hơn innerWidth x DPR)
+  function kichThuocThietBi() {
+    const d = dpr();
+    const cw = window.innerWidth * d, ch = window.innerHeight * d;
+    // cỡ đo chỉ dùng khi khớp innerWidth x DPR (lệch do làm tròn); trình duyệt giả lập DPR có thể báo sai
+    const hop = (a, b) => a && Math.abs(a - b) <= 2;
+    return { w: hop(coThietBi?.w, cw) ? coThietBi.w : Math.round(cw), h: hop(coThietBi?.h, ch) ? coThietBi.h : Math.round(ch) };
+  }
+  // ban-moi/README mục 1: s = max(1, round(min(W / 960, H / 540)), ceil(max(W / rộng map, H / cao map))); cấp góc nhìn
+  // Xa, Vừa, Gần, Sát = s - 1, s, s + 1, s + 2, không nhỏ hơn mức vừa đủ che hết khung.
+  function tinhS(M, dev) {
+    const sMin = Math.max(1, Math.ceil(Math.max(dev.w / M.rong, dev.h / M.cao) - 1e-9));
+    const s0 = Math.max(sMin, Math.round(Math.min(dev.w / HO.KHUNG_O.w, dev.h / HO.KHUNG_O.h)));
+    return Math.max(sMin, s0 + kep(T.cap, 0, 3) - 1);
+  }
+  // đổi giữa map cũ (stage chứa ảnh rt) và map lưới ô (stage chứa thẳng theGioi, canvas độ phân giải 1 ô)
+  function datCheDo(laO) {
+    if (T.cheDoO === laO) return;
+    T.cheDoO = laO;
+    app.stage.removeChildren();
+    app.stage.addChild(laO ? theGioi : anhCanh);
+    app.canvas.style.imageRendering = laO ? 'pixelated' : '';
+    T.vw = 0;
+    T.vh = 0;
+    T.dprO = 0;
+    if (!laO) app.renderer.resize(window.innerWidth, window.innerHeight, dpr()); // Pixi đặt lại cỡ CSS của canvas
+  }
   function tinhKhung() {
     T.rongKhung = app.screen.width;
     T.caoKhung = app.screen.height;
   }
   function kh() {
+    if (T.M?.o) return { trai: T.trai, phai: T.trai + T.vw, tren: T.tren, duoi: T.tren + T.vh };
     const nuaR = T.rongKhung / T.zoom / 2;
     const nuaC = T.caoKhung / T.zoom / 2;
     return { trai: T.camX - nuaR, phai: T.camX + nuaR, tren: T.camY - nuaC, duoi: T.camY + nuaC };
   }
+  function datCameraO() {
+    const M = T.M;
+    const d = dpr();
+    const dev = kichThuocThietBi();
+    const s = tinhS(M, dev);
+    const vw = Math.ceil(dev.w / s - 1e-9), vh = Math.ceil(dev.h / s - 1e-9);
+    if (vw !== T.vw || vh !== T.vh || s !== T.s || d !== T.dprO) {
+      Object.assign(T, { s, vw, vh, dprO: d });
+      app.renderer.resize(vw, vh, 1);
+      app.canvas.style.width = `${(vw * s) / d}px`;
+      app.canvas.style.height = `${(vh * s) / d}px`;
+    }
+    T.zoom = s / d; // px CSS mỗi ô
+    T.q = s;
+    T.rongKhung = (vw * s) / d;
+    T.caoKhung = (vh * s) / d;
+    // camera nhắm giữa thân người; khung nhìn không lớn hơn map nên luôn kẹp trong map
+    T.trai = kep(Math.round(nv.x - vw / 2), 0, Math.max(0, M.rong - vw));
+    T.tren = kep(Math.round(nv.y - 40 * M.tl - vh / 2), 0, Math.max(0, M.cao - vh));
+    T.camX = T.trai + vw / 2;
+    T.camY = T.tren + vh / 2;
+    theGioi.scale.set(1);
+    theGioi.position.set(-T.trai, -T.tren);
+  }
   function datCamera() {
+    if (T.M.o) return datCameraO();
     tinhKhung();
     const M = T.M;
     let z = doPhong(T.goc / 100, T.rongKhung, T.caoKhung, M.rong, M.cao);
@@ -502,11 +811,11 @@ export async function taoCanh(tuyChon) {
     T.sauKhiToi = null;
     o.khiDi?.();
     nv.batDau('dung');
-    if (T.rongKhung > 1) datCamera();
+    if (T.M.o || T.rongKhung > 1) datCamera();
   }
 
   function diToiDiem(x, y, xong = null) {
-    const d = timDuongTho(T.M.luoi, chanDiDuoc, nv.x, nv.y, x, y);
+    const d = T.M.f.timDuong(T.M.luoi, chanDiDuoc, nv.x, nv.y, x, y);
     if (!d) {
       o.khiThongBao?.('Không đi tới được chỗ đó');
       return false;
@@ -522,8 +831,11 @@ export async function taoCanh(tuyChon) {
   }
 
   // ---------- nước ----------
-  // id vùng nước tại (x, y) của map M (mặt nước không có lối đi, cầu, bến đè lên, không phải lá sen, đá bờ), không thì null
+  // Map cũ: đa giác nước trừ lối đi, cầu, lá sen, đá bờ. Map lưới ô: raster ô (nước câu được, khoảng cách tới nước).
+  // id vùng nước tại (x, y) của map M (mặt nước không có lối đi, cầu, bến đè lên, không phải lá sen, đá bờ), không thì null;
+  // map lưới ô: loại nước (song, ao, muong, ruong, sau) của ô nước câu được
   const laNuocCua = (M) => (x, y) => {
+    if (M.o) return M.nuocO.cau(x, y) ? M.nuocO.loai(x, y) : null;
     if (M.vaCham.trongVungDiDuoc(x, y)) return null;
     const n = M.nuoc.find((q) => trongHop(x, y, q.b) && trongDaGiac(x, y, q.poly));
     if (!n) return null;
@@ -531,10 +843,12 @@ export async function taoCanh(tuyChon) {
     if (m && !m.mat[Math.floor(y / O_MAT) * m.w + Math.floor(x / O_MAT)]) return null;
     return n.id;
   };
-  const trenNuoc = (x, y) => !!laNuocCua(T.M)(x, y);
+  // điểm bấm có phải mặt nước (không tính cầu, bến đi được đè lên nước)
+  const trenNuoc = (x, y) => (T.M.o ? T.M.nuocO.trenNuoc(x, y) && !T.M.vaCham.chanDiDuoc(x, y) : !!laNuocCua(T.M)(x, y));
   // khoảng cách từ (x, y) tới mép nước gần nhất của map đang chạy (0 nếu đang ở trên nước)
   function khoangCachNuoc(x, y) {
     const M = T.M;
+    if (M.o) return M.nuocO.khoangCach(x, y);
     let m = Infinity;
     for (const n of M.nuoc) {
       const ngoai = Math.max(n.b[0] - x, 0, x - n.b[2], n.b[1] - y, y - n.b[3]); // không lớn hơn khoảng cách thật tới hộp bao
@@ -544,12 +858,24 @@ export async function taoCanh(tuyChon) {
     }
     return m;
   }
-  const ganNuoc = (x = nv.x, y = nv.y) => khoangCachNuoc(x, y) <= GAN_NUOC;
-  // chỗ đứng câu gần (x, y) nhất: đi được và cách mép nước không quá GAN_NUOC
-  const diemDungCau = (x, y) => diemGanNhat(x, y, (px, py) => chanDiDuoc(px, py) && khoangCachNuoc(px, py) <= GAN_NUOC - 4, 520, 12, (px, py) => Math.hypot(px - x, py - y));
+  // map lưới ô: chân cách mép nước câu được không quá 30 ô (50 px cũ) và đang đứng trên chỗ đi được
+  const ganNuoc = (x = nv.x, y = nv.y) => (T.M.o ? khoangCachNuoc(x, y) <= HO.TAM_CAU && T.M.vaCham.chanDiDuoc(x, y) : khoangCachNuoc(x, y) <= GAN_NUOC);
+  // chỗ đứng câu gần (x, y) nhất: đi được và cách mép nước không quá GAN_NUOC (map lưới ô: 30 ô, chừa 3 ô)
+  function diemDungCau(x, y) {
+    const M = T.M;
+    if (M.o) {
+      const c = M.luoi.gan(x, y, 60, (cc, rr) => {
+        const p = M.luoi.tam(cc, rr);
+        return M.nuocO.khoangCach(p.x, p.y) <= HO.TAM_CAU - 3;
+      });
+      return c && M.luoi.tam(c.c, c.r);
+    }
+    return diemGanNhat(x, y, (px, py) => chanDiDuoc(px, py) && khoangCachNuoc(px, py) <= GAN_NUOC - 4, 520, 12, (px, py) => Math.hypot(px - x, py - y));
+  }
 
   function npcTai(x, y) {
-    for (const n of T.M.npcs) if (x > n.x - 22 && x < n.x + 22 && y > n.y - 112 && y < n.y + 6) return n;
+    const u = T.M.tl;
+    for (const n of T.M.npcs) if (x > n.x - 22 * u && x < n.x + 22 * u && y > n.y - 112 * u && y < n.y + 6 * u) return n;
     return null;
   }
 
@@ -564,6 +890,7 @@ export async function taoCanh(tuyChon) {
 
   function diChuyen(h) {
     const M = T.M;
+    const toc = M.o ? HO.TOC_DO_O : TOC_DO; // 126 ô/giây = 220 px/giây của map cũ
     const co = phimGiu.filter((c) => PHIM[c]);
     if (co.length) {
       let dx = 0, dy = 0;
@@ -586,14 +913,14 @@ export async function taoCanh(tuyChon) {
             break;
           }
         }
-        const b = buocTruot(M.vaCham.chanDiDuoc, nv.x, nv.y, (dx / d) * TOC_DO * h, (dy / d) * TOC_DO * h);
+        const b = M.f.buocTruot(M.vaCham.chanDiDuoc, nv.x, nv.y, (dx / d) * toc * h, (dy / d) * toc * h);
         if (b) nv.position.set(b[0], b[1]);
         nv.batDau(b ? 'di' : 'dung');
         return;
       }
     }
     if (T.duong.length) {
-      let conLai = TOC_DO * h;
+      let conLai = toc * h;
       while (conLai > 1e-6 && T.duong.length) {
         const q = T.duong[0];
         const dx = q.x - nv.x, dy = q.y - nv.y;
@@ -604,7 +931,7 @@ export async function taoCanh(tuyChon) {
           T.duong.shift();
         } else {
           nv.datHuong(huongTheo(dx, dy));
-          const b = buocTruot(M.vaCham.chanDiDuoc, nv.x, nv.y, (dx / d) * conLai, (dy / d) * conLai);
+          const b = M.f.buocTruot(M.vaCham.chanDiDuoc, nv.x, nv.y, (dx / d) * conLai, (dy / d) * conLai);
           if (!b) {
             T.duong = []; // kẹt
             T.sauKhiToi = null;
@@ -629,7 +956,7 @@ export async function taoCanh(tuyChon) {
   // ---------- cổng ----------
   function capNhatCong(h) {
     const M = T.M;
-    const bao = M.def.taiNguyen?.baoTruoc ?? 400;
+    const bao = (M.def.taiNguyen?.baoTruoc ?? 400) * M.tl;
     let dangTrong = null;
     let dongTrong = null;
     for (const cg of M.cong) {
@@ -752,6 +1079,11 @@ export async function taoCanh(tuyChon) {
       for (const s of gon) s.on = false;
       T.songs.length = 0;
     }
+    if (M.o) {
+      gopNuoc.clear();
+      veGonO(dt);
+      return;
+    }
     const g = gopNuoc;
     g.clear();
     const k = kh();
@@ -869,7 +1201,7 @@ export async function taoCanh(tuyChon) {
       if (n.nhan.hidden === thay) n.nhan.hidden = !thay;
       if (thay) {
         const d = n.nv.dinhDau(lopY);
-        datNhan(n.nhan, d.x, d.y - 4);
+        datNhan(n.nhan, d.x, d.y - 4 * M.tl);
       }
     }
     for (const v of M.bangs) {
@@ -895,9 +1227,10 @@ export async function taoCanh(tuyChon) {
     if (!T.dem.id || T.chuyen) return;
     const cg = T.M.cong.find((c) => c.id === T.dem.id);
     const p = Math.min(1, T.dem.t / (cg?.chamGiay ?? 0.35));
-    const cx = nv.x, cy = nv.y - 52, r = 26;
-    vongDem.circle(cx, cy, r).stroke({ color: 0x2a1a14, width: 7, alpha: 0.35 });
-    if (p > 0.001) vongDem.moveTo(cx, cy - r).arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p).stroke({ color: 0xf8c24a, width: 4, cap: 'round' });
+    const u = T.M.tl;
+    const cx = nv.x, cy = nv.y - 52 * u, r = 26 * u;
+    vongDem.circle(cx, cy, r).stroke({ color: 0x2a1a14, width: Math.max(1, 7 * u), alpha: 0.35 });
+    if (p > 0.001) vongDem.moveTo(cx, cy - r).arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * p).stroke({ color: 0xf8c24a, width: Math.max(1, 4 * u), cap: 'round' });
   }
 
   function capNhat(dt) {
@@ -917,48 +1250,70 @@ export async function taoCanh(tuyChon) {
     o.khiCapNhat?.(dt);
     nv.zIndex = nv.y;
     if (!o.tuCapNhatNv) nv.capNhat(dt);
+    const u = M.tl; // ô map mỗi px thế giới của map cũ (1 trên map cũ)
     const k0 = kh();
     for (const q of M.npcs) {
-      const thay = q.x > k0.trai - 150 && q.x < k0.phai + 150 && q.y > k0.tren - 150 && q.y < k0.duoi + 300;
+      const thay = q.x > k0.trai - 150 * u && q.x < k0.phai + 150 * u && q.y > k0.tren - 150 * u && q.y < k0.duoi + 300 * u;
       q.nv.visible = thay;
       if (o.capNhatNguoi?.(q, dt, thay)) continue;
       if (thay) q.nv.capNhat(dt);
     }
     datCamera();
-    const k = kh();
-    // cull vật, mờ vật cao khi đi ra sau
-    const than = [nv.x - 14, nv.y - 110, nv.x + 14, nv.y];
-    const ban = [k.trai - 40, k.tren - 40, k.phai + 40, k.duoi + 40];
-    const he = 1 - Math.exp(-8 * dt);
-    for (const v of M.vats) {
-      const thay = giaoHop(v.ban, ban);
-      v.sp.visible = thay;
-      if (!v.mo) continue;
-      const mucTieu = nv.y < v.y && giaoHop(than, v.vungMo) ? 0.45 : 1;
-      v.alpha += (mucTieu - v.alpha) * he;
-      if (Math.abs(mucTieu - v.alpha) < 0.004) v.alpha = mucTieu;
-      if (thay) v.sp.alpha = v.alpha;
+    if (M.o) capNhatO(M, dt);
+    else {
+      const k = kh();
+      // cull vật, mờ vật cao khi đi ra sau
+      const than = [nv.x - 14, nv.y - 110, nv.x + 14, nv.y];
+      const ban = [k.trai - 40, k.tren - 40, k.phai + 40, k.duoi + 40];
+      const he = 1 - Math.exp(-8 * dt);
+      for (const v of M.vats) {
+        const thay = giaoHop(v.ban, ban);
+        v.sp.visible = thay;
+        if (!v.mo) continue;
+        const mucTieu = nv.y < v.y && giaoHop(than, v.vungMo) ? 0.45 : 1;
+        v.alpha += (mucTieu - v.alpha) * he;
+        if (Math.abs(mucTieu - v.alpha) < 0.004) v.alpha = mucTieu;
+        if (thay) v.sp.alpha = v.alpha;
+      }
+      capNhatManh(M, dt, M.def.taiNguyen?.baoTruoc ?? 400);
     }
-    capNhatManh(M, dt, M.def.taiNguyen?.baoTruoc ?? 400);
     veNuoc(dt);
     veVongDem();
     if (T.goLoi) {
       diemChanGoLoi.clear();
-      diemChanGoLoi.circle(nv.x, nv.y, 3).fill(0xffffff);
-      for (const [dx, dy] of [[0, 0], [-11, 0], [11, 0], [0, -5], [0, 5]]) {
-        diemChanGoLoi.circle(nv.x + dx, nv.y + dy, 2).fill(M.vaCham.diem(nv.x + dx, nv.y + dy) ? 0x00c800 : 0xff0000);
+      const chan = M.o ? [[0, 0], [-HO.CHAN_X, 0], [HO.CHAN_X, 0], [0, -HO.CHAN_Y], [0, HO.CHAN_Y]] : [[0, 0], [-11, 0], [11, 0], [0, -5], [0, 5]];
+      diemChanGoLoi.circle(nv.x, nv.y, 3 * u).fill(0xffffff);
+      for (const [dx, dy] of chan) {
+        diemChanGoLoi.circle(nv.x + dx, nv.y + dy, Math.max(1, 2 * u)).fill(M.vaCham.diem(nv.x + dx, nv.y + dy) ? 0x00c800 : 0xff0000);
       }
     }
   }
 
-  // vẽ thế giới vào rt (ticker của app vẽ stage ra canvas sau đó)
+  // vẽ thế giới vào rt (ticker của app vẽ stage ra canvas sau đó); map lưới ô vẽ thẳng theGioi ở stage
   function veTheGioi() {
-    if (!T.M) return;
+    if (!T.M || T.M.o) return;
     app.renderer.render({ container: theGioi, target: rt, clear: true, clearColor: [0x77 / 255, 0xc9 / 255, 0x47 / 255, 1] });
+  }
+  // Map lưới ô: vị trí người đi mượt theo giây (số lẻ), nhưng vẽ ở ô nguyên để mọi mảnh thân dời cùng nhau: tạm làm tròn
+  // ngay trước khi stage vẽ, trả lại sau khi vẽ (ticker: ưu tiên -24 và -26, quanh lần vẽ của app ở -25).
+  const luuViTri = [];
+  function lamTron() {
+    if (!T.M?.o) return;
+    for (const d of [nv, ...T.M.npcs.map((q) => q.nv)]) {
+      if (d.destroyed) continue;
+      luuViTri.push(d, d.x, d.y);
+      d.position.set(Math.round(d.x), Math.round(d.y));
+    }
+  }
+  function traLai() {
+    for (let i = 0; i < luuViTri.length; i += 3) luuViTri[i].position.set(luuViTri[i + 1], luuViTri[i + 2]);
+    luuViTri.length = 0;
   }
   function ve() {
     veTheGioi();
+    lamTron();
     app.renderer.render(app.stage);
+    traLai();
   }
 
   // ---------- nhập liệu ----------
@@ -976,21 +1331,44 @@ export async function taoCanh(tuyChon) {
     if (!T.M || (o.coDieuKhien && !o.coDieuKhien())) return;
     const r = app.canvas.getBoundingClientRect();
     const k = kh();
-    diToi(k.trai + (e.clientX - r.left) / T.zoom, k.tren + (e.clientY - r.top) / T.zoom);
+    const px = k.trai + (e.clientX - r.left) / T.zoom, py = k.tren + (e.clientY - r.top) / T.zoom;
+    if (T.M.o) diToi(Math.floor(px), Math.floor(py));
+    else diToi(px, py);
   });
   app.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // đổi cỡ cửa sổ hoặc DPR (phóng trình duyệt, kéo sang màn khác): đổi cỡ canvas và độ phân giải
   function doiCo() {
+    if (T.M?.o) {
+      datCamera(); // map lưới ô: datCamera đặt cỡ canvas theo lưới ô
+      return;
+    }
     app.renderer.resize(window.innerWidth, window.innerHeight, dpr());
     if (T.M) datCamera();
   }
   window.addEventListener('resize', doiCo);
+  try {
+    new ResizeObserver(([e]) => {
+      const b = e.devicePixelContentBoxSize?.[0];
+      coThietBi = b ? { w: b.inlineSize, h: b.blockSize } : null;
+      doiCo();
+    }).observe(document.documentElement, { box: 'device-pixel-content-box' });
+  } catch {
+    // trình duyệt không có device-pixel-content-box: dùng innerWidth x DPR
+  }
   const theoDpr = () => matchMedia(`(resolution: ${dpr()}dppx)`).addEventListener('change', () => { doiCo(); theoDpr(); }, { once: true });
   theoDpr();
 
-  function datGocNhin(pt) {
+  // cấp góc nhìn 0-3 (Xa, Vừa, Gần, Sát)
+  function datGocNhin(cap) {
+    T.cap = kep(Math.round(cap), 0, 3);
+    if (!T.goTuDo) T.goc = PT_GOC[T.cap];
+    if (T.M) datCamera();
+  }
+  // ?dev=1: góc nhìn % tự do (chỉ có tác dụng trên map cũ)
+  function datGocTuDo(pt) {
     T.goc = kep(Math.round(pt), 50, 300);
+    T.goTuDo = true;
     if (T.M) datCamera();
   }
 
@@ -999,6 +1377,8 @@ export async function taoCanh(tuyChon) {
       capNhat(Math.min(tk.deltaMS / 1000, 0.1));
       veTheGioi();
     });
+    app.ticker.add(lamTron, undefined, -24);
+    app.ticker.add(traLai, undefined, -26);
     app.ticker.add(() => {
       veNhan();
       o.khiVeXong?.();
@@ -1007,9 +1387,11 @@ export async function taoCanh(tuyChon) {
 
   return {
     app, rig, atlas, T, nv, lopY, theGioi, layMap, napMap, kh, datCamera, raManHinh, datNhan, veNhan,
-    capNhat, ve, veTheGioi, phim, diToi, diToiDiem, datViTri, datGocNhin, goLoi, batDauChuyen,
+    capNhat, ve, veTheGioi, phim, diToi, diToiDiem, datViTri, datGocNhin, datGocTuDo, goLoi, batDauChuyen,
     laNuocCua, trenNuoc, khoangCachNuoc, ganNuoc, diemDungCau, npcTai, gonNuoc, veVongPixel, veCongPixel, chanDiDuoc,
-    timDuong: (ax, ay, bx, by) => timDuongTho(T.M.luoi, chanDiDuoc, ax, ay, bx, by) || [],
+    tl: () => T.M?.tl ?? 1, // ô map (hoặc px thế giới) mỗi px thế giới của map cũ: 1 trên map cũ, 1 / rig.pixel trên map lưới ô
+    laMapO: (id) => !!o.mapO?.[id], // id này là map lưới ô (v2)
+    timDuong: (ax, ay, bx, by) => T.M.f.timDuong(T.M.luoi, chanDiDuoc, ax, ay, bx, by) || [],
     dungYen: () => !T.duong.length && !phimGiu.some((c) => PHIM[c]),
     dangDiPhim: () => phimGiu.some((c) => PHIM[c]),
     thongKe() {

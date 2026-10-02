@@ -51,7 +51,7 @@ VAT_AI = [
     ("sen-nho", "trang-tri-2", [7], 0, "day", None, False, "giua"),
     ("da-cum", "trang-tri-2", [8], 0, "day", None, False, "giua"),
     ("xuong", "thuyen-3", [1], 0, 14, None, False, "giua"),
-    ("do-ngang", "thuyen-3", [0], 0, "day", None, False, "giua"),
+    ("do-ngang", "do-trong", [0], 0, "day", None, False, "giua"),  # đò trống, không người (map không vẽ người)
     ("trau", "trau", [0, 1], 1, "day", None, False, "phai"),
     # đồ nhỏ: ảnh AI cũ ở ô gốc của AI (đúng cỡ lưới mới)
     ("lu-nuoc", "do-vat-2", [0], 0, "day", [-14, -8, 14, 0], False, "giua"),

@@ -8,6 +8,9 @@
 // Toạ độ: gốc tại neo chân, đơn vị px trên nền 1672px, y hướng xuống. Hướng phải = lật hướng trái.
 // rig.json có trường "pixel" (px thế giới cho mỗi pixel nghệ thuật) thì ảnh mảnh ở cỡ nghệ thuật: sprite mảnh phóng
 // đúng chừng đó lần, texture nearest. Không có trường thì mảnh đã ở cỡ thế giới (scale 1).
+// `luoiO` (game, map lưới ô): mọi dịch chuyển (nhấp thở, nảy khi đi, nhấc chân) làm tròn về pixel nghệ thuật và đứng
+// yên không lắc tay, cần bằng góc lẻ, để cảnh phóng nguyên lần không có hàng pixel nhảy; xoay chân tay lúc đi, quăng,
+// kéo vẫn giữ.
 import { Assets, Container, Graphics, Sprite } from '../vendor/pixi-8.21.0.min.js';
 
 // Tuỳ chọn cho trang vẽ ở độ phân giải nghệ thuật: độ dày nét vẽ bằng code của cần câu (px thế giới). Mặc định 1 như cũ.
@@ -38,7 +41,8 @@ const THOI_QUANG = { vung: 0.3, tha: 0.14, ve: 0.3 }; // giây từng đoạn c�
 export const MOC_THA_PHAO = THOI_QUANG.vung + THOI_QUANG.tha * 0.7; // lúc phao rời ngọn cần
 
 export async function taiRig(url) {
-  const rig = await (await fetch(url)).json();
+  // rig.json đổi mỗi lần xuất lại nhân vật (đổi cả trường "pixel"): luôn hỏi lại máy chủ, không dùng bản đệm kiểu đoán
+  const rig = await (await fetch(url, { cache: 'no-cache' })).json();
   const goc = new URL('.', new URL(url, location.href));
   const ds = new Set();
   for (const h of Object.values(rig.huong)) {
@@ -94,6 +98,7 @@ export class NhanVat extends Container {
     this.tDi = 0;
     this.tChop = 2.5;
     this.dangKeo = false;
+    this.luoiO = false;
     this.datTrangPhuc(trangPhuc || rig.macDinh.nam);
     this.#hienHuong();
   }
@@ -282,7 +287,7 @@ export class NhanVat extends Container {
     const t = this.tTrangThai;
     const hg = HUONG_GOC[this.huong];
     const tt = tuTheRong();
-    const tho = Math.sin((performance.now() / 1000) * Math.PI * 0.9);
+    const tho = this.luoiO ? 0 : Math.sin((performance.now() / 1000) * Math.PI * 0.9);
     const tc = TU_THE_CAN[hg];
     if (this.trangThai === 'di') {
       this.tDi += dt;
@@ -345,6 +350,7 @@ export class NhanVat extends Container {
         tt.tayKia = 118;
       }
     }
+    if (this.luoiO) this.#theoLuoi(tt);
     // chớp mắt khi mặt đang bình thường
     this.tChop -= dt;
     let tam = null;
@@ -375,7 +381,7 @@ export class NhanVat extends Container {
     c2.rotation = tt.chan2.xoay * DO;
     c2.y = c2.khopGoc.y + tt.chan2.dy;
     // hướng nghiêng: chân xa lệch lên trước một chút khi đứng, giống sprite gốc
-    if (hg === 'trai') c2.x = c2.khopGoc.x - (this.trangThai === 'di' ? 0 : 2.6);
+    if (hg === 'trai') c2.x = c2.khopGoc.x - (this.trangThai === 'di' ? 0 : this.luoiO ? this.#veLuoi(2.6) : 2.6);
     const can = b.can;
     can.visible = tt.can !== null;
     if (can.visible) {
@@ -383,6 +389,23 @@ export class NhanVat extends Container {
       can.rotation = tt.can * DO - x[b.ten.tayCam].rotation - b.nhom.rotation;
       this.#veCan(can, tt.cong, keoVe);
     }
+  }
+
+  #veLuoi(v) {
+    const p = this.rig.pixel || 1;
+    return Math.round(v / p) * p;
+  }
+
+  // Làm tròn dịch chuyển về pixel nghệ thuật (xem `luoiO` ở đầu file); đứng yên thì nhấp thở 1 pixel mỗi nhịp.
+  #theoLuoi(tt) {
+    const p = this.rig.pixel || 1;
+    if (this.trangThai === 'dung') tt.than.dy = Math.sin((performance.now() / 1000) * Math.PI * 0.9) > 0.6 ? p : 0;
+    tt.than.dx = this.#veLuoi(tt.than.dx);
+    tt.than.dy = this.#veLuoi(tt.than.dy);
+    tt.dau.dx = this.#veLuoi(tt.dau.dx);
+    tt.dau.dy = this.#veLuoi(tt.dau.dy);
+    tt.chan1.dy = this.#veLuoi(tt.chan1.dy);
+    tt.chan2.dy = this.#veLuoi(tt.chan2.dy);
   }
 
   // Cần tre thon dần; khi kéo, ngọn cong về phía phao.
