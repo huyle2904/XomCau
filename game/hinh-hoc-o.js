@@ -1,11 +1,12 @@
 // Hàm thuần của cảnh lưới ô (map v2) trong game Xóm Câu (không đụng DOM, Pixi): đa giác, lưới ô (raster) đi được và
 // nước, trường khoảng cách tới nước câu được, lưới A* thô, điểm rơi phao. Hằng số lưới và luật chơi ở đầu file.
-// Mọi toạ độ tính bằng ô (1 ô = 1 pixel nghệ thuật = 1 pixel nhân vật).
+// Mọi toạ độ tính bằng ô (1 ô = 1 pixel nghệ thuật của map).
 
 import { kep } from './hinh-hoc.js';
 
 // Hằng số lưới và luật chơi theo map/README.md (mục 1, 5), ô = khoảng 1,74 px thế giới cũ.
 export const KHUNG_O = { w: 960, h: 540 }; // khung gốc: s = max(1, round(min(W / 960, H / 540)), ceil(max(W / rộng map, H / cao map)))
+export const PX_O = 1672 / 960; // px thế giới cũ (nền 1672 px, toạ độ của rig nhân vật) mỗi ô: map 1672 px thế giới = 960 ô
 export const TOC_DO_O = 126; // ô/giây (bằng 220 px/giây bản cũ)
 export const TAM_CAU = 30; // chân cách mép nước không quá 30 ô là câu được (50 px cũ)
 export const QUANG_GAN = 36; // phao rơi cách chân 36-96 ô

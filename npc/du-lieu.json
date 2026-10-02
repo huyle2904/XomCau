@@ -3,9 +3,16 @@
     "ten": "Bà Năm",
     "tp": {"toc":"toc-duoi-ngua","ao":"ao-dai-do","quan":"quan-dui-xanh","dep":"dep-lao-xanh","non":"non-la"},
     "vai": "Chợ cá",
+    "noi": [
+      "Con ghé chợ Bà hả? Cá tươi Bà mua giá tốt, mồi Bà bán giá mềm.",
+      "Hồi xưa Bà câu một buổi được nguyên rổ cá rô, giờ cá khôn quá trời.",
+      "Đi câu nhớ đội nón, nắng trưa ở đây gắt lắm nghe con.",
+      "Ai câu được cá Chép đỏ chót thì đem qua Bà coi với nha."
+    ],
     "cho": {
       "tieuDe": "Chợ cá Bà Năm",
       "xung": "Bà",
+      "nhom": ["ban", "moi", "can", "do"],
       "loi": {
         "ban": "Cá Chép hôm nay Bà mua <b>giá gấp đôi</b> nha con, bán sớm kẻo hết giá!",
         "moi": "Giun mới đào sáng nay, tép thì phải đặt trước. Mua nhiều Bà bớt cho.",
@@ -18,9 +25,16 @@
     "ten": "Ông Ba",
     "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la"},
     "vai": "Thu mua cá",
+    "noi": [
+      "Câu cá là phải kiên nhẫn con à. Phao nhấp nhấp thì đừng giật vội, chìm hẳn rồi hẵng giật.",
+      "Bến này hồi Ông còn nhỏ đã có rồi. Cá ở đây hiền, hợp người mới tập.",
+      "Câu được con nào lạ thì đem Ông coi, Ông trả giá đàng hoàng.",
+      "Nghe nói trên Phố Cầu Son có thi câu, khi nào con lên đó thử coi."
+    ],
     "cho": {
       "tieuDe": "Ông Ba thu mua",
       "xung": "Ông",
+      "nhom": ["ban", "moi", "can", "do"],
       "loi": {
         "ban": "Câu được gì cứ đưa Ông, Ông trả <b>đúng giá chợ</b>, cá Chép cũng gấp đôi luôn.",
         "moi": "Giun Ông đào sau vườn đó, mập lắm. Câu ở hồ nhà Ông là giun là đủ.",
@@ -31,18 +45,180 @@
   },
   "chu-tu-luoi": {
     "ten": "Chú Tư Lưới",
-    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-soc","quan":"quan-dui-kaki","dep":"dep-lao-do","non":"mu-tai-beo"}
+    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-soc","quan":"quan-dui-kaki","dep":"dep-lao-do","non":"mu-tai-beo"},
+    "vai": "Vá lưới",
+    "noi": [
+      "Lưới rách một lỗ là cá chạy cả bầy. Chú vá từ sáng tới giờ chưa xong nè.",
+      "Câu cần thì thong thả, đánh lưới thì mỏi lưng. Mỗi nghề một cái sướng.",
+      "Mương sau ruộng có cá lóc to lắm, mà nó khôn, nghe tiếng chân là lặn mất.",
+      "Thấy chỗ nào nước sủi tăm thì thả mồi ngay đó, cá đang ăn đó con."
+    ]
   },
   "cu-tam": {
     "ten": "Cụ Tám",
-    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null}
+    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
+    "vai": "Rót chè",
+    "noi": [
+      "Ngồi xuống uống chén chè đã cháu. Câu cá mà vội là cá nó biết liền.",
+      "Chè này cụ hái ở vườn nhà, chát chát mà ngọt hậu, như đời người vậy.",
+      "Hồi trẻ cụ câu được con cá trê to bằng bắp chân, cả xóm kéo ra coi.",
+      "Trời mát thế này cá ăn mồi khỏe lắm, đi câu đi cháu."
+    ]
   },
   "cu-chin": {
     "ten": "Cụ Chín",
-    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-lo-trang","quan":"quan-dai-den","dep":"dep-lao-do","non":"khan-dong-do"}
+    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-lo-trang","quan":"quan-dai-den","dep":"dep-lao-do","non":"khan-dong-do"},
+    "vai": "Đánh cờ",
+    "noi": [
+      "Suỵt, cụ đang nghĩ nước cờ. Cụ Tám mà thắng ván này là cả tuần không cho cụ yên.",
+      "Đánh cờ cũng như câu cá: phải nhìn trước vài nước, đừng ham ăn con tốt.",
+      "Cháu biết chơi cờ tướng không? Lúc nào rảnh ngồi đây cụ chỉ cho.",
+      "Hôm qua cụ thua ván cờ vì mải nhìn thằng Bin kéo được con cá rô."
+    ]
   },
   "be-bin": {
     "ten": "Bé Bin",
-    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-xanh","quan":"quan-dui-do","dep":"dep-lao-do","non":"non-la"}
+    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-xanh","quan":"quan-dui-do","dep":"dep-lao-do","non":"non-la"},
+    "vai": "Chăn trâu",
+    "noi": [
+      "Con trâu nhà em tên Mập, nó ăn cỏ cả ngày mà không chịu đi đâu hết.",
+      "Anh chị câu được cá to chưa? Em mới câu được con cá bống bằng ngón tay à.",
+      "Đừng nói với mẹ em nha, em trốn học đi câu đó.",
+      "Hôm bữa em thấy con cá gì sáng sáng dưới mương, chắc là cá thần đó!"
+    ]
+  },
+  "chu-bay": {
+    "ten": "Chú Bảy",
+    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-trang","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
+    "vai": "Cà phê vỉa hè",
+    "noi": [
+      "Ly cà phê phin chú pha phải nhỏ giọt đủ năm phút, như chờ phao chìm vậy đó.",
+      "Ngồi quán chú mà nhìn ra hồ là thấy cá chép quẫy liền.",
+      "Sáng nào mấy ông câu cũng ghé đây khoe cá, nghe hoài mà con nào cũng to hơn hôm qua.",
+      "Bạc xỉu hay đen đá? Thôi chú pha đen đá, tỉnh người để giật cần cho kịp."
+    ]
+  },
+  "anh-tuan": {
+    "ten": "Anh Tuấn",
+    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-soc","quan":"quan-dui-kaki","dep":"dep-lao-do","non":"mu-tai-beo"},
+    "vai": "Tiệm đồ câu",
+    "noi": [
+      "Cần mới về đó em, cầm thử đi, nhẹ như lông gà mà kéo cá lăng vẫn ngon.",
+      "Câu hồ phố thì dùng cám thơm, cá ở đây ăn sang lắm.",
+      "Anh thử cần trước cửa từ sáng, mới câu được cái dép tổ ong.",
+      "Muốn kéo được cá hô ở sông sâu thì phải nâng cần, cần tre là gãy liền."
+    ],
+    "cho": {
+      "tieuDe": "Tiệm đồ câu anh Tuấn",
+      "xung": "anh",
+      "nhom": ["can", "moi"],
+      "chiBan": { "moi": ["giun", "cam", "tep"] },
+      "loi": {
+        "can": "Cần nào cũng có, cần tốt thì phải đủ cấp mới cầm nổi nha em.",
+        "moi": "Giun, cám, tép đủ hết. Mồi bánh mì thì ra xe cô Ba ở quảng trường."
+      }
+    }
+  },
+  "co-mai": {
+    "ten": "Cô Mai",
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-dai-do","quan":"quan-dui-do","dep":"dep-lao-do","non":null},
+    "vai": "Shop thời trang",
+    "noi": [
+      "Đi câu cũng phải đẹp chứ con, cá nó nhìn người ta đó.",
+      "Áo dài đỏ cô mới treo lên móc, mặc vô đứng bên hồ là ai cũng ngó.",
+      "Nón lá với mũ tai bèo bán chạy nhất, trời nắng mà.",
+      "Mặc đồ đẹp đi thi câu, thua cá thì cũng thắng ảnh."
+    ],
+    "cho": {
+      "tieuDe": "Shop cô Mai",
+      "xung": "Cô",
+      "nhom": ["do"],
+      "loi": {
+        "do": "Đồ mới về, lựa đi con. Mặc cho cả nam lẫn nữ được hết."
+      }
+    }
+  },
+  "be-na": {
+    "ten": "Bé Na",
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-lo-xanh","quan":"quan-dui-do","dep":"dep-lao-xanh","non":null},
+    "vai": "Tiệm thú cưng",
+    "noi": [
+      "Tiệm em sắp có mèo mướp nè! Nó ngồi cạnh anh chị câu, thấy cá cắn là kêu meo liền.",
+      "Mấy bé mèo đang tập ngồi yên, chưa ra tiệm được. Mấy bữa nữa ghé lại nha.",
+      "Mèo nhà em mê cá lắm, câu mười con là nó xin một con đó.",
+      "Em đang dạy mèo bắt chuột, mà nó chỉ thích nằm ngủ trên ghế đá."
+    ]
+  },
+  "chi-hai": {
+    "ten": "Chị Hai",
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-lo-soc","quan":"quan-dai-den","dep":"dep-lao-do","non":"mu-tai-beo"},
+    "vai": "Showroom xe",
+    "noi": [
+      "Xe sắp về rồi em! Xe đạp, xe máy đủ màu, chạy đi câu khắp xóm.",
+      "Chị lau xe từ sáng, bóng loáng luôn. Mà xe chưa về đủ nên chưa bán được.",
+      "Có xe rồi thì từ phố về Bến Ông Ba nhanh như gió.",
+      "Xe về chị nhắn liền, nhớ ghé coi nha."
+    ]
+  },
+  "co-ba": {
+    "ten": "Cô Ba",
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-lo-trang","quan":"quan-dui-kaki","dep":"dep-lao-xanh","non":"non-la"},
+    "vai": "Xe bánh mì",
+    "noi": [
+      "Bánh mì nóng giòn đây! Ăn một nửa, còn nửa nhúng sữa làm mồi.",
+      "Mồi bánh mì nhúng sữa là bí truyền của ông Tư đó, cá chép mê lắm.",
+      "Cô đẩy xe quanh quảng trường từ sáng, ai câu đói bụng là kêu cô.",
+      "Bánh mì cô bán cho người ăn với cho cá ăn, khách nào cũng vui."
+    ],
+    "cho": {
+      "tieuDe": "Xe bánh mì cô Ba",
+      "xung": "Cô",
+      "nhom": ["moi"],
+      "chiBan": { "moi": ["banh-mi"] },
+      "loi": {
+        "moi": "Bánh mì nhúng sữa, cá chép ở hồ mê tít. Mua nhiều cô bớt cho."
+      }
+    }
+  },
+  "ba-sau": {
+    "ten": "Bà Sáu",
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la"},
+    "vai": "Quầy Cá Phố",
+    "noi": [
+      "Quầy Cá Phố của Bà mua đủ loại, cá hồ, cá sông, rác cũng mua luôn.",
+      "Bà cân cá chuẩn lắm, không ăn gian một lạng nào đâu con.",
+      "Cá Koi đại gia mà câu được thì đem qua Bà, Bà trả cao.",
+      "Hồi sáng có thằng nhỏ đem bán cái điện thoại cục gạch, Bà cũng mua luôn."
+    ],
+    "cho": {
+      "tieuDe": "Quầy Cá Phố bà Sáu",
+      "xung": "Bà",
+      "nhom": ["ban"],
+      "loi": {
+        "ban": "Đưa cá đây Bà cân cho. Cá Chép hôm nay vẫn <b>giá gấp đôi</b> nha."
+      }
+    }
+  },
+  "ong-tu": {
+    "ten": "Ông Tư",
+    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-lo-trang","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
+    "vai": "Tập dưỡng sinh",
+    "noi": [
+      "Hít vào, thở ra. Câu cá cũng vậy, thở đều thì tay mới êm.",
+      "Cá Rô Phi Công đeo kính đó cháu, ông thấy tận mắt.",
+      "Mồi bánh mì nhúng sữa là ông nghĩ ra đó, giờ cô Ba bán khắp phố.",
+      "Người ta nói cá Chép vượt cầu Son hóa rồng. Ông câu ba chục năm chưa thấy, cháu thấy thì kêu ông."
+    ]
+  },
+  "bac-tai-xe-khach": {
+    "ten": "Bác tài xe khách",
+    "tp": {"toc":"toc-ngan","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-do","non":"mu-tai-beo"},
+    "vai": "Xe khách",
+    "noi": [
+      "Xe lên Đồi Thông chạy ngày ba chuyến, ngồi êm ru, ngủ một giấc là tới.",
+      "Trên đồi lạnh lắm nha, nhớ mang áo khoác. Cá ở trên đó cũng to con hơn.",
+      "Bác chạy tuyến này hai chục năm, khách nào đi câu cũng xách về cá.",
+      "Đường đèo quanh co mà bác nhắm mắt cũng chạy được. Đùa thôi, bác mở mắt mà."
+    ]
   }
 }

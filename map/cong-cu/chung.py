@@ -13,6 +13,8 @@ NGUON = CONG_CU / "nguon"              # ảnh AI nguồn của vật
 BEN_ONG_BA = MAP / "ben-ong-ba"        # đầu ra: ben-ong-ba.json, vat.png, vat.json
 NEN = BEN_ONG_BA / "nen"               # đầu ra: mảnh nền nen-<cột>-<hàng>.png
 XEM = BEN_ONG_BA / "xem"               # đầu ra: ảnh duyệt
+THU_VIEN = MAP / "thu-vien"            # thư viện vật dùng chung mọi map: vat.png, vat.json
+PHO_CAU_SON = MAP / "pho-cau-son"      # đầu ra map Phố Cầu Son
 
 
 def hex_rgb(h):
@@ -22,6 +24,9 @@ def hex_rgb(h):
 
 BANG_HEX = json.loads((CONG_CU / "bang-mau.json").read_text(encoding="utf-8"))["mau"]
 BANG = np.array([hex_rgb(h) for h in BANG_HEX], dtype=np.uint8)
+# Ảnh AI của vật chỉ ánh xạ vào 59 màu đầu (bảng gốc), để nối thêm màu ở cuối không đổi pixel vật cũ khi dựng lại;
+# màu nối thêm (gạch lát phố...) chỉ dùng cho nền vẽ bằng code, gọi qua M().
+SO_MAU_ANH = 59
 
 
 def M(h):
@@ -47,7 +52,7 @@ BANG_LAB = _lab(BANG)
 def ve_bang(rgb, cam=None):
     """Ánh xạ từng pixel về màu gần nhất (Lab) trong bảng chung; cam là danh sách chỉ số màu không được dùng."""
     lab = _lab(rgb.reshape(-1, 3))
-    d = ((lab[:, None, :] - BANG_LAB[None, :, :]) ** 2).sum(-1)
+    d = ((lab[:, None, :] - BANG_LAB[None, :SO_MAU_ANH, :]) ** 2).sum(-1)
     if cam:
         d[:, cam] = 1e9
-    return BANG[d.argmin(1)].reshape(rgb.shape)
+    return BANG[:SO_MAU_ANH][d.argmin(1)].reshape(rgb.shape)

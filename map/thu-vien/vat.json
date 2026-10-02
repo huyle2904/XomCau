@@ -1,0 +1,720 @@
+{
+ "lieu-ru": {
+  "file": "vat.png",
+  "khung": [
+   [
+    547,
+    0,
+    103,
+    121
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   51,
+   120
+  ],
+  "chan": [
+   -10,
+   -7,
+   10,
+   0
+  ],
+  "mo": true,
+  "nguon": "nguon/cay-pho.webp vật [0]"
+ },
+ "lieu-ru-2": {
+  "file": "vat.png",
+  "khung": [
+   [
+    799,
+    0,
+    84,
+    96
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   42,
+   95
+  ],
+  "chan": [
+   -10,
+   -7,
+   10,
+   0
+  ],
+  "mo": true,
+  "nguon": "nguon/cay-pho.webp vật [2]"
+ },
+ "cay-sau": {
+  "file": "vat.png",
+  "khung": [
+   [
+    651,
+    0,
+    95,
+    104
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   47,
+   103
+  ],
+  "chan": [
+   -14,
+   -9,
+   14,
+   0
+  ],
+  "mo": true,
+  "nguon": "nguon/cay-pho.webp vật [1]"
+ },
+ "nha-ong-thoi-trang": {
+  "file": "vat.png",
+  "khung": [
+   [
+    159,
+    0,
+    198,
+    204
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   99,
+   203
+  ],
+  "chan": [
+   -99,
+   -14,
+   99,
+   0
+  ],
+  "mo": true,
+  "nguon": "nguon/nha-thoi-trang.webp vật [0]"
+ },
+ "nha-ong-thu-cung": {
+  "file": "vat.png",
+  "khung": [
+   [
+    358,
+    0,
+    188,
+    198
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   94,
+   197
+  ],
+  "chan": [
+   -94,
+   -14,
+   94,
+   0
+  ],
+  "mo": true,
+  "nguon": "nguon/nha-thu-cung.webp vật [0]"
+ },
+ "nha-ong-cua-cuon": {
+  "file": "vat.png",
+  "khung": [
+   [
+    0,
+    0,
+    158,
+    205
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   79,
+   204
+  ],
+  "chan": [
+   -79,
+   -14,
+   79,
+   0
+  ],
+  "mo": true,
+  "nguon": "nguon/nha-cua-cuon.webp vật [0]"
+ },
+ "dai-phun": {
+  "file": "vat.png",
+  "khung": [
+   [
+    884,
+    0,
+    49,
+    79
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   24,
+   78
+  ],
+  "chan": [
+   -16,
+   -8,
+   16,
+   0
+  ],
+  "mo": false,
+  "nguon": "nguon/cay-pho.webp vật [3]"
+ },
+ "den-pho": {
+  "file": "vat.png",
+  "khung": [
+   [
+    934,
+    0,
+    16,
+    78
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   8,
+   77
+  ],
+  "chan": [
+   -3,
+   -3,
+   3,
+   0
+  ],
+  "mo": true,
+  "nguon": "nguon/do-pho.webp vật [0]"
+ },
+ "den-pho-doi": {
+  "file": "vat.png",
+  "khung": [
+   [
+    747,
+    0,
+    51,
+    100
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   25,
+   99
+  ],
+  "chan": [
+   -4,
+   -3,
+   4,
+   0
+  ],
+  "mo": true,
+  "nguon": "nguon/do-pho.webp vật [1]"
+ },
+ "ghe-da": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1730,
+    0,
+    56,
+    28
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   28,
+   27
+  ],
+  "chan": [
+   -26,
+   -10,
+   26,
+   0
+  ],
+  "mo": false,
+  "nguon": "nguon/do-pho.webp vật [2]"
+ },
+ "bon-hoa-vuong": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1689,
+    0,
+    40,
+    33
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   20,
+   32
+  ],
+  "chan": [
+   -19,
+   -12,
+   19,
+   0
+  ],
+  "mo": false,
+  "nguon": "nguon/do-pho.webp vật [3], ô x2"
+ },
+ "bon-hoa-tron": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1787,
+    0,
+    42,
+    28
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   21,
+   27
+  ],
+  "chan": [
+   -19,
+   -10,
+   19,
+   0
+  ],
+  "mo": false,
+  "nguon": "nguon/do-pho.webp vật [4], ô x2"
+ },
+ "thung-rac": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1830,
+    0,
+    15,
+    21
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   7,
+   20
+  ],
+  "chan": [
+   -7,
+   -5,
+   7,
+   0
+  ],
+  "mo": false,
+  "nguon": "nguon/do-pho.webp vật [5], ô x2"
+ },
+ "ban-ghe-nhua": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1846,
+    0,
+    45,
+    18
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   22,
+   17
+  ],
+  "chan": [
+   -21,
+   -6,
+   21,
+   0
+  ],
+  "mo": false,
+  "nguon": "nguon/do-pho.webp vật [6], ô x2"
+ },
+ "coc-da": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1892,
+    0,
+    9,
+    18
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   4,
+   17
+  ],
+  "chan": [
+   -4,
+   -3,
+   4,
+   0
+  ],
+  "mo": false,
+  "nguon": "nguon/do-pho.webp vật [7], ô x2"
+ },
+ "thuyen-vit": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1096,
+    0,
+    71,
+    50
+   ],
+   [
+    1168,
+    0,
+    71,
+    50
+   ]
+  ],
+  "fps": 1,
+  "neo": [
+   35,
+   49
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "nguon/con-pho.webp vật [0, 1]"
+ },
+ "bo-cau": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1960,
+    0,
+    13,
+    9
+   ],
+   [
+    1974,
+    0,
+    13,
+    9
+   ]
+  ],
+  "fps": 2,
+  "neo": [
+   6,
+   8
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "nguon/con-pho.webp vật [2, 3], ô x3"
+ },
+ "meo-ngu": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1902,
+    0,
+    28,
+    14
+   ],
+   [
+    1931,
+    0,
+    28,
+    14
+   ]
+  ],
+  "fps": 1,
+  "neo": [
+   14,
+   13
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "nguon/con-pho.webp vật [4, 5], ô x2"
+ },
+ "gon-nuoc-a": {
+  "file": "vat.png",
+  "khung": [
+   [
+    0,
+    206,
+    12,
+    3
+   ],
+   [
+    13,
+    206,
+    12,
+    3
+   ],
+   [
+    26,
+    206,
+    12,
+    3
+   ],
+   [
+    39,
+    206,
+    12,
+    3
+   ]
+  ],
+  "fps": 3,
+  "neo": [
+   6,
+   2
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "code"
+ },
+ "gon-nuoc-b": {
+  "file": "vat.png",
+  "khung": [
+   [
+    52,
+    206,
+    12,
+    3
+   ],
+   [
+    65,
+    206,
+    12,
+    3
+   ],
+   [
+    78,
+    206,
+    12,
+    3
+   ],
+   [
+    91,
+    206,
+    12,
+    3
+   ]
+  ],
+  "fps": 3,
+  "neo": [
+   6,
+   2
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "code"
+ },
+ "gon-nuoc-c": {
+  "file": "vat.png",
+  "khung": [
+   [
+    104,
+    206,
+    12,
+    3
+   ],
+   [
+    117,
+    206,
+    12,
+    3
+   ],
+   [
+    130,
+    206,
+    12,
+    3
+   ],
+   [
+    143,
+    206,
+    12,
+    3
+   ]
+  ],
+  "fps": 2,
+  "neo": [
+   6,
+   2
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "code"
+ },
+ "chuon-chuon": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1988,
+    0,
+    15,
+    9
+   ],
+   [
+    2004,
+    0,
+    15,
+    9
+   ]
+  ],
+  "fps": 8,
+  "neo": [
+   7,
+   8
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "code"
+ },
+ "nuoc-phun": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1525,
+    0,
+    40,
+    34
+   ],
+   [
+    1566,
+    0,
+    40,
+    34
+   ],
+   [
+    1607,
+    0,
+    40,
+    34
+   ],
+   [
+    1648,
+    0,
+    40,
+    34
+   ]
+  ],
+  "fps": 6,
+  "neo": [
+   20,
+   100
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "code"
+ },
+ "sen": {
+  "file": "vat.png",
+  "khung": [
+   [
+    951,
+    0,
+    144,
+    67
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   72,
+   66
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "chép từ ben-ong-ba: nguon/rao-sen.webp vật [3]"
+ },
+ "sen-nho": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1457,
+    0,
+    67,
+    36
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   33,
+   35
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "chép từ ben-ong-ba: nguon/trang-tri-2.webp vật [7]"
+ },
+ "bui-hoa-giay": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1240,
+    0,
+    72,
+    47
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   36,
+   46
+  ],
+  "chan": [
+   -32,
+   -8,
+   32,
+   0
+  ],
+  "mo": false,
+  "nguon": "chép từ ben-ong-ba: nguon/trang-tri-2.webp vật [1]"
+ },
+ "bui-xanh": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1313,
+    0,
+    83,
+    47
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   41,
+   46
+  ],
+  "chan": [
+   -36,
+   -8,
+   36,
+   0
+  ],
+  "mo": false,
+  "nguon": "chép từ ben-ong-ba: nguon/trang-tri-2.webp vật [2]"
+ },
+ "bui-hoa-trang": {
+  "file": "vat.png",
+  "khung": [
+   [
+    1397,
+    0,
+    59,
+    43
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   29,
+   42
+  ],
+  "chan": [
+   -26,
+   -7,
+   26,
+   0
+  ],
+  "mo": false,
+  "nguon": "chép từ ben-ong-ba: nguon/trang-tri-2.webp vật [3]"
+ }
+}

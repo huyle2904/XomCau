@@ -9,12 +9,14 @@ const url = (tuGame) => new URL(tuGame, import.meta.url).href;
 export const TEN_MAP = { 'ben-ong-ba': 'Bến Ông Ba', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông' };
 
 export const DUONG = {
-  icon: url('../gui/anh/icon/'),
+  icon: url('../gui/anh/icon-px/'), // icon GUI pixel <tên>-24|40|64.png (gui/cong-cu/lam_icon_px.py)
   theLoa: url('../gui/the-share/share-loa-phuong.html'),
-  rig: url('../nhan-vat/anh/rig.json'),
-  anhCa: url('../sinh-vat/anh/canh/'), // cá trong cảnh (rig.json trường ca)
-  // sinh vật: x1 cho cảnh (choi.js); GUI dùng ảnh thẻ nét `the` và bóng mục chưa mở `theBong` (sinh-vat/cong-cu/xuat_the.py)
-  sinhVat: { x1: url('../sinh-vat/anh/x1/'), the: url('../sinh-vat/anh/the/'), theBong: url('../sinh-vat/anh/the-bong/') },
+  goc: url('../'), // gốc repo: đường ảnh trong JSON ghi từ gốc repo (như gui/anh/chuyen-map/chuyen-map.json) tính từ đây
+  chuyenMap: url('../gui/anh/chuyen-map/chuyen-map.json'), // màn xe buýt khi chuyển map (choi.js xeBuyt)
+  rig: url('../nhan-vat/anh/rig.json'), // nhân vật diễn viên mềm (nhan-vat/README.md)
+  anhCa: url('../sinh-vat/anh/canh/'), // sinh vật giơ trên tay, diễn viên mềm (rig.json trường ca)
+  // sinh vật trong GUI: ảnh thẻ nét `the` và bóng mục chưa mở `theBong` (sinh-vat/cong-cu/xuat_the.py)
+  sinhVat: { the: url('../sinh-vat/anh/the/'), theBong: url('../sinh-vat/anh/the-bong/') },
   vatPham: { the: url('../vat-pham/anh/the/'), theBong: url('../vat-pham/anh/the-bong/') },
   // map: đường ảnh trong JSON tính từ thư mục chứa JSON; có `vat` là map lưới ô (v2), không có là map cũ (đóng băng)
   maps: {

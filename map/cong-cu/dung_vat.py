@@ -31,13 +31,11 @@ VAT_AI = [
     ("bui-tre-4", "tre", [3], 0, "day", [-70, -14, 70, 0], True, "giua"),
     ("bui-tre-5", "tre", [4], 0, "day", [-30, -12, 30, 0], True, "giua"),
     ("cay-dua", "choi-dua", [0], 0, "day", [-9, -7, 9, 0], True, "giua"),
-    ("choi-luoi", "choi-dua", [1], 0, "day", [-46, -22, 46, 0], True, "giua"),
     ("gian-luoi", "choi-dua", [2], 0, "day", [-30, -7, 30, 0], False, "giua"),
     ("tru-cong-tre", "choi-dua", [3], 0, "day", [-8, -6, 8, 0], True, "giua"),
     ("tru-cong-tre-2", "choi-dua", [4], 0, "day", [-8, -6, 8, 0], True, "giua"),
     ("gieng", "choi-dua", [5], 0, "day", [-24, -16, 24, 0], True, "giua"),
     ("rao-tre", "rao-sen", [0], 0, "day", [-98, -6, 98, 0], False, "giua"),
-    ("rao-tre-ngan", "rao-sen", [1], 0, "day", [-46, -6, 46, 0], False, "giua"),
     ("sen", "rao-sen", [3], 0, "day", None, False, "giua"),
     ("luc-binh", "rao-sen", [4], 0, "day", None, False, "giua"),
     ("beo", "rao-sen", [5], 0, "day", None, False, "giua"),
@@ -54,7 +52,6 @@ VAT_AI = [
     ("do-ngang", "do-trong", [0], 0, "day", None, False, "giua"),  # đò trống, không người (map không vẽ người)
     ("trau", "trau", [0, 1], 1, "day", None, False, "phai"),
     # đồ nhỏ: ảnh AI cũ ở ô gốc của AI (đúng cỡ lưới mới)
-    ("lu-nuoc", "do-vat-2", [0], 0, "day", [-14, -8, 14, 0], False, "giua"),
     ("ghe-dau", "do-vat-2", [2], 0, "day", [-12, -6, 12, 0], False, "giua"),
     ("ghe-dau-2", "do-vat-2", [3], 0, "day", [-12, -6, 12, 0], False, "giua"),
     ("chong-tre", "do-vat-2", [4], 0, "day", [-60, -12, 60, 0], False, "giua"),

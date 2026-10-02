@@ -1,0 +1,66 @@
+{
+ "ghiChu": "Màn chuyển map. Lớp xa, lớp gần là cảnh pixel (1 px = 1 ô, phóng nguyên lần s), cuộn sang trái và lặp, tocDo tính bằng ô/giây. Xe buýt là diễn viên mềm: vẽ thân ở độ phân giải thật (px ảnh x tiLeAnh = px thế giới), đáy bánh (neo) đặt tại hàng matDuong của lớp gần; bánh quay bằng code từ xe-buyt-banh.png tại các tâm, hoặc dùng 4 khung xe-buyt-khung.png.",
+ "xeBuyt": {
+  "mem": true,
+  "tiLeAnh": 0.20112,
+  "o": [
+   173,
+   100
+  ],
+  "than": {
+   "file": "gui/anh/chuyen-map/xe-buyt.png",
+   "anh": [
+    1497,
+    866
+   ]
+  },
+  "banh": {
+   "file": "gui/anh/chuyen-map/xe-buyt-banh.png",
+   "banKinh": 112,
+   "tam": [
+    [
+     331,
+     754
+    ],
+    [
+     1205,
+     754
+    ]
+   ],
+   "quay": "theo chiều kim đồng hồ, góc = quãng đường / bán kính"
+  },
+  "khung": {
+   "file": "gui/anh/chuyen-map/xe-buyt-khung.png",
+   "co": [
+    1497,
+    875
+   ],
+   "so": 4,
+   "fps": 10,
+   "ghiChu": "dùng khi không quay bánh bằng code; khung 2, 4 thân nhô lên nhun px ảnh"
+  },
+  "nhun": 9,
+  "neo": [
+   748,
+   866
+  ],
+  "ghiChu": "neo: đáy bánh giữa xe (px ảnh); vẽ thân rồi vẽ bánh xoay tại tâm; cỡ trên màn = px ảnh x tiLeAnh / (1672/960) x s"
+ },
+ "nenXa": {
+  "file": "gui/anh/chuyen-map/nen-xa.png",
+  "w": 261,
+  "h": 96,
+  "lap": true,
+  "tocDo": 30,
+  "ghiChu": "pixel, 1 px = 1 ô; lớp xa (cảnh quê, phố xa thu nhỏ), trôi chậm"
+ },
+ "nenGan": {
+  "file": "gui/anh/chuyen-map/nen-gan.png",
+  "w": 128,
+  "h": 57,
+  "lap": true,
+  "tocDo": 120,
+  "matDuong": 45,
+  "ghiChu": "pixel, 1 px = 1 ô; lớp gần (lề cỏ, đường), trôi nhanh; matDuong: hàng ô đặt đáy bánh xe buýt"
+ }
+}

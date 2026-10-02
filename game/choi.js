@@ -1,13 +1,13 @@
 // GAME XÓM CÂU (bản MVP): ghép cảnh 3 map (canh.js), vòng câu (cau-ca.js) và bộ GUI pixel (gui-man.js)
 // thành một trang chơi duy nhất (index.html). Lưu tiến trình vào localStorage; ?dev=1 hiện công cụ gỡ lỗi.
 // Dữ liệu NPC, vật phẩm, sinh vật đọc từ JSON qua du-lieu.js. API kiểm tra tự động: window.xomCau.
-import { Assets, Texture } from './vendor/pixi-8.21.0.min.js';
 import * as G from './gui-man.js';
 import { HIEM, TRONG_SO } from './bac-hiem.js';
-import { DUONG, taiDuLieu } from './du-lieu.js';
+import { DUONG, TEN_MAP, taiDuLieu } from './du-lieu.js';
 import { taoCanh } from './canh.js';
 import { taoCauCa } from './cau-ca.js';
 import { huongTheo, taoNgauNhien } from './hinh-hoc.js';
+import { KHUNG_O, PX_O } from './hinh-hoc-o.js';
 import { O_DO } from './rig-nhan-vat.js';
 import { khoiDongKhungChay } from './ung-dung/khung-chay.js';
 import { kieuCanTu } from './can-cau.js';
@@ -68,16 +68,47 @@ if (luu) G.napS(luu);
 if (!GOC_NHIN.some(([v]) => v === S.caiDat.gocNhin)) S.caiDat.gocNhin = GOC_MAC_DINH;
 
 // ---------- GUI: cỡ do gui-co.js quyết định ----------
-// datCoGui() đặt zoom, rộng, cao của #gui (và zoom #chu-thich) theo thiết bị rồi tự theo dõi đổi cỡ; k = hệ số zoom hiện tại
-// (1 px thiết kế = k px CSS). Ở đây chỉ còn việc đặt lại ảnh pixel nguyên lần (sprite cá, vật phẩm, nhân vật trong GUI).
+// datCoGui() đặt zoom (k = n / (2 x DPR), mỗi pixel nghệ thuật GUI là n px thiết bị), rộng, cao, viền chữ cứng của #gui
+// (và zoom #chu-thich) theo thiết bị rồi tự theo dõi đổi cỡ. Ở đây đặt lại ảnh pixel nguyên lần (icon, nhân vật, bản đồ nhỏ
+// trong GUI): mỗi <img|canvas data-k> hiện mỗi pixel ảnh bằng round(data-k x k x DPR) px thiết bị.
+// Icon pixel (<img data-icon="tên" data-co="24|40|64">, gui/anh/icon-px) có sẵn 3 cỡ: chọn cỡ ảnh và hệ số nguyên m sao cho
+// cỡ x m px thiết bị gần nhất với cỡ mong muốn (data-co px thiết kế). Khi mỗi pixel GUI là số lẻ px thiết bị (ví dụ
+// 1920x970 DPR 1,25: 3 px), icon 40 phóng 1 hay 2 đều lệch 33%, nên lấy icon 64 x1 (lệch 7%).
 const gui = $('#gui');
 const chuThich = $('#chu-thich');
 datCoGui();
 let k = heSoGui();
+const CO_ICON = [24, 40, 64];
+function datIcon(el, dpr) {
+  const muc = Number(el.dataset.co || 24) * k * dpr; // cạnh mong muốn, px thiết bị
+  let tot = null;
+  for (const co of CO_ICON) {
+    for (let m = 1; m <= 8; m++) {
+      const lech = Math.abs(co * m - muc) / muc;
+      // lệch gần bằng nhau (trong 2%) thì chọn ảnh nhiều pixel hơn cho nét
+      if (!tot || lech < tot.lech - 0.02 || (lech <= tot.lech + 0.02 && co > tot.co)) tot = { co, m, lech };
+    }
+  }
+  if (el.dataset.dang !== `${el.dataset.icon}-${tot.co}`) {
+    el.dataset.dang = `${el.dataset.icon}-${tot.co}`;
+    el.src = `${ICON}${el.dataset.icon}-${tot.co}.png`;
+  }
+  const s = `${(tot.co * tot.m) / (k * dpr)}px`;
+  el.style.width = s;
+  el.style.height = s;
+}
 function khopPixel(goc) {
   const dpr = window.devicePixelRatio || 1;
-  const ds = goc.matches?.('[data-k]') ? [goc] : [];
-  for (const el of [...ds, ...goc.querySelectorAll('img[data-k], canvas[data-k]')]) {
+  // ảnh nhân vật của bộ mềm (gui-man.js anhXem, data-min): vẽ ở đúng px thiết bị, chỉ vẽ lại khi cỡ GUI hoặc DPR đổi
+  for (const el of [...(goc.matches?.('[data-min]') ? [goc] : []), ...goc.querySelectorAll('[data-min]')]) {
+    if (el._pxMin !== heSoGui() * dpr) el._veLai?.();
+  }
+  const ds = goc.matches?.('[data-k], [data-icon]') ? [goc] : [];
+  for (const el of [...ds, ...goc.querySelectorAll('img[data-k], canvas[data-k], img[data-icon]')]) {
+    if (el.dataset.icon) {
+      datIcon(el, dpr);
+      continue;
+    }
     const dat = () => {
       const n = Math.max(1, Math.round(Number(el.dataset.k) * k * dpr));
       const s = n / (k * dpr);
@@ -135,7 +166,7 @@ const TEN_RIENG = ['Na', 'Mít', 'Bống', 'Tèo', 'Lúa', 'Mận', 'Ổi', 'Su'
 const QUE_NGUOI = ['SàiGòn', 'CàMau', 'CầnThơ', 'BếnTre', 'LongXuyên', 'TràVinh', 'SaĐéc', 'CaoLãnh', 'MỹTho', 'VĩnhLong', 'Lớp5', 'Fisher'];
 const DANH_HIEU = ['', '', '', 'Tay Câu Ao Làng', 'Khắc Tinh Cá Trê', 'Người Gọi Bống', 'Thánh Câu Rác', 'Dân Ba Bến', 'Mưa Là Cá Lên'];
 // các vật là nơi người đi lại hay tới (đứng trước vật): quán, giếng, nhà, ghế, bảng, giàn lưới, chuồng
-const DIEM_DEN = new Set(['quan-nuoc', 'gieng', 'nha-la', 'ghe-dau', 'ghe-dau-2', 'bang-go', 'bang-go-doi', 'choi-luoi', 'gian-luoi', 'chuong-ga', 'cay-gao', 'chieu-co']);
+const DIEM_DEN = new Set(['quan-nuoc', 'gieng', 'nha-la', 'ghe-dau', 'ghe-dau-2', 'bang-go', 'bang-go-doi', 'gian-luoi', 'chuong-ga', 'cay-gao', 'chieu-co']);
 
 // n hồ sơ không trùng tên, không trùng bộ (tóc, áo, quần, dép, nón); dùng cho người câu giả ở mọi map
 // cần của người câu giả: phần lớn cần tre, thỉnh thoảng cần xịn hoặc skin cho đời
@@ -268,10 +299,11 @@ const canh = await taoCanh({
     return true;
   },
   khiBamNpc: (n) => {
-    if (!n.laNpc || !NPC[n.id]?.cho) return false;
-    diToiNpc(n, () => G.mo('cho', { taiCho: true, npc: n.id }));
+    if (!n.laNpc || !NPC[n.id]) return false;
+    diToiNpc(n, () => G.mo('npc', { npc: n.id }));
     return true;
   },
+  khiChuyen: (pha, den) => xeBuyt(pha, den),
 });
 const { nv, rig } = canh;
 xomCau.canh = canh;
@@ -280,12 +312,6 @@ if (dangXoayDoc) tickerGame.stop();
 
 // ---------- cá: bảng loài theo map, ảnh trong cảnh ----------
 S.gio = S.gio.filter((c) => G.loai(c.id)); // bỏ món không còn trong bảng loài (bản lưu cũ)
-// con thiếu ảnh trong cảnh (rig.json "ca") thì dùng sprite x1 của GUI, cùng cỡ (1 px x1 = 1 px thế giới)
-const thieuAnhCanh = G.LOAI.filter((l) => !rig.ca[l.id]).map((l) => l.id);
-const texX1 = {};
-await Promise.all(thieuAnhCanh.map(async (id) => {
-  texX1[id] = await Assets.load(`${DUONG.sinhVat.x1}${id}.png`).catch((e) => ghiLoi(`thiếu x1 ${id}: ${e?.message || e}`));
-}));
 // trọng số ra cá theo độ hiếm (bac-hiem.js); con có `nuoc` chỉ ra ở loại nước đó (và dễ ra hơn ở đó)
 let epCaTiep = null;
 function chonCa(mapId, nuocId, laNguoiGia = false) {
@@ -305,34 +331,12 @@ function chonCa(mapId, nuocId, laNguoiGia = false) {
   for (let i = 0; i < ds.length; i++) if ((r -= ts[i]) <= 0) return ds[i].id;
   return ds[ds.length - 1].id;
 }
-// Trên map lưới ô cá trong cảnh (bản mềm) thu về cỡ ô: vẽ co mịn rồi cắt alpha 0/255 để mép cá sắc, cùng lưới với cảnh
-const nhoCaO = new Map();
-function texCaLuoi(id, goc, tl) {
-  const key = `${id}@${tl}`;
-  if (!nhoCaO.has(key)) {
-    const f = goc.frame;
-    const w = Math.max(1, Math.round(f.width * tl)), h = Math.max(1, Math.round(f.height * tl));
-    const cv = document.createElement('canvas');
-    cv.width = w;
-    cv.height = h;
-    const g = cv.getContext('2d', { willReadFrequently: true });
-    g.imageSmoothingEnabled = true;
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(goc.source.resource, f.x, f.y, f.width, f.height, 0, 0, w, h);
-    const anh = g.getImageData(0, 0, w, h);
-    for (let i = 3; i < anh.data.length; i += 4) anh.data[i] = anh.data[i] >= 128 ? 255 : 0;
-    g.putImageData(anh, 0, 0);
-    const t = Texture.from(cv);
-    t.source.scaleMode = 'nearest';
-    nhoCaO.set(key, t);
-  }
-  return nhoCaO.get(key);
-}
+// Cá trong cảnh (diễn viên mềm, sinh-vat/anh/canh/): ảnh độ phân giải cao, co về đúng rộng `rig.ca[id].rong` px thế giới theo
+// đơn vị của map (canh.tl()), lọc tuyến tính có mipmap (rig-nhan-vat.js taiRig).
 function texCa(id) {
   const l = G.loai(id);
-  const goc = rig.ca[id] ? rig.anhCa(id) : texX1[id];
-  const tl = canh.tl();
-  return { tex: tl === 1 ? goc : texCaLuoi(id, goc, tl), ten: l.ten, cm: l.cm, k: 1 };
+  const tex = rig.anhCa(id);
+  return { tex, ten: l.ten, cm: l.cm, k: (rig.ca[id].rong * canh.tl()) / tex.width };
 }
 
 // ---------- câu cá ----------
@@ -381,7 +385,7 @@ const tenCa = (id, cm) => {
 const gioPhut = () => new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 const loaBang = $('#loa-bang');
 function hienLoa(t) {
-  loaBang.innerHTML = `<img class="ic" src="${ICON}loa-phuong.webp" alt=""><span><span class="ten">LOA PHƯỜNG · ${t.luc}</span><br><span class="tin">${t.html}</span></span>${t.hieuLuc ? `<span class="choang">${t.hieuLuc}</span>` : ''}`;
+  loaBang.innerHTML = `<img class="px" src="${ICON}loa-phuong-40.png" data-icon="loa-phuong" data-co="40" alt=""><span><span class="ten">LOA PHƯỜNG · ${t.luc}</span><br><span class="tin">${t.html}</span></span>${t.hieuLuc ? `<span class="choang">${t.hieuLuc}</span>` : ''}`;
   loaBang.classList.remove('di');
   loaBang.hidden = false;
   khopPixel(loaBang);
@@ -465,11 +469,14 @@ function diToiNpc(n, xong) {
   if (Math.hypot(nv.x - dich.x, nv.y - dich.y) < 30 * u) toi();
   else canh.diToiDiem(dich.x, dich.y, toi);
 }
+// Nút Chợ (phím H) và nút "ra chợ" trong hộp thoại: ra NPC trong map bán thẻ cần mở (`t.tab`, mặc định thu mua cá `ban`;
+// không ai thu mua thì NPC bán gì cũng được).
 function moCho(t = {}) {
-  const n = canh.T.M?.npcs.find((x) => x.laNpc && NPC[x.id]?.cho);
+  const ds = canh.T.M?.npcs.filter((x) => x.laNpc && G.npcBan(x.id)) || [];
+  const n = ds.find((x) => G.npcBan(x.id, t.tab || 'ban')) || ds[0];
   if (!n) {
     G.dong();
-    thongBao('Chợ cá ở <b>Ao Làng</b> (Bà Năm) và <b>Bến Ông Ba</b> (Ông Ba). Mở Bản đồ để đi nhanh.');
+    thongBao('Map này chưa có ai bán hàng. Mở <b>Bản đồ</b> để đi nhanh tới Bến Ông Ba.');
     return;
   }
   if (G.dangMo()) G.dong();
@@ -489,7 +496,7 @@ function diMap(id) {
     return;
   }
   tChuyenNhanh = performance.now();
-  canh.layMap(id).then((d) => canh.batDauChuyen({ map: id, vao: d.diemDenNhanh || d.spawn }));
+  canh.batDauChuyen({ map: id, nhanh: true });
 }
 function khiDoiMap(M) {
   cauCa?.donMap(M);
@@ -502,6 +509,64 @@ function khiDoiMap(M) {
     thongBao(`<b>${M.def.ten}</b> · ${M.def.moTa || G.VUNG.find((v) => v.id === M.id)?.mo || ''}`);
     luuNgay();
   }
+}
+
+// ---------- màn xe buýt khi chuyển map (canh.js gọi khiChuyen) ----------
+// Ảnh và số đo ở gui/anh/chuyen-map/chuyen-map.json. Nền là cảnh pixel: lớp xa trên lớp gần, cả hai lặp ngang và trôi sang
+// trái (tocDo ô mỗi giây, mỗi bước đúng 1 pixel), phóng nguyên lần n px thiết bị mỗi ô, n như cỡ pixel thế giới ở góc nhìn
+// Vừa (map/README.md mục 1), nhỏ lại nếu cảnh cao quá 60% màn hoặc xe rộng quá 95% màn. Xe buýt là diễn viên mềm (lọc
+// mịn): thân ảnh độ phân giải cao (tiLeAnh px thế giới mỗi px ảnh) đứng giữa màn, nhún `nhun` px ảnh ở khung 2, 4 (fps của
+// `khung`), hai bánh (ảnh bánh riêng) quay tại tâm theo chiều kim đồng hồ, góc = quãng đường lớp gần trôi / bán kính; đáy
+// bánh (neo) trên hàng matDuong của lớp gần. Trên là trời, dưới là mặt đường (màu hàng trên cùng, dưới cùng của hai lớp).
+// Chữ ở .xe-chu zoom theo cỡ GUI (như #chu-thich), chép biến viền chữ --tv* của #gui.
+const phu = $('#phu');
+const XE = await fetch(DUONG.chuyenMap).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).catch((e) => {
+  ghiLoi(`màn xe buýt: ${e?.message || e}`);
+  return null;
+});
+const anhXe = (f) => new URL(f, DUONG.goc).href;
+if (XE) for (const f of [XE.nenXa.file, XE.nenGan.file, XE.xeBuyt.than.file, XE.xeBuyt.banh.file]) new Image().src = anhXe(f); // tải sẵn
+const MEO_XE = [
+  'Mẹo: phao nhấp nhấp là cá đang rỉa, chìm hẳn mới giật.',
+  'Mẹo: mỗi loại nước có cá riêng, đứng câu chỗ khác là ra cá khác.',
+  'Mẹo: giữ nút kéo vừa phải, buông ra là cá kéo ngược lại đó.',
+  'Mẹo: hết mồi vẫn câu được, nhưng chỉ ra rác với cá Thường.',
+  'Mẹo: bấm vào NPC để nói chuyện, ai bán hàng thì có nút Xem hàng.',
+  'Mẹo: map đã tới thì mở Bản đồ để đi nhanh, khỏi đi bộ.',
+];
+function canhXe() {
+  if (!XE) return '';
+  const { nenXa: xa, nenGan: gan, xeBuyt: xe } = XE;
+  const dpr = window.devicePixelRatio || 1;
+  const W = window.innerWidth * dpr, H = window.innerHeight * dpr;
+  const cao = xa.h + gan.h;
+  const n = Math.max(1, Math.min(Math.round(Math.min(W / KHUNG_O.w, H / KHUNG_O.h)), Math.floor((H * 0.6) / cao), Math.floor((W * 0.95) / xe.o[0])));
+  const u = (v) => `${(v * n) / dpr}px`; // ô (pixel nghệ thuật của nền) sang px CSS
+  const lop = (l, top) => `<div class="lop-xe" style="top:${u(top)};height:${u(l.h)};background-image:url(${anhXe(l.file)});background-size:${u(l.w)} ${u(l.h)};--dai:${u(l.w)};animation-duration:${l.w / l.tocDo}s;animation-timing-function:steps(${l.w})"></div>`;
+  const a = (v) => (v * xe.tiLeAnh) / PX_O; // px ảnh xe sang ô
+  const trai = W / 2 / n - a(xe.neo[0]); // ô, mép trái thân xe
+  const tren = xa.h + gan.matDuong - a(xe.neo[1]);
+  const r = a(xe.banh.banKinh);
+  const vongGiay = (2 * Math.PI * r) / gan.tocDo; // giây mỗi vòng bánh: chu vi bánh / tốc độ mặt đường (ô)
+  const banh = xe.banh.tam.map(([x, y]) => `<div class="banh-xe" style="left:${u(trai + a(x) - r)};top:${u(tren + a(y) - r)};width:${u(2 * r)};height:${u(2 * r)};background-image:url(${anhXe(xe.banh.file)});animation-duration:${vongGiay}s"></div>`).join('');
+  return `<div class="canh-xe" style="height:${u(cao)}">${lop(xa, 0)}${lop(gan, xa.h)}
+    <div class="than-xe" style="left:${u(trai)};top:${u(tren)};width:${u(a(xe.than.anh[0]))};height:${u(a(xe.than.anh[1]))};background-image:url(${anhXe(xe.than.file)});--nhun:${u(-a(xe.nhun))};animation-duration:${xe.khung.so / xe.khung.fps}s"></div>${banh}</div>`;
+}
+function xeBuyt(pha, den) {
+  if (pha === 'xong') {
+    phu.classList.remove('chay');
+    phu.replaceChildren();
+    return;
+  }
+  const ten = G.VUNG.find((v) => v.id === den.map)?.ten || TEN_MAP[den.map] || den.map;
+  // vài loài của map đích người chơi đã mở trong sổ cá, chưa mở con nào thì một mẹo
+  const ca = G.LOAI.filter((l) => l.vung === den.map && l.hiem !== 'rac' && S.daMo.has(l.id)).sort(() => Math.random() - 0.5).slice(0, 3);
+  const dong = ca.length && Math.random() < 0.5 ? `Cá ở đây: <b>${ca.map((l) => l.ten).join(', ')}</b>` : chon1(MEO_XE);
+  for (const bien of ['--d', '--w1', '--tv1', '--tv1b', '--tv2b']) phu.style.setProperty(bien, gui.style.getPropertyValue(bien));
+  phu.innerHTML = `<div class="xe-chu tren" style="zoom:${k}"><p class="tx-lon">Đang tới ${ten}...</p></div>
+    ${canhXe()}
+    <div class="xe-chu duoi" style="zoom:${k}"><p class="meo-xe k-toi">${dong}</p></div>`;
+  phu.classList.add('chay');
 }
 
 // ---------- vẽ bản đồ nhỏ (màn Bản đồ) ----------
@@ -638,15 +703,20 @@ G.capNhatHud();
 const mapDau = luu && S.map ? S.map : 'ben-ong-ba';
 // toạ độ lưu chỉ hợp với đúng hệ của map: map lưới ô cần kieu 'o' (bản lưu cũ có toạ độ px của Bến Ông Ba cũ thì về spawn)
 const viLuu = luu && S.viTri && (canh.laMapO(mapDau) ? S.viTri.kieu === 'o' : !S.viTri.kieu) ? S.viTri : null;
-await canh.napMap(mapDau, viLuu, null).catch(async (e) => {
-  ghiLoi(`nạp map ${mapDau}: ${e?.message || e}`);
-  await canh.napMap('ben-ong-ba', null, null);
-});
-$('#dang-tai').remove();
 if (luu && S.ten) {
+  // người chơi cũ: vào thẳng map đã lưu bằng màn xe buýt (thay màn đang tải)
+  $('#dang-tai').remove();
+  await canh.batDauChuyen(viLuu ? { map: mapDau, vao: viLuu } : { map: mapDau }, true);
   vaoGame();
   thongBao(`Chào mừng quay lại, <b>${S.ten}</b>!`);
-} else G.mo('chao');
+} else {
+  await canh.napMap(mapDau, viLuu, null).catch(async (e) => {
+    ghiLoi(`nạp map ${mapDau}: ${e?.message || e}`);
+    await canh.napMap('ben-ong-ba', null, null);
+  });
+  $('#dang-tai').remove();
+  G.mo('chao');
+}
 
 // ---------- điều khiển ----------
 const PHIM_MO = { KeyB: 'gio-ca', KeyR: 'can-cau', KeyT: 'tu-do', KeyF: 'so-ca', KeyH: 'cho', KeyM: 'ban-do', KeyL: 'loa-phuong', KeyP: 'ho-so' };
@@ -861,7 +931,7 @@ function veDev() {
 
 // ---------- API kiểm tra ----------
 Object.assign(xomCau, {
-  G, S, nv, k: () => k, thieuAnhCanh,
+  G, S, nv, k: () => k,
   epCa: (id) => { epCaTiep = id; },
   luuNgay,
   trangThai: () => ({

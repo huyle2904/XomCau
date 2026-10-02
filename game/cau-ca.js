@@ -1,6 +1,6 @@
 // Vòng câu cá trên cảnh map: quăng, chờ (phao nhấp khi cá rỉa),
 // cá cắn "!", giật trong cửa sổ, giữ để kéo, cá bay lên đầu, khoe rồi vào giỏ. Có cả người câu giả đứng ở chỗ câu.
-// Cá giơ lên là sprite pixel trong cảnh (cùng lưới nhân vật). Phao và dây câu không pixel: vẽ mịn, khử răng cưa ở lớp mịn
+// Cá giơ lên là diễn viên mềm trong cảnh (lọc mịn, không làm tròn về ô). Phao và dây câu: vẽ mịn, khử răng cưa ở lớp mịn
 // của canh.js (Canvas2D ở độ phân giải thiết bị, toạ độ thế giới không làm tròn; hàm veMin): phao tròn hai màu có chóp nhấp
 // nhô mượt, dây là đường cong mảnh khoảng 1 đến 1,5 px thiết bị, nối từ ngọn cần (canh vẽ cần ở cùng lớp) tới chóp phao.
 import { Sprite } from './vendor/pixi-8.21.0.min.js';
@@ -63,17 +63,16 @@ class DiemPhao {
 //   lyDoKhongCau() -> chuỗi lý do (giỏ đầy...) hoặc null; khiDuoc(id, cm) -> kết quả (để mở màn kết quả)
 //   moKetQua(kq), chuBay(x, y, html, lop) (toạ độ thế giới), thongBao(chu), khiNguoiDuoc(nguoi, id, cm)
 // Câu ở bất kỳ đâu chân cách mép nước không quá GAN_NUOC px thì câu được (canh.ganNuoc), không cần đứng đúng ô chỗ câu.
-// Hai hệ đơn vị: map cũ (px thế giới, phao và dây cỡ pixel nhân vật rig.pixel px) và map lưới ô (ô, 1 ô = 1 pixel nhân vật,
-// phao rơi theo luật map/README.md mục 5: cách chân 36-96 ô, nước câu được trong đa giác nuoc của map). Số đo của
-// map cũ nhân `tl()` (ô mỗi px thế giới cũ, = 1 / rig.pixel) khi chạy trên map lưới ô; toạ độ phao, cá, dây là ô nguyên.
+// Hai hệ đơn vị: map cũ (px thế giới, phao và dây cỡ 1 ô map = HO.PX_O px) và map lưới ô (ô, phao rơi theo luật
+// map/README.md mục 5: cách chân 36-96 ô, nước câu được trong đa giác nuoc của map). Số đo của map cũ nhân `tl()` (ô mỗi
+// px thế giới cũ, = 1 / HO.PX_O) khi chạy trên map lưới ô; toạ độ phao, cá, dây là ô nguyên.
 export function taoCauCa(canh, moc) {
-  const { nv, lopY, rig } = canh;
+  const { nv, lopY } = canh;
   const laO = () => !!canh.T.M?.o;
   const tl = () => canh.T.M?.tl ?? 1;
-  const P = () => (rig.pixel || 1) * tl(); // cỡ 1 pixel nhân vật theo đơn vị của map: rig.pixel px trên map cũ, 1 ô trên map lưới ô
-  const tronO = (v) => (laO() ? Math.round(v) : v);
+  const P = () => HO.PX_O * tl(); // cỡ 1 ô map theo đơn vị của map (đơn vị của phao): HO.PX_O px trên map cũ, 1 ô trên map lưới ô
   const datPhao = (sp, x, y) => sp.position.set(x, y); // phao, lớp mịn: không làm tròn
-  const datCa = (sp, x, y) => sp.position.set(tronO(x), tronO(y)); // cá: sprite pixel trong cảnh, ở ô nguyên
+  const datCa = (sp, x, y) => sp.position.set(x, y); // cá: diễn viên mềm, không làm tròn về ô
   // điểm cuối của dây câu kéo cần cong về phía phao: nhận toạ độ màn hình (toàn cục)
   const keoVe = (p) => (!p.visible ? undefined : laO() ? lopY.toGlobal(p.position) : p.position);
     const rng = Math.random;
@@ -102,6 +101,9 @@ export function taoCauCa(canh, moc) {
   // Bắt đầu câu. `ngam` = điểm bấm trên mặt nước (tuỳ chọn): đang gần nước và điểm bấm trong tầm thì quăng luôn về
   // phía đó, không thì đi tới chỗ đứng gần điểm bấm nhất (đi được, sát nước) rồi quăng.
   function batDauCau(ngam = null) {
+    // cá đã lên (đang bay lên đầu hoặc đang giơ khoe): bấm mặt nước lúc này không quăng lại, để cá vào giỏ và màn kết quả
+    // (thẻ cá lần đầu, kỷ lục) vẫn hiện; quăng lại sẽ ghi đè bước câu làm mất thẻ, hoặc mất luôn cá nếu còn đang bay lên
+    if (cau.buoc === 'len' || cau.buoc === 'khoe') return;
     const ly = moc.lyDoKhongCau?.();
     if (ly) {
       moc.thongBao(ly);
@@ -298,7 +300,7 @@ export function taoCauCa(canh, moc) {
       const tren = nv.dinhDau(lopY);
       const dich = { x: tren.x, y: tren.y - 24 * u };
       datCa(ca, cau.tu.x + (dich.x - cau.tu.x) * kk, cau.tu.y + (dich.y - cau.tu.y) * kk - 80 * u * Math.sin(Math.PI * kk));
-      ca.rotation = laO() ? 0 : (1 - kk) * 2.4 * Math.PI; // map lưới ô không xoay hình
+      ca.rotation = (1 - kk) * 2.4 * Math.PI;
       ca.zIndex = 1e6;
       if (kk >= 1) {
         ca.rotation = 0;
@@ -308,7 +310,7 @@ export function taoCauCa(canh, moc) {
       }
     } else if (cau.buoc === 'khoe') {
       const tren = nv.dinhDau(lopY);
-      datCa(ca, tren.x, tren.y - 24 * u - (laO() ? (Math.sin(cau.t * 5) > 0 ? 1 : 0) : 2 * Math.abs(Math.sin(cau.t * 5))));
+      datCa(ca, tren.x, tren.y - 24 * u - 2 * u * Math.abs(Math.sin(cau.t * 5)));
       ca.zIndex = nv.y + 1;
       if (cau.t > 1.8) {
         ca.visible = false;
@@ -424,7 +426,7 @@ export function taoCauCa(canh, moc) {
       }
     } else if (n.buoc === 'gio') {
       const tren = n.nv.dinhDau(lopY);
-      datCa(n.ca, tren.x, tren.y - 24 * u - (laO() ? (Math.sin(n.t * 5) > 0 ? 1 : 0) : 2 * Math.abs(Math.sin(n.t * 5))));
+      datCa(n.ca, tren.x, tren.y - 24 * u - 2 * u * Math.abs(Math.sin(n.t * 5)));
       n.ca.zIndex = n.nv.y + 1;
       if (n.t > 1.8) {
         Object.assign(n, { buoc: 'quang', t: 0 });

@@ -18,47 +18,48 @@
      trên một lưới pixel phóng nguyên lần; Ao Làng, Bờ Sông vẫn map cũ. Code ở game/ (mô tả: game/README.md).
      ?dev=1: công cụ gỡ lỗi; ?nguoi=N: N người câu giả để thử độ thoáng. -->
 <link rel="stylesheet" href="game/tokens.css">
-<link rel="stylesheet" href="game/gui.css">
+<link rel="stylesheet" href="game/gui-pixel.css">
 <link rel="stylesheet" href="game/gui-man.css">
 <link rel="stylesheet" href="game/choi.css">
 <link rel="stylesheet" href="game/ung-dung/khung-chay.css">
 </head>
 <body>
 <div id="san"></div>
-<!-- Mọi thứ trong #gui tính theo px thiết kế; game/gui-co.js zoom #gui theo thiết bị và đặt lớp gon, dien-thoai. -->
+<!-- Mọi thứ trong #gui tính theo px thiết kế; game/gui-co.js zoom #gui để 1 pixel nghệ thuật GUI là số nguyên px thiết bị
+     và đặt lớp gon, dien-thoai. Icon là ảnh pixel gui/anh/icon-px (class px, data-k: khopPixel trong choi.js phóng nguyên lần). -->
 <div id="gui" class="o-chao">
   <div id="the-gioi"><div id="nhan-canh"></div></div>
 
   <div id="hud">
     <button class="the-nguoi-choi bang-giay" data-mo="ho-so" data-chu-thich="Hồ sơ, danh hiệu, bảng vàng (P)">
-      <span class="anh-dai-dien"><img id="anh-dai-dien" class="px" data-k="1" alt=""><i class="nhan-cap" data-chu-thich="Cấp độ"><span id="so-cap">1</span></i></span>
+      <span class="anh-dai-dien"><img id="anh-dai-dien" alt=""><i class="nhan-cap" data-chu-thich="Cấp độ"><span id="so-cap" class="tx-so">1</span></i></span>
       <span class="tt">
-        <span class="dong-ten"><b id="ten-toi">...</b></span>
+        <span class="dong-ten"><b id="ten-toi" class="tx-ten tx-vang">...</b></span>
         <small id="danh-hieu-toi">Tay Câu Mới</small>
         <span class="dong-kn"><span class="thanh"><i style="width: 0%"></i></span><small>0/100</small></span>
       </span>
     </button>
     <div class="dong-cho-o">
-      <button class="chip" id="chip-map" data-mo="ban-do" data-chu-thich="Bản đồ, đi nhanh tới map đã tới (M)"><img class="ic" src="gui/anh/icon/ban-do.webp" alt=""><span id="ten-map">Bến Ông Ba</span> <span class="nhat" id="so-nguoi"></span></button>
+      <button class="chip" id="chip-map" data-mo="ban-do" data-chu-thich="Bản đồ, đi nhanh tới map đã tới (M)"><img class="px" src="gui/anh/icon-px/ban-do-24.png" data-icon="ban-do" data-co="24" alt=""><span id="ten-map">Bến Ông Ba</span> <span class="nhat" id="so-nguoi"></span></button>
       <button class="chip chip-loa" id="hieu-ung" data-mo="loa-phuong" data-chu-thich="Tin loa phường đang có hiệu lực (L)" hidden></button>
     </div>
 
     <nav class="bang-menu bang-giay">
       <div class="tui-tien">
-        <span class="tien" data-chu-thich="Xu"><img class="ic" src="gui/anh/icon/xu.webp" alt=""><b id="so-xu">0</b></span>
-        <button class="tien" data-mo="moi" data-chu-thich="Mồi đang dùng, bấm để đổi"><img class="ic" id="icon-moi-hud" src="gui/anh/icon/moi-giun.webp" alt=""><b id="so-moi-hud">0</b></button>
+        <span class="tien" data-chu-thich="Xu"><img class="px" src="gui/anh/icon-px/xu-40.png" data-icon="xu" data-co="40" alt=""><b id="so-xu" class="tx-so tx-vang">0</b></span>
+        <button class="tien" data-mo="moi" data-chu-thich="Mồi đang dùng, bấm để đổi"><img class="px" id="icon-moi-hud" src="gui/anh/icon-px/moi-giun-40.png" data-icon="moi-giun" data-co="40" alt=""><b id="so-moi-hud" class="tx-so">0</b></button>
       </div>
-      <!-- điện thoại: 8 nút gom vào nút Túi, bấm thì bảng .luoi-menu bật ra (lớp #gui.mo-tui, gui-man.js) -->
-      <button class="nut-tui" id="nut-tui" aria-label="Túi" aria-expanded="false"><img class="ic" src="gui/anh/icon/tui.webp" alt=""><span class="cham-do" id="cham-tui" hidden>!</span></button>
+      <!-- điện thoại: 8 nút gom vào nút Túi (ô gỗ), bấm thì bảng .luoi-menu bật ra (lớp #gui.mo-tui, gui-man.js) -->
+      <button class="nut-tui" id="nut-tui" aria-label="Túi" aria-expanded="false"><img class="px" src="gui/anh/icon-px/tui-40.png" data-icon="tui" data-co="40" alt=""><span class="cham-do" id="cham-tui" hidden>!</span></button>
       <div class="luoi-menu">
-        <button class="nut-icon" data-mo="gio-ca" data-chu-thich="Giỏ cá (B)"><span class="o"><img class="ic" src="gui/anh/icon/gio-ca.webp" alt=""></span><span class="ten">Giỏ cá</span><span class="dem" id="dem-gio"></span></button>
-        <button class="nut-icon" data-mo="can-cau" data-chu-thich="Cần câu và skin (R)"><span class="o"><img class="ic" src="gui/anh/icon/can-cau.webp" alt=""></span><span class="ten">Cần câu</span></button>
-        <button class="nut-icon" data-mo="tu-do" data-chu-thich="Tủ đồ (T)"><span class="o"><img class="ic" src="gui/anh/icon/tu-do.webp" alt=""></span><span class="ten">Tủ đồ</span></button>
-        <button class="nut-icon" data-mo="so-ca" data-chu-thich="Sổ cá (F)"><span class="o"><img class="ic" src="gui/anh/icon/so-ca.webp" alt=""></span><span class="ten">Sổ cá</span><span class="cham-do" id="moi-so-ca" hidden>!</span></button>
-        <button class="nut-icon" data-mo="cho" data-chu-thich="Chợ cá: ra chỗ Bà Năm (Ao Làng) hoặc Ông Ba (Bến Ông Ba) (H)"><span class="o"><img class="ic" src="gui/anh/icon/cho.webp" alt=""></span><span class="ten">Chợ cá</span></button>
-        <button class="nut-icon" data-mo="ban-do" data-chu-thich="Bản đồ xóm (M)"><span class="o"><img class="ic" src="gui/anh/icon/ban-do.webp" alt=""></span><span class="ten">Bản đồ</span></button>
-        <button class="nut-icon" data-mo="loa-phuong" data-chu-thich="Tin loa phường (L)"><span class="o"><img class="ic" src="gui/anh/icon/loa-phuong.webp" alt=""></span><span class="ten">Loa</span></button>
-        <button class="nut-icon" data-mo="cai-dat" data-chu-thich="Cài đặt, góc nhìn (Esc)"><span class="o"><img class="ic" src="gui/anh/icon/cai-dat.webp" alt=""></span><span class="ten">Cài đặt</span></button>
+        <button class="nut-icon" data-mo="gio-ca" data-chu-thich="Giỏ cá (B)"><span class="o"><img class="px" src="gui/anh/icon-px/gio-ca-40.png" data-icon="gio-ca" data-co="40" alt=""></span><span class="ten vien-chu">Giỏ cá</span><span class="dem" id="dem-gio"></span></button>
+        <button class="nut-icon" data-mo="can-cau" data-chu-thich="Cần câu và skin (R)"><span class="o"><img class="px" src="gui/anh/icon-px/can-cau-40.png" data-icon="can-cau" data-co="40" alt=""></span><span class="ten vien-chu">Cần câu</span></button>
+        <button class="nut-icon" data-mo="tu-do" data-chu-thich="Tủ đồ (T)"><span class="o"><img class="px" src="gui/anh/icon-px/tu-do-40.png" data-icon="tu-do" data-co="40" alt=""></span><span class="ten vien-chu">Tủ đồ</span></button>
+        <button class="nut-icon" data-mo="so-ca" data-chu-thich="Sổ cá (F)"><span class="o"><img class="px" src="gui/anh/icon-px/so-ca-40.png" data-icon="so-ca" data-co="40" alt=""></span><span class="ten vien-chu">Sổ cá</span><span class="cham-do" id="moi-so-ca" hidden>!</span></button>
+        <button class="nut-icon" data-mo="cho" data-chu-thich="Chợ cá: ra chỗ Bà Năm (Ao Làng) hoặc Ông Ba (Bến Ông Ba) (H)"><span class="o"><img class="px" src="gui/anh/icon-px/cho-40.png" data-icon="cho" data-co="40" alt=""></span><span class="ten vien-chu">Chợ cá</span></button>
+        <button class="nut-icon" data-mo="ban-do" data-chu-thich="Bản đồ xóm (M)"><span class="o"><img class="px" src="gui/anh/icon-px/ban-do-40.png" data-icon="ban-do" data-co="40" alt=""></span><span class="ten vien-chu">Bản đồ</span></button>
+        <button class="nut-icon" data-mo="loa-phuong" data-chu-thich="Tin loa phường (L)"><span class="o"><img class="px" src="gui/anh/icon-px/loa-phuong-40.png" data-icon="loa-phuong" data-co="40" alt=""></span><span class="ten vien-chu">Loa</span></button>
+        <button class="nut-icon" data-mo="cai-dat" data-chu-thich="Cài đặt, góc nhìn (Esc)"><span class="o"><img class="px" src="gui/anh/icon-px/cai-dat-40.png" data-icon="cai-dat" data-co="40" alt=""></span><span class="ten vien-chu">Cài đặt</span></button>
       </div>
     </nav>
     <div class="bao-ca" id="bao-ca" hidden></div>
@@ -66,7 +67,7 @@
     <div class="loa-bang" id="loa-bang" hidden></div>
     <div class="thong-bao" id="thong-bao" hidden></div>
 
-    <button class="nut-chat" id="nut-chat" aria-label="Chat"><img class="ic" src="gui/anh/icon/chat.webp" alt=""></button>
+    <button class="nut-chat" id="nut-chat" aria-label="Chat"><img class="px" src="gui/anh/icon-px/chat-40.png" data-icon="chat" data-co="40" alt=""></button>
     <div class="goc-duoi-trai">
       <div class="bang-tin" id="bang-tin"></div>
       <form class="o-chat bang-giay" id="o-chat" hidden>
@@ -77,7 +78,7 @@
     </div>
 
     <div class="bang-moi bang-giay" id="bang-moi" hidden></div>
-    <button class="nut-tron-phu" id="nut-moi" data-mo="moi" data-chu-thich="Chọn mồi câu"><img class="ic" id="icon-moi-nut" src="gui/anh/icon/moi-giun.webp" alt="Mồi"><span class="dem" id="so-moi-nut">0</span></button>
+    <button class="nut-tron-phu" id="nut-moi" data-mo="moi" data-chu-thich="Chọn mồi câu"><img class="px" id="icon-moi-nut" src="gui/anh/icon-px/moi-giun-40.png" data-icon="moi-giun" data-co="40" alt="Mồi"><span class="dem" id="so-moi-nut">0</span></button>
     <button id="nut" class="nut-cau">Câu</button>
   </div>
 

@@ -6,7 +6,7 @@ import * as RigMod from '../../game/rig-nhan-vat.js'; // TUY_CHON lấy qua name
 const W = 1672;
 const H = 941;
 
-// Hệ số pixel (HS = rig.pixel, mặc định 2) đọc sau khi tải rig: 1 pixel nghệ thuật = HS px thế giới (xem khối "dựng cảnh").
+// Nền là pixel art (1 pixel nghệ thuật = HS = 2 px thế giới), nhân vật và cá là diễn viên mềm (lọc tuyến tính có mipmap).
 // Nền mở rộng: khung chính 1672x941 (toạ độ thế giới 0..W, 0..H) ở giữa, quanh nó là cảnh nối tiếp (toạ độ âm và vượt W, H).
 // Ảnh nền nhan-vat/xem/nen-ao-lang-pixel-rong.webp dựng từ tai-lieu/anh-chuan/nen-avatar-style-goc.webp (không còn script dựng lại).
 const NEN = 'nen-ao-lang-pixel-rong.webp';
@@ -34,18 +34,17 @@ const kep = (v, a, b) => Math.max(a, Math.min(b, v));
 const ngauNhien = (a, b) => a + Math.random() * (b - a);
 
 // ---------- dựng cảnh ----------
-// Hiện kiểu giữ hạt (pixel): mọi texture Pixi tải sau dòng này dùng nearest, app không antialias, làm tròn đỉnh vẽ về px nguyên.
+// Nền giữ hạt (pixel): texture nền nearest; mảnh nhân vật, cá do taiRig đặt lọc tuyến tính có mipmap. App không antialias.
 TextureStyle.defaultOptions.scaleMode = 'nearest';
 const [texNen, rig] = await Promise.all([Assets.load(NEN), taiRig(RIG, GOC_CA)]);
 
-// Vẽ ở độ phân giải nghệ thuật: 1 pixel nghệ thuật = HS px thế giới (rig.json "pixel", không có thì 2).
-// Khung chính SW x SH pixel nghệ thuật; canvas (cw x ch pixel nghệ thuật) x n, cảnh scale n/HS nên mỗi pixel nghệ thuật là khối n x n đều nhau;
-// canvas được kéo về cỡ phủ kín khung trình duyệt bằng lọc mượt của trình duyệt (datCoKhung).
-const HS = Number(rig.pixel) > 0 ? Number(rig.pixel) : 2;
+// Vẽ theo lưới pixel của nền: 1 pixel nghệ thuật = HS px thế giới. Khung chính SW x SH pixel nghệ thuật; canvas (cw x ch
+// pixel nghệ thuật) x n, n = ceil(px thiết bị mỗi pixel nghệ thuật) nên canvas có ít nhất độ phân giải thiết bị: nền là
+// khối n x n đều nhau, nhân vật mềm vẽ mịn ở độ phân giải đó; canvas được kéo về cỡ phủ kín khung trình duyệt (datCoKhung).
+const HS = 2;
 const SW = Math.round(W / HS);
 const SH = Math.round(H / HS);
-const chan = (v) => HS * Math.round(v / HS); // về lưới nghệ thuật: bội số của HS px thế giới
-if (RigMod.TUY_CHON) RigMod.TUY_CHON.netVe = HS; // nét vẽ bằng code của rig (cần câu) dày đúng 1 pixel nghệ thuật
+const chan = (v) => HS * Math.round(v / HS); // về lưới nghệ thuật của nền: bội số của HS px thế giới
 
 const khung = document.getElementById('khung'); // phủ kín khung trình duyệt; lớp HTML (tiêu đề, tủ đồ, gợi ý, nút) bám mép khung này
 const san = document.getElementById('san'); // chứa canvas phủ kín khung trình duyệt (dư tối đa 1 pixel nghệ thuật mỗi mép)
@@ -81,7 +80,6 @@ function datCoKhung() {
   san.style.left = `${lech(window.innerWidth * dpr, rongTb) / dpr}px`;
   san.style.top = `${lech(window.innerHeight * dpr, caoTb) / dpr}px`;
   khung.dataset.n = String(k.n);
-  khung.dataset.pixel = String(HS);
   if (k.n !== n || k.cw !== cw || k.ch !== ch) app.renderer.resize(k.cw * k.n, k.ch * k.n);
   ({ n, mx, my, cw, ch } = k);
 }
@@ -529,7 +527,8 @@ function layCa() {
   day.clear();
   gonNuoc(phao.x, phao.y, 1.6);
   ca.texture = rig.anhCa(id);
-  ca.scale.x = nv.huong === 'trai' ? -1 : 1;
+  const k = c.rong / ca.texture.width; // ảnh cá độ phân giải cao, co về đúng rộng trong cảnh (px thế giới)
+  ca.scale.set(nv.huong === 'trai' ? -k : k, k);
   ca.visible = true;
   nv.batDau('gioCa');
 }
@@ -632,8 +631,9 @@ function capNhatHtml() {
 }
 
 function camera() {
-  const s = (phongTo * n) / HS; // x1: mỗi pixel nghệ thuật là khối n x n pixel canvas
+  const s = (phongTo * n) / HS; // x1: mỗi pixel nghệ thuật của nền là khối n x n pixel canvas
   theGioi.scale.set(s);
+  RigMod.TUY_CHON.netVe = 1 / s; // nét viền cần câu (vẽ bằng code) dày 1 px canvas
   if (phongTo === 1) {
     theGioi.position.set(mx * n, my * n); // khung chính bắt đầu sau mx, my pixel nghệ thuật cảnh nối tiếp
     return;
@@ -654,8 +654,9 @@ app.ticker.add((tk) => {
   capNhatHtml();
 });
 
-// Ngay trước khi vẽ: đưa nhân vật, phao, cá về lưới chẵn của thế giới (đúng lưới nghệ thuật); vẽ xong trả toạ độ thật để logic không bị trôi.
-const THEO_LUOI = [nv, phao, ca];
+// Ngay trước khi vẽ: đưa phao về lưới chẵn của nền (phao vẽ theo pixel nghệ thuật); vẽ xong trả toạ độ thật để logic không
+// bị trôi. Nhân vật, cá là diễn viên mềm nên không làm tròn.
+const THEO_LUOI = [phao];
 let toaDoThat = [];
 app.ticker.add(() => {
   toaDoThat = THEO_LUOI.map((o) => [o.x, o.y]);

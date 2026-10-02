@@ -1,7 +1,8 @@
-"""Xuất ảnh thẻ nét cho GUI: cắt thẳng ô sheet AI gốc, không pixel hoá, không ép bảng màu.
+"""Xuất ảnh thẻ nét cho GUI và ảnh trong cảnh (giơ trên tay): cắt thẳng ô sheet AI gốc, không pixel hoá, không ép bảng màu.
 
 GUI vẽ mịn ở độ phân giải thật của màn (AGENTS.md mục 3, 8), nên thẻ cá, sổ cá, giỏ cá, chợ, thẻ share dùng ảnh này
-thay cho sprite x1 phóng to. Sprite x1, bóng x1 và bản trong cảnh giữ nguyên, không đụng.
+thay cho sprite x1 phóng to. Sinh vật giơ trên tay là diễn viên mềm (AGENTS.md mục 3) nên bản trong cảnh cũng cắt từ ô
+sheet như ảnh thẻ. Sprite x1, bóng x1 giữ nguyên, không đụng.
 
 Mỗi ảnh:
 1. Lấy ô theo `dung.sheet`, `dung.o` trong sinh-vat/du-lieu.json (vật phẩm theo `NGUON_VAT_PHAM`), chọn mảng như
@@ -13,6 +14,9 @@ Mỗi ảnh:
 5. Kéo dọc như bản x1 (`NGUON_KEO_DOC`), cắt sát, chừa lề, thu về cạnh dài tối đa `CANH_TOI_DA` px trên kênh đã nhân
    alpha (LANCZOS; ảnh nhỏ hơn giữ cỡ gốc, không phóng to).
 6. Ghi anh/the/<id>.webp và anh/the-bong/<id>.webp (cùng hình, một màu #16262C, alpha 235/255 như bóng x1).
+7. Sinh vật: ghi thêm anh/canh/<id>.png, cắt sát không lề, rộng PX_CANH px mỗi px thế giới của `dung.rongCanh` (không
+   phóng to quá ảnh gốc); game co về đúng `rongCanh` px thế giới (rig.json mục `ca`, trường `rong`) và lọc tuyến tính có
+   mipmap.
 
 Chạy: python sinh-vat/cong-cu/xuat_the.py [id ...]       (không có id: mọi sinh vật và vật phẩm có nguồn)
       python sinh-vat/cong-cu/xuat_the.py --xem          (chỉ dựng lại ảnh duyệt sinh-vat/xem/the-net.png)
@@ -34,6 +38,7 @@ from xu_ly_sprite import MIN_FRAC_SHEET_MOI, SHEET  # noqa: E402
 from xuat_sinh_vat import MAU_BONG, NGUON_KEO_DOC  # noqa: E402
 
 CANH_TOI_DA = 384  # px, cạnh dài nhất của ảnh thẻ
+PX_CANH = 4  # px ảnh trong cảnh mỗi px thế giới (gần bằng mảnh nhân vật, 1 / 0,26): co trên màn vẫn đủ nét
 LE = 0.03  # lề quanh vật, phần của cạnh dài (ít nhất 4 px ở ảnh ra)
 NO_MEP = 3  # px nới quanh mảng đặc để giữ mép mềm của ảnh gốc
 ALPHA_THAP, ALPHA_CAO = 16, 240
@@ -122,12 +127,18 @@ def nang_den(rgb: np.ndarray) -> np.ndarray:
     return np.clip(rgb + w * MAU_SAN, 0, 255)
 
 
-def thu_cho(rgb: np.ndarray, al: np.ndarray, keo_doc: float) -> Image.Image:
-    """Kéo dọc, chừa lề, thu về cạnh dài tối đa CANH_TOI_DA trên kênh đã nhân alpha."""
+def nhan_alpha(rgb: np.ndarray, al: np.ndarray, keo_doc: float) -> Image.Image:
+    """Ảnh màu đã nhân alpha (RGBa), kéo dọc `keo_doc` lần."""
     pm = np.concatenate([rgb * al[..., None], al[..., None] * 255], axis=-1)
     anh = Image.fromarray(np.clip(np.rint(pm), 0, 255).astype(np.uint8), "RGBa")
     if keo_doc != 1:
         anh = anh.resize((anh.width, round(anh.height * keo_doc)), Image.Resampling.LANCZOS)
+    return anh
+
+
+def thu_cho(rgb: np.ndarray, al: np.ndarray, keo_doc: float) -> Image.Image:
+    """Kéo dọc, chừa lề, thu về cạnh dài tối đa CANH_TOI_DA trên kênh đã nhân alpha."""
+    anh = nhan_alpha(rgb, al, keo_doc)
     canh = max(anh.size)
     ti_le = min(1.0, CANH_TOI_DA / (canh * (1 + 2 * LE)))
     le = max(4, round(canh * ti_le * LE))
@@ -136,6 +147,15 @@ def thu_cho(rgb: np.ndarray, al: np.ndarray, keo_doc: float) -> Image.Image:
     khung = Image.new("RGBa", (anh.width + 2 * le, anh.height + 2 * le), (0, 0, 0, 0))
     khung.paste(anh, (le, le))
     return khung.convert("RGBA")
+
+
+def thu_canh(rgb: np.ndarray, al: np.ndarray, keo_doc: float, rong: float) -> Image.Image:
+    """Ảnh trong cảnh: kéo dọc, cắt sát (không lề), rộng PX_CANH * rong px (không phóng to quá ảnh gốc)."""
+    anh = nhan_alpha(rgb, al, keo_doc)
+    k = min(1.0, PX_CANH * rong / anh.width)
+    if k < 1:
+        anh = anh.resize((max(1, round(anh.width * k)), max(1, round(anh.height * k))), Image.Resampling.LANCZOS)
+    return anh.convert("RGBA")
 
 
 def bong(the: Image.Image) -> Image.Image:
@@ -156,15 +176,19 @@ def xuat(ten_xuat: list[str] | None = None) -> list[str]:
     la = [t for t in chon if t not in nguon]
     if la:
         raise ValueError(f"không có nguồn ảnh gốc cho: {', '.join(la)}")
+    rong_canh = {t: v["dung"]["rongCanh"] for t, v in json.loads((SINH_VAT / "du-lieu.json").read_text(encoding="utf-8")).items()}
     sheets: dict[Path, np.ndarray] = {}
     for ten in chon:
         phan, sheet, cot, hang, o, min_frac = nguon[ten]
         if sheet not in sheets:
             sheets[sheet] = doc_nguon(sheet)
         rgb, al = cat_o(sheets[sheet], cot, hang, o, min_frac)
-        the = thu_cho(nang_den(rgb), al, NGUON_KEO_DOC.get(ten, 1))
+        rgb, keo = nang_den(rgb), NGUON_KEO_DOC.get(ten, 1)
+        the = thu_cho(rgb, al, keo)
         luu_webp(the, phan / "anh" / "the" / f"{ten}.webp")
         luu_webp(bong(the), phan / "anh" / "the-bong" / f"{ten}.webp")
+        if ten in rong_canh:
+            thu_canh(rgb, al, keo, rong_canh[ten]).save(SINH_VAT / "anh" / "canh" / f"{ten}.png")
     return chon
 
 

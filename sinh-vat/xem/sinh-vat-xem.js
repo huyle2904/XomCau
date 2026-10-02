@@ -23,7 +23,6 @@ const MAU = { nen: 0xf0e6d2, giay: 0xf6e7c8, vien: 0x2a1a14, goDam: 0x6b4028, ch
 const FONT_TD = "'Baloo 2', system-ui, sans-serif";
 const FONT_CHU = "'Be Vietnam Pro', system-ui, sans-serif";
 const CANH = { w: 170, h: 215 }; // ô cảnh: người cao 100 px giơ cá trên đầu
-const LE_MEM = 3; // px chừa mỗi bên quanh bản mềm (LE_X1 trong cong-cu-chung/nhan_vat_4_huong.py)
 const KHUNG_NEN = { co: new Rectangle(60, 420, CANH.w, CANH.h), da: new Rectangle(742, 700, CANH.w, CANH.h) };
 
 const q = new URLSearchParams(location.search);
@@ -141,8 +140,9 @@ function oCanh(id) {
   if (anhCa) {
     const s = new Sprite(anhCa);
     s.anchor.set(0.5, 1);
+    s.scale.set(rig.ca[id].rong / anhCa.width); // ảnh mềm độ phân giải cao, co về đúng rộng trong cảnh (px thế giới)
     const dinh = nv.dinhDau(c);
-    s.position.set(CANH.w / 2, Math.round(dinh.y + 3));
+    s.position.set(CANH.w / 2, dinh.y + 3);
     c.addChild(s);
   } else {
     dat(c, chu('chưa có bản mềm', { co: 11, dam: 700, mau: 0xffffff, vien: 3 }), 30, 10);
@@ -237,7 +237,7 @@ function veCanh(goc, ds) {
     const x = 12 + (i % cot) * (ow + 8), y = dau + Math.floor(i / cot) * (oh + 8);
     const c = dat(goc, oCanh(s.id), x, y);
     c.scale.set(k);
-    const w = rig.ca[s.id] ? ` · rộng ${rig.anhCa(s.id).width - 2 * LE_MEM} px` : '';
+    const w = rig.ca[s.id] ? ` · rộng ${rig.ca[s.id].rong} px` : '';
     dat(goc, chu(`${tenCua(s)}${s.dot ? '' : ' (cũ)'}${w}`, { co: 15, dam: 800, font: FONT_TD, mau: 0xfff6e0, vien: 4 }), x + 8, y + oh - 26);
   });
   return [rong, cao];

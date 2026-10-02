@@ -3,3 +3,5 @@ __pycache__/
 # khoá API (MEOWART_API_KEY...) chỉ để ở máy, không commit
 .env
 .vercel
+# trạng thái máy của Supabase CLI (project đang liên kết, phiên bản CLI)
+supabase/.temp/

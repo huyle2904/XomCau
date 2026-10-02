@@ -6,11 +6,8 @@
 // sau hai chân (tà sau áo dài), che ô khác (`che`: đồ liền che quần và dép, mũ trùm che tóc và mặt) và ẩn
 // ảnh nền của xương (`anNen`: mũ trùm thay luôn cái đầu).
 // Toạ độ: gốc tại neo chân, đơn vị px trên nền 1672px, y hướng xuống. Hướng phải = lật hướng trái.
-// rig.json có trường "pixel" (px thế giới cho mỗi pixel nghệ thuật) thì ảnh mảnh ở cỡ nghệ thuật: sprite mảnh phóng
-// đúng chừng đó lần, texture nearest. Không có trường thì mảnh đã ở cỡ thế giới (scale 1).
-// `luoiO` (game, map lưới ô): mọi dịch chuyển (nhấp thở, nảy khi đi, nhấc chân) làm tròn về pixel nghệ thuật và đứng
-// yên không lắc tay, cần bằng góc lẻ, để cảnh phóng nguyên lần không có hàng pixel nhảy; xoay chân tay lúc đi, quăng,
-// kéo vẫn giữ.
+// Diễn viên mềm: mảnh ở độ phân giải ảnh gốc, rig.json có "tiLeAnh" (px thế giới cho mỗi px ảnh, khoảng 0,26) nên sprite
+// mảnh co đúng chừng đó lần; texture mảnh và ảnh cá trong cảnh lọc tuyến tính có mipmap (thu nhỏ vài lần không lấp lánh).
 import { Assets, Container, Graphics, Point, Sprite } from './vendor/pixi-8.21.0.min.js';
 import { DAI_CAN, DUOI_CAN, layBanVeCan, layContextCan } from './can-cau.js';
 
@@ -39,11 +36,11 @@ const THOI_QUANG = { vung: 0.3, tha: 0.14, ve: 0.3 }; // giây từng đoạn c�
 
 export const MOC_THA_PHAO = THOI_QUANG.vung + THOI_QUANG.tha * 0.7; // lúc phao rời ngọn cần
 
-// `gocCa`: thư mục ảnh cá trong cảnh (sinh-vat/anh/canh/); lấy tên file cuối của `rig.ca[id].anh`, nên chạy được cả khi
-// trường còn dạng "ca/<id>.png". Không truyền thì ảnh cá nằm theo đường của trường `anh` tính từ thư mục rig.json.
-// Mảnh nhân vật: rig.anh(đường trong rig.json); cá trong cảnh: rig.anhCa(id).
+// `gocCa`: thư mục ảnh cá trong cảnh (sinh-vat/anh/canh/); lấy tên file cuối của `rig.ca[id].anh`. Không truyền thì ảnh cá
+// nằm theo đường của trường `anh` tính từ thư mục rig.json.
+// Mảnh nhân vật: rig.anh(đường trong rig.json); cá trong cảnh: rig.anhCa(id), rộng rig.ca[id].rong px thế giới.
 export async function taiRig(url, gocCa = null) {
-  // rig.json đổi mỗi lần xuất lại nhân vật (đổi cả trường "pixel"): luôn hỏi lại máy chủ, không dùng bản đệm kiểu đoán
+  // rig.json đổi mỗi lần xuất lại nhân vật: luôn hỏi lại máy chủ, không dùng bản đệm kiểu đoán
   const rig = await (await fetch(url, { cache: 'no-cache' })).json();
   const goc = new URL('.', new URL(url, location.href));
   const gocCaUrl = gocCa ? new URL(gocCa.replace(/\/?$/, '/'), location.href) : null;
@@ -60,7 +57,10 @@ export async function taiRig(url, gocCa = null) {
   const tex = await Assets.load(dsUrl);
   rig.anh = (p) => tex[urlManh(p)];
   rig.anhCa = (id) => tex[urlCa(rig.ca[id])];
-  if (rig.pixel) for (const p of manh) rig.anh(p).source.scaleMode = 'nearest';
+  for (const t of Object.values(tex)) {
+    t.source.scaleMode = 'linear';
+    t.source.autoGenerateMipmaps = true; // mipmap tạo khi đưa lên GPU lần đầu
+  }
   return rig;
 }
 
@@ -109,7 +109,6 @@ export class NhanVat extends Container {
     this.tDi = 0;
     this.tChop = 2.5;
     this.dangKeo = false;
-    this.luoiO = false;
     // cần câu vẽ mịn (can-cau.js): kieuCan là id cần hoặc skin; lopMin (do canh.js đặt) là khung vẽ của lớp mịn Canvas2D độ phân
     // giải thiết bị: có thì cần vẽ ở đó (veCanMin) còn trong cảnh chỉ giữ nút `can` làm gốc toạ độ; không có (trang thử nhân
     // vật) thì vẽ ngay trong cảnh bằng GraphicsContext
@@ -144,7 +143,7 @@ export class NhanVat extends Container {
       b.khopGoc = { x: p.khop[0], y: p.khop[1] };
       if (p.anh) {
         b.nen = new Sprite(anh(p.anh));
-        b.nen.scale.set(this.rig.pixel || 1);
+        b.nen.scale.set(this.rig.tiLeAnh);
         b.nen.position.set(p.x - p.khop[0], p.y - p.khop[1]);
         b.addChild(b.nen);
       }
@@ -152,7 +151,7 @@ export class NhanVat extends Container {
       for (const o of THU_TU_LOP) {
         if (!oTren[ten]?.has(o)) continue;
         const s = new Sprite();
-        s.scale.set(this.rig.pixel || 1);
+        s.scale.set(this.rig.tiLeAnh);
         s.visible = false;
         b.addChild(s);
         b.lop[o] = s;
@@ -306,7 +305,7 @@ export class NhanVat extends Container {
     const t = this.tTrangThai;
     const hg = HUONG_GOC[this.huong];
     const tt = tuTheRong();
-    const tho = this.luoiO ? 0 : Math.sin((performance.now() / 1000) * Math.PI * 0.9);
+    const tho = Math.sin((performance.now() / 1000) * Math.PI * 0.9);
     const tc = TU_THE_CAN[hg];
     if (this.trangThai === 'di') {
       this.tDi += dt;
@@ -369,7 +368,6 @@ export class NhanVat extends Container {
         tt.tayKia = 118;
       }
     }
-    if (this.luoiO) this.#theoLuoi(tt);
     // chớp mắt khi mặt đang bình thường
     this.tChop -= dt;
     let tam = null;
@@ -400,7 +398,7 @@ export class NhanVat extends Container {
     c2.rotation = tt.chan2.xoay * DO;
     c2.y = c2.khopGoc.y + tt.chan2.dy;
     // hướng nghiêng: chân xa lệch lên trước một chút khi đứng, giống sprite gốc
-    if (hg === 'trai') c2.x = c2.khopGoc.x - (this.trangThai === 'di' ? 0 : this.luoiO ? this.#veLuoi(2.6) : 2.6);
+    if (hg === 'trai') c2.x = c2.khopGoc.x - (this.trangThai === 'di' ? 0 : 2.6);
     const can = b.can;
     can.visible = tt.can !== null;
     if (can.visible) {
@@ -408,23 +406,6 @@ export class NhanVat extends Container {
       can.rotation = tt.can * DO - x[b.ten.tayCam].rotation - b.nhom.rotation;
       this.#veCan(can, tt.cong, keoVe);
     }
-  }
-
-  #veLuoi(v) {
-    const p = this.rig.pixel || 1;
-    return Math.round(v / p) * p;
-  }
-
-  // Làm tròn dịch chuyển về pixel nghệ thuật (xem `luoiO` ở đầu file); đứng yên thì nhấp thở 1 pixel mỗi nhịp.
-  #theoLuoi(tt) {
-    const p = this.rig.pixel || 1;
-    if (this.trangThai === 'dung') tt.than.dy = Math.sin((performance.now() / 1000) * Math.PI * 0.9) > 0.6 ? p : 0;
-    tt.than.dx = this.#veLuoi(tt.than.dx);
-    tt.than.dy = this.#veLuoi(tt.than.dy);
-    tt.dau.dx = this.#veLuoi(tt.dau.dx);
-    tt.dau.dy = this.#veLuoi(tt.dau.dy);
-    tt.chan1.dy = this.#veLuoi(tt.chan1.dy);
-    tt.chan2.dy = this.#veLuoi(tt.chan2.dy);
   }
 
   // Thông số cần: khi kéo, ngọn cong về phía phao. Hình vẽ ở can-cau.js (một context dùng chung cho mỗi kiểu cần).

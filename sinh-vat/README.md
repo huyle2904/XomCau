@@ -10,7 +10,7 @@ Vật phẩm (cần, skin cần, mèo mướp) nằm ở `vat-pham/`, không n�
 | `du-lieu.json` | Nguồn duy nhất của mọi sinh vật (52 con), game và script Python cùng đọc. |
 | `anh/x1/<id>.png` | Bản GUI cỡ thật (sổ cá, chợ, giỏ, thẻ), viền 1 px `#2A1A14`, alpha 0 hoặc 255. |
 | `anh/bong/<id>.png` | Bóng một màu `#16262C` alpha 235 cho mục chưa mở. |
-| `anh/canh/<id>.png` | Bản trong cảnh (giơ trên đầu khi câu được, NPC câu), 46 con, dựng bởi `nhan-vat/cong-cu/nhan_vat_manh.py`. |
+| `anh/canh/<id>.png` | Bản trong cảnh (giơ trên đầu khi câu được, NPC câu), 52 con: diễn viên mềm cắt từ ô sheet như ảnh thẻ, dựng bởi `cong-cu/xuat_the.py`. |
 | `anh/atlas/atlas.{png,json}` | Mọi x1 sinh vật gom một ảnh rộng 256 px, JSON kiểu TexturePacker "hash". |
 | `anh/dot-bien/<id>--<biến thể>.png` | Ảnh đột biến (gốc, vảy vàng, bạch tạng, phát sáng, nhiễm xạ, pha lê, đỏ Tết), hiện có cá rô đồng và cá chép. |
 | `nguon/sheet-ca-rac.webp`, `nguon/sheet-sinh-vat-<n>.webp` | Sheet AI gốc; lưới từng sheet khai ở `SHEET` trong `cong-cu-chung/xu_ly_sprite.py`. |
@@ -36,7 +36,7 @@ Vật phẩm (cần, skin cần, mèo mướp) nằm ở `vat-pham/`, không n�
 - `dung`: trường dựng ảnh.
   - `sheet`, `o`: sheet trong `nguon/` và ô (đếm trái sang phải, trên xuống).
   - `rongX1`: rộng x1 gồm viền 1 px mỗi bên; sửa tay có thể nới khung (x1 thật của cá hường rộng 50).
-  - `rongCanh`: rộng trên nền của bản trong cảnh, `null` nếu không có.
+  - `rongCanh`: rộng của bản trong cảnh (px thế giới, cỡ theo người cao 100 px); mọi con đều có (6 con trước dùng x1 lấy bằng rộng x1).
   - `xuatLai: false`: 12 con đầu dựng bằng quy trình cũ; xuất lại sẽ lệch màu 18 đến 253 điểm ảnh, nên x1, bóng khoá, không ghi đè.
 
 ## Từ sheet AI tới x1
@@ -49,7 +49,7 @@ Vật phẩm (cần, skin cần, mèo mướp) nằm ở `vat-pham/`, không n�
    - Cá rộng 42 đến 72 px, rác 34 đến 38 px.
 4. Sửa tay trên lưới x1 (`SUA_X1`): hàm sửa chạy sau `pixelize` (chưa kẻ viền), rồi kẻ viền, rồi vẽ nét nằm ngoài thân (râu).
    - Nét là 1 ô liền mạch, đốm là khối đặc, khoảng cách đều; nền lốm đốm tô lại 3 đến 5 bậc phẳng (`LuoiX1.to_bac`); mắt tìm ô tối nhất rồi vẽ lại.
-5. Bóng một màu, atlas, bản trong cảnh (bản mềm thu từ ô sheet; con trong `SUA_X1` dùng thẳng x1, `rongCanh` phải bằng rộng x1).
+5. Bóng một màu, atlas. Bản trong cảnh dựng cùng ảnh thẻ (mục Ảnh thẻ), không từ x1.
 
 ## Bảng màu
 
@@ -59,18 +59,20 @@ Vật phẩm (cần, skin cần, mèo mướp) nằm ở `vat-pham/`, không n�
 
 ## Ảnh thẻ (nét)
 
-GUI vẽ mịn (không pixel), nên mọi chỗ hiện sinh vật to trong GUI (thẻ cá, sổ cá, giỏ cá, chợ, thẻ share, bóng mục chưa mở) dùng ảnh thẻ cắt thẳng từ sheet AI gốc thay cho x1 phóng to; x1, bóng x1, bản trong cảnh giữ nguyên.
+GUI vẽ mịn (không pixel), nên mọi chỗ hiện sinh vật to trong GUI (thẻ cá, sổ cá, giỏ cá, chợ, thẻ share, bóng mục chưa mở) dùng ảnh thẻ cắt thẳng từ sheet AI gốc thay cho x1 phóng to; x1, bóng x1 giữ nguyên.
+Sinh vật giơ trên tay trong cảnh là diễn viên mềm (`AGENTS.md` mục 3) nên bản trong cảnh cũng cắt cùng cách.
 
 | Đường | Nội dung |
 | --- | --- |
 | `anh/the/<id>.webp` | Ảnh thẻ 52 con: webp có alpha mịn, cạnh dài tối đa 384 px (ô gốc nhỏ hơn thì giữ cỡ gốc, nhỏ nhất 275 px), đầu quay phải như x1. |
 | `anh/the-bong/<id>.webp` | Bóng mục chưa mở: cùng hình, một màu `#16262C`, alpha mịn nhân 235/255 như bóng x1. |
-| `cong-cu/xuat_the.py` | Lệnh dựng ảnh thẻ và bóng cho sinh vật và vật phẩm. |
+| `anh/canh/<id>.png` | Bản trong cảnh: cùng cách cắt, cắt sát không lề, rộng 4 px ảnh mỗi px thế giới của `rongCanh` (`PX_CANH`, không phóng to quá ô gốc). Game co về đúng `rongCanh` px thế giới (`rig.json` mục `ca`, trường `rong`), lọc tuyến tính có mipmap, không làm tròn về ô. |
+| `cong-cu/xuat_the.py` | Lệnh dựng ảnh thẻ, bóng (sinh vật và vật phẩm) và bản trong cảnh (sinh vật). |
 | `xem/the-net.png` | Ảnh duyệt: mỗi ô là ảnh thẻ cạnh x1, tên dưới; hàng cuối là vật phẩm. |
 
 - Cách cắt: ô theo `dung.sheet`, `dung.o`, chọn mảng như `extract_sprites` (vụn nhỏ như tia lấp lánh cá chép hóa rồng, hạt cơm cặp lồng bị bỏ như x1), giữ mép mềm 3 px, alpha kéo về 0 hoặc 255 ở ngoài và trong vật, mép nửa trong suốt sáng hơn điểm đặc gần nhất lấy màu điểm đó (không viền trắng), vùng gần đen nâng về nâu than `#362824`, kéo dọc 1,15 với cá lìm kìm như x1, thu nhỏ trên kênh đã nhân alpha (LANCZOS).
 - Không pixel hoá, không ép bảng màu, không làm mờ; ảnh thẻ mang đúng nét vẽ của sheet AI.
-- Dựng lại: `python sinh-vat/cong-cu/xuat_the.py [id ...]` (không có id: mọi sinh vật và vật phẩm, khoảng 30 giây, rồi dựng lại `xem/the-net.png`); chỉ dựng lại ảnh duyệt: `--xem`.
+- Dựng lại: `python sinh-vat/cong-cu/xuat_the.py [id ...]` (không có id: mọi sinh vật và vật phẩm, khoảng 30 giây, rồi dựng lại `xem/the-net.png`); chỉ dựng lại ảnh duyệt: `--xem`. Chỉ sinh vật: truyền danh sách id trong `du-lieu.json`.
 - Con mới: khai `dung.sheet`, `dung.o` trong `du-lieu.json` như x1 rồi chạy lệnh trên.
 
 Con có ảnh gốc khác x1 (x1 đã sửa tay trên lưới trong `SUA_X1`, ảnh thẻ chỉ có nét của sheet AI), chờ người dùng chọn giữ hay vẽ lại ô gốc:
@@ -85,14 +87,14 @@ Con có ảnh gốc khác x1 (x1 đã sửa tay trên lưới trong `SUA_X1`, �
 ## Dựng lại
 
 - `python sinh-vat/cong-cu/xuat_sinh_vat.py [id ...]`: xuất x1, bóng (mặc định mọi con không khoá), rồi đóng lại atlas; khung đã có giữ nguyên toạ độ.
-- `python nhan-vat/cong-cu/nhan_vat_manh.py`: dựng lại bản trong cảnh `anh/canh/` (cùng rig nhân vật).
+- `python sinh-vat/cong-cu/xuat_the.py [id ...]`: ảnh thẻ, bóng thẻ và bản trong cảnh `anh/canh/`; sau khi thêm con mới chạy lại `python nhan-vat/cong-cu/nhan_vat_manh.py` để `rig.json` có mục `ca` của con đó.
 - `python sinh-vat/cong-cu/dot_bien.py [id ...]`: ảnh đột biến (mặc định cá rô đồng, cá chép).
 
 ## Chỗ còn yếu
 
 - 12 con đầu không xuất lại được y nguyên (quy trình cũ), nên x1 của chúng khoá.
 - Các con sửa tay chỉ còn 6 đến 10 màu, phẳng hơn các con khác (25 đến 50 màu); cá bảy màu không sửa tay nên 65 màu, đuôi còn hạt nhỏ.
-- Bản trong cảnh của 7 con sửa tay là pixel art x1, các con khác là bản mềm.
+- Bản trong cảnh của các con sửa tay trên x1 (`SUA_X1`) mang nét sheet AI gốc như ảnh thẻ, nên thiếu hoa văn, râu đã sửa tay ở x1 (danh sách ở mục Ảnh thẻ).
 - Cá thát lát cườm ở x1 có dáng tam giác khá gắt; vây cá hường chiếm nhiều diện tích thân; lưới cá chạch lấu là lưới thoi lệch nhẹ, chưa thành ô tổ ong.
 - Râu dài cá leo nằm trên má nên ở x1 chỉ là một nét mảnh.
 - Cá lia thia đầu xanh bị ép thành xanh ngọc, tôm càng xanh càng ngả tím (đợt 1 dùng bảng 96 màu chưa có xanh dương).

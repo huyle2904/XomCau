@@ -44,5 +44,20 @@
     "can": "can-tre",
     "moi": "giun",
     "soMoi": {"giun": 30}
-  }
+  },
+  "xe": [
+    {"id": "xe-may", "ten": "Xe máy", "mem": true, "tiLeAnh": 0.2659, "lat": {"xuong-phai": "xuong-trai", "phai": "trai", "len-phai": "len-trai"}, "huong": {
+      "xuong": {"file": "vat-pham/anh/xe/xe-may/xuong.png", "anh": [293, 423], "o": [45, 65], "neo": [144, 420], "ngoi": [146, 169], "neoThe": [38.3, 111.7], "ngoiThe": [38.8, 44.9]},
+      "xuong-trai": {"file": "vat-pham/anh/xe/xe-may/xuong-trai.png", "anh": [402, 443], "o": [61, 68], "neo": [167, 408], "ngoi": [236, 3], "neoThe": [44.4, 108.5], "ngoiThe": [62.8, 0.8]},
+      "trai": {"file": "vat-pham/anh/xe/xe-may/trai.png", "anh": [524, 418], "o": [80, 64], "neo": [248, 416], "ngoi": [352, 151], "neoThe": [65.9, 110.6], "ngoiThe": [93.6, 40.2]},
+      "len-trai": {"file": "vat-pham/anh/xe/xe-may/len-trai.png", "anh": [369, 464], "o": [56, 71], "neo": [232, 434], "ngoi": [169, 3], "neoThe": [61.7, 115.4], "ngoiThe": [44.9, 0.8]},
+      "len": {"file": "vat-pham/anh/xe/xe-may/len.png", "anh": [286, 435], "o": [44, 66], "neo": [143, 433], "ngoi": [145, 1], "neoThe": [38.0, 115.1], "ngoiThe": [38.6, 0.3]}
+    }},
+    {"id": "xe-dap", "ten": "Xe đạp mini", "mem": true, "tiLeAnh": 0.19079, "lat": {"xuong-phai": "xuong-trai"}, "huong": {
+      "xuong-trai": {"file": "vat-pham/anh/xe/xe-dap/xuong-trai.png", "anh": [639, 533], "o": [70, 58], "neo": [247, 496], "ngoi": [430, 102], "neoThe": [47.1, 94.6], "ngoiThe": [82.0, 19.5]}
+    }},
+    {"id": "vf3", "ten": "VinFast VF 3", "mem": true, "tiLeAnh": 0.19053, "lat": {"xuong-phai": "xuong-trai"}, "huong": {
+      "xuong-trai": {"file": "vat-pham/anh/xe/vf3/xuong-trai.png", "anh": [973, 713], "o": [106, 78], "neo": [486, 712], "ngoi": [486, 285], "neoThe": [92.6, 135.7], "ngoiThe": [92.6, 54.3]}
+    }}
+  ]
 }

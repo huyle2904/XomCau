@@ -13,7 +13,7 @@ python -m http.server 8765 --bind 127.0.0.1
 - Mở `http://127.0.0.1:8765/` là chơi; gõ tên, chọn Nam hoặc Nữ, bấm "Vào xóm câu".
 - Sau khi đổi ảnh hoặc code, bấm Ctrl+F5 một lần: JSON dữ liệu, `rig.json` và JSON map luôn hỏi lại máy chủ, còn ảnh PNG thì theo bộ đệm trình duyệt.
 - Phím: WASD hoặc mũi tên đi, Space câu, giật, giữ để kéo, B giỏ cá, R cần câu, T tủ đồ, F sổ cá, H chợ cá, M bản đồ, L loa phường, P hồ sơ, Enter chat, Esc đóng hoặc mở cài đặt.
-- Chuột hoặc chạm: bấm đất để tự đi, bấm mặt nước để tự ra bờ rồi quăng về phía điểm bấm, bấm Ông Ba hoặc Bà Năm để ra chợ.
+- Chuột hoặc chạm: bấm đất để tự đi, bấm mặt nước để tự ra bờ rồi quăng về phía điểm bấm, bấm NPC để đi tới nói chuyện (NPC bán hàng có nút "Xem hàng").
 
 ### Tham số URL
 
@@ -34,17 +34,17 @@ Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ m�
 | `cau-ca.js` | Vòng câu của người chơi (quăng, chờ, cắn, giật, kéo, cá lên tay, giơ cá) và người câu giả (đứng câu, đi lại); vẽ phao và dây câu ở lớp mịn (`veMin`). |
 | `can-cau.js` | Hình cần câu vẽ mịn cho 6 loại (4 cần và 2 skin): thân thon, cán, khoen, máy quay, chi tiết theo loại; lớp `Ghi` ghi lệnh vẽ rồi phát lại ở Canvas2D. |
 | `ung-dung/` | Khung chạy trên điện thoại: `khung-chay.js` và `khung-chay.css` (xoay ngang, toàn màn hình, gợi ý cài, chặn cử chỉ, vùng an toàn), manifest, icon ứng dụng (`gui/cong-cu/dung_icon_ung_dung.py` dựng lại icon). |
-| `gui-man.js` | Các màn GUI (chào, kết quả, giỏ cá, cần câu, tủ đồ, sổ cá, chợ, bản đồ, loa, hồ sơ, cài đặt, khoe, xác nhận, chọn mồi) và trạng thái người chơi `S`. |
-| `rig-nhan-vat.js` | Bộ vẽ rig ghép mảnh dựng từ `nhan-vat/anh/rig.json`: tư thế đứng, đi, quăng, chờ, cắn, kéo, giơ cá; dùng chung cho game và trang xem. |
+| `gui-man.js` | Các màn GUI (chào, kết quả, giỏ cá, cần câu, tủ đồ, sổ cá, nói chuyện với NPC, cửa hàng NPC, bản đồ, loa, hồ sơ, cài đặt, khoe, xác nhận, chọn mồi) và trạng thái người chơi `S`. |
+| `rig-nhan-vat.js` | Bộ vẽ rig ghép mảnh dựng từ `nhan-vat/anh/rig.json` (diễn viên mềm, lọc tuyến tính có mipmap): tư thế đứng, đi, quăng, chờ, cắn, kéo, giơ cá; dùng chung cho game và trang xem. |
 | `hinh-hoc.js` | Hàm thuần cho map cũ: đa giác, va chạm theo hộp, A*, camera, điểm rơi phao theo px thế giới. |
 | `hinh-hoc-o.js` | Hàm thuần cho map lưới ô: đa giác thành lưới ô, trường khoảng cách tới nước, va chạm theo hộp chân, A*, điểm rơi phao theo ô; hằng số lưới và luật câu ở đầu file. |
 | `du-lieu.js` | Mọi đường tới ảnh, map, rig (`DUONG`), tên 3 map, và `taiDuLieu()` đọc 3 file JSON dữ liệu. |
 | `bac-hiem.js` | Bậc độ hiếm: tên, điểm bảng vàng, kinh nghiệm, trọng số ra cá. Là luật game, không phải dữ liệu từng loài. |
-| `tokens.css` | Màu, font (`--font-tieu-de`, `--font-chu`), viền chữ mềm (`--vien-mem`), bậc độ hiếm `--r-<bậc>`. |
-| `gui.css` | Thành phần GUI mịn: bảng giấy, nút, chip, huy hiệu, thanh, nhãn độ hiếm, bóng nói, icon `.ic`, bảng tên gỗ, chất làng quê (`gui/README.md`). |
-| `gui-co.js` | Cỡ GUI theo thiết bị: `datCoGui()` zoom `#gui`, đặt lớp `gon`, `dien-thoai`, phát sự kiện `gui-doi-co`; `heSoGui()` là hệ số zoom hiện tại. |
-| `gui-man.css` | Bố cục HUD và từng màn (bố cục máy tính đầy đủ). |
-| `choi.css` | Bố cục trang game: canvas, nhãn trên cảnh, thông báo, HUD gọn (`#gui.gon`), HUD và hộp thoại điện thoại (`#gui.dien-thoai`). |
+| `tokens.css` | Màu, font (`--font-tieu-de`, `--font-chu`; trong game chữ thường là Be Vietnam Pro), bậc độ hiếm `--r-<bậc>`, viền chữ mềm `--vien-mem` của thẻ share. |
+| `gui-pixel.css` | Thành phần GUI pixel kiểu bản cũ (commit `ed8b846`): khung gỗ, tre, giấy dó, sơn mài đỏ, nút có gờ, chip, huy hiệu, thanh, nhãn độ hiếm, bóng nói, nút tròn câu, lớp chữ `tx-*`, ảnh thẻ `.anh-the`, vùng an toàn `--at`, `--ap`, `--atr`, `--ad` (`gui/README.md`). |
+| `gui-co.js` | Cỡ GUI theo thiết bị: `datCoGui()` zoom `#gui` để mỗi pixel GUI là n px thiết bị nguyên, đặt viền chữ cứng `--tv*`, lớp `gon`, `dien-thoai`, phát sự kiện `gui-doi-co`; `heSoGui()` là hệ số zoom hiện tại. |
+| `gui-man.css` | Bố cục HUD và từng màn (bố cục máy tính đầy đủ, khung pixel bản cũ). |
+| `choi.css` | Bố cục trang game: canvas, nhãn trên cảnh, thông báo, HUD gọn (`#gui.gon`), HUD và hộp thoại điện thoại kiểu pixel (`#gui.dien-thoai`). |
 | `vendor/pixi-8.21.0.min.js` | PixiJS 8.21. |
 
 ### Dữ liệu game đọc
@@ -52,21 +52,21 @@ Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ m�
 | File | Nội dung | README |
 | --- | --- | --- |
 | `sinh-vat/du-lieu.json` | 52 sinh vật: tên, độ hiếm, map, nước, cm, giá, hành vi, câu meme. | `sinh-vat/README.md` |
-| `npc/du-lieu.json` | NPC: tên, bộ đồ, vai, chợ, lời thoại. | `npc/README.md` |
+| `npc/du-lieu.json` | NPC: tên, bộ đồ, vai, lời nói chuyện, cửa hàng (nhóm hàng bán). | `npc/README.md` |
 | `vat-pham/du-lieu.json` | Cần, skin, mồi, vật liệu, giá và phát hành đồ mặc, bạn đồng hành, đồ của người mới. | `vat-pham/README.md` |
 | `map/<id>/<id>.json` | Map: nền, vật, vùng đi được, nước, cổng, vị trí NPC. | `map/README.md` |
-| `nhan-vat/anh/rig.json` | Rig nhân vật: xương, đồ theo ô, mặt, danh mục tủ đồ. | `nhan-vat/README.md` |
+| `nhan-vat/anh/rig.json` | Rig nhân vật: xương, đồ theo ô, mặt, danh mục tủ đồ, sinh vật trong cảnh (`ca`: ảnh, tên, cm, rộng). | `nhan-vat/README.md` |
 
 Ảnh sinh vật, vật phẩm trong GUI là ảnh thẻ nét (`DUONG.sinhVat.the`, `DUONG.vatPham.the`, bóng mục chưa mở `theBong`); `gui-man.js` chọn thư mục theo id có trong `vat-pham/du-lieu.json` hay không (chỗ dùng: `gui/README.md`, mục Ảnh sinh vật, vật phẩm).
-Ảnh x1 của sinh vật chỉ dùng trong cảnh (`DUONG.sinhVat.x1`).
+Sinh vật giơ trên tay là ảnh mềm `sinh-vat/anh/canh/` (`DUONG.anhCa`), co về đúng `rig.ca[id].rong` px thế giới.
 
 ## 3. Hai kiểu map
 
 | | Map lưới ô (Bến Ông Ba v2) | Map cũ (Ao Làng, Bờ Sông) |
 | --- | --- | --- |
 | Dữ liệu | `map/ben-ong-ba/ben-ong-ba.json`, `vat.json`, `vat.png`, `nen/` | `map/<id>/<id>.json`, `nen/`, vật ở `map/vat-cu/` |
-| Đơn vị | ô (1 ô = 1 pixel nghệ thuật = 1 pixel nhân vật) | px thế giới (người cao 100 px) |
-| Cách vẽ | Canvas cỡ ô, CSS phóng đúng s px thiết bị mỗi ô | RenderTexture nearest rồi co lọc tuyến tính ("sharp bilinear") |
+| Đơn vị | ô (1 ô = 1 pixel nghệ thuật của map = `HO.PX_O` px thế giới cũ) | px thế giới (người cao 100 px) |
+| Cách vẽ | Canvas cỡ px thiết bị, cảnh phóng nguyên lần s (mục 4) | RenderTexture (cảnh nearest) rồi co lọc tuyến tính ("sharp bilinear") |
 | Va chạm | Lưới ô đã co theo hộp chân (±6 x ±3 ô) | Đa giác `diDuoc`, `chan`, hộp vật |
 | Nước, câu | Raster đa giác `nuoc` theo `loai`; câu được khi chân cách mép nước câu được không quá 30 ô | Đa giác `nuoc`, mặt nạ màu nền; câu được khi cách mép nước không quá 50 px |
 
@@ -77,17 +77,16 @@ Cổng hai chiều: vào lại một map từ cổng thì xuất hiện ở `spa
 
 ## 4. Luật một lưới (map lưới ô)
 
-- Lớp pixel (map, vật, con vật, nhân vật, NPC, cá, gợn nước) cùng một lưới ô: không xoay, không co giãn lẻ, chỉ lật ngang (hướng phải là lật hướng trái). Cần câu, dây câu, phao, vòng đếm cổng không thuộc lưới: vẽ mịn ở lớp riêng (mục "Hai lớp vẽ").
+- Cảnh pixel (map, vật, con vật, gợn nước, bóng dưới chân) cùng một lưới ô: không xoay, không co giãn lẻ, chỉ lật ngang. Diễn viên mềm (nhân vật, NPC, người câu giả, cá giơ tay) không thuộc lưới: lọc tuyến tính có mipmap, đi mượt không làm tròn về ô. Cần câu, dây câu, phao, vòng đếm cổng vẽ mịn ở lớp riêng (mục "Hai lớp vẽ").
 - `s = max(1, round(min(W / 960, H / 540)), ceil(max(W / rộng map, H / cao map)))` với W, H là px thiết bị (đo bằng `ResizeObserver` hộp `device-pixel-content-box`, lệch thì lấy `innerWidth x DPR`).
-- Cảnh pixel vẽ vào `RenderTexture` đúng cỡ ô (`vw = ceil(W / s)`, `vh = ceil(H / s)`, lọc nearest); canvas Pixi có đúng cỡ px thiết bị và phóng texture đó nguyên lần s: 1 ô = đúng s px thiết bị.
+- Canvas Pixi cỡ px thiết bị (`vw * s` x `vh * s`, `vw = ceil(W / s)`, `vh = ceil(H / s)`), `theGioi` phóng s lần: map, vật, gợn nước nearest phóng nguyên lần; nhân vật, NPC, người câu giả, cá lọc tuyến tính có mipmap (mảnh ảnh gốc co khoảng 3 lần mà không lấp lánh).
 - Khung nhìn không lớn hơn map (nhờ số hạng `ceil`), nên màn rộng thì thấy thêm map, không dải đen, camera kẹp trong map.
-- Camera là số nguyên ô; vật làm tròn khi dựng; cá làm tròn khi đặt.
-- Vị trí người đi mượt theo giây (số lẻ) nhưng vẽ ở ô nguyên: `lamTron` làm tròn ngay trước lần vẽ của app và `traLai` trả lại sau, để mọi mảnh thân dời cùng nhau.
-- Nhân vật phóng `1 / rig.pixel` để 1 pixel nhân vật đúng 1 ô; code đọc `rig.pixel` (hiện 1672 / 960, khoảng 1,7417), không giả định số cố định.
-- Rig có chế độ `luoiO` (chỉ bật trên map lưới ô): nhấp thở, nảy khi đi, nhấc chân làm tròn về pixel nghệ thuật, đứng yên không lắc tay; xoay chân tay lúc đi, quăng, kéo vẫn giữ.
+- Camera làm tròn về px thiết bị (1/s ô) để người đi mượt mà ô map vẫn trùng lưới px thiết bị. Vật làm tròn khi dựng.
+- Vị trí người đi mượt theo giây (số lẻ), không làm tròn; `lamTron` chỉ dời bóng dưới chân (elip pixel) về trùng lưới ô ngay trước lần vẽ của app, `traLai` trả lại sau.
+- Nhân vật phóng `tl = 1 / HO.PX_O` (đơn vị rig là px thế giới cũ, `HO.PX_O` = 1672 / 960 ở `hinh-hoc-o.js`); sprite mảnh co `rig.tiLeAnh` (px thế giới mỗi px ảnh).
 - Góc nhìn trong Cài đặt: Xa, Vừa, Gần, Sát là s - 1, s, s + 1, s + 2 (không nhỏ hơn mức vừa đủ che hết khung); lưu số 0 đến 3; mặc định máy tính Vừa, điện thoại Gần.
   Trên map cũ cùng bốn cấp ứng với 100, 120, 150, 200 % của góc nhìn chuẩn (thấy ít nhất 1672 x 941 px thế giới).
-- Cá trong cảnh là bản mềm của `sinh-vat/anh/canh/`; trên map lưới ô thu về cỡ ô (vẽ co mịn rồi cắt alpha 0 hoặc 255) và không xoay khi bay lên.
+- Cá trong cảnh là ảnh mềm `sinh-vat/anh/canh/` (độ phân giải cao), co về `rig.ca[id].rong` px thế giới nhân `tl()` (`choi.js` `texCa`), không làm tròn về ô, xoay khi bay lên.
 - Gợn nước khi phao rơi, cá cắn: bốn khung vòng elip nở dần, mỗi nét 1 ô, màu đặc.
 
 ### Hai lớp vẽ: pixel và mịn
@@ -96,7 +95,7 @@ Cổng hai chiều: vào lại một map từ cổng thì xuất hiện ở `spa
 
 | Lớp | Là gì | Cách vẽ |
 | --- | --- | --- |
-| Pixel | map, vật, nhân vật, NPC, người câu giả, cá giơ lên, gợn nước | Pixi, `scaleMode: nearest`, vào `RenderTexture` cỡ ô rồi phóng nguyên lần s (map cũ: `rt` như trước) |
+| Cảnh | map, vật, gợn nước (pixel); nhân vật, NPC, người câu giả, cá giơ lên (diễn viên mềm) | Pixi, canvas cỡ px thiết bị: cảnh nearest phóng nguyên lần s, diễn viên mềm lọc tuyến tính có mipmap (map cũ: `rt` như trước) |
 | Mịn | cần câu trên tay (mọi người), dây câu, phao, vòng đếm cổng | Canvas2D riêng `canvas.lop-min` đè lên canvas Pixi, khử răng cưa, toạ độ thế giới không làm tròn |
 
 - Lớp mịn có độ phân giải `min(DPR, 2)` px bitmap mỗi px CSS (`DPR_MIN_TOI_DA` ở `canh.js`): nét cần, dây vẫn mịn (dây dày 1,25 px bitmap, viền cần 1 px bitmap) mà canvas phủ cả màn không nặng như ở DPR 3 đủ; số đo FPS ở mục 8.
@@ -109,24 +108,30 @@ Cổng hai chiều: vào lại một map từ cổng thì xuất hiện ở `spa
   Trang thử nhân vật (không có lớp mịn) vẫn vẽ cần bằng `GraphicsContext` gắn vào nút cần của tay (`layContextCan`), cùng hình.
 - Dây: đường cong bậc hai từ ngọn cần (`ngonMin`, đúng chỗ đã vẽ) tới chóp phao, võng xuống khi chờ, kéo thẳng khi kéo; một nét nâu nhạt 2,4 px bitmap dưới nét kem 1,25 px để thấy được trên nền cát.
 - Phao: tròn đỏ trên trắng dưới, que có chóp đỏ, viền nâu mảnh; nhấp nhô theo sin (không làm tròn ô).
-- Chữ trên đầu, chữ bay, bong bóng "!" của NPC là phần tử HTML trong `#gui` (font `--font-tieu-de`, `--font-chu` của `tokens.css`), vẽ bằng trình duyệt ở đúng độ phân giải thiết bị; không có chữ vẽ trong canvas.
+- Chữ trên đầu, chữ bay, bong bóng "!" của NPC là phần tử HTML trong `#gui` (font của `tokens.css`, viền cứng `--tv*`), vẽ bằng trình duyệt ở đúng độ phân giải thiết bị; không có chữ vẽ trong canvas.
 
 ### GUI
 
-Kiểu dáng, font, icon, cỡ theo thiết bị và số đo HUD: `gui/README.md`.
+Kiểu dáng, font, icon, cỡ theo thiết bị, phần nào lấy từ bản pixel cũ và phần nào giữ của bản mới: `gui/README.md`.
 
-- GUI là chữ và khung mịn (CSS thuần, icon `gui/anh/icon/*.webp`), không pixel, nên `#gui` zoom hệ số k bất kỳ do `gui-co.js` tính: máy tính k = min(rộng / 1600, cao / 860) kẹp 0,9 đến 1,3; điện thoại k = cao / 400 kẹp 0,92 đến 1,08.
+- GUI là pixel kiểu bản cũ (commit `ed8b846`, người dùng chọn sau khi so với bản GUI mịn `37b0512`): khung, nút cắt 9 mảnh `gui/anh/khung/` phóng x2, icon pixel `gui/anh/icon-px/` hiện x1, `image-rendering: pixelated`.
+- `gui-co.js` zoom `#gui` hệ số k = n / (2 x DPR) để mỗi pixel nghệ thuật GUI là n px thiết bị nguyên.
+  - Máy tính (như bản cũ): n = round(2 x DPR x s), s = min(rộng / 1600, cao / 860), không nhỏ hơn 0,6.
+  - Điện thoại: n là số nguyên gần 2 x DPR x (cao / 400, kẹp 0,92 đến 1,08), nên cỡ gần bản GUI mịn của điện thoại.
 - `choi.js` gọi `datCoGui()` một lần lúc khởi động, lấy k bằng `heSoGui()` và lấy lại khi có sự kiện `gui-doi-co`; toạ độ màn hình đổi sang toạ độ trong `#gui` thì chia k.
-- Ảnh pixel còn trong GUI chỉ là canvas nhân vật ghép từ rig (`data-k`): `khopPixel` đặt cỡ mỗi canvas là `round(data-k x k x DPR)` px thiết bị mỗi pixel ảnh; sinh vật, vật phẩm là ảnh thẻ nét vẽ mịn.
+- Ảnh pixel trong GUI (bản đồ nhỏ) có `data-k`: `khopPixel` đặt cỡ mỗi ảnh là `round(data-k x k x DPR)` px thiết bị mỗi pixel ảnh; icon (`data-icon`, `data-co`) thì `khopPixel` chọn ảnh 24, 40 hay 64 và hệ số nguyên gần cỡ mong muốn nhất (`gui/README.md`, mục Icon); sinh vật, vật phẩm là ảnh thẻ nét thu mịn trong ô, khung pixel.
+- Ảnh nhân vật (thẻ người chơi, tủ đồ, hồ sơ, màn chào, NPC): `anhXem` ghép ở độ phân giải ảnh mảnh rồi thu mịn (chất lượng cao) đúng cỡ px thiết bị lúc hiện; phần tử có `data-min`, `khopPixel` vẽ lại (`_veLai`) khi cỡ GUI hoặc DPR đổi.
 - Chú thích khi rê chuột (`#chu-thich`, nằm ngoài `#gui`) zoom cùng k.
 
-| Khung | DPR | k | Lớp trên `#gui` |
-| --- | --- | --- | --- |
-| 1920x970 | 1,25 | 1,128 | (đầy đủ) |
-| 1568x712 | 1,25 | 0,9 | `gon` |
-| 1366x657 | 1 | 0,9 | `gon` |
-| 844x390 | 3 | 0,975 | `gon dien-thoai` |
-| 667x375 | 2 | 0,9375 | `gon dien-thoai` |
+| Khung | DPR | n | k | Lớp trên `#gui` |
+| --- | --- | --- | --- | --- |
+| 1920x970 | 1,25 | 3 | 1,2 | (đầy đủ) |
+| 1568x712 | 1,25 | 2 | 0,8 | (đầy đủ) |
+| 1366x657 | 1 | 2 | 1 | `gon` |
+| 844x390 | 3 | 6 | 1 | `gon dien-thoai` |
+| 667x375 | 2 | 4 | 1 | `gon dien-thoai` |
+
+Số trong bảng tính theo công thức, chưa đo lại trên trình duyệt sau khi dựng lại GUI pixel.
 
 ### Điện thoại: xoay ngang, toàn màn hình, cài lên Màn hình chính
 
@@ -147,11 +152,10 @@ Mã ở `game/ung-dung/` (`khung-chay.js` nạp từ `choi.js`, `khung-chay.css`
 
 ### Chữ
 
-- Baloo 2 (`--font-tieu-de`) cho tiêu đề, tên, số, nút, chip; Nunito (`--font-chu`) cho chữ thường; lý do chọn ở `gui/README.md`, mục Chữ.
-- Chữ là chữ vector do trình duyệt vẽ đúng độ phân giải màn; chữ vẽ trong canvas đọc hai biến font bằng `getComputedStyle`.
-- Chữ đè lên cảnh (tên trên đầu `.ten-nv`, chữ bay `.chu-bay`, nhãn NPC `.vien-chu`, logo thẻ cá) dùng viền mềm `--vien-mem` (bóng mờ 1,5 đến 4 px), không viền cứng kiểu pixel.
+- Kiểu chữ bản cũ: Baloo 2 (`--font-tieu-de`) cho tiêu đề, nhãn nút, chip; Nunito 900 cho tên và số; Be Vietnam Pro (`--font-chu` trong game) cho chữ dài; lý do chọn ở `gui/README.md`, mục Chữ.
+- Chữ là chữ vector do trình duyệt vẽ đúng độ phân giải màn; "chút pixel" ở viền cứng và bóng đặc lệch xuống (`text-shadow` blur 0, độ lệch nguyên px thiết bị, biến `--tv*` do `gui-co.js` đặt), cả chữ trong GUI lẫn chữ đè lên cảnh (tên trên đầu `.ten-nv`, chữ bay `.chu-bay`, nhãn NPC `.vien-chu`).
 - Nhãn đặt bằng transform (tên trên đầu, bóng nói, thanh kéo, nhãn NPC) nằm trên lớp riêng, nên `canh.datNhanMan` làm tròn vị trí về px thiết bị; nếu không, trình duyệt nội suy chữ thành mờ mỗi khi vị trí lẻ.
-- Cỡ chữ nhỏ nhất trong CSS là 12 px thiết kế: 10,8 px CSS ở 1568x712, 11,25 đến 12,9 px CSS trên điện thoại.
+- Cỡ chữ nhỏ nhất trong CSS là 12 px thiết kế (thẻ cá trong game 10,5 px, trên điện thoại 11 px): máy tính như bản cũ (9,6 px CSS ở 1568x712, k = 0,8), điện thoại khoảng 11 đến 13 px CSS.
 
 ## 5. Đổi đơn vị (1 ô bằng khoảng 1,7417 px thế giới cũ)
 
@@ -167,9 +171,10 @@ Mã ở `game/ung-dung/` (`khung-chay.js` nạp từ `choi.js`, `khung-chay.css`
 | Bấm trúng NPC 44 x 118 px | 25 x 68 ô |
 | Cách NPC khi đi bán 48, 64 px; gần chợ 90 px | 28, 37 ô; 52 ô |
 
-- `canh.tl()` trả số ô (hoặc px thế giới) trên mỗi px thế giới cũ: 1 trên map cũ, `1 / rig.pixel` trên map lưới ô; mọi số đo cũ nhân `tl()` khi chạy trên map lưới ô.
+- `canh.tl()` trả số ô (hoặc px thế giới) trên mỗi px thế giới cũ: 1 trên map cũ, `1 / HO.PX_O` trên map lưới ô; mọi số đo cũ nhân `tl()` khi chạy trên map lưới ô.
 - Điểm rơi phao: cách chân 36 đến 96 ô, trên nước câu được (không phải bờ, lá sen, vật nổi, `camCau`); không đủ rộng thì lùi dần, thử lệch ngang tới 30 ô, rồi mới lấy ô nước hẹp gần nhất.
 - Bấm lên nước khi ở xa: đi tới điểm đi được cách mép nước không quá 27 ô rồi quăng về phía điểm bấm.
+- Bấm mặt nước lúc cá đang bay lên hoặc đang giơ khoe thì bỏ qua (`batDauCau` trong `cau-ca.js`): quăng lại lúc đó sẽ ghi đè bước câu, mất màn kết quả (thẻ cá lần đầu, kỷ lục) hoặc mất luôn con cá.
 - Cá ra theo `loai` của điểm phao rơi (truyền vào `chonCa` như `nuocId` của map cũ): con có `nuoc` chỉ ra ở loại nước đó và dễ ra hơn 4 lần; loại nước không con nào khai thì lấy con không kén nước.
 
 ## 6. Cách chơi và luật game
@@ -177,12 +182,22 @@ Mã ở `game/ung-dung/` (`khung-chay.js` nạp từ `choi.js`, `khung-chay.css`
 - Câu ở bất kỳ chỗ nào chân đủ gần nước (mục 5), không có ô chỗ câu cố định; xa nước thì nút câu mờ và gợi ý "Lại gần nước để câu".
 - Vòng câu: phao bay, chờ (phao nhấp là cá rỉa), cá cắn hiện "!" và nút đỏ "Giật!" (1,1 giây để bấm), giữ Space hoặc nút để kéo (buông ra thì cá kéo ngược), cá bay lên đầu, vào giỏ.
   Lần đầu câu một loài, kỷ lục mới hoặc cá Hiếm trở lên thì mở thẻ cá, còn lại hiện bảng báo nhỏ bên phải.
-- Qua map: đi vào cổng ở mép map, đứng 0,35 giây; bản đồ (M) có "Đi nhanh tới" cho map đã tới, hồi 30 giây.
-- Bán cá chỉ ở chợ: bấm Ông Ba (Bến Ông Ba) hoặc Bà Năm (Ao Làng), hoặc nút "Chợ cá" (H) để nhân vật tự đi tới NPC rồi mở chợ; Bờ Sông không có chợ.
-- Chợ có 4 thẻ (bán cá, mồi, cần, trang phục); người mới có 200 xu, 30 mồi giun, nón lá, hai kiểu tóc và bộ ba lỗ trắng.
+- Qua map: đi vào cổng ở mép map, đứng 0,35 giây; bản đồ (M) có "Đi nhanh tới" cho map đã tới, hồi 30 giây. Mỗi lần đổi map (cổng, đi nhanh, vào lại game với map đã lưu) có màn xe buýt (mục "Màn xe buýt" dưới đây).
+- Bấm NPC nào cũng được: nhân vật đi tới đứng chéo trước mặt, mở hộp nói chuyện (tên, vai, một câu đổi theo ngày, "Nói tiếp"); NPC bán hàng có nút "Xem hàng" mở cửa hàng của riêng NPC đó, chỉ các thẻ NPC bán (`cho.nhom` trong `npc/du-lieu.json`).
+- Nút "Chợ cá" (H) đi tới NPC trong map thu mua cá (hoặc NPC bán đúng thẻ cần mở, như "Ra chợ mua mồi" trong giỏ); map không có ai bán thì báo mở Bản đồ.
+- Ông Ba (Bến Ông Ba), Bà Năm (Ao Làng) bán đủ 4 thẻ (bán cá, mồi, cần, trang phục); Bờ Sông không có chợ. Người mới có 200 xu, 30 mồi giun, nón lá, hai kiểu tóc và bộ ba lỗ trắng.
 - Tỉ lệ ra cá theo độ hiếm (`bac-hiem.js`: Rác 14, Thường 55, Khá 22, Hiếm 7, Quý 1,6, Huyền Thoại 0,35, Thần Thoại 0,08); hết mồi thì chỉ ra Rác và Thường.
 - Có hơi người: người câu giả thỉnh thoảng câu được cá (chữ bay, tin ở bảng tin) và nói chuyện; loa phường đọc tin khi vào game, rồi mỗi 50 giây, và đọc tên ai câu được cá Quý trở lên.
 - Kinh tế, tỉ lệ ra cá, giá đồ là số tạm để chơi thử.
+
+### Màn xe buýt khi chuyển map
+
+- Mọi lần đổi map (cổng, đi nhanh, vào lại game ở map đã lưu) đi qua `canh.batDauChuyen(den)`: lớp `#phu` hiện dần 0,3 giây, phủ kín ít nhất 1,5 giây (`THOI_XE`) và tới khi map đích nạp xong, rồi sáng dần 0,3 giây.
+- Lúc phủ kín: bỏ map cũ (sprite, nhãn, ảnh nền và ảnh vật của map lưới ô qua `Assets.unload`, xoá khỏi bộ nhớ đệm map) rồi mới nạp map đích, nên không giữ hai map cùng lúc; nạp lỗi thì về lại map cũ (hoặc Bến Ông Ba).
+- Máy tính vẫn tải ngầm map đích khi tới gần cổng; màn cảm ứng (`pointer: coarse`) thì không, để điện thoại chỉ giữ một map.
+- Người mới (chưa lưu) vẫn qua màn đang tải và màn chào; người chơi cũ vào thẳng map đã lưu bằng màn xe buýt.
+- Nội dung (`choi.js` `xeBuyt`, móc `khiChuyen`): ảnh và số đo ở `gui/anh/chuyen-map/chuyen-map.json` (`DUONG.chuyenMap`). Nền pixel: lớp xa trên lớp gần lặp ngang, trôi sang trái mỗi bước đúng 1 pixel nghệ thuật, phóng nguyên lần n px thiết bị mỗi ô (như pixel thế giới ở góc nhìn Vừa, nhỏ lại nếu cảnh cao quá 60% màn hoặc xe rộng quá 95% màn). Xe buýt là diễn viên mềm: thân ảnh độ phân giải cao (`tiLeAnh`) nhún ở khung 2, 4, hai bánh (ảnh riêng) quay tại tâm theo chiều kim đồng hồ, góc bằng quãng đường mặt đường trôi chia bán kính.
+- Trên cảnh là "Đang tới <tên map>..." (`tx-lon`), dưới là một mẹo hoặc tên vài loài của map đích đã mở trong sổ cá (khung `k-toi`); chữ zoom theo cỡ GUI, đặt trong vùng an toàn.
 
 ## 7. Lưu tiến trình
 
@@ -239,13 +254,19 @@ FPS `?nguoi=25` (25 người câu giả) ở 844x390 DPR 3 và 915x412 DPR 2,625
 ## 9. Chỗ còn yếu
 
 - Hai bộ hình học và va chạm cùng tồn tại (`hinh-hoc.js` cho map cũ, `hinh-hoc-o.js` cho map lưới ô), `canh.js` và `cau-ca.js` có nhánh theo kiểu map; gọn lại khi Ao Làng, Bờ Sông lên v2.
-- Rig xoay mảnh nên chân tay lúc đi, quăng, kéo vẫn lệch lưới (nearest sampling làm nét nhảy hàng pixel); cần câu giờ vẽ mịn, không theo ô (tay cầm cần vẫn là xương của rig nên xoay lệch lưới).
+- Diễn viên mềm đứng trên cảnh pixel: canvas cỡ px thiết bị nặng hơn canvas cỡ ô (844x390 DPR 3, góc nhìn Gần: 2532x1170 px mỗi khung); chưa đo FPS trên điện thoại thật, chưa giới hạn độ phân giải vẽ (giới hạn chỉ được khi s chia hết, nếu không map hết phóng nguyên lần).
+- Rig xoay mảnh nên chân tay lúc đi, quăng, kéo xoay góc lẻ (mịn, không nhảy hàng pixel); tay cầm cần là xương của rig.
+- Bóng dưới chân bám lưới ô nên nhích từng ô so với người đi mượt.
 - 1366x657 ở DPR 1 theo công thức ra s = 1, người chỉ cao 57 px; cấp Gần (s = 2) bù được nhưng mặc định máy tính là Vừa.
-- Cá trong cảnh là bản mềm (alpha cứng, màu chưa gom bảng màu); 6 con không có bản trong cảnh (`rongCanh: null` trong `sinh-vat/du-lieu.json`: `cua-cang-may-xuc`, `lon-mop`, `dien-thoai-vang`, `con-luon-leo`, `ca-bong-cua-tam`, `kraken-con`) dùng ảnh x1 ở cỡ 1 px x1 = 1 ô.
+- Cá trong cảnh của các con sửa tay trên x1 (`SUA_X1`) mang nét sheet AI gốc, thiếu hoa văn, râu sửa tay (`sinh-vat/README.md`).
 - Phao rơi: khoảng 98,5% nằm trọn trên nước; còn lại ở chỗ nước hẹp thì hình phao đè lên mép bờ một chút. Phao mịn không bị nước che (nằm trên cả gợn nước và cá).
 - NPC đứng yên (rig không có tư thế rót chè, vá lưới, đánh cờ, chăn trâu); người đi lại không né nhau và không né người chơi.
+- Màn xe buýt luôn hiện ít nhất 1,5 giây kể cả khi map đích đã có sẵn (cố ý, để khó nhảy map liên tục); xoay màn hay đổi cỡ cửa sổ giữa lúc đang chạy thì cảnh xe không tính lại cỡ tới lần chuyển sau; hai màu trời và mặt đường quanh cảnh ghi cứng trong `choi.css` theo hàng trên cùng, dưới cùng của ảnh.
+- Bỏ ảnh map cũ khi chuyển map nên quay lại map vừa rời phải tải lại ảnh (trình duyệt có bộ đệm HTTP nên thường nhanh).
+- Hộp nói chuyện chưa có tư thế hay biểu cảm của NPC, chưa có nhiệm vụ, trao đổi đồ (cách thêm: `npc/README.md`); NPC Phố Cầu Son mới có dữ liệu, chưa có trong game.
 - Map cũ còn mép mềm tối đa 1 px thiết bị, khi camera trượt nhìn kỹ thấy mép hơi "lăn tăn".
-- Tủ đồ mở ở mép phải có thể che NPC đứng bên phải màn hình; 1568x712 DPR 1,25 chọn k = 0,9 nên chữ HUD hơi nhỏ (chữ phụ 10,8 px CSS).
+- Tủ đồ mở ở mép phải có thể che NPC đứng bên phải màn hình; 1568x712 DPR 1,25 cho n = 2, k = 0,8 (như bản GUI pixel cũ) nên chữ HUD nhỏ (chữ phụ 9,6 px CSS).
+- HUD và hộp thoại điện thoại kiểu pixel dựng lại theo số đo của bản GUI mịn, chưa đo lại phần trăm HUD che màn; khung pixel vẫn x2 nên khung tre hộp thoại chiếm nhiều chỗ hơn bản mịn.
 - Trên giả lập điện thoại, worker giải mã ảnh của Pixi treo nên game tắt worker (`preferWorkers: false`); chưa thử trên điện thoại thật, chưa thử chạm thật (chỉ gọi hàm và bấm chuột).
 - Toàn màn hình trên iPhone chỉ có khi cài vào Màn hình chính: trong Safari hay Chrome iOS vẫn có thanh công cụ (hạn chế của WebKit, không có cách gọi từ trang). Lớp phủ xoay ngang không thể khoá hướng ở iOS, chỉ nhắc.
 - Cần, dây, phao nằm ở lớp mịn đè lên cảnh nên không tự bị vật che; `capNhatLopMin` xếp mọi việc vẽ theo y và "xoá" phần vật nằm trước phủ lên (`destination-out` với ảnh vật theo độ mờ đang hiện). Người đứng trước không che cần của người đứng sau (chỉ vật che).
@@ -253,5 +274,5 @@ FPS `?nguoi=25` (25 người câu giả) ở 844x390 DPR 3 và 915x412 DPR 2,625
 - FPS chỉ đo trên trình duyệt không giao diện (trần 100 Hz); vẽ rig nhiều mảnh ảnh rời (chưa gom atlas) là chỗ tốn nhất khi số người tăng.
 - Máy chủ tĩnh `python -m http.server` không gửi header chống cache nên cần Ctrl+F5 sau khi đổi ảnh.
 - Chưa có nhiều người chơi thật (server); người câu giả chỉ để thử độ thoáng.
-- Nhãn dưới nút HUD ẩn ở HUD gọn của máy tính (`#gui.gon`, gồm 1568x712 và 1366x657) vì không đủ chỗ; trên điện thoại nhãn hiện trong bảng Túi.
-- Font Baloo 2, Nunito (và Be Vietnam Pro cho trang duyệt sinh vật) tải từ Google Fonts (`tokens.css`); mạng chặn `fonts.gstatic.com` thì chữ rơi về font hệ thống (vẫn nét nhưng khác kiểu, bề rộng đổi nên bố cục xê dịch). Chưa tự lưu font trong repo.
+- Nhãn dưới nút HUD ẩn ở HUD gọn của máy tính (`#gui.gon`, ví dụ 1366x657) vì không đủ chỗ; trên điện thoại nhãn hiện trong bảng Túi.
+- Font Baloo 2, Nunito, Be Vietnam Pro tải từ Google Fonts (`tokens.css`); mạng chặn `fonts.gstatic.com` thì chữ rơi về font hệ thống (vẫn nét nhưng khác kiểu, bề rộng đổi nên bố cục xê dịch). Chưa tự lưu font trong repo.

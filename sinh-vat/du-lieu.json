@@ -126,7 +126,7 @@
    "sheet": "sheet-ca-rac.webp",
    "o": 6,
    "rongX1": 62,
-   "rongCanh": null,
+   "rongCanh": 62,
    "xuatLai": false
   }
  },
@@ -176,7 +176,7 @@
    "sheet": "sheet-ca-rac.webp",
    "o": 10,
    "rongX1": 34,
-   "rongCanh": null,
+   "rongCanh": 34,
    "xuatLai": false
   }
  },
@@ -196,7 +196,7 @@
    "sheet": "sheet-ca-rac.webp",
    "o": 11,
    "rongX1": 24,
-   "rongCanh": null,
+   "rongCanh": 24,
    "xuatLai": false
   }
  },
@@ -221,7 +221,7 @@
    "sheet": "sheet-ca-rac.webp",
    "o": 5,
    "rongX1": 54,
-   "rongCanh": null,
+   "rongCanh": 54,
    "xuatLai": false
   }
  },
@@ -246,7 +246,7 @@
    "sheet": "sheet-ca-rac.webp",
    "o": 8,
    "rongX1": 50,
-   "rongCanh": null,
+   "rongCanh": 50,
    "xuatLai": false
   }
  },
@@ -271,7 +271,7 @@
    "sheet": "sheet-ca-rac.webp",
    "o": 7,
    "rongX1": 46,
-   "rongCanh": null,
+   "rongCanh": 46,
    "xuatLai": false
   }
  },
