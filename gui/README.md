@@ -1,7 +1,7 @@
 # GUI
 
-Bộ giao diện pixel của game: khung, nút, ô, thanh, ruy băng, bóng nói vẽ bằng code, icon tách từ sheet AI, chữ pixel, mẫu thẻ share.
-Code giao diện chạy trong game ở `game/` (`gui-pixel.css`, `gui-man.css`, `gui-man.js`, `chu-pixel.js`); thư mục này giữ ảnh, nguồn, lệnh dựng.
+Bộ giao diện pixel của game: khung, nút, ô, thanh, ruy băng, bóng nói vẽ bằng code, icon tách từ sheet AI, mẫu thẻ share.
+Code giao diện chạy trong game ở `game/` (`gui-pixel.css`, `gui-man.css`, `gui-man.js`); thư mục này giữ ảnh, nguồn, lệnh dựng.
 
 ## Có gì ở đâu
 
@@ -31,12 +31,14 @@ Code giao diện chạy trong game ở `game/` (`gui-pixel.css`, `gui-man.css`, 
 - Màu ép về 96 màu đầu của `cong-cu-chung/bang-mau-chung.npy` (bảng gốc lúc dựng icon), để dựng lại vẫn y nguyên từng pixel.
 - Thêm icon: vẽ thêm sheet 4 cột x 3 hàng vào `nguon/`, thêm tên vào `ICON` trong `gui_kit.py`, chạy lại lệnh dựng.
 
-## Chữ pixel
+## Chữ
 
-- `game/chu-pixel.js` vẽ chữ ở cỡ nhỏ lên canvas từ font tròn (Baloo 2, Nunito), bỏ khử răng cưa (ngưỡng alpha 160), thêm viền và bóng đúng 1 pixel nghệ thuật, rồi phóng nguyên lần.
-- Lý do: font pixel có sẵn gần như đều thiếu dấu tiếng Việt.
-- Dùng: `<span data-px="ruy">Giỏ cá</span>` rồi gọi `pixelHoa(gốc)`; kiểu chữ (`ruy`, `tieu-de`, `ten`, `so`, `lon`, `logo`...) khai trong `KIEU`.
-- Chữ dài (mô tả, lời thoại) vẫn dùng Be Vietnam Pro.
+- Chữ GUI là chữ vector vẽ đúng độ phân giải màn, không bitmap: Baloo 2 800 cho tiêu đề, nhãn nút, chip; Nunito 900 cho tên và số; Be Vietnam Pro cho chữ dài (mô tả, lời thoại).
+- "Chút pixel" ở viền cứng và bóng đặc lệch xuống bằng `text-shadow` blur 0 với độ lệch nguyên px thiết bị: chữ nhỏ viền 1 px thiết bị, chữ tiêu đề gấp đôi, không blur lan, không gradient.
+- Viền và bóng do biến `--tv1`, `--tv1b`, `--tv2b`, `--tv2r`, `--tv4b` (đặt trên `#gui` theo zoom và DPR trong `game/choi.js`); lớp chữ `tx-ruy`, `tx-tieu-de`, `tx-ten`, `tx-so`, `tx-lon`, `tx-logo` ở `game/gui-pixel.css`.
+- Chi tiết và số đo: `game/README.md`, mục Chữ.
+- Lý do chọn: font pixel có sẵn gần như đều thiếu dấu tiếng Việt; VT323 và Handjet có dấu nhưng đọc kém ở cỡ nhỏ (Ộ, Ặ, Ữ nát).
+- Thẻ share (`the-share/*.html`) dùng cùng kiểu chữ vector Baloo 2 và Be Vietnam Pro; không dùng canvas chữ.
 
 ## Dựng lại
 

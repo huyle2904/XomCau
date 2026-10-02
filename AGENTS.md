@@ -28,7 +28,7 @@ Cách làm việc bằng omp và Orca, trạng thái hiện tại và bước ti
 - `nhan-vat/xem/26-nhan-vat-luoi-map.png`: nhân vật và trang phục chuẩn trên lưới map.
 - `sinh-vat/nguon/sheet-ca-rac.webp` và `sinh-vat/xem/24-sinh-vat-that.png`: sinh vật chuẩn.
 - `nhan-vat/nguon/sheet-non.webp`, `nhan-vat/nguon/sheet-khan-dong.webp`: đồ đội đầu chuẩn (mỗi hàng 3 cột: xuống, trái, lên).
-- Game (`index.html`) và `gui/xem/xem-bo-gui.png`: GUI chuẩn (bộ khung, nút, icon, chữ pixel ở mục 8).
+- Game (`index.html`) và `gui/xem/xem-bo-gui.png`: GUI chuẩn (bộ khung, nút, icon, chữ ở mục 8).
 - `gui/the-share/share-the-ca.html`, `gui/the-share/share-loa-phuong.html`: hai mẫu thẻ share.
 - `tai-lieu/anh-chuan/nen-avatar-style-goc.webp`: nền gốc ban đầu, mốc màu và góc nhìn.
 
@@ -137,9 +137,10 @@ Icon:
 
 Chữ:
 
-- Tiêu đề, tên, số là chữ pixel vẽ bằng `game/chu-pixel.js` (vẽ từ Baloo 2 800 và Nunito 900 ở cỡ nhỏ, cắt ngưỡng alpha, viền và bóng 1 px, phóng nguyên lần), vì font pixel sẵn có thiếu hoặc xấu dấu tiếng Việt.
-- Chữ dài dùng Be Vietnam Pro; nhãn nút, chip, tên vật phẩm dùng Baloo 2.
-- Nhãn nhỏ trên gỗ hoặc trên cảnh (nhãn nút HUD, tên trên đầu, chữ bay) dùng chữ viền nâu 2 px, không vẽ thành chữ pixel.
+- Chữ GUI là chữ vector vẽ đúng độ phân giải màn, không vẽ thành bitmap rồi phóng (kiểu chữ pixel cắt ngưỡng đã bị chê vỡ nét, khó nhìn, không quay lại).
+- Baloo 2 800 cho tiêu đề, nhãn nút, chip, tên vật phẩm; Nunito 900 cho tên và số; Be Vietnam Pro cho chữ dài (mô tả, tin, lời thoại).
+- "Chút pixel" nằm ở viền cứng và bóng đặc lệch xuống (blur 0, dày nguyên px thiết bị: chữ nhỏ 1, tiêu đề 2); nhãn nhỏ (nhãn nút HUD, tên trên đầu, chữ bay) viền mảnh để nét chữ thoáng; chi tiết ở `gui/README.md` mục Chữ.
+- Dấu tiếng Việt phải đọc rõ ở cỡ nhỏ nhất (điện thoại ngang); font pixel sẵn có thiếu hoặc nát dấu nên không dùng.
 
 Màu và bố cục:
 
@@ -166,7 +167,7 @@ Chi tiết module, tham số, lưu tiến trình: `game/README.md`.
 - Chạy thật trong trình duyệt ở cỡ cửa sổ thật (ví dụ 1568x712 màn 125%, 1920x970, điện thoại ngang 844x390 DPR 3): mọi hướng, tư thế, trạng thái liên quan; soi phóng to.
 - Không được lộ: khe hở khớp, đồ xuyên chân, viền đen tuyền, mép răng cưa hoặc nhoè khác nền.
 - Không có lỗi JS; mọi ảnh tải được.
-- GUI: mọi icon và chữ pixel hiện đúng bội số nguyên cỡ gốc, ruy băng và nút đóng không bị cắt.
+- GUI: chữ nét ở mọi cỡ màn, icon và khung hiện đúng bội số nguyên px thiết bị, ruy băng và nút đóng không bị cắt.
 - Script dựng chạy lại được và ra đúng đầu ra.
 - Cập nhật `README.md` của phần đã sửa; thay ảnh duyệt cũ trong `xem/` bằng ảnh mới; xoá file tạm.
 - Commit không ghi agent làm đồng tác giả.

@@ -1,6 +1,6 @@
 # Game
 
-Toàn bộ code chạy của Xóm Câu: cảnh map, đi lại, câu cá, GUI, bộ vẽ nhân vật rig, chữ pixel, CSS và PixiJS.
+Toàn bộ code chạy của Xóm Câu: cảnh map, đi lại, câu cá, GUI, bộ vẽ nhân vật rig, CSS và PixiJS.
 Trang vào game là `index.html` ở gốc repo, không có bước build, mọi file là ES module nạp thẳng.
 Luật hình ảnh chung ở `AGENTS.md`; file này là chi tiết của phần code.
 
@@ -38,9 +38,8 @@ Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ m�
 | `hinh-hoc-o.js` | Hàm thuần cho map lưới ô: đa giác thành lưới ô, trường khoảng cách tới nước, va chạm theo hộp chân, A*, điểm rơi phao theo ô; hằng số lưới và luật câu ở đầu file. |
 | `du-lieu.js` | Mọi đường tới ảnh, map, rig (`DUONG`), tên 3 map, và `taiDuLieu()` đọc 3 file JSON dữ liệu. |
 | `bac-hiem.js` | Bậc độ hiếm: tên, điểm bảng vàng, kinh nghiệm, trọng số ra cá. Là luật game, không phải dữ liệu từng loài. |
-| `chu-pixel.js` | Chữ pixel (`data-px`) vẽ từ Baloo 2 và Nunito, phóng nguyên lần; `TI_LE.k` làm tròn cỡ chữ theo px thiết bị khi GUI bị zoom. |
 | `tokens.css` | Màu, font, bậc độ hiếm `--r-<bậc>`. |
-| `gui-pixel.css` | Thành phần GUI pixel: khung, nút, chip, thanh, icon (ảnh ở `gui/anh/`). |
+| `gui-pixel.css` | Thành phần GUI pixel: khung, nút, chip, thanh, icon (ảnh ở `gui/anh/`) và các lớp chữ `tx-*`. |
 | `gui-man.css` | Bố cục HUD và từng màn. |
 | `choi.css` | Bố cục trang game: canvas, nhãn trên cảnh, thông báo, HUD gọn (`#gui.gon`), nút câu. |
 | `vendor/pixi-8.21.0.min.js` | PixiJS 8.21. |
@@ -90,7 +89,8 @@ Cổng hai chiều: vào lại một map từ cổng thì xuất hiện ở `spa
 
 ### GUI
 
-`#gui` zoom `k = n / (2 x DPR)` với n nguyên, nên 1 pixel nghệ thuật của khung, nút, icon là đúng n px thiết bị; ảnh `img.px`, canvas nhân vật và chữ pixel đặt cỡ theo cùng nguyên tắc.
+`#gui` zoom `k = n / (2 x DPR)` với n nguyên, nên 1 pixel nghệ thuật của khung, nút, icon là đúng n px thiết bị; ảnh `img.px` và canvas nhân vật đặt cỡ theo cùng nguyên tắc, chú thích khi rê chuột (`#chu-thich`, nằm ngoài `#gui`) zoom cùng hệ số k.
+`k` làm tròn lên 6 chữ số thập phân vì viền khung là `floor(px thiết kế x k x DPR)` px thiết bị, sai số float xuống dưới số nguyên làm mất 1 px viền.
 
 | Khung | DPR | k | px thiết bị mỗi pixel GUI | HUD |
 | --- | --- | --- | --- | --- |
@@ -98,6 +98,39 @@ Cổng hai chiều: vào lại một map từ cổng thì xuất hiện ở `spa
 | 1568x712 | 1,25 | 0,8 | 2 | đầy đủ |
 | 1366x657 | 1 | 1 | 2 | gọn |
 | 844x390 | 3 | 0,667 | 4 | gọn |
+
+### Chữ
+
+Mọi chữ GUI là chữ vector (Baloo 2 800 cho tiêu đề, nhãn, chip; Nunito 900 cho tên và số; Be Vietnam Pro cho chữ dài) do trình duyệt vẽ đúng độ phân giải màn, không còn bitmap cắt ngưỡng phóng lên.
+"Chút pixel" nằm ở viền cứng và bóng đặc lệch xuống (`text-shadow` blur 0), không blur lan, không gradient:
+
+- `choi.js` (`datVienChu`, gọi trong `coGian`) đặt trên `#gui` biến `--d` (1 px thiết bị tính bằng px thiết kế), `--w1` (bề dày viền nhỏ) và các danh sách `text-shadow`: `--tv1` viền mảnh, `--tv1b` viền mảnh cộng bóng, `--tv2b` viền gấp đôi cộng bóng (tiêu đề), `--tv2r` như `--tv2b` nhưng bóng đỏ thẫm (ruy băng), `--tv4b` viền gấp bốn (logo).
+  Mọi độ lệch là số nguyên px thiết bị; `gui-pixel.css` có giá trị dự phòng khi trang chưa chạy `choi.js`.
+- Bề dày viền nhỏ w = max(1, floor(n / 2)) px thiết bị với n là px thiết bị mỗi pixel GUI: 1 px khi n = 2 hoặc 3, 2 px khi n = 4 (điện thoại DPR 3), nên viền luôn khoảng 1 px thiết kế.
+- Lớp chữ trong `gui-pixel.css`: `tx-ruy` (tiêu đề ruy băng), `tx-tieu-de` (tiêu đề bảng bên và hồ sơ, bóng sáng), `tx-ten` và `tx-so` (tên, số ở HUD; thêm `tx-vang` cho chữ vàng), `tx-lon` ("Dính rồi!"), `tx-logo` (logo màn chào).
+- Nhãn nhỏ: `.vien-chu` (nhãn nút HUD, `--tv1`), `.ten-nv` (tên trên đầu, `--tv1`), `.chu-bay` (chữ bay, `--tv1b`); nút `nut-chinh`, `nut-xanh`, `nut-do`, `nut-cau`, `nut-dong` dùng `--tv1b`; chip, huy hiệu dùng bóng một bậc `0 var(--w1) 0 màu`.
+- Nhãn đặt bằng transform (tên trên đầu, bóng nói, thanh kéo, nhãn NPC) nằm trên lớp riêng, nên `canh.datNhanMan` làm tròn vị trí về px thiết bị; nếu không, trình duyệt nội suy chữ thành mờ mỗi khi vị trí lẻ.
+- Thêm chữ mới: dùng lớp `tx-*` hoặc `text-shadow: var(--tv1)` hoặc `var(--tv1b)`; không vẽ chữ lên canvas rồi cắt ngưỡng.
+- Cỡ chữ nhỏ nhất 11 px thiết kế (hầu hết chữ phụ 12 px); chân thẻ cá `.the-ca .chan` còn 10,5 px vì khớp khung thẻ 360 px.
+
+Đã so một font pixel có đủ dấu tiếng Việt với Baloo 2 trên nhãn HUD ở DPR 1,25 (viền 1 px thiết bị như nhau).
+Trong các font pixel của Google Fonts đã kiểm, chỉ VT323 và Handjet có bộ ký tự tiếng Việt; Pixelify Sans, Silkscreen, Press Start 2P, Tiny5, Jersey, Micro 5 không có.
+VT323 ở 16 px mảnh và dấu chồng nát (Ộ, Ặ, Ữ không đọc được), Handjet nét hẹp khó đọc, nên chọn Baloo 2 800 14 px với viền cứng: đọc rõ nhất ở mọi cỡ.
+
+Số đo trước và sau (Chrome 154 thật, DPR ép bằng `--force-device-scale-factor`; mỗi cỡ quét HUD và 11 màn: giỏ cá, cần câu, chợ, sổ cá, bản đồ, loa, cài đặt, tủ đồ, hồ sơ, khoe, kết quả, cộng chú thích):
+
+| Khung | n (px thiết bị mỗi pixel GUI) | Ô chữ bitmap trước (px thiết bị mỗi ô) | Chữ bitmap sau | Khung, ảnh, nền lệch bội số nguyên trước | sau |
+| --- | --- | --- | --- | --- | --- |
+| 1568x712, DPR 1,25 | 2 | 2 và 3 (59 canvas chữ qua các màn đã quét) | 0 | 1 loại: huy hiệu "!" NPC 2,2 | 0 |
+| 1920x970, DPR 1,25 | 3 | 3 và 5 | 0 | huy hiệu "!" NPC 3,3 | 0 |
+| 1366x657, DPR 1 | 2 | 2 và 3 | 0 | huy hiệu "!" NPC 2,2 | 0 |
+| 1280x720, DPR 1,5 | 2 | 2 và 3 | 0 | huy hiệu "!" NPC 2,2 | 0 |
+| 844x390, DPR 3 | 4 | 4 và 6 | 0 | huy hiệu "!" NPC 4,4 | 0 |
+
+Khung (416 đến 443 phần tử có `border-image`), icon và ảnh (190 đến 204 `img`), nền (88 đến 108): tất cả đúng n px thiết bị mỗi pixel ảnh ở cả 5 cỡ (khung đo bằng viền thực tế sau khi trình duyệt làm tròn).
+Chú thích khi rê chuột trước đây nằm ngoài zoom của `#gui`: khung 8 px CSS cho ảnh cắt 4 px, tức 2,5 px thiết bị mỗi pixel ở DPR 1,25 và 3 hoặc 6 ở DPR 1,5 hoặc 3 (không theo n); nay zoom cùng k.
+
+Lưu ý khi kiểm tra: giả lập DPR bằng CDP `Emulation.setDeviceMetricsOverride` không cho kết quả như Chrome thật vì viền khung bị làm tròn xuống px CSS (viền 8 px thiết kế ra 7,5), nên mọi số đo trên lấy ở Chrome chạy `--headless=new --force-device-scale-factor=<DPR> --window-size=<w>,<h>`.
 
 ## 5. Đổi đơn vị (1 ô bằng khoảng 1,7417 px thế giới cũ)
 
@@ -175,3 +208,6 @@ FPS đo trước khi chuẩn hoá (code vẽ không đổi) bằng `requestAnima
 - FPS chỉ đo trên trình duyệt không giao diện (trần 100 Hz); vẽ rig nhiều mảnh ảnh rời (chưa gom atlas) là chỗ tốn nhất khi số người tăng.
 - Máy chủ tĩnh `python -m http.server` không gửi header chống cache nên cần Ctrl+F5 sau khi đổi ảnh.
 - Chưa có nhiều người chơi thật (server); người câu giả chỉ để thử độ thoáng.
+- Chữ GUI nhỏ nhất vẫn nhỏ trên điện thoại ngang: 12 px thiết kế ở 844x390 DPR 3 chỉ khoảng 8 px CSS; tăng cỡ chữ phụ cần đổi bố cục các bảng vì `#gui` zoom toàn khối.
+- Nhãn dưới nút HUD ẩn ở HUD gọn (`#gui.gon`, gồm 1366x657 và điện thoại ngang) vì không đủ chỗ.
+- Font Baloo 2, Nunito, Be Vietnam Pro tải từ Google Fonts (`tokens.css`); mạng chặn `fonts.gstatic.com` thì chữ rơi về font hệ thống (vẫn nét nhưng khác kiểu, bề rộng đổi nên bố cục xê dịch). Chưa tự lưu font trong repo.

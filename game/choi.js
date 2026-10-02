@@ -3,7 +3,6 @@
 // Dữ liệu NPC, vật phẩm, sinh vật đọc từ JSON qua du-lieu.js. API kiểm tra tự động: window.xomCau.
 import { Assets, Texture } from './vendor/pixi-8.21.0.min.js';
 import * as G from './gui-man.js';
-import { TI_LE, khopChu, pixelHoa } from './chu-pixel.js';
 import { HIEM, TRONG_SO } from './bac-hiem.js';
 import { DUONG, taiDuLieu } from './du-lieu.js';
 import { taoCanh } from './canh.js';
@@ -76,21 +75,47 @@ function khopPixel(goc) {
     else el.addEventListener('load', dat, { once: true });
   }
 }
+// Chữ GUI là chữ vector vẽ đúng độ phân giải màn (không bitmap cắt ngưỡng). "Chút pixel" nằm ở viền cứng và bóng đặc lệch
+// xuống: mọi độ lệch là số nguyên px thiết bị, không blur. d = 1 px thiết bị tính bằng px thiết kế, w = bề dày viền nhỏ
+// (px thiết bị): 1 khi n < 4, gấp đôi khi n >= 4 (điện thoại DPR 3) để cùng tỉ lệ với chữ. Các biến --tv* là danh sách
+// text-shadow dùng ở gui-pixel.css, gui-man.css, choi.css: tv1 viền mảnh, tv1b viền mảnh + bóng, tv2b viền dày gấp đôi
+// + bóng (tiêu đề), tv2r như tv2b nhưng bóng đỏ thẫm (ruy băng), tv4b viền dày gấp bốn (logo).
+function datVienChu(n, d) {
+  const w = Math.max(1, Math.floor(n / 2));
+  const px = (v) => `${+(v * d).toFixed(5)}px`;
+  const bong = (t, mauBong = null) => {
+    const ds = [];
+    for (let dy = -t; dy <= t; dy++) for (let dx = -t; dx <= t; dx++) if (Math.max(Math.abs(dx), Math.abs(dy)) === t) ds.push(`${px(dx)} ${px(dy)} 0 var(--vien)`);
+    if (mauBong) for (let dy = t + 1; dy <= 2 * t; dy++) for (let dx = -t; dx <= t; dx++) ds.push(`${px(dx)} ${px(dy)} 0 ${mauBong}`);
+    return ds.join(', ');
+  };
+  const kieu = gui.style;
+  kieu.setProperty('--d', px(1));
+  kieu.setProperty('--w1', px(w));
+  kieu.setProperty('--tv1', bong(w));
+  kieu.setProperty('--tv1b', bong(w, 'var(--vien)'));
+  kieu.setProperty('--tv2b', bong(2 * w, 'var(--vien)'));
+  kieu.setProperty('--tv2r', bong(2 * w, '#5a0f18'));
+  kieu.setProperty('--tv4b', bong(4 * w, 'var(--vien)'));
+}
+const chuThich = $('#chu-thich');
 function coGian() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const dpr = window.devicePixelRatio || 1;
   const s = Math.max(0.6, Math.min(w / 1600, h / 860));
   const n = Math.max(1, Math.round(2 * dpr * s));
-  k = n / (2 * dpr);
+  // làm tròn LÊN 6 chữ số: viền khung là floor(px thiết kế x k x DPR) px thiết bị, sai số float xuống dưới số nguyên làm mất 1 px viền
+  k = Math.ceil((n / (2 * dpr)) * 1e6) / 1e6;
   gui.style.zoom = k;
   gui.style.width = `${w / k}px`;
   gui.style.height = `${h / k}px`;
+  // chú thích khi rê chuột nằm ngoài #gui nhưng zoom cùng hệ số để khung chú thích cũng đúng bội số nguyên
+  chuThich.style.zoom = k;
   // khung thiết kế thấp hoặc hẹp: HUD gọn một hàng, hộp thoại cuộn bên trong
   gui.classList.toggle('gon', h / k < 800 || w / k < 1300);
-  TI_LE.k = k;
+  datVienChu(n, 1 / (k * dpr));
   khopPixel(gui);
-  khopChu(gui);
 }
 coGian();
 window.addEventListener('resize', coGian);
@@ -633,7 +658,6 @@ await canh.napMap(mapDau, viLuu, null).catch(async (e) => {
   await canh.napMap('ben-ong-ba', null, null);
 });
 $('#dang-tai').remove();
-pixelHoa($('#hud'));
 if (luu && S.ten) {
   vaoGame();
   thongBao(`Chào mừng quay lại, <b>${S.ten}</b>!`);
@@ -718,15 +742,14 @@ oChat.addEventListener('submit', (e) => {
   themTin(`<b>${S.ten}:</b> ${v.replace(/</g, '&lt;')}`);
   noi(nv, v);
 });
-// chú thích khi rê chuột
-const chuThich = $('#chu-thich');
+// chú thích khi rê chuột (zoom cùng hệ số k nên toạ độ chia k)
 document.addEventListener('pointerover', (e) => {
   const el = e.target.closest('[data-chu-thich]');
   if (!el || e.pointerType === 'touch') return;
   const r = el.getBoundingClientRect();
   chuThich.innerHTML = el.dataset.chuThich;
-  chuThich.style.left = `${r.left + r.width / 2}px`;
-  chuThich.style.top = `${r.top}px`;
+  chuThich.style.left = `${(r.left + r.width / 2) / k}px`;
+  chuThich.style.top = `${r.top / k}px`;
   chuThich.hidden = false;
 });
 document.addEventListener('pointerout', (e) => {
@@ -781,7 +804,7 @@ const datChu = (el, html) => {
   }
 };
 function datCho(el, x, y) {
-  el.style.transform = `translate(${x / k}px, ${y / k}px) translate(-50%, -100%)`;
+  canh.datNhanMan(el, x, y);
 }
 function veHtml() {
   if (!canh.T.M) return;

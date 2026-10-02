@@ -26,7 +26,7 @@ Sau khi đổi ảnh hoặc dữ liệu, bấm Ctrl+F5 một lần để bỏ b�
 | Thư mục | Có gì |
 | --- | --- |
 | `index.html` | Trang game |
-| `game/` | Toàn bộ code chạy: cảnh, câu cá, GUI, bộ vẽ nhân vật rig, chữ pixel, CSS, PixiJS |
+| `game/` | Toàn bộ code chạy: cảnh, câu cá, GUI, bộ vẽ nhân vật rig, CSS, PixiJS |
 | `nhan-vat/` | Nhân vật người chơi: mảnh rig và `rig.json`, trang phục, ảnh gốc, script dựng, trang thử |
 | `npc/` | Dữ liệu NPC (tên, bộ đồ, vai, chợ, lời thoại) |
 | `sinh-vat/` | Cá, sinh vật, rác: dữ liệu `du-lieu.json`, ảnh x1, bóng, trong cảnh, atlas, đột biến, sheet gốc AI, script dựng, trang duyệt |

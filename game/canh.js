@@ -1196,10 +1196,24 @@ export async function taoCanh(tuyChon) {
     const k = kh();
     return { x: (x - k.trai) * T.zoom, y: (y - k.tren) * T.zoom };
   }
+  // Nhãn nằm trên lớp riêng (will-change: transform): dịch lẻ px thiết bị làm trình duyệt nội suy chữ thành mờ, nên vị trí làm
+  // tròn về px thiết bị (kích thước nhãn đo lại khi đổi chữ, zoom hoặc DPR). (sx, sy): px CSS trên màn, neo giữa-đáy.
+  function datNhanMan(el, sx, sy) {
+    const hs = o.heSoNhan?.() || 1;
+    const dpr = window.devicePixelRatio || 1;
+    let c = el._dn;
+    if (!c || c.hs !== hs || c.dpr !== dpr || c.chu !== el.textContent) {
+      const r = el.getBoundingClientRect();
+      if (!r.width) return;
+      c = el._dn = { hs, dpr, chu: el.textContent, w: r.width * dpr, h: r.height * dpr };
+    }
+    const x = Math.round(sx * dpr - c.w / 2);
+    const y = Math.round(sy * dpr - c.h);
+    el.style.transform = `translate(${x / (hs * dpr)}px, ${y / (hs * dpr)}px)`;
+  }
   function datNhan(el, x, y) {
     const s = raManHinh(x, y);
-    const hs = o.heSoNhan?.() || 1;
-    el.style.transform = `translate(${s.x / hs}px, ${s.y / hs}px) translate(-50%, -100%)`;
+    datNhanMan(el, s.x, s.y);
   }
   // gọi sau khi vẽ để biến đổi của rig mới nhất
   function veNhan() {
@@ -1396,7 +1410,7 @@ export async function taoCanh(tuyChon) {
   }
 
   return {
-    app, rig, atlas, T, nv, lopY, theGioi, layMap, napMap, kh, datCamera, raManHinh, datNhan, veNhan,
+    app, rig, atlas, T, nv, lopY, theGioi, layMap, napMap, kh, datCamera, raManHinh, datNhan, datNhanMan, veNhan,
     capNhat, ve, veTheGioi, phim, diToi, diToiDiem, datViTri, datGocNhin, datGocTuDo, goLoi, batDauChuyen,
     laNuocCua, trenNuoc, khoangCachNuoc, ganNuoc, diemDungCau, npcTai, gonNuoc, veVongPixel, veCongPixel, chanDiDuoc,
     tl: () => T.M?.tl ?? 1, // ô map (hoặc px thế giới) mỗi px thế giới của map cũ: 1 trên map cũ, 1 / rig.pixel trên map lưới ô

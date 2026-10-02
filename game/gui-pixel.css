@@ -2,18 +2,25 @@
    Ảnh khung, nút vẽ bằng gui/cong-cu/gui_kit.py vào gui/anh/khung, icon ở gui/anh/icon.
    Mọi ảnh phóng đúng x2 (1 pixel nghệ thuật = 2 px CSS), image-rendering: pixelated.
    border-image cắt 9 mảnh theo SLICE trong gui_kit.py; border-width = slice x 2.
-   Chữ tiêu đề, số, nhãn nút là chữ pixel vẽ bằng chu-pixel.js (data-px); chữ dài vẫn dùng Be Vietnam Pro. */
+   Chữ GUI là chữ vector (Baloo 2, Nunito, Be Vietnam Pro) vẽ đúng độ phân giải màn, không bitmap; "chút pixel" ở viền cứng và
+   bóng đặc lệch xuống bằng text-shadow với độ lệch nguyên px thiết bị (biến --tv* do choi.js đặt trên #gui, xem mục chữ ở cuối). */
 
 :root {
   /* góc bo pixel 1 bậc (2 px) cho khối màu động: nhãn độ hiếm, ô ảnh */
   --goc-px: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
   --goc-px2: polygon(4px 0, calc(100% - 4px) 0, calc(100% - 4px) 2px, calc(100% - 2px) 2px, calc(100% - 2px) 4px, 100% 4px, 100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px), calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px), calc(100% - 4px) 100%, 4px 100%, 4px calc(100% - 2px), 2px calc(100% - 2px), 2px calc(100% - 4px), 0 calc(100% - 4px), 0 4px, 2px 4px, 2px 2px, 4px 2px);
   --bong-cung: drop-shadow(0 4px 0 rgba(42, 26, 20, .4));
+  /* chữ: dự phòng khi choi.js chưa đặt (1 px thiết bị = 1 px thiết kế); choi.js đặt lại trên #gui theo zoom và DPR */
+  --d: 1px;
+  --w1: 1px;
+  --tv1: 1px 0 0 var(--vien), -1px 0 0 var(--vien), 0 1px 0 var(--vien), 0 -1px 0 var(--vien), 1px 1px 0 var(--vien), -1px 1px 0 var(--vien), 1px -1px 0 var(--vien), -1px -1px 0 var(--vien);
+  --tv1b: var(--tv1), 0 2px 0 var(--vien);
+  --tv2b: var(--tv1b);
+  --tv2r: var(--tv1b);
+  --tv4b: var(--tv1b);
 }
 
-.px, [data-px] canvas { image-rendering: pixelated; }
-[data-px] { display: inline-block; line-height: 0; vertical-align: middle; }
-[data-px] canvas { display: block; }
+.px { image-rendering: pixelated; }
 
 /* ---------- khung ---------- */
 .k-go { border: 16px solid transparent; border-image: url(../gui/anh/khung/khung-go.png) 8 fill / 16px round; image-rendering: pixelated; filter: var(--bong-cung); }
@@ -32,9 +39,9 @@
   padding: 0 10px 2px; image-rendering: pixelated; font: 800 16px/1.1 var(--font-tieu-de);
   border-image: url(../gui/anh/khung/nut-giay.png) 5 5 7 5 fill / 10px 10px 14px 10px stretch;
 }
-.nut-chinh { color: #fff; text-shadow: 2px 0 0 var(--vien), -2px 0 0 var(--vien), 0 2px 0 var(--vien), 0 -2px 0 var(--vien), 2px 2px 0 var(--vien), -2px 2px 0 var(--vien), 2px -2px 0 var(--vien), -2px -2px 0 var(--vien); border-image-source: url(../gui/anh/khung/nut-cam.png); }
-.nut-xanh { color: #fff; text-shadow: 2px 0 0 var(--vien), -2px 0 0 var(--vien), 0 2px 0 var(--vien), 0 -2px 0 var(--vien); border-image-source: url(../gui/anh/khung/nut-xanh.png); }
-.nut-do { color: #fff; text-shadow: 2px 0 0 var(--vien), -2px 0 0 var(--vien), 0 2px 0 var(--vien), 0 -2px 0 var(--vien); border-image-source: url(../gui/anh/khung/nut-do.png); }
+.nut-chinh { color: #fff; text-shadow: var(--tv1b); border-image-source: url(../gui/anh/khung/nut-cam.png); }
+.nut-xanh { color: #fff; text-shadow: var(--tv1b); border-image-source: url(../gui/anh/khung/nut-xanh.png); }
+.nut-do { color: #fff; text-shadow: var(--tv1b); border-image-source: url(../gui/anh/khung/nut-do.png); }
 .nut-phu { color: var(--chu); }
 .nut-chinh:hover, .nut-phu:hover, .nut-xanh:hover, .nut-do:hover { filter: brightness(1.06); }
 .nut-chinh:active { border-image-source: url(../gui/anh/khung/nut-cam-an.png); padding-top: 4px; padding-bottom: 0; }
@@ -58,12 +65,12 @@
 .chip.khoa, .chip:disabled { filter: grayscale(.6) opacity(.55); cursor: default; }
 .chip.vuong { width: 34px; padding-left: 0; padding-right: 0; }
 /* chip đóng bảng bên: đỏ như nút đóng hộp thoại */
-.chip.dong { color: #fff; text-shadow: 0 2px 0 var(--vien); border-image-source: url(../gui/anh/khung/chip-do.png); }
+.chip.dong { color: #fff; text-shadow: 0 var(--w1) 0 var(--vien); border-image-source: url(../gui/anh/khung/chip-do.png); }
 .chip.dong:active { border-image-source: url(../gui/anh/khung/chip-do-an.png); }
 .chip .nhat { font-weight: 700; color: var(--chu-nhat); }
 .chip img.px { margin: -2px 0; }
 /* chip thông tin (không bấm): tấm gỗ nhỏ chữ sáng */
-.chip-thong-tin { display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 0; white-space: nowrap; font: 800 12px/1.2 var(--font-tieu-de); color: var(--chu-sang); text-shadow: 0 2px 0 var(--vien); border: 6px solid transparent; border-image: url(../gui/anh/khung/nhan-go.png) 3 fill / 6px stretch; image-rendering: pixelated; }
+.chip-thong-tin { display: inline-flex; align-items: center; gap: 4px; padding: 1px 4px 0; white-space: nowrap; font: 800 12px/1.2 var(--font-tieu-de); color: var(--chu-sang); text-shadow: 0 var(--w1) 0 var(--vien); border: 6px solid transparent; border-image: url(../gui/anh/khung/nhan-go.png) 3 fill / 6px stretch; image-rendering: pixelated; }
 .chip-thong-tin img.px { margin: -6px 0 -6px -2px; }
 
 /* ---------- nút đóng ---------- */
@@ -72,7 +79,7 @@
   border-style: solid; border-color: transparent; border-width: 10px 10px 14px; border-radius: 0; background: none; box-shadow: none;
   border-image: url(../gui/anh/khung/nut-do.png) 5 5 7 5 fill / 10px 10px 14px 10px stretch; image-rendering: pixelated;
   display: grid; place-items: center; font: 900 22px/1 'Nunito', var(--font-tieu-de); color: #fff;
-  text-shadow: 2px 0 0 var(--vien), -2px 0 0 var(--vien), 0 2px 0 var(--vien), 0 -2px 0 var(--vien);
+  text-shadow: var(--tv1b);
 }
 .nut-dong:hover { filter: brightness(1.08); }
 .nut-dong:active { border-image-source: url(../gui/anh/khung/nut-do-an.png); padding: 4px 0 0; }
@@ -82,7 +89,7 @@
   position: absolute; right: -10px; top: -10px; z-index: 2; box-sizing: border-box; min-width: 24px; height: 24px; padding: 0 1px;
   display: grid; place-items: center; border: 8px solid transparent; image-rendering: pixelated;
   border-image: url(../gui/anh/khung/huy-hieu.png) 4 fill / 8px stretch;
-  font: 900 12px/0 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: 0 1px 0 var(--vien);
+  font: 900 12px/0 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: 0 var(--w1) 0 var(--vien);
 }
 .dem { border-image-source: url(../gui/anh/khung/huy-hieu-vang.png); color: var(--vien); text-shadow: none; }
 .dem:empty { display: none; }
@@ -96,7 +103,7 @@
 /* ---------- nhãn độ hiếm, ô ảnh theo độ hiếm ---------- */
 .nhan-hiem { display: inline-flex; align-items: center; padding: 4px 8px 3px; white-space: nowrap; border: 2px solid var(--vien); border-radius: 0; clip-path: var(--goc-px);
   background: var(--mau, var(--r-thuong)); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .45), inset 0 -2px 0 rgba(42, 26, 20, .25);
-  font: 900 11.5px/1 'Nunito', var(--font-tieu-de); letter-spacing: .3px; color: var(--vien); }
+  font: 900 12px/1 'Nunito', var(--font-tieu-de); letter-spacing: .3px; color: var(--vien); }
 
 /* ---------- bóng nói, chấm than ---------- */
 .bong-noi, .loi-noi { position: relative; border-style: solid; border-color: transparent; border-width: 8px 8px 10px; border-radius: 0; background: none; box-shadow: none; image-rendering: pixelated;
@@ -107,5 +114,16 @@
 /* ---------- nút tròn câu ---------- */
 .nut-cau { width: 88px; height: 94px; padding: 52px 0 0; border: 0; border-radius: 0; box-shadow: none; text-align: center; image-rendering: pixelated;
   background: url(../gui/anh/icon/can-cau-20.png) center 12px / 44px auto no-repeat, url(../gui/anh/khung/nut-cau.png) 0 0 / 88px 94px no-repeat;
-  font: 900 14px/1 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: 2px 0 0 var(--vien), -2px 0 0 var(--vien), 0 2px 0 var(--vien), 0 -2px 0 var(--vien), 2px 2px 0 var(--vien), -2px -2px 0 var(--vien), 2px -2px 0 var(--vien), -2px 2px 0 var(--vien); }
+  font: 900 14px/1 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: var(--tv1b); }
 .nut-cau:active { transform: translateY(2px); }
+
+/* ---------- chữ ---------- */
+/* Vector, không bitmap. Viền cứng và bóng đặc lệch xuống (--tv*) là phần "chút pixel": tv1 viền mảnh, tv1b viền mảnh + bóng,
+   tv2b viền dày gấp đôi + bóng (tiêu đề), tv2r như tv2b nhưng bóng đỏ thẫm (ruy băng), tv4b viền dày gấp bốn (logo). */
+.tx-ruy { font: 800 26px/1 var(--font-tieu-de); color: #ffe08a; text-shadow: var(--tv2r); }
+.tx-tieu-de { font: 800 22px/1.1 var(--font-tieu-de); color: var(--go-dam); text-shadow: 0 var(--w1) 0 var(--giay-dam); }
+.tx-ten { font: 900 24px/1.1 'Nunito', var(--font-tieu-de); color: var(--chu-sang); text-shadow: var(--tv1b); }
+.tx-so { font: 900 20px/1 'Nunito', var(--font-tieu-de); color: var(--chu-sang); text-shadow: var(--tv1b); }
+.tx-vang { color: #ffe08a; }
+.tx-lon { font: 800 44px/1.05 var(--font-tieu-de); color: #fff; text-shadow: var(--tv2b); }
+.tx-logo { font: 800 84px/1 var(--font-tieu-de); color: #f8c24a; text-shadow: var(--tv4b); }
