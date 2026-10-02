@@ -2,127 +2,77 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Xóm Câu: bản demo hình ảnh</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<style>
-  :root { --nen: #1d1418; --the: #2a1e22; --vien: #4a3528; --chu: #f4e6c9; --nhat: #bca98a; --vang: #f8c24a; }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: radial-gradient(circle at 50% 0, #3a2a26, var(--nen) 60%); color: var(--chu); font-family: 'Be Vietnam Pro', system-ui, sans-serif; }
-  .trang { max-width: 1240px; margin: 0 auto; padding: 32px 24px 64px; }
-  h1 { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 44px; margin: 0; color: var(--vang); }
-  h2 { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 28px; margin: 48px 0 6px; color: var(--vang); }
-  p.mo { color: var(--nhat); margin: 4px 0 16px; line-height: 1.55; max-width: 900px; }
-  .px { image-rendering: pixelated; }
-  .luoi { display: grid; gap: 14px; }
-  .o { background: var(--the); border: 2px solid var(--vien); border-radius: 10px; padding: 12px; }
-  .o b { display: block; font-size: 14px; margin-top: 8px; }
-  .o span { display: block; font-size: 12.5px; color: var(--nhat); margin-top: 2px; }
-  .sprite { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
-  .sprite .khung-anh { height: 170px; display: flex; align-items: center; justify-content: center;
-    background: linear-gradient(#1f8a84, #0f5157); border-radius: 6px; }
-  .sprite .khung-anh.dat { background: linear-gradient(#f3c07a, #c97a45); }
-  .sprite img { max-width: 100%; max-height: 160px; }
-  .share { grid-template-columns: repeat(3, 1fr); }
-  .share img { width: 100%; border-radius: 8px; display: block; }
-  .quy-trinh { display: grid; grid-template-columns: 1.2fr auto 1fr; gap: 16px; align-items: center; }
-  .quy-trinh .mui { font-size: 42px; color: var(--vang); }
-  .quy-trinh img { width: 100%; border-radius: 6px; display: block; background: #0c2a2e; }
-  .bang-mau { width: 100%; height: auto; border-radius: 4px; margin-top: 10px; }
-  .rong { display: grid; gap: 14px; }
-  .rong img, .rong video { width: 100%; border-radius: 6px; display: block; }
-  a { color: var(--vang); }
-  .chan { margin-top: 56px; color: var(--nhat); font-size: 13px; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Xóm Câu</title>
+<!-- GAME XÓM CÂU (bản MVP): 3 map, HUD, câu cá, chợ, sổ cá, tủ đồ, lưu tiến trình. Bến Ông Ba chạy map v2 (map/ben-ong-ba/)
+     trên một lưới pixel phóng nguyên lần; Ao Làng, Bờ Sông vẫn map cũ. Code ở game/ (mô tả: game/README.md).
+     ?dev=1: công cụ gỡ lỗi; ?nguoi=N: N người câu giả để thử độ thoáng. -->
+<link rel="stylesheet" href="game/tokens.css">
+<link rel="stylesheet" href="game/gui-pixel.css">
+<link rel="stylesheet" href="game/gui-man.css">
+<link rel="stylesheet" href="game/choi.css">
 </head>
 <body>
-<div class="trang">
-  <h1>Xóm Câu: bản demo hình ảnh</h1>
-  <p class="mo">Game đi theo kiểu pixel 2D chibi, nhìn chéo từ trên xuống như phòng câu của Avatar. Hình do GPT Image 2 vẽ; Claude viết script xử lý ảnh, rig nhân vật, code đột biến và thẻ share.</p>
-  <div class="o" style="margin-top:14px"><b>Chơi thử (cần mở qua server tĩnh, ví dụ <code>python -m http.server 8765</code>)</b>
-    <span><a href="choi.html">Bản cũ: choi.html</a> - 3 map, giao diện đầy đủ, nhân vật rig ghép mảnh.</span>
-    <span><a href="ban-moi/">Bản mới: ban-moi/</a> - thử hướng hình mới: một lưới pixel 960x540, nhân vật vẽ từng khung, map Bến Ông Ba v2.</span>
+<div id="san"></div>
+<!-- Mọi thứ trong #gui tính theo px thiết kế; JS zoom #gui sao cho 1 pixel nghệ thuật của GUI là số nguyên px thiết bị. -->
+<div id="gui" class="o-chao">
+  <div id="the-gioi"><div id="nhan-canh"></div></div>
+
+  <div id="hud">
+    <button class="the-nguoi-choi bang-giay" data-mo="ho-so" data-chu-thich="Hồ sơ, danh hiệu, bảng vàng (P)">
+      <span class="anh-dai-dien"><img id="anh-dai-dien" class="px" data-k="1" alt=""><i class="nhan-cap" data-chu-thich="Cấp độ"><span id="so-cap" data-px="so">1</span></i></span>
+      <span class="tt">
+        <span class="dong-ten"><b id="ten-toi" data-px="ten-vang">...</b></span>
+        <small id="danh-hieu-toi">Tay Câu Mới</small>
+        <span class="dong-kn"><span class="thanh"><i style="width: 0%"></i></span><small>0/100</small></span>
+      </span>
+    </button>
+    <div class="dong-cho-o">
+      <button class="chip" id="chip-map" data-mo="ban-do" data-chu-thich="Bản đồ, đi nhanh tới map đã tới (M)"><img class="px" src="gui/anh/icon/ban-do-12.png" data-k="2" alt=""><span id="ten-map">Bến Ông Ba</span> <span class="nhat" id="so-nguoi"></span></button>
+      <button class="chip chip-loa" id="hieu-ung" data-mo="loa-phuong" data-chu-thich="Tin loa phường đang có hiệu lực (L)" hidden></button>
+    </div>
+
+    <nav class="bang-menu bang-giay">
+      <div class="tui-tien">
+        <span class="tien" data-chu-thich="Xu"><img class="px" src="gui/anh/icon/xu-20.png" data-k="2" alt=""><b id="so-xu" data-px="so-vang">0</b></span>
+        <button class="tien" data-mo="moi" data-chu-thich="Mồi đang dùng, bấm để đổi"><img class="px" id="icon-moi-hud" src="gui/anh/icon/moi-giun-20.png" data-k="2" alt=""><b id="so-moi-hud" data-px="so">0</b></button>
+      </div>
+      <div class="luoi-menu">
+        <button class="nut-icon" data-mo="gio-ca" data-chu-thich="Giỏ cá (B)"><span class="o"><img class="px" src="gui/anh/icon/gio-ca-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Giỏ cá</span><span class="dem" id="dem-gio"></span></button>
+        <button class="nut-icon" data-mo="can-cau" data-chu-thich="Cần câu và skin (R)"><span class="o"><img class="px" src="gui/anh/icon/can-cau-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Cần câu</span></button>
+        <button class="nut-icon" data-mo="tu-do" data-chu-thich="Tủ đồ (T)"><span class="o"><img class="px" src="gui/anh/icon/tu-do-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Tủ đồ</span></button>
+        <button class="nut-icon" data-mo="so-ca" data-chu-thich="Sổ cá (F)"><span class="o"><img class="px" src="gui/anh/icon/so-ca-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Sổ cá</span><span class="cham-do" id="moi-so-ca" hidden>!</span></button>
+        <button class="nut-icon" data-mo="cho" data-chu-thich="Chợ cá: ra chỗ Bà Năm (Ao Làng) hoặc Ông Ba (Bến Ông Ba) (H)"><span class="o"><img class="px" src="gui/anh/icon/cho-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Chợ cá</span></button>
+        <button class="nut-icon" data-mo="ban-do" data-chu-thich="Bản đồ xóm (M)"><span class="o"><img class="px" src="gui/anh/icon/ban-do-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Bản đồ</span></button>
+        <button class="nut-icon" data-mo="loa-phuong" data-chu-thich="Tin loa phường (L)"><span class="o"><img class="px" src="gui/anh/icon/loa-phuong-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Loa</span></button>
+        <button class="nut-icon" data-mo="cai-dat" data-chu-thich="Cài đặt, góc nhìn (Esc)"><span class="o"><img class="px" src="gui/anh/icon/cai-dat-20.png" data-k="2" alt=""></span><span class="ten vien-chu">Cài đặt</span></button>
+      </div>
+    </nav>
+    <div class="bao-ca" id="bao-ca" hidden></div>
+
+    <div class="loa-bang" id="loa-bang" hidden></div>
+    <div class="thong-bao" id="thong-bao" hidden></div>
+
+    <div class="goc-duoi-trai">
+      <div class="bang-tin" id="bang-tin"></div>
+      <form class="o-chat bang-giay" id="o-chat" hidden>
+        <input id="chat-vao" maxlength="80" placeholder="Nói gì đó với cả xóm..." autocomplete="off">
+        <button class="chip bat" type="submit">Gửi</button>
+      </form>
+      <div class="goi-y" id="goi-y"></div>
+    </div>
+
+    <div class="bang-moi bang-giay" id="bang-moi" hidden></div>
+    <button class="nut-tron-phu" id="nut-moi" data-mo="moi" data-chu-thich="Chọn mồi câu"><img class="px" id="icon-moi-nut" src="gui/anh/icon/moi-giun-20.png" data-k="2" alt="Mồi"><span class="dem" id="so-moi-nut">0</span></button>
+    <button id="nut" class="nut-cau">Câu</button>
   </div>
 
-  <h2>1. Quy trình: ảnh AI thành sprite pixel thật</h2>
-  <p class="mo">AI vẽ cả tấm sheet. Script tách từng con, thu về đúng lưới pixel, ép về bảng màu chung 76 màu, làm viền tối 1px. Sprite dùng trong game chỉ vài chục pixel nên cực nhẹ.</p>
-  <div class="o quy-trinh">
-    <img src="02-asset-goc/sheet-ca-rac.webp" alt="">
-    <div class="mui">→</div>
-    <img class="px" src="03-asset-xu-ly/atlas.png" alt="">
-  </div>
-  <div class="o" style="margin-top:14px"><b>Bảng màu chung của cả game</b><img class="px bang-mau" src="03-asset-xu-ly/bang-mau-chung.png" alt=""></div>
-
-  <h2>2. Cá, sinh vật và rác</h2>
-  <div class="luoi sprite" id="ca"></div>
-
-  <h2>3. Cần câu và skin</h2>
-  <div class="luoi sprite" id="can"></div>
-
-  <h2>4. Đột biến làm bằng code</h2>
-  <p class="mo">Một con gốc ra nhiều biến thể bằng cách đổi dải màu và thêm quầng sáng; không cần vẽ thêm. Trong game thật đây là shader.</p>
-  <div class="o"><img class="px" style="width:100%" src="03-asset-xu-ly/dot-bien/bang-dot-bien.png" alt=""></div>
-
-  <h2>5. Thẻ share mạng xã hội</h2>
-  <div class="luoi share">
-    <div class="o"><img src="04-man-hinh/05-share-tin-loa-phuong.png" alt=""><b>Tin loa phường</b></div>
-    <div class="o"><img src="04-man-hinh/06-share-the-ca-kraken.png" alt=""><b>Thẻ cá: Quý</b></div>
-    <div class="o"><img src="04-man-hinh/07-share-the-ca-bong-cua-tam.png" alt=""><b>Thẻ cá: Huyền Thoại</b></div>
-  </div>
-
-  <h2>6. Nhân vật ghép mảnh (chạy thử)</h2>
-  <p class="mo">Game chỉ có một thân nhân vật, tách thành đầu, thân, 2 tay, 2 chân; code xoay từng mảnh để đi 4 hướng, quăng cần, kéo cá, giơ cá. Tóc, áo, quần, dép, nón, mặt là lớp gắn vào mảnh nên tự chạy theo mọi động tác và món nào cũng mặc được cho cả nam lẫn nữ. Nữ là cùng thân đó với tóc đuôi ngựa. Một món có thể phủ nhiều mảnh (áo dài có tay áo, ống quần và tà sau nằm sau chân; đồ người nhện có cả giày) và che ô khác (đồ liền che quần, dép; mũ trùm che tóc, mặt). Trang dùng ES module nên cần mở qua server tĩnh (ví dụ <code>python -m http.server</code> ở thư mục này).</p>
-  <div class="rong">
-    <div class="o"><img src="04-man-hinh/18-nhan-vat-lop-trang-phuc.png" alt=""><b>Thân nền + tóc + mặt + áo + quần + dép; đổi tóc là ra nhân vật nữ</b></div>
-    <a class="o" href="src/man-hinh/16-nhan-vat-ghep-manh.html"><img src="04-man-hinh/19-nhan-vat-nam-nu-tu-do.png" alt=""><b>Mở trang chạy thử: chọn Nam/Nữ, tủ đồ, đi, câu cá</b></a>
-    <div class="o"><img src="04-man-hinh/16-nhan-vat-ghep-manh-tu-the.png" alt=""><b>Các tư thế theo 4 hướng</b></div>
-    <div class="o"><img src="04-man-hinh/17-nhan-vat-ghep-manh-non-bieu-cam.png" alt=""><b>Nón và biểu cảm gắn vào đầu</b></div>
-    <div class="o"><video src="04-man-hinh/16-nhan-vat-ghep-manh.mp4" controls muted loop playsinline></video><b>Clip chạy thử</b></div>
-    <div class="o"><img src="04-man-hinh/20-trang-phuc-moi.png" alt=""><b>Trang phục mới: áo dài đỏ, khăn đóng đỏ, đồ người nhện, mũ người nhện</b></div>
-    <div class="o"><video src="04-man-hinh/20-trang-phuc-moi.mp4" controls muted loop playsinline></video><b>Clip: áo dài + khăn đi dạo, câu cá; đổi sang đồ người nhện câu tiếp</b></div>
-  </div>
-
-  <h2>7. Bộ GUI pixel (bản xem trước, chờ duyệt)</h2>
-  <p class="mo">GUI làm lại theo kiểu pixel chibi cho đồng bộ với cảnh, học từ Avatar, Ninja School, Stardew Valley, Fields of Mistria: khung gỗ đinh tán cho HUD, khung tre buộc dây đay cho hộp thoại, ô giấy dó, bảng sơn mài đỏ cho loa phường, ruy băng đỏ làm tiêu đề, nút nào cũng có gờ và tụt khi bấm, nút Câu tròn đổi màu theo bước (câu, chờ, giật, kéo). Khung, nút vẽ bằng code (<code>src/gui_kit.py</code>) và phóng đúng x2; icon pixel tách từ hai sheet AI cùng kiểu (sheet cũ có sẵn và một sheet mới vẽ theo nó); tiêu đề, tên, số là chữ pixel vẽ từ Baloo 2 và Nunito nên đủ dấu tiếng Việt. HUD vẫn nằm bốn góc chừa sẵn, không che lối đá và mặt nước. Số liệu là số mẫu.</p>
-  <div class="rong">
-    <a class="o" href="src/man-hinh/21-gui-xem-truoc.html"><img src="04-man-hinh/21-gui-xem-truoc.png" alt=""><b>Mở bản xem trước: bấm thử HUD, câu cá, mọi hộp thoại; thanh "Xem nhanh" ở giữa dưới để nhảy thẳng tới từng màn</b></a>
-    <div class="o"><video src="04-man-hinh/21-gui-xem-truoc.mp4" controls muted loop playsinline></video><b>Clip: vào xóm, quăng cần, chờ, giật, kéo cá, kết quả, giỏ cá, cần câu, tủ đồ, chợ, sổ cá, bản đồ, loa phường, chọn mồi, hồ sơ, cài đặt</b></div>
-    <div class="o"><img class="px" src="03-asset-xu-ly/gui/xem-bo-gui.png" alt=""><b>Bộ khung, nút, thanh và icon (x3): chạy <code>python src/gui_kit.py</code> để vẽ lại</b></div>
-  </div>
-
-  <p class="chan">Thư mục: 02-asset-goc (ảnh AI gốc), 03-asset-xu-ly (sprite, mảnh nhân vật, ảnh riêng cho thẻ share), 04-man-hinh (thẻ share, ảnh và clip nhân vật, GUI), 05-tham-khao (ảnh game khác để tham khảo), src (script xử lý, rig, trang chạy thử và bản xem trước GUI).</p>
+  <aside class="bang-ben" id="bang-ben" hidden></aside>
+  <div class="lop-hop-thoai" id="lop-hop-thoai" hidden></div>
 </div>
-<script>
-  const X4 = "03-asset-xu-ly/x4/";
-  const DS = {
-    ca: [
-      ["ca-ro-dong", "Cá Rô Đồng", "Thường · ao, mương"],
-      ["ca-loc", "Cá Lóc", "Khá · giật mạnh rồi lặn"],
-      ["ca-chep", "Cá Chép", "Khá · rỉa mồi nhiều lần"],
-      ["ca-tre-trau", "Cá Trê Trâu", "Hiếm · giật mồi người khác"],
-      ["ca-ro-phi-cong", "Cá Rô Phi Công", "Hiếm · nhảy khỏi mặt nước"],
-      ["con-luon-leo", "Con Lươn Lẹo", "Hiếm · hay tuột lưỡi"],
-      ["cua-cang-may-xuc", "Cua Càng Máy Xúc", "Quý · cua đột biến, cắt dây"],
-      ["kraken-con", "Kraken Con Chưa Cai Sữa", "Quý · vực thẳm, hút sạch mồi"],
-      ["ca-bong-cua-tam", "Cá Bống Của Tấm", "Huyền Thoại · chúa vùng ao làng"],
-      ["dep-to-ong", "Dép Tổ Ong Lẻ", "Rác vô dụng", "dat"],
-      ["lon-mop", "Lon Móp", "Rác tái chế", "dat"],
-      ["dien-thoai-vang", "Điện Thoại Cục Gạch Vàng", "Rác huyền thoại", "dat"],
-      ["meo-muop", "Mèo Mướp Xin Cá", "Thú đi câu", "dat"],
-    ],
-    can: [
-      ["can-tre", "Cần Tre", "Khởi đầu · ao, mương", "dat"],
-      ["can-may", "Cần Máy", "Đa năng · sông, hồ", "dat"],
-      ["can-nam-cham", "Cần Nam Châm", "Chuyên câu rác xịn", "dat"],
-      ["can-khuong-tu-nha", "Cần Khương Tử Nha", "Huyền Thoại · lưỡi thẳng", "dat"],
-      ["skin-can-neon", "Skin Neon Sài Gòn", "Đồ trang trí", "dat"],
-      ["skin-can-xuong-kraken", "Skin Xương Kraken", "Đồ sự kiện", "dat"],
-    ],
-  };
-  const card = (src, ten, mo, lop) => `<div class="o"><div class="khung-anh ${lop || ""}"><img class="px" src="${src}" alt=""></div><b>${ten}</b><span>${mo}</span></div>`;
-  for (const [id, list] of Object.entries(DS)) {
-    document.getElementById(id).innerHTML = list.map(([f, t, m, l]) => card(X4 + f + ".png", t, m, l)).join("");
-  }
-</script>
+<div class="chu-thich" id="chu-thich" hidden></div>
+<div id="phu"></div>
+<div id="dang-tai"><span>Đang vào xóm câu...</span></div>
+<script type="module" src="game/choi.js"></script>
 </body>
 </html>

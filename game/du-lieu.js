@@ -1,0 +1,40 @@
+// Đường chạy và dữ liệu JSON của game: mỗi loại dữ liệu có đúng một nguồn.
+//   npc/du-lieu.json       NPC: tên, bộ đồ, vai, chợ, lời thoại (npc/README.md)
+//   vat-pham/du-lieu.json  cần, skin, mồi, vật liệu, giá và phát hành đồ mặc, bạn đồng hành (vat-pham/README.md)
+//   sinh-vat/du-lieu.json  mọi sinh vật: tên, độ hiếm, map, nước, cm, giá, hành vi, câu meme (sinh-vat/README.md)
+// Đường tính từ file này (game/) nên trang ở thư mục nào cũng đúng.
+const url = (tuGame) => new URL(tuGame, import.meta.url).href;
+
+// tên 3 map (id trùng thư mục trong map/); dùng cho Bản đồ, Sổ cá và trang xem sinh vật
+export const TEN_MAP = { 'ben-ong-ba': 'Bến Ông Ba', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông' };
+
+export const DUONG = {
+  icon: url('../gui/anh/icon/'),
+  theLoa: url('../gui/the-share/share-loa-phuong.html'),
+  rig: url('../nhan-vat/anh/rig.json'),
+  anhCa: url('../sinh-vat/anh/canh/'), // cá trong cảnh (rig.json trường ca)
+  sinhVat: { x1: url('../sinh-vat/anh/x1/'), bong: url('../sinh-vat/anh/bong/'), dotBien: url('../sinh-vat/anh/dot-bien/') },
+  vatPham: { x1: url('../vat-pham/anh/x1/'), bong: url('../vat-pham/anh/bong/') },
+  // map: đường ảnh trong JSON tính từ thư mục chứa JSON; có `vat` là map lưới ô (v2), không có là map cũ (đóng băng)
+  maps: {
+    'ben-ong-ba': { json: url('../map/ben-ong-ba/ben-ong-ba.json'), vat: url('../map/ben-ong-ba/vat.json') },
+    'ao-lang': { json: url('../map/ao-lang/ao-lang.json') },
+    'bo-song': { json: url('../map/bo-song/bo-song.json') },
+  },
+  vatCu: url('../map/vat-cu/atlas.json'), // thư viện vật của map cũ
+};
+
+// JSON luôn hỏi lại máy chủ (không dùng bản đệm kiểu đoán) vì dữ liệu hay được xuất lại
+async function docJson(tuGame) {
+  const r = await fetch(url(tuGame), { cache: 'no-cache' });
+  if (!r.ok) throw new Error(`${r.status} ${tuGame}`);
+  return r.json();
+}
+
+let da = null;
+// { npc, vatPham, sinhVat }: đọc một lần, các nơi gọi dùng chung
+export function taiDuLieu() {
+  da ||= Promise.all([docJson('../npc/du-lieu.json'), docJson('../vat-pham/du-lieu.json'), docJson('../sinh-vat/du-lieu.json')])
+    .then(([npc, vatPham, sinhVat]) => ({ npc, vatPham, sinhVat }));
+  return da;
+}

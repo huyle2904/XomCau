@@ -1,0 +1,1098 @@
+{
+ "ca-ro-dong": {
+  "ten": "Cá Rô Đồng",
+  "hiem": "thuong",
+  "map": "ao-lang",
+  "nuoc": [
+   "muong",
+   "ao"
+  ],
+  "cm": [
+   8,
+   22
+  ],
+  "gia": 40,
+  "noi": "Ao Làng",
+  "hanhVi": "Rỉa mồi lắt nhắt rồi mới cắn thật",
+  "meme": "Nhỏ mà có võ, cắn câu như bị ai đòi nợ.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 0,
+   "rongX1": 42,
+   "rongCanh": 44,
+   "xuatLai": false
+  }
+ },
+ "ca-loc": {
+  "ten": "Cá Lóc",
+  "hiem": "kha",
+  "map": "bo-song",
+  "cm": [
+   25,
+   70
+  ],
+  "gia": 180,
+  "noi": "Bờ Sông",
+  "hanhVi": "Giật mạnh một phát rồi lặn sâu",
+  "meme": "Nướng trui thơm cả xóm, nhưng phải câu lên được đã.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 1,
+   "rongX1": 62,
+   "rongCanh": 58,
+   "xuatLai": false
+  }
+ },
+ "ca-chep": {
+  "ten": "Cá Chép",
+  "hiem": "kha",
+  "map": "ao-lang",
+  "cm": [
+   20,
+   60
+  ],
+  "gia": 150,
+  "noi": "Ao Làng",
+  "hanhVi": "Rỉa mồi nhiều lần, phao nhấp nháy liên tục",
+  "meme": "Cuối năm đắt hàng nhất xóm, ông Táo đặt trước rồi.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 2,
+   "rongX1": 58,
+   "rongCanh": 54,
+   "xuatLai": false
+  }
+ },
+ "ca-tre-trau": {
+  "ten": "Cá Trê Trâu",
+  "hiem": "hiem",
+  "map": "ao-lang",
+  "cm": [
+   20,
+   50
+  ],
+  "gia": 420,
+  "noi": "Ao Làng",
+  "hanhVi": "Giật mồi của người câu kế bên",
+  "meme": "Chuyên giật mồi người khác rồi spam biểu cảm. Câu được nó là thắng một đứa trẻ trâu.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 3,
+   "rongX1": 62,
+   "rongCanh": 56,
+   "xuatLai": false
+  }
+ },
+ "ca-ro-phi-cong": {
+  "ten": "Cá Rô Phi Công",
+  "hiem": "hiem",
+  "map": "ao-lang",
+  "cm": [
+   15,
+   35
+  ],
+  "gia": 380,
+  "noi": "Ao Làng",
+  "hanhVi": "Nhảy vọt khỏi mặt nước lúc bị kéo",
+  "meme": "Đeo kính phi công, bay khỏi mặt nước 3 lần mới chịu lên bờ.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 4,
+   "rongX1": 54,
+   "rongCanh": 50,
+   "xuatLai": false
+  }
+ },
+ "cua-cang-may-xuc": {
+  "ten": "Cua Càng Máy Xúc",
+  "hiem": "quy",
+  "map": "ao-lang",
+  "cm": [
+   10,
+   25
+  ],
+  "gia": 1200,
+  "noi": "Ao Làng",
+  "hanhVi": "Kéo lâu quá là nó cắt dây",
+  "meme": "Cua đột biến, càng to hơn cái xẻng, cắt dây cước như cắt bún.",
+  "goiY": "Hay núp ở bờ đá, câu sát mép ao thử xem.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 6,
+   "rongX1": 62,
+   "rongCanh": null,
+   "xuatLai": false
+  }
+ },
+ "dep-to-ong": {
+  "ten": "Dép Tổ Ong Lẻ",
+  "hiem": "rac",
+  "map": "ao-lang",
+  "nuoc": [
+   "song",
+   "ao",
+   "muong",
+   "ruong",
+   "sau"
+  ],
+  "cm": null,
+  "gia": 5,
+  "noi": "Đáy Ao Làng",
+  "hanhVi": "Nằm im, kéo nặng như cá thật",
+  "meme": "Chiếc còn lại chắc đang ở nhà ai đó.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 9,
+   "rongX1": 38,
+   "rongCanh": 40,
+   "xuatLai": false
+  }
+ },
+ "lon-mop": {
+  "ten": "Lon Móp",
+  "hiem": "rac",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "song",
+   "ao",
+   "muong",
+   "ruong",
+   "sau"
+  ],
+  "cm": null,
+  "gia": 20,
+  "noi": "Hồ Bến Ông Ba",
+  "hanhVi": "Kéo lên kêu lọc xọc",
+  "meme": "Bán ve chai 20 xu, còn hơn về tay không.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 10,
+   "rongX1": 34,
+   "rongCanh": null,
+   "xuatLai": false
+  }
+ },
+ "dien-thoai-vang": {
+  "ten": "Điện Thoại Cục Gạch Vàng",
+  "hiem": "rac",
+  "map": "ao-lang",
+  "cm": null,
+  "gia": 800,
+  "noi": "Đáy Ao Làng",
+  "hanhVi": "Rung bần bật y như cá cắn",
+  "meme": "Rác huyền thoại. Nghe nói vẫn còn 2 vạch pin.",
+  "goiY": "Nghe nói vẫn còn 2 vạch pin...",
+  "hiemHon": true,
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 11,
+   "rongX1": 24,
+   "rongCanh": null,
+   "xuatLai": false
+  }
+ },
+ "con-luon-leo": {
+  "ten": "Con Lươn Lẹo",
+  "hiem": "hiem",
+  "map": "bo-song",
+  "nuoc": [
+   "bai-bun"
+  ],
+  "cm": [
+   30,
+   80
+  ],
+  "gia": 400,
+  "noi": "Bãi bùn Bờ Sông",
+  "hanhVi": "Hay tuột lưỡi câu giữa chừng",
+  "meme": "Hứa cắn câu rồi lại tuột, y chang người yêu cũ.",
+  "goiY": "Sống ở chỗ bùn, không phải ở sông.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 5,
+   "rongX1": 54,
+   "rongCanh": null,
+   "xuatLai": false
+  }
+ },
+ "ca-bong-cua-tam": {
+  "ten": "Cá Bống Của Tấm",
+  "hiem": "huyen-thoai",
+  "map": "ao-lang",
+  "nuoc": [
+   "gieng"
+  ],
+  "cm": [
+   10,
+   18
+  ],
+  "gia": 9999,
+  "noi": "Giếng làng (Ao Làng)",
+  "hanhVi": "Chỉ ngoi lên khi được gọi đúng câu",
+  "meme": "Chỉ hiện khi có người gõ \"bống bống bang bang\" cạnh giếng làng.",
+  "goiY": "Thả câu xuống giếng làng thử xem...",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 8,
+   "rongX1": 50,
+   "rongCanh": null,
+   "xuatLai": false
+  }
+ },
+ "kraken-con": {
+  "ten": "Kraken Con Chưa Cai Sữa",
+  "hiem": "quy",
+  "map": "bo-song",
+  "nuoc": [
+   "nuoc-sau"
+  ],
+  "cm": [
+   20,
+   40
+  ],
+  "gia": 1500,
+  "noi": "Nước sâu Bờ Sông",
+  "hanhVi": "Hút sạch mồi trong thùng",
+  "meme": "Hút sạch mồi trong thùng. Câu nhiều quá thì Kraken Mẹ lên đòi con.",
+  "goiY": "Ở chỗ nước sâu, có gì đó phát sáng.",
+  "dot": 0,
+  "dung": {
+   "sheet": "sheet-ca-rac.webp",
+   "o": 7,
+   "rongX1": 46,
+   "rongCanh": null,
+   "xuatLai": false
+  }
+ },
+ "ca-long-tong": {
+  "ten": "Cá Lòng Tong",
+  "hiem": "thuong",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "song",
+   "muong",
+   "ao"
+  ],
+  "cm": [
+   3,
+   7
+  ],
+  "gia": 10,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Rỉa mồi lăng tăng, phao giật liên tục.",
+  "meme": "Nhỏ xíu mà đông như kiến, câu hoài không hết.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-2.webp",
+   "o": 0,
+   "rongX1": 42,
+   "rongCanh": 40
+  }
+ },
+ "ca-lia-thia": {
+  "ten": "Cá Lia Thia Võ Sĩ",
+  "hiem": "hiem",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "ruong",
+   "muong"
+  ],
+  "cm": [
+   4,
+   8
+  ],
+  "gia": 300,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Cắn câu xong còn quẫy đòi đánh tiếp.",
+  "meme": "Thấy gương là lao vào đánh, kể cả gương chiếu hậu.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-3.webp",
+   "o": 0,
+   "rongX1": 48,
+   "rongCanh": 46
+  }
+ },
+ "ca-sac-ran": {
+  "ten": "Cá Sặc Rằn",
+  "hiem": "thuong",
+  "map": "ao-lang",
+  "cm": [
+   10,
+   20
+  ],
+  "gia": 50,
+  "noi": "Ao Làng",
+  "hanhVi": "Ăn mồi chậm, phao nghiêng từ từ.",
+  "meme": "Phơi khô nướng than, nhậu với bạn hiền.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-2.webp",
+   "o": 2,
+   "rongX1": 48,
+   "rongCanh": 46
+  }
+ },
+ "non-la-thung": {
+  "ten": "Nón Lá Thủng",
+  "hiem": "rac",
+  "map": "ao-lang",
+  "cm": null,
+  "gia": 8,
+  "noi": "Ao Làng",
+  "hanhVi": "Kéo lên nặng nước.",
+  "meme": "Đội lên vẫn thấy trời, theo nghĩa đen.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-3.webp",
+   "o": 3,
+   "rongX1": 34,
+   "rongCanh": 40
+  }
+ },
+ "ca-linh": {
+  "ten": "Cá Linh",
+  "hiem": "thuong",
+  "map": "bo-song",
+  "cm": [
+   8,
+   15
+  ],
+  "gia": 60,
+  "noi": "Bờ Sông",
+  "hanhVi": "Đi theo đàn, cắn liên tục.",
+  "meme": "Mùa nước nổi về, kéo theo cả nồi lẩu bông điên điển.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-1.webp",
+   "o": 4,
+   "rongX1": 44,
+   "rongCanh": 42
+  }
+ },
+ "ca-tra": {
+  "ten": "Cá Tra",
+  "hiem": "kha",
+  "map": "bo-song",
+  "cm": [
+   40,
+   90
+  ],
+  "gia": 220,
+  "noi": "Bờ Sông",
+  "hanhVi": "Kéo dai sức, lượn vòng dưới đáy.",
+  "meme": "Ăn tạp, lớn nhanh, xuất khẩu đi khắp thế giới.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-1.webp",
+   "o": 5,
+   "rongX1": 60,
+   "rongCanh": 56
+  }
+ },
+ "tom-cang-xanh": {
+  "ten": "Tôm Càng Xanh Lực Sĩ",
+  "hiem": "hiem",
+  "map": "bo-song",
+  "cm": [
+   15,
+   30
+  ],
+  "gia": 480,
+  "noi": "Bờ Sông",
+  "hanhVi": "Kẹp mồi chạy giật lùi.",
+  "meme": "Tập tạ bằng chính hai cái càng của mình.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-2.webp",
+   "o": 4,
+   "rongX1": 58,
+   "rongCanh": 54
+  }
+ },
+ "ca-ho": {
+  "ten": "Cá Hô Khổng Lồ",
+  "hiem": "quy",
+  "map": "bo-song",
+  "cm": [
+   80,
+   200
+  ],
+  "gia": 2500,
+  "noi": "Bờ Sông",
+  "hanhVi": "Kéo cực mạnh, cần yếu là đứt dây.",
+  "meme": "Ông hoàng sông Mê Kông, cần cùi đừng mơ.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-3.webp",
+   "o": 2,
+   "rongX1": 62,
+   "rongCanh": 96
+  }
+ },
+ "banh-xe-dap": {
+  "ten": "Bánh Xe Đạp Cong",
+  "hiem": "rac",
+  "map": "bo-song",
+  "cm": null,
+  "gia": 15,
+  "noi": "Bờ Sông",
+  "hanhVi": "Kéo lên quay vòng vòng.",
+  "meme": "Xe đạp của ông nội, giờ chỉ còn cái bánh.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-4.webp",
+   "o": 1,
+   "rongX1": 38,
+   "rongCanh": 40
+  }
+ },
+ "luc-binh": {
+  "ten": "Lục Bình Trôi",
+  "hiem": "rac",
+  "map": "bo-song",
+  "cm": null,
+  "gia": 3,
+  "noi": "Bờ Sông",
+  "hanhVi": "Mắc lưỡi, kéo nhẹ tênh.",
+  "meme": "Trôi từ thượng nguồn về, mang theo hai con ốc.",
+  "dot": 1,
+  "dung": {
+   "sheet": "sheet-sinh-vat-2.webp",
+   "o": 7,
+   "rongX1": 38,
+   "rongCanh": 40
+  }
+ },
+ "nong-noc": {
+  "ten": "Nòng Nọc Mập",
+  "hiem": "thuong",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "ao",
+   "ruong"
+  ],
+  "cm": [
+   2,
+   5
+  ],
+  "gia": 8,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Rỉa mồi lia lịa, kéo lên còn ngoe nguẩy đuôi.",
+  "meme": "Chưa kịp thành ếch đã thành chiến tích.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-10.webp",
+   "o": 1,
+   "rongX1": 36,
+   "rongCanh": 36
+  }
+ },
+ "ech-ca-si": {
+  "ten": "Ếch Ộp Ca Sĩ",
+  "hiem": "kha",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "ao",
+   "ruong"
+  ],
+  "cm": [
+   6,
+   14
+  ],
+  "gia": 120,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Kêu ộp ộp làm phao rung theo nhịp.",
+  "meme": "Đêm nào cũng hát karaoke, cả xóm thuộc lời.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-5.webp",
+   "o": 1,
+   "rongX1": 46,
+   "rongCanh": 44
+  }
+ },
+ "oc-buou-vang": {
+  "ten": "Ốc Bươu Vàng",
+  "hiem": "thuong",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "ruong",
+   "muong",
+   "ao"
+  ],
+  "cm": [
+   3,
+   8
+  ],
+  "gia": 15,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Bám lưỡi nằm im, kéo lên nặng trịch.",
+  "meme": "Phá lúa giỏi hơn phá đảo game.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-5.webp",
+   "o": 2,
+   "rongX1": 40,
+   "rongCanh": 38
+  }
+ },
+ "ca-cuong": {
+  "ten": "Cà Cuống Cay Cú",
+  "hiem": "hiem",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "ao",
+   "ruong"
+  ],
+  "cm": [
+   6,
+   10
+  ],
+  "gia": 350,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Kéo lên còn chĩa càng dọa người câu.",
+  "meme": "Chết đến đít vẫn còn cay.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-5.webp",
+   "o": 3,
+   "rongX1": 46,
+   "rongCanh": 44
+  }
+ },
+ "bich-tra-da": {
+  "ten": "Bịch Trà Đá",
+  "hiem": "rac",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "ao",
+   "song",
+   "muong"
+  ],
+  "cm": null,
+  "gia": 6,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Kéo nhẹ, lắc nghe đá kêu lóc cóc.",
+  "meme": "Trà đá vỉa hè, giờ thành trà đá đáy ao.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-6.webp",
+   "o": 0,
+   "rongX1": 34,
+   "rongCanh": 36
+  }
+ },
+ "ca-tram-co": {
+  "ten": "Cá Trắm Cỏ Ăn Chay",
+  "hiem": "thuong",
+  "map": "ao-lang",
+  "cm": [
+   30,
+   90
+  ],
+  "gia": 60,
+  "noi": "Ao Làng",
+  "hanhVi": "Chỉ cắn mồi rau, kéo đều tay.",
+  "meme": "Ăn chay trường, mê nhất rau muống luộc.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-7.webp",
+   "o": 0,
+   "rongX1": 58,
+   "rongCanh": 56
+  }
+ },
+ "ca-vang-mat-loi": {
+  "ten": "Cá Vàng Mắt Lồi",
+  "hiem": "kha",
+  "map": "ao-lang",
+  "cm": [
+   5,
+   15
+  ],
+  "gia": 140,
+  "noi": "Ao Làng",
+  "hanhVi": "Bơi lờ đờ, nhìn mồi rất lâu mới cắn.",
+  "meme": "Trốn khỏi bể kính nhà giàu, ra ao làng sống tự do.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-7.webp",
+   "o": 1,
+   "rongX1": 44,
+   "rongCanh": 42
+  }
+ },
+ "rua-tai-do": {
+  "ten": "Rùa Tai Đỏ Lì Lợm",
+  "hiem": "hiem",
+  "map": "ao-lang",
+  "cm": [
+   12,
+   28
+  ],
+  "gia": 450,
+  "noi": "Ao Làng",
+  "hanhVi": "Kéo nặng, giữa chừng rụt đầu vào mai đứng im.",
+  "meme": "Được phóng sinh xong, chiếm luôn cái ao.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-7.webp",
+   "o": 2,
+   "rongX1": 50,
+   "rongCanh": 48
+  }
+ },
+ "ca-koi": {
+  "ten": "Cá Koi Đại Gia",
+  "hiem": "quy",
+  "map": "ao-lang",
+  "cm": [
+   30,
+   80
+  ],
+  "gia": 1500,
+  "noi": "Ao Làng",
+  "hanhVi": "Chê mồi rẻ, nhả mồi giun mấy lần mới chịu cắn.",
+  "meme": "Một con bằng cả mảnh vườn, đeo dây chuyền ba cây vàng.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-7.webp",
+   "o": 3,
+   "rongX1": 56,
+   "rongCanh": 64
+  }
+ },
+ "ca-chep-hoa-rong": {
+  "ten": "Cá Chép Hóa Rồng",
+  "hiem": "huyen-thoai",
+  "map": "ao-lang",
+  "cm": [
+   60,
+   120
+  ],
+  "gia": 8888,
+  "noi": "Ao Làng",
+  "hanhVi": "Kéo vọt lên như muốn bay, hay gặp dịp ông Táo về trời.",
+  "meme": "Lỡ chuyến bay chầu trời, kẹt lại ao làng đợi năm sau.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-8.webp",
+   "o": 0,
+   "rongX1": 62,
+   "rongCanh": 84
+  }
+ },
+ "heo-dat": {
+  "ten": "Heo Đất Mẻ Tai",
+  "hiem": "rac",
+  "map": "ao-lang",
+  "cm": null,
+  "gia": 600,
+  "noi": "Ao Làng",
+  "hanhVi": "Kéo lên nghe leng keng tiền xu.",
+  "meme": "Đập ra được ba đồng xu và một tờ vé số trật.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-6.webp",
+   "o": 1,
+   "rongX1": 38,
+   "rongCanh": 40
+  }
+ },
+ "cap-long": {
+  "ten": "Cặp Lồng Cơm Nhôm",
+  "hiem": "rac",
+  "map": "ao-lang",
+  "cm": null,
+  "gia": 25,
+  "noi": "Ao Làng",
+  "hanhVi": "Kéo nặng, va đáy kêu loảng xoảng.",
+  "meme": "Cơm trưa của ai đó, nay thành cơm nguội đáy ao.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-6.webp",
+   "o": 2,
+   "rongX1": 34,
+   "rongCanh": 36
+  }
+ },
+ "ca-thoi-loi": {
+  "ten": "Cá Thòi Lòi Chạy Bộ",
+  "hiem": "thuong",
+  "map": "bo-song",
+  "cm": [
+   8,
+   15
+  ],
+  "gia": 55,
+  "noi": "Bờ Sông",
+  "hanhVi": "Nhảy tưng tưng trên bùn, phao giật lên xuống.",
+  "meme": "Cá mà lên bờ chạy bộ mỗi sáng.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-9.webp",
+   "o": 0,
+   "rongX1": 44,
+   "rongCanh": 42
+  }
+ },
+ "ba-khia": {
+  "ten": "Ba Khía Muối",
+  "hiem": "thuong",
+  "map": "bo-song",
+  "cm": [
+   3,
+   6
+  ],
+  "gia": 45,
+  "noi": "Bờ Sông",
+  "hanhVi": "Kẹp mồi bò ngang, kéo lệch một bên.",
+  "meme": "Muối ba khía Cà Mau, ăn hết nồi cơm.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-9.webp",
+   "o": 1,
+   "rongX1": 42,
+   "rongCanh": 40
+  }
+ },
+ "ca-noc": {
+  "ten": "Cá Nóc Phồng",
+  "hiem": "kha",
+  "map": "bo-song",
+  "cm": [
+   8,
+   20
+  ],
+  "gia": 160,
+  "noi": "Bờ Sông",
+  "hanhVi": "Kéo lên là phồng tròn như trái banh.",
+  "meme": "Hơi tí là phồng má, đừng ăn kẻo hối hận.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-8.webp",
+   "o": 3,
+   "rongX1": 42,
+   "rongCanh": 42
+  }
+ },
+ "ca-lang": {
+  "ten": "Cá Lăng Đuôi Đỏ",
+  "hiem": "kha",
+  "map": "bo-song",
+  "cm": [
+   30,
+   90
+  ],
+  "gia": 200,
+  "noi": "Bờ Sông",
+  "hanhVi": "Kéo dai sức, quẫy đuôi đỏ tung nước.",
+  "meme": "Lẩu cá lăng, nhậu tới sáng.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-9.webp",
+   "o": 2,
+   "rongX1": 58,
+   "rongCanh": 56
+  }
+ },
+ "ca-sau-hoa-ca": {
+  "ten": "Cá Sấu Hoa Cà",
+  "hiem": "quy",
+  "map": "bo-song",
+  "cm": [
+   60,
+   150
+  ],
+  "gia": 2200,
+  "noi": "Bờ Sông",
+  "hanhVi": "Há miệng đớp mạnh, giằng co rất lâu.",
+  "meme": "Kéo lên là khóc, toàn nước mắt cá sấu.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-8.webp",
+   "o": 1,
+   "rongX1": 62,
+   "rongCanh": 80
+  }
+ },
+ "thuong-luong-con": {
+  "ten": "Thuồng Luồng Con",
+  "hiem": "than-thoai",
+  "map": "bo-song",
+  "cm": [
+   150,
+   400
+  ],
+  "gia": 19999,
+  "noi": "Bờ Sông",
+  "hanhVi": "Lôi dây vòng quanh cả bến, cần yếu bị kéo tuột tay.",
+  "meme": "Ngày xưa đòi người qua sông, giờ chỉ dám đòi mồi.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-8.webp",
+   "o": 2,
+   "rongX1": 62,
+   "rongCanh": 96
+  }
+ },
+ "non-bao-hiem": {
+  "ten": "Nón Bảo Hiểm Nứt",
+  "hiem": "rac",
+  "map": "bo-song",
+  "cm": null,
+  "gia": 18,
+  "noi": "Bờ Sông",
+  "hanhVi": "Kéo lên đầy bùn, nặng như cá to.",
+  "meme": "Đội đúng luật, chỉ tiếc rơi xuống sông.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-6.webp",
+   "o": 3,
+   "rongX1": 36,
+   "rongCanh": 40
+  }
+ },
+ "trai-dua": {
+  "ten": "Trái Dừa Trôi",
+  "hiem": "rac",
+  "map": "bo-song",
+  "cm": null,
+  "gia": 10,
+  "noi": "Bờ Sông",
+  "hanhVi": "Nổi lềnh bềnh, kéo nhẹ tênh.",
+  "meme": "Trôi từ Bến Tre lên, mang theo cả mùa hè.",
+  "dot": 2,
+  "dung": {
+   "sheet": "sheet-sinh-vat-9.webp",
+   "o": 3,
+   "rongX1": 36,
+   "rongCanh": 38
+  }
+ },
+ "ca-bay-mau": {
+  "ten": "Cá Bảy Màu",
+  "hiem": "thuong",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "muong",
+   "ao"
+  ],
+  "cm": [
+   2,
+   5
+  ],
+  "gia": 12,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Rỉa mồi lăng xăng từng chút, phao chỉ rung khẽ.",
+  "meme": "Nhỏ bằng ngón tay mà đuôi sặc sỡ như váy đi hội, lại còn ăn lăng quăng giúp xóm bớt muỗi.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-11.webp",
+   "o": 0,
+   "rongX1": 44,
+   "rongCanh": 42
+  }
+ },
+ "ca-lim-kim": {
+  "ten": "Cá Lìm Kìm",
+  "hiem": "thuong",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "song",
+   "ao"
+  ],
+  "cm": [
+   5,
+   12
+  ],
+  "gia": 25,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Bơi sát mặt nước, đớp mồi nổi rồi vọt đi.",
+  "meme": "Hàm dưới dài như cây kim may, chuyên rình côn trùng rơi xuống mặt nước.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-11.webp",
+   "o": 1,
+   "rongX1": 64,
+   "rongCanh": 64
+  }
+ },
+ "ca-me-vinh": {
+  "ten": "Cá Mè Vinh",
+  "hiem": "kha",
+  "map": "ben-ong-ba",
+  "nuoc": [
+   "song",
+   "ao",
+   "sau"
+  ],
+  "cm": [
+   15,
+   35
+  ],
+  "gia": 140,
+  "noi": "Bến Ông Ba",
+  "hanhVi": "Mê mồi rau, cám; cắn xong lao ngang khá khỏe.",
+  "meme": "Vảy bạc vây cam, ăn rau là chính, kho tộ là đưa cơm.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-11.webp",
+   "o": 2,
+   "rongX1": 50,
+   "rongCanh": 48
+  }
+ },
+ "ca-dieu-hong": {
+  "ten": "Cá Diêu Hồng",
+  "hiem": "kha",
+  "map": "ao-lang",
+  "cm": [
+   20,
+   40
+  ],
+  "gia": 160,
+  "noi": "Ao Làng",
+  "hanhVi": "Đớp mồi dứt khoát, kéo khỏe, hay vùng lên mặt nước.",
+  "meme": "Rô phi đỏ lai tạo, hấp xì dầu là món quen của nhà hàng.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-11.webp",
+   "o": 3,
+   "rongX1": 52,
+   "rongCanh": 50
+  }
+ },
+ "ca-huong": {
+  "ten": "Cá Hường",
+  "hiem": "kha",
+  "map": "ao-lang",
+  "cm": [
+   10,
+   25
+  ],
+  "gia": 130,
+  "noi": "Ao Làng",
+  "hanhVi": "Chúi mõm rỉa rêu, phao nhấp nhẹ liên tục.",
+  "meme": "Môi dày chu ra như đòi hôn, thật ra là đang cạo rêu bám đá.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-14.webp",
+   "o": 0,
+   "rongX1": 48,
+   "rongCanh": 50
+  }
+ },
+ "ba-ba": {
+  "ten": "Ba Ba",
+  "hiem": "hiem",
+  "map": "ao-lang",
+  "cm": [
+   20,
+   50
+  ],
+  "gia": 420,
+  "noi": "Ao Làng",
+  "hanhVi": "Ngậm mồi rồi ghì xuống bùn, kéo nặng và lì.",
+  "meme": "Mai mềm như da, mũi dài như ống thở, đã cắn là khó nhả.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-12.webp",
+   "o": 1,
+   "rongX1": 60,
+   "rongCanh": 60
+  }
+ },
+ "ca-that-lat": {
+  "ten": "Cá Thát Lát Cườm",
+  "hiem": "kha",
+  "map": "bo-song",
+  "cm": [
+   20,
+   40
+  ],
+  "gia": 200,
+  "noi": "Bờ Sông",
+  "hanhVi": "Ăn mồi về đêm, kéo uốn lượn như dải lụa nhờ vây hậu môn dài.",
+  "meme": "Chả cá thát lát quết dẻo, đặc sản Hậu Giang.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-12.webp",
+   "o": 2,
+   "rongX1": 60,
+   "rongCanh": 60
+  }
+ },
+ "ca-chach-lau": {
+  "ten": "Cá Chạch Lấu",
+  "hiem": "hiem",
+  "map": "bo-song",
+  "cm": [
+   30,
+   70
+  ],
+  "gia": 380,
+  "noi": "Bờ Sông",
+  "hanhVi": "Rúc hang đá ven sông, cắn mồi rồi chui ngược vào hang.",
+  "meme": "Dài như lươn mà đầy gai lưng, cầm không khéo là bị chích tay.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-12.webp",
+   "o": 3,
+   "rongX1": 70,
+   "rongCanh": 70
+  }
+ },
+ "ca-bong-tuong": {
+  "ten": "Cá Bống Tượng",
+  "hiem": "hiem",
+  "map": "bo-song",
+  "cm": [
+   20,
+   50
+  ],
+  "gia": 450,
+  "noi": "Bờ Sông",
+  "hanhVi": "Nằm im phục mồi dưới đáy, đớp cái phập rồi lại đứng yên như đá.",
+  "meme": "Lười bơi nhất sông mà là loài bống to nhất, hấp gừng là món đãi khách.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-13.webp",
+   "o": 0,
+   "rongX1": 60,
+   "rongCanh": 60
+  }
+ },
+ "ca-leo": {
+  "ten": "Cá Leo",
+  "hiem": "quy",
+  "map": "bo-song",
+  "cm": [
+   50,
+   150
+  ],
+  "gia": 1800,
+  "noi": "Bờ Sông",
+  "hanhVi": "Săn mạnh về đêm, đớp mồi rồi kéo xé dây chạy dài.",
+  "meme": "Miệng rộng tới dưới mắt, răng nhọn chi chít, hung thần của khúc sông.",
+  "dot": 3,
+  "dung": {
+   "sheet": "sheet-sinh-vat-13.webp",
+   "o": 1,
+   "rongX1": 70,
+   "rongCanh": 70
+  }
+ }
+}

@@ -1,0 +1,44 @@
+# Xóm Câu
+
+Web game câu cá pixel 2D chibi, chủ đề làng quê sông nước Việt Nam, chơi được trên máy tính và điện thoại.
+Luật bắt buộc khi làm bất cứ phần nào: `AGENTS.md`.
+
+## Chạy thử
+
+Chạy server tĩnh ở gốc repo rồi mở trình duyệt:
+
+```
+python -m http.server 8765 --bind 127.0.0.1
+```
+
+| Link | Là gì |
+| --- | --- |
+| `http://127.0.0.1:8765/` | Game (thêm `?nguoi=25` để thử 25 người câu giả, `?dev=1` để hiện công cụ gỡ lỗi) |
+| `http://127.0.0.1:8765/nhan-vat/xem/16-nhan-vat-ghep-manh.html` | Thử nhân vật, tủ đồ, câu thử |
+| `http://127.0.0.1:8765/sinh-vat/xem/23-sinh-vat-xem.html` | Duyệt sinh vật theo đợt |
+| `http://127.0.0.1:8765/gui/the-share/share-the-ca.html` | Mẫu thẻ share cá |
+| `http://127.0.0.1:8765/gui/the-share/share-loa-phuong.html` | Mẫu thẻ share tin loa phường |
+
+Sau khi đổi ảnh hoặc dữ liệu, bấm Ctrl+F5 một lần để bỏ bộ đệm.
+
+## Cái gì ở đâu
+
+| Thư mục | Có gì |
+| --- | --- |
+| `index.html` | Trang game |
+| `game/` | Toàn bộ code chạy: cảnh, câu cá, GUI, bộ vẽ nhân vật rig, chữ pixel, CSS, PixiJS |
+| `nhan-vat/` | Nhân vật người chơi: mảnh rig và `rig.json`, trang phục, ảnh gốc, script dựng, trang thử |
+| `npc/` | Dữ liệu NPC (tên, bộ đồ, vai, chợ, lời thoại) |
+| `sinh-vat/` | Cá, sinh vật, rác: dữ liệu `du-lieu.json`, ảnh x1, bóng, trong cảnh, atlas, đột biến, sheet gốc AI, script dựng, trang duyệt |
+| `vat-pham/` | Cần câu, skin, mồi, vật liệu, giá trang phục, bạn đồng hành |
+| `map/` | Map: Bến Ông Ba (bản mới), Ao Làng, Bờ Sông (bản cũ tạm), phác thảo layout, công cụ dựng |
+| `gui/` | Khung, nút, icon, thẻ share, script dựng GUI |
+| `cong-cu-chung/` | Hàm Python dùng chung (đường dẫn, tách sprite, pixel hoá, bảng màu chung) |
+| `tai-lieu/` | Ảnh chuẩn, thiết kế game, tham khảo, quy trình làm việc bằng omp và Orca |
+
+Mỗi thư mục phần có `README.md` riêng: dữ liệu theo định dạng nào, dựng lại bằng lệnh gì, chỗ còn yếu.
+Thư viện Python để chạy script dựng: `pip install pillow numpy scipy "perfect-pixel[opencv]"`.
+
+## Làm việc bằng omp và Orca
+
+Cài máy mới, prompt cho terminal chính, vai trò các terminal con, trạng thái và bước tiếp theo: `tai-lieu/quy-trinh-agent/README.md`.

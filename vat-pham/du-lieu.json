@@ -1,0 +1,48 @@
+{
+  "can": [
+    {"id":"can-tre","ten":"Cần Tre","hiem":"thuong","hop":"Ao, mương","chiSo":[["Sức kéo",42,"42"],["Độ bền",80,"80/100"],["Tầm quăng",52,"26 m"],["Độ nhạy",70,"7/10"]],"net":"Hút Lộc: +4% gặp cá Hiếm trở lên","netKhoa":"???: câu thêm 88 con để lộ"},
+    {"id":"can-may","ten":"Cần Máy","hiem":"kha","hop":"Sông, hồ","gia":5000,"chiSo":[["Sức kéo",64,"64"],["Độ bền",90,"90/100"],["Tầm quăng",80,"40 m"],["Độ nhạy",60,"6/10"]],"net":"Thu Dây Nhanh: kéo nhanh hơn 15%"},
+    {"id":"can-nam-cham","ten":"Cần Nam Châm","hiem":"hiem","hop":"Chuyên câu rác xịn","gia":12000,"capMo":10,"chiSo":[["Sức kéo",50,"50"],["Độ bền",70,"70/100"],["Tầm quăng",44,"22 m"],["Độ nhạy",40,"4/10"]],"net":"Hút Sắt: rác hiếm ra nhiều gấp 3"},
+    {"id":"can-khuong-tu-nha","ten":"Cần Khương Tử Nha","hiem":"huyen-thoai","hop":"Lưỡi thẳng, cá tự nguyện","nguon":"Rơi từ chúa vùng","chiSo":[["Sức kéo",99,"99"],["Độ bền",100,"∞"],["Tầm quăng",100,"50 m"],["Độ nhạy",100,"10/10"]],"net":"Nguyện Giả Thượng Câu: cá tự cắn"}
+  ],
+  "skin": [
+    {"id":"skin-can-neon","ten":"Neon Sài Gòn","hiem":"hiem","gia":8000,"ghiChu":"Đồ trang trí, không đổi chỉ số"},
+    {"id":"skin-can-xuong-kraken","ten":"Xương Kraken","hiem":"quy","nguon":"Sự kiện Kraken Mẹ","ghiChu":"Đồ sự kiện, không bán"}
+  ],
+  "moi": [
+    {"id":"giun","ten":"Giun đất","icon":"moi-giun","ghiChu":"Cá Thường, Khá hay ăn","gia":5},
+    {"id":"cam","ten":"Cám thơm","icon":"moi-cam","ghiChu":"Cá Khá cắn mạnh hơn","gia":15},
+    {"id":"tep","ten":"Tép sống","icon":"moi-tep","ghiChu":"Cá Hiếm hay đớp","gia":40},
+    {"id":"banh-mi","ten":"Bánh mì nhúng sữa","icon":"moi-banh-mi","ghiChu":"Mồi bí truyền của Ông Tư","gia":120,"capMo":10}
+  ],
+  "vatLieu": [
+    {"id":"vay-ca","ten":"Vảy cá","icon":"vay-ca","ghiChu":"Rơi ra khi thả cá về ao, dùng nâng cấp cần"},
+    {"id":"day-cuoc","ten":"Dây cước rối","icon":"day-cuoc","ghiChu":"Gỡ ra được dây mới, hoặc bán ve chai"},
+    {"id":"phieu-giam-gia","ten":"Phiếu giảm giá chợ","icon":"phieu-giam-gia","ghiChu":"Giảm 10% một món ở Chợ cá"}
+  ],
+  "do": {
+    "ao-ba-lo-xanh": {"gia":150},
+    "ao-ba-lo-soc": {"gia":250},
+    "ao-dai-do": {"gia":1200},
+    "quan-dui-do": {"gia":120},
+    "quan-dui-kaki": {"gia":180},
+    "dep-lao-do": {"gia":80},
+    "non-la": {"gia":300},
+    "mu-tai-beo": {"gia":360},
+    "khan-dong-do": {"gia":600},
+    "do-nguoi-nhen": {"phatHanh":false,"lyDo":"nhân vật có bản quyền, chỉ để thử"},
+    "mu-nguoi-nhen": {"phatHanh":false,"lyDo":"nhân vật có bản quyền, chỉ để thử"},
+    "toc-ong-ba": {"phatHanh":false,"lyDo":"đồ riêng của NPC Ông Ba"},
+    "ao-ba-ba-nau": {"phatHanh":false,"lyDo":"đồ riêng của NPC Ông Ba"},
+    "quan-dai-den": {"phatHanh":false,"lyDo":"đồ riêng của NPC Ông Ba"}
+  },
+  "banDongHanh": [
+    {"id": "meo-muop", "ten": "Mèo Mướp Xin Cá", "moTa": "Ngồi cạnh bạn lúc câu. Cứ 10 con thì xin 1 con, cho ăn thì nó kêu meo báo cá cắn sớm hơn."}
+  ],
+  "nguoiMoi": {
+    "do": ["toc-ngan", "toc-duoi-ngua", "ao-ba-lo-trang", "quan-dui-xanh", "dep-lao-xanh", "non-la"],
+    "can": "can-tre",
+    "moi": "giun",
+    "soMoi": {"giun": 30}
+  }
+}

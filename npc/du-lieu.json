@@ -1,0 +1,48 @@
+{
+  "ba-nam": {
+    "ten": "Bà Năm",
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-dai-do","quan":"quan-dui-xanh","dep":"dep-lao-xanh","non":"non-la"},
+    "vai": "Chợ cá",
+    "cho": {
+      "tieuDe": "Chợ cá Bà Năm",
+      "xung": "Bà",
+      "loi": {
+        "ban": "Cá Chép hôm nay Bà mua <b>giá gấp đôi</b> nha con, bán sớm kẻo hết giá!",
+        "moi": "Giun mới đào sáng nay, tép thì phải đặt trước. Mua nhiều Bà bớt cho.",
+        "can": "Cần tốt thì kéo cá to, mà phải đủ cấp mới cầm nổi nghe con.",
+        "do": "Đồ mới về, mặc vô đi câu cho cá nó mê!"
+      }
+    }
+  },
+  "ong-ba": {
+    "ten": "Ông Ba",
+    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la"},
+    "vai": "Thu mua cá",
+    "cho": {
+      "tieuDe": "Ông Ba thu mua",
+      "xung": "Ông",
+      "loi": {
+        "ban": "Câu được gì cứ đưa Ông, Ông trả <b>đúng giá chợ</b>, cá Chép cũng gấp đôi luôn.",
+        "moi": "Giun Ông đào sau vườn đó, mập lắm. Câu ở hồ nhà Ông là giun là đủ.",
+        "can": "Cần tre là đủ tập rồi. Ra Bờ Sông câu cá to thì sắm Cần Máy.",
+        "do": "Ông có gửi bán ít đồ của Bà Năm, con lựa đi."
+      }
+    }
+  },
+  "chu-tu-luoi": {
+    "ten": "Chú Tư Lưới",
+    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-soc","quan":"quan-dui-kaki","dep":"dep-lao-do","non":"mu-tai-beo"}
+  },
+  "cu-tam": {
+    "ten": "Cụ Tám",
+    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null}
+  },
+  "cu-chin": {
+    "ten": "Cụ Chín",
+    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-lo-trang","quan":"quan-dai-den","dep":"dep-lao-do","non":"khan-dong-do"}
+  },
+  "be-bin": {
+    "ten": "Bé Bin",
+    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-xanh","quan":"quan-dui-do","dep":"dep-lao-do","non":"non-la"}
+  }
+}
