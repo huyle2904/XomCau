@@ -749,7 +749,6 @@ function baoViec(kieu, du = {}) {
     G.docLoa('Alo alo! Hôm nay xóm có <b>3 việc mới</b>, bà con mở <b>Việc</b> coi nha.', { map: 'chung' });
   }
 }
-NV.ket({ S, bao: baoViec, thuong: G.nhanThuong, banLuuCu: !!luu && !('nguoiMoi' in luu) });
 amThanh.datCaiDat(S.caiDat);
 G.ket({
   rig,
@@ -782,6 +781,8 @@ G.ket({
     },
   },
 });
+// ket nhiệm vụ có thể báo ngayMoi ngay khi nạp bản lưu hôm trước; GUI phải có móc trước đó.
+NV.ket({ S, bao: baoViec, thuong: G.nhanThuong, banLuuCu: !!luu && !('nguoiMoi' in luu) });
 // tủ đồ, mặt: mặc đúng bộ đã lưu
 if (!S.trangPhuc) S.trangPhuc = { ...rig.macDinh[S.gioi] };
 nv.datTrangPhuc(S.trangPhuc);
