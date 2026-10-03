@@ -792,17 +792,16 @@ beCa = taoBeCa({ G, S, VP, rig, chuHud, luuNgay });
 
 // ---------- chơi nhiều người (choi-chung.js, mang.js): link mời ?phong=<map>-<số> mở thẳng map đó ----------
 const linkMoi = docLinkMoi(query, (id) => !!DUONG.maps[id]);
-choiChung = await taoChoiChung({
-  canh, cauCa, G, S, nv, query, linkMoi, gui, lopCanh, khopPixel, taoTen, noi, chuBay, thongBao, texCa, tenCa, tenMap, beCa,
-  heSo: () => k,
-  ngheCau: (f) => ngheCau.add(f),
-}).catch((e) => {
-  ghiLoi(`chơi chung: ${e?.message || e}`);
-  return null;
-});
-xomCau.choiChung = choiChung;
-// sự kiện theo map (su-kien.js: lịch giờ chung, hiệu ứng cá, chip đếm ngược, loa, thi câu) và bảng cá to nhất hôm nay (ca-to.js)
-if (choiChung) {
+// Dữ liệu mạng không nằm trên đường mở cảnh: request đứng chờ không được giữ màn tải.
+// Nếu người chơi vào trước khi dữ liệu về, nối vào phòng của map hiện tại sau khi dựng xong.
+async function khoiDongChoiChung() {
+  choiChung = await taoChoiChung({
+    canh, cauCa, G, S, nv, query, linkMoi, gui, lopCanh, khopPixel, taoTen, noi, chuBay, thongBao, texCa, tenCa, tenMap, beCa,
+    heSo: () => k,
+    ngheCau: (f) => ngheCau.add(f),
+  });
+  xomCau.choiChung = choiChung;
+  // sự kiện theo map, bảng cá to nhất hôm nay và thưởng câu cùng bạn
   suKien = taoSuKien({
     D: choiChung.duLieu, G, S, canh, query, thongBao, chuBay, chuHud, khopPixel, amThanh, luuNgay,
     daVao: () => daVao, soNguoiThat: () => choiChung.soNguoiThat(), guiSuKien: (m) => choiChung.guiSuKien(m),
@@ -812,8 +811,11 @@ if (choiChung) {
   cauCung = taoCauCung({
     D: choiChung.duLieu, canh, nv, nguoiThat: () => choiChung.nguoiThat(), dangCau: () => cauCa.cau.buoc !== 'khong', daVao: () => daVao,
   });
+  Object.assign(xomCau, { suKien, caTo, cauCung });
+  if (daVao) choiChung.batDau();
 }
-Object.assign(xomCau, { suKien, caTo, beCa, cauCung });
+xomCau.beCa = beCa;
+khoiDongChoiChung().catch((e) => ghiLoi(`chơi chung: ${e?.message || e}`));
 
 // ---------- vào map ----------
 const mapDau = linkMoi?.map || (luu && S.map ? S.map : 'ben-ong-ba');

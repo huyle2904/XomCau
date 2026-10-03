@@ -12,6 +12,9 @@ python -m http.server 8765 --bind 127.0.0.1
 
 - Mở `http://127.0.0.1:8765/` là chơi; gõ tên, chọn Nam hoặc Nữ, bấm "Vào xóm câu".
 - Sau khi đổi ảnh hoặc code, bấm Ctrl+F5 một lần: JSON dữ liệu, `rig.json` và JSON map luôn hỏi lại máy chủ, còn ảnh PNG thì theo bộ đệm trình duyệt.
+- Phần chơi chung khởi tạo song song với cảnh, không giữ màn tải nếu request `choi-chung/du-lieu.json` đứng chờ.
+  Người chơi có thể vào và đi lại trước khi dữ liệu mạng về; khi khởi tạo xong, game nối vào phòng của map đang đứng.
+  Kiểm tra hồi quy bằng cách giữ request này trong trình duyệt: màn chào phải xuất hiện, nút vào và đi lại phải dùng được; trả request về thì chip phòng phải hoạt động mà không tải lại trang.
 - Phím: WASD hoặc mũi tên đi, Space câu (giữ để lấy đà, thả để quăng; bấm để giật; giữ để cuộn), B giỏ cá, R cần câu, T tủ đồ, F sổ cá, H chợ cá, M bản đồ, N việc (người mới, việc hôm nay), L loa phường, P hồ sơ, Enter chat, Esc đóng hoặc mở cài đặt.
 - Chuột hoặc chạm: nút tròn Câu làm như Space (giữ, thả); bấm đất để tự đi, bấm mặt nước để tự ra bờ rồi quăng về phía điểm bấm (lúc cá cắn thì bấm mặt nước là giật), bấm NPC để đi tới nói chuyện (NPC bán hàng có nút "Xem hàng").
 
