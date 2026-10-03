@@ -7,6 +7,7 @@
 // Hiệu ứng lên cá: trường `suKien` của loài (sinh-vat/du-lieu.json): `gap` ra gấp N lần, `nhanh` cắn nhanh gấp N lần, `chi`
 // chỉ ra trong sự kiện; sự kiện có `vung` thì chỉ khi điểm phao nằm trong một hộp của vùng.
 // ?suKien=<id>[:giây] (thử): sự kiện đó lặp mỗi (giây + 30) giây, dài `giây` (mặc định keoDaiGiay), mọi tab cùng tham số cùng lịch.
+import { Sprite } from './vendor/pixi-8.21.0.min.js';
 import { DUONG } from './du-lieu.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -107,6 +108,11 @@ export function taoSuKien(g) {
     const sk = M && !canh.T.chuyen ? suKienMap(M.id) : null;
     if (chip) {
       chip.hidden = !sk || !g.daVao();
+      // ẩn (đang chuyển map, map không có sự kiện) thì xoá chữ cũ để lúc hiện lại không thấy sự kiện của map trước
+      if (chip.hidden && chip._chu) {
+        chip._chu = '';
+        chip.textContent = '';
+      }
       if (!chip.hidden) {
         const tt = trangThai(sk);
         chip.classList.toggle('bat', tt.dang);
@@ -252,6 +258,95 @@ export function taoSuKien(g) {
     return d && vong.id && !vong.chot ? [vong.id, d.g, d.cm, d.t] : null;
   };
 
+  // ---------- cá hồi nhảy trên thác (sự kiện cá hồi vượt thác ở Đồi Thông Thác Bạc) ----------
+  const SO_CA_NHAY = 3;
+  let caNhayDs = []; // danh sách { sp, k, tt, tCho, t, T, x0, y0, x1, h }
+  let mapCaNhay = null;
+
+  function donCaNhay() {
+    for (const c of caNhayDs) c.sp?.destroy();
+    caNhayDs = [];
+    mapCaNhay = null;
+  }
+
+  function capNhatCaNhay(dt) {
+    const M = canh.T.M;
+    const dangOThac = M && M.id === 'doi-thong-thac-bac';
+    const sk = dangOThac ? theoId.get('ca-hoi-vuot-thac') : null;
+    const tt = sk ? trangThai(sk) : null;
+    const dangSuKien = tt && tt.dang;
+
+    if (!dangOThac || !dangSuKien) {
+      if (caNhayDs.length) {
+        for (const c of caNhayDs) if (c.sp) c.sp.visible = false;
+      }
+      if (mapCaNhay && mapCaNhay !== M) donCaNhay();
+      return;
+    }
+
+    if (mapCaNhay !== M) {
+      donCaNhay();
+      mapCaNhay = M;
+    }
+
+    // Khởi tạo sprite nếu chưa có và rig đã sẵn sàng
+    if (!caNhayDs.length && canh.rig?.anhCa) {
+      const tex = canh.rig.anhCa('ca-hoi-van');
+      const rong = canh.rig.ca?.['ca-hoi-van']?.rong || 56;
+      const k = (rong * canh.tl()) / (tex?.width || 224);
+      for (let i = 0; i < SO_CA_NHAY; i++) {
+        const sp = new Sprite(tex);
+        sp.anchor.set(0.5, 0.5);
+        sp.zIndex = 265; // trên mặt thác (235) và bọt thác (260)
+        sp.visible = false;
+        canh.lopY.addChild(sp);
+        caNhayDs.push({
+          sp, k, tt: 'cho',
+          tCho: 0.4 + i * 0.9 + Math.random() * 0.6,
+          t: 0, T: 1.1, x0: 609, y0: 255, x1: 609, h: 90,
+        });
+      }
+    }
+
+    for (const c of caNhayDs) {
+      if (c.tt === 'cho') {
+        c.tCho -= dt;
+        if (c.tCho <= 0) {
+          c.tt = 'nhay';
+          c.t = 0;
+          c.T = 0.95 + Math.random() * 0.35;
+          c.x0 = 560 + Math.random() * 100;
+          c.y0 = 248 + Math.random() * 14;
+          const huong = c.x0 < 600 ? 1 : c.x0 > 620 ? -1 : (Math.random() < 0.5 ? -1 : 1);
+          const lechX = huong * (20 + Math.random() * 30);
+          c.x1 = Math.max(545, Math.min(675, c.x0 + lechX));
+          c.h = 65 + Math.random() * 45;
+          c.sp.visible = true;
+          canh.gonNuoc?.(c.x0, c.y0, 0.5);
+        }
+      } else if (c.tt === 'nhay') {
+        c.t += dt;
+        const p = Math.min(1, c.t / c.T);
+        const curX = c.x0 + (c.x1 - c.x0) * p;
+        const curY = c.y0 - 4 * c.h * p * (1 - p);
+        c.sp.position.set(Math.round(curX), Math.round(curY));
+        const vx = (c.x1 - c.x0) / c.T;
+        const vy = (-4 * c.h * (1 - 2 * p)) / c.T;
+        const sangPhai = vx >= 0;
+        c.sp.scale.set(c.k, sangPhai ? c.k : -c.k);
+        c.sp.rotation = Math.atan2(vy, sangPhai ? Math.max(0.1, vx) : Math.min(-0.1, vx));
+        if (p >= 1) {
+          c.sp.visible = false;
+          canh.gonNuoc?.(c.x1, c.y0, 0.7);
+          c.tt = 'cho';
+          c.tCho = 1.2 + Math.random() * 2.2;
+        }
+      }
+    }
+  }
+
+  canh.app?.ticker?.add((tk) => capNhatCaNhay(Math.min(tk.deltaMS / 1000, 0.1)));
+
   setInterval(nhip, 500);
   return {
     bayGio,
@@ -264,5 +359,6 @@ export function taoSuKien(g) {
     tcToi,
     // kiểm tra tự động
     bangThi: () => ({ vong: vong.id, ketQua: vong.ketQua, ds: xep() }),
+    caNhay: () => caNhayDs,
   };
 }

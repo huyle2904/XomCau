@@ -19,6 +19,10 @@ Luật hình ảnh chung ở `AGENTS.md`.
 | `nguon/xe-buyt-mem.webp`, `nen-duong.webp` | Xe buýt và dải cảnh xa của màn chuyển map (ra ở `gui/anh/chuyen-map/`). |
 | `cong-cu/dung_xe.py` | Dựng ảnh xe, khoá `xe` của `du-lieu.json`, ảnh màn chuyển map, ảnh duyệt. |
 | `xem/xe-8-huong.png` | Ảnh duyệt 3 xe x 8 hướng cạnh người mềm. |
+| `nguon/<id>-mem.webp` | Bốn sheet thú cưng mềm: mèo mướp, chó vàng, vịt con, gà con; 6 hàng tư thế x 3 cột hướng, GPT Image 2 tham chiếu ảnh gốc nhân vật. |
+| `cong-cu/dung_thu_cung.py` | Tách thú cưng, đo neo và cỡ, ghi `banDongHanh[].anh`, ảnh thẻ ba loài mới và ảnh duyệt. |
+| `anh/thu-cung/<id>/<tư-thế>-<hướng>.png` | Khung mềm giữ độ phân giải gốc, lọc tuyến tính có mipmap trong cảnh. |
+| `xem/thu-cung.png` | Ảnh duyệt bốn loài, mọi tư thế và hướng. |
 | `README.md` | File này. |
 
 - Ảnh mồi và vật liệu là icon GUI mịn ở `gui/anh/icon/<icon>.webp`, không có ảnh trong thư mục này.
@@ -31,18 +35,25 @@ Luật hình ảnh chung ở `AGENTS.md`.
 | --- | --- | --- |
 | `can` | mảng (4 cần) | `id`, `ten`, `hiem`, `hop` (nơi hợp), `gia` (không có = không bán), `capMo` (cấp mở mua), `nguon` (cách có khi không bán), `chiSo` (`[tên, % thanh, chữ]` x 4, cũng là chỉ số thật của vòng câu), `hieuUng` (tác dụng của nết ẩn), `nangCap` (nâng cần, không có = không nâng được), `net` (nết ẩn), `netKhoa` (gợi ý nết khoá) |
 | `skin` | mảng (2 skin) | `id`, `ten`, `hiem`, `gia` hoặc `nguon`, `ghiChu` |
-| `moi` | mảng (4 mồi) | `id`, `ten`, `icon` (tên icon trong `gui/anh/icon/`), `ghiChu`, `gia` (mỗi con), `capMo`, `rac` (tỉ lệ ra rác), `hiem` (nhân trọng số bậc cá, tuỳ chọn), `cho` (nhân thời gian chờ, tuỳ chọn) |
+| `moi` | mảng (5 mồi) | `id`, `ten`, `icon` (tên icon pixel trong `gui/anh/icon-px/`), `ghiChu`, `gia` (mỗi con), `capMo`, `rac` (tỉ lệ ra rác), `hiem` (nhân trọng số bậc cá, tuỳ chọn), `loai` (nhân loài, tuỳ chọn), `cho` (nhân thời gian chờ, tuỳ chọn), `rieng` (chỉ NPC ghi mồi trong `chiBan` mới bán, tuỳ chọn) |
 | `vatLieu` | mảng (3 loại) | `id`, `ten`, `icon`, `ghiChu` |
 | `do` | object theo id món trong `rig.json` | `{ "gia": 150 }` là bán ở chợ; `{ "phatHanh": false, "lyDo": "..." }` là không bán, không vào tủ đồ; món không có mục là đồ mặc định, người chơi dùng từ đầu |
-| `banDongHanh` | mảng (1: mèo mướp) | `id` (ảnh `anh/x1/<id>.png`), `ten`, `moTa` |
+| `banDongHanh` | mảng (4 thú cưng) | `id`, `ten`, `gia`, `moTa`, `hinh` (`nguon`, `caoO`), `net` (luật riêng), `anh` do script dựng: tư thế -> hướng -> `{file, neo: [x,y], oMoiPx}` |
+| `doAnThu` | object | `ten`, `gia` mỗi phần hạt, `giayNo` thời gian no bụng tính theo giây chơi đang hiện |
 | `nguoiMoi` | object | người chơi mới: `do` (id các món đang có), `can` (cần đang chọn), `moi` (mồi đang chọn); cần và mồi chưa có trong túi: Cần Tre và 20 giun do Ông Ba tặng ở bước đầu chuỗi người mới (`thuong` của việc `nm-chao` trong `npc/du-lieu.json`) |
+| `beCa` | object | bể cá trưng bày (`game/be-ca.js`): `bac` là mảng bậc theo thứ tự nâng, mỗi bậc `sucChua` (số con), bậc sau bậc đầu có `xu` (giá nâng lên bậc đó); bậc đầu là bể của người mới; bậc cuối cũng là số cá tối đa gửi cho người cùng phòng (16), tăng thì sửa `GUI_TOI_DA` của `be-ca.js` và ngân sách presence (`choi-chung/README.md`); người chơi lưu chỉ số bậc (`S.beCa.bac`) nên chỉ nối thêm bậc ở cuối |
+| `doUong` | mảng (5 ly) | quán nước chú Bảy (`game/quan-nuoc.js`): `id`, `ten`, `icon` (icon pixel `uong-<id>` trong `gui/anh/icon-px/`, vẽ bằng code ở `gui/cong-cu/lam_icon_px.py`), `gia` (xu mỗi ly), `phut` (phút chơi có tác dụng), `hieuUng` (đúng một khoá: `cho` nhân thời gian chờ cá cắn, `cuon` nhân tốc độ cuộn, `muCm` nhân số mũ cỡ cá, nhỏ hơn 1 là cá to hơn, `hiemTroLen` nhân trọng số bậc Hiếm trở lên, `kn` nhân kinh nghiệm mỗi con), `moTa` (câu vui dưới tên); chữ tác dụng tính từ `hieuUng` |
+| `thuongSoCa` | object theo id map | mốc thưởng Sổ cá: mảng mốc theo thứ tự, mỗi mốc `so` (số loài đã mở ở map đó, hoặc `"het"` là đủ mọi loài), `thuong` như thưởng nhiệm vụ (`xu`, `kn`, `moi`, `vatLieu`), `danhHieu` (tuỳ chọn, id trong `danhHieu`, chỉ để ghi kèm trên thẻ mốc: danh hiệu vẫn trao theo luật của nó); người chơi lưu khoá mốc đã nhận (`S.soCaNhan[map]`, khoá là `so` dạng chữ) nên đổi `so` của mốc cũ là người chơi nhận lại được |
 | `danhHieu` | mảng (13) | xem mục Danh hiệu |
 | `xe` | mảng (3 xe), khoá cuối file, script ghi | xem mục Phương tiện |
 
 - `hiem` dùng cùng bậc với sinh vật: `rac`, `thuong`, `kha`, `hiem`, `quy`, `huyen-thoai`, `than-thoai` (nhãn và màu ở `game/bac-hiem.js`, `game/tokens.css`).
-- Giá tính bằng xu, theo thang tiền câu cá (rác 1 đến 8 xu, cá Thường 14 đến 60 xu, Khá 120 đến 240 xu; câu giỏi ở Bến Ông Ba khoảng 180 đến 230 xu mỗi phút): vài chuyến câu là mua được một món đồ rẻ, Cần Máy khoảng 25 đến 30 phút.
+- Giá tính bằng xu, theo thang tiền câu cá (rác 1 đến 8 xu, cá Thường 14 đến 60 xu, Khá 120 đến 240 xu; câu giỏi ở Bến Ông Ba khoảng 180 đến 230 xu mỗi phút): vài chuyến câu là mua được một món đồ rẻ, Cần Máy khoảng 20 đến 26 phút ở Bến Ông Ba, 15 tới 18 phút ở Phố Cầu Son.
+- Đồ uống chỉ lời chút ít khi câu giỏi (trà đá, cà phê sữa đá ở hồ, quanh đảo Phố Cầu Son: thêm khoảng 10 tới 30 xu mỗi phút sau khi trừ tiền ly), sinh tố bơ và nước mía lỗ nếu chỉ tính xu; mô phỏng ở `game/README.md` mục 6, Quán nước, đơn bà Sáu, sổ cá có thưởng.
 - Cần Khương Tử Nha (`huyen-thoai`, `nguon: "Rơi từ chúa vùng"`) và skin Xương Kraken (`nguon: "Sự kiện Kraken Mẹ"`) không có `gia`, nên không bán.
-- Đồ chưa phát hành hiện có 5 món: đồ người nhện và mũ người nhện (nhân vật có bản quyền, chỉ để thử), tóc bạc râu bạc, áo bà ba nâu, quần dài đen (đồ riêng của NPC Ông Ba).
+- Đồ bán: 23 món có `gia`, 9 món cũ (ba lỗ, áo dài đỏ, quần đùi, dép lào đỏ, nón lá, mũ tai bèo, khăn đóng; 80 đến 1.200 xu) và 14 món mới (áo thun in cá 320, áo phông Tết 450, sơ mi ca rô 400, áo khoác gió 650, váy hoa 700, quần jean 350, short kaki 220, dép tổ ong 120, giày thể thao 500, tóc xoăn 400, tóc mái bằng 400, mũ rơm 250, nón bảo hiểm 450, khăn rằn quàng cổ 200); bảng mô tả ở `nhan-vat/README.md`, mục Đồ bán cho người chơi.
+  Shop cô Mai bán mọi món có giá; Ông Ba chỉ bán 9 món cũ, mũ rơm, dép tổ ong, khăn rằn (`chiBan.do` của `ong-ba` trong `npc/du-lieu.json`).
+- Đồ chưa phát hành: đồ người nhện và mũ người nhện (nhân vật có bản quyền, chỉ để thử) và đồ riêng của NPC (Ông Ba, 9 NPC Phố Cầu Son, 6 NPC Đồi Thông), `lyDo` ghi NPC nào mặc.
 
 ### Cần và mồi trong vòng câu
 
@@ -56,7 +67,11 @@ Game đọc ở `game/luat-cau.js` (`chiSoCan`, `chonLoai`); luật vòng câu v
 - `hieuUng` (nết ẩn, cùng nghĩa với chữ `net`): `hiemTroLen` nhân trọng số cá Hiếm trở lên (Cần Tre 1,04), `cuon` nhân tốc độ cuộn (Cần Máy 1,15), `racHiem` nhân tỉ lệ rác hiếm (mỗi con 2% thành 6% với Cần Nam Châm 3), `tuCan: true` cá tự cắn câu, không cần giật (Cần Khương Tử Nha).
 - `nangCap` `{ "xu", "vayCa", "toiDa", "thanh" }`: mỗi cần một cấp riêng (lưu ở `S.capCan[id]`, chưa nâng là +1, tối đa `toiDa`); lên cấp n + 1 tốn `xu` x n xu và `vayCa` x n vảy cá, thành với tỉ lệ `thanh`, hỏng thì chỉ mất vảy cá, giữ xu. Cần Tre 600 xu, 3 vảy (+2 tới +5 tổng 6.000 xu, 30 vảy, Độ bền 80 thành 96); Cần Máy 1.500 xu, 5 vảy; Cần Nam Châm 2.000 xu, 6 vảy; Cần Khương Tử Nha không nâng. Vảy cá có khi thả cá về ao (Giỏ cá).
 - Cần Máy đổi Độ bền từ 90 lên 95 để 5.000 xu đáng tiền với cá Khá trở lên (cá Quý kéo 12 giây thay vì 25 giây, ít đứt dây hơn hẳn).
-- Mồi: `rac` là tỉ lệ ra rác (giun 17%, cám 12%, tép 8%, bánh mì 5%; tay không 40% là luật ở `luat-cau.js`); `hiem` nhân trọng số từng bậc cá (`{ "kha": 1.6 }`); `cho` nhân thời gian phao nổi trước khi cá cắn.
+- Mồi: `rac` là tỉ lệ ra rác (giun 17%, cám 12%, tép 8%, mồi dâu 8%, bánh mì 5%; tay không 40% là luật ở `luat-cau.js`); `hiem` nhân trọng số từng bậc cá (`{ "kha": 1.6 }`); `cho` nhân thời gian phao nổi trước khi cá cắn.
+- `loai` nhân riêng từng loài (`{ "ca-tam": 4 }`): `choi.js` (`chonCa`) gắn hệ số này vào `heSo` của loài như sự kiện, `chonLoai` nhân trọng số của loài trong bậc và phần của bậc theo hệ số trung bình, nên chỉ loài đó ra nhiều hơn.
+- Mồi dâu tây (`dau`, 60 xu, cô Hoa ở Đồi Thông Thác Bạc bán, `rieng`): `hiem` Hiếm, Quý x1,5, cá hồi vân x1,5, cá tầm x4, cắn nhanh hơn (x0,85), rác như tép.
+  Đo bằng `xomCau.chonCa('doi-thong-thac-bac', <nước>)` ở Đồi Thông, Cần Máy, 8.000 lần mỗi mồi (giun, tép, dâu): vực thác cá hồi vân 6,9%, 13,8%, 14,2%, cá tầm 1,6%, 2,4%, 8,3%; bè cá cá tầm 1,6%, 2,7%, 8,9%; suối (không có cá hồi, cá tầm) dâu như tép, rác 7,8%.
+  Vực thác có thêm cá Thường và rác "cũng ra" (`tai-lieu/thiet-ke/thiet-ke-game.md` mục 1.3), nên cá hồi vân x1,5 bù cho dâu chỉ nhân Hiếm x1,5 (tép x2,2): dâu ngang tép về cá hồi vân, hơn hẳn về cá tầm; mô phỏng xu mỗi phút với dâu ở `game/README.md` mục 6.
 - Mồi chỉ trừ một con khi cá đã cắn câu (câu được, đứt dây, sổng); giật sớm, giật trễ không mất mồi.
 
 Cách game dùng:
@@ -155,21 +170,61 @@ Cách game dùng (chưa có code, `game/` chưa đọc khoá này):
   Bánh nan xe đạp: nan AI không đều nên vẽ lại 20 nan bằng code (màu trung vị nan gốc, mép tối hơn, đan chéo 15 độ) từ moay-ơ tới mép trong vòng lốp kem đo theo từng góc; moay-ơ, vòng lốp, khung xe giữ ảnh gốc.
 - Ảnh duyệt `xem/xe-8-huong.png`: trên trái bảng s = 2 (cỡ thật trong game, người mềm đứng cạnh, chân người cùng hàng `neo`), trên phải 4 khung bánh quay (nửa dưới xe, s = 4), dưới bảng s = 4 có dấu `neo` (xanh) và `ngoi` (đỏ).
 
+## Thú cưng
+
+| Loài | Giá xu | Cao lúc ngồi (ô) | Nết riêng |
+| --- | --- | --- | --- |
+| Mèo Mướp Xin Cá | 9.000 | 22 | Cứ 10 cá câu được xin một cá Thường nhỏ trong giỏ; no bụng nhân thời gian chờ cá cắn 0,8. |
+| Chó Vàng Đào Giun | 10.000 | 24 | Mỗi 180 giây chơi có 35% đào được 1 giun; no bụng tăng lên 65%. |
+| Vịt Con Mò Rác | 6.000 | 14 | Cạnh nước mỗi 180 giây có 35% mò được một rác đúng map và loại nước để bán; no bụng tăng lên 65%; giỏ đầy thì không thêm. |
+| Gà Con Nhặt Vảy | 7.000 | 12 | Mỗi 210 giây chơi có 35% nhặt được 1 vảy cá; no bụng tăng lên 65%. |
+
+Hạt giá 30 xu mỗi phần, no bụng 300 giây chơi; không cộng dồn khi bé đang no.
+Giá nhắm tới khoảng 40-60 phút chơi ở thang tiền hiện tại; số liệu duy nhất ở `du-lieu.json`.
+Mèo chỉ lấy cá có cỡ không lớn hơn trung điểm khoảng cỡ loài, không ăn cá hiếm hay rác.
+Nếu chưa có cá nhỏ thì giữ lượt xin, không xoá kỷ lục, sổ cá hay kinh nghiệm đã nhận.
+
+### Dựng và hình ảnh
+
+Chạy `python vat-pham/cong-cu/dung_thu_cung.py` sau khi chốt dữ liệu và nguồn.
+Script giữ nguyên nét mềm, màu và alpha mép, chỉ bỏ bụi ngoài thành phần chính và RGB rác ở alpha 0.
+Một hệ số cỡ cho mọi tư thế của cùng loài, lấy chiều cao lúc ngồi hướng xuống làm mốc; nằm không phóng to, nhảy không co nhỏ.
+Mỗi sheet có hai bước đi, ngồi, nằm, xin ăn, vui; hướng xuống, trái, lên, hướng phải lật trái.
+Ảnh thẻ mèo mướp cũ giữ nguyên, ba loài mới dùng ảnh ngồi từ sheet; không thay ảnh x1 cũ.
+
+### Module và móc nối game
+
+- `game/thu-cung.js`: luật sở hữu, mua, chọn, đặt tên qua bộ lọc tên hiện có, cho ăn, nết và dữ liệu presence; không DOM/Pixi.
+- `game/thu-cung-canh.js`: diễn viên mềm xếp theo y, đi theo vệt chân chủ và tìm đường trên lưới thật; không bước qua nước hay tường.
+  Dừng thì ngồi, câu thì ngồi cạnh, nghỉ 12 giây thì nằm, thỉnh thoảng xin ăn, chủ giơ cá thì nhảy vui.
+  Chủ đổi map hoặc dịch chuyển xa thì đặt lại thú cạnh chủ ở điểm đi được; bỏ thú khi chủ rời đi.
+- `game/thu-cung-gui.js`: màn thú cưng và đồ ăn dùng khung/chip hiện có, màn đặt tên; NPC có `thuCung.nut` mở tiệm.
+  Mua chỉ khi đứng gần Bé Na; dẫn đi, để ở nhà, đặt tên và cho ăn dùng thú đã sở hữu.
+
+Trạng thái `S.thuCung` phải khởi tạo trước `napS`: `{co: [], dang: '', ten: {}, no: {}, demCa: 0, tim: 0, doAn: 0}`.
+`co` là mảng id đã mua, `dang` là id đang dẫn hoặc chuỗi rỗng, `ten` và `no` là object theo id.
+Nết chỉ chạy ở máy người sở hữu thú: gọi `capNhat(dt, {ganNuoc, map, loaiNuoc})` khi đang chơi và tab hiện, gọi `khiCauDuoc(id, cm)` sau khi GUI đã thêm cá vào giỏ.
+`heSoCho()` nhân vào hệ số chờ hiện có, không thay nết cần hay đồ uống.
+`loaiRac(map, loaiNuoc)` lấy loài rác từ dữ liệu sinh vật thật, không có danh sách rác chép riêng.
+`khiTimDuoc(id)` gọi `lamViec(khoá-chủ)` của cảnh: chó cào chân đào, gà cúi mổ, vịt bơi tới điểm nước thật, lặn rồi quay về bờ.
+`hoSo()` trả `{id, ten}` hoặc `null` để gửi presence; bên nhận kiểm id có trong dữ liệu và lọc tên trước khi đưa vào cảnh.
+Mỗi người chỉ có một thú đang dẫn; thú người giả và người thật dùng cùng diễn viên, không chạy nết ở máy người xem.
+
 ## Thêm vật phẩm mới
 
 - Cần hoặc skin: thêm ảnh x1 và bóng cùng tên `<id>.png` vào `anh/x1/`, `anh/bong/` (viền 1 px `#2A1A14`, alpha 0 hoặc 255, bảng màu chung `cong-cu-chung/bang-mau-chung.npy`), rồi thêm mục vào `can` hoặc `skin`; giữ ảnh nguồn ở `nguon/`.
   Cần có `chiSo` đủ 4 hàng ("Sức kéo", "Độ bền", "Tầm quăng", "Độ nhạy"), `hieuUng` nếu nết ẩn có tác dụng trong vòng câu (mục "Cần và mồi trong vòng câu"), và `net`; hình cần trong tay vẽ bằng code ở `game/can-cau.js` (thêm mục vào `KIEU_CAN`, `DAC_TA`).
-- Mồi: thêm icon `gui/anh/icon/<icon>.webp` (cách vẽ và lệnh dựng ở `gui/README.md`, mục Icon), thêm mục vào `moi` với `rac` (và `hiem`, `cho` nếu mồi đổi bậc cá hay tốc độ cắn); mồi tặng người mới ghi ở `thuong.moi` của bước chuỗi người mới (`npc/du-lieu.json`).
+- Mồi: thêm icon pixel `gui/anh/icon-px/<icon>-<cỡ>.png` (ảnh nguồn và lệnh dựng ở `gui/README.md`, mục Icon), thêm mục vào `moi` với `rac` (và `hiem`, `loai`, `cho` nếu mồi đổi bậc cá, loài hay tốc độ cắn); mồi chỉ một NPC bán thì thêm `rieng: true` và id mồi vào `chiBan.moi` của NPC đó; mồi tặng người mới ghi ở `thuong.moi` của bước chuỗi người mới (`npc/du-lieu.json`).
 - Vật liệu: thêm icon và mục vào `vatLieu`; vật liệu nào tiêu ở đâu là luật trong `gui-man.js` (hiện chỉ vảy cá dùng để nâng cấp cần).
 - Đồ mặc mới: làm trong rig (`nhan-vat/README.md`, mục thêm món), rồi thêm `"<id món>": { "gia": ... }` vào `do` để bán ở chợ, hoặc `{ "phatHanh": false, ... }` nếu chưa bán.
-- Bạn đồng hành: thêm ảnh x1 vào `anh/x1/` và mục vào `banDongHanh`; hồ sơ liệt kê mọi mục trong mảng, nhưng hành vi (xin cá, kêu meo) chưa có trong code.
+- Bạn đồng hành: thêm sheet mềm theo cấu trúc mục Thú cưng, thêm dữ liệu `banDongHanh` rồi chạy `dung_thu_cung.py`; không dùng sprite pixel làm diễn viên trên cảnh.
 - Xe mới: thêm sheet AI 5 hướng vào `nguon/`, thêm mục vào `XE` của `cong-cu/dung_xe.py` với số đo tay (mục Phương tiện, Dựng lại) rồi chạy lệnh; giá, cách mua xe chưa có.
 
 ## Chỗ còn yếu
 
 - Nết ẩn có tác dụng ngay cả khi người chơi chưa "lộ" nết (`netKhoa`); chưa có cơ chế lộ nết.
-- Nâng cần mỗi cấp chỉ thêm 5% Độ bền; thanh "Độ bền" ở màn Cần câu vẫn hiện số gốc, phần cộng thêm ghi ở dòng nâng cấp.
-- Mèo mướp chỉ hiện ở hồ sơ, chưa ngồi cạnh nhân vật lúc câu.
+- Danh hiệu `loai: "dem"` (Khai Cần Đón Tết, Tay Câu Đoan Ngọ, Bạn Câu Trăng Rằm, Lộc Cá Đầu Năm) đếm theo khoá `dem` mà việc lễ của Ông Ba ghi ở `danhHieuDem`; chưa có thưởng riêng ngoài danh hiệu.
+- Đồ uống chỉ có tác dụng cho người uống, không có hình nhân vật cầm ly; chưa có ly nào bán theo giờ trong ngày hay theo map.
 - Giá, cấp mở mua, chỉ số là số tạm để chơi thử.
 - 7 ảnh x1 và bóng không dựng lại được bằng lệnh; muốn đổi phải vẽ lại thủ công từ sheet nguồn.
 - Xe chưa có trong game: chưa mua, chưa cưỡi; khoá `xe` mới là ảnh và số đo.

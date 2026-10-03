@@ -190,6 +190,7 @@ SHEET = {  # sheet sinh vật trong sinh-vat/nguon: (số cột, số hàng); ô
     "sheet-sinh-vat-17.webp": (2, 2),  # trắm đen, chình hoa, cá mương, bống suối
     "sheet-sinh-vat-18.webp": (2, 2),  # cua đá, bình nước quân dụng, dép tông; ô 3 (Thần Thác Bạc thiếu viền) bỏ
     "sheet-sinh-vat-19.webp": (1, 1),  # Thần Thác Bạc (đã bóc dải sáng sát nền ngoài nét viền)
+    "sheet-le-hoi.webp": (3, 2),  # cá chép đỏ Tết, bao lì xì, bánh Trung Thu, đèn sao, bánh tro, lịch năm mới
 }
 MIN_FRAC_SHEET_MOI = 0.05  # sheet AI mới có vài vệt nhiễu nhỏ ngoài vật; mảng dưới 5% mảng lớn nhất bị bỏ
 

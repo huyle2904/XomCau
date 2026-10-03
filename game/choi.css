@@ -51,8 +51,14 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .lop-hop-thoai > .hop-thoai { max-width: 100%; max-height: 100%; }
 .hop-thoai > .than-hop { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 #gui.gon .hop-thoai > .than-hop { min-height: 0; }
+/* Giỏ và sổ dùng cùng chiều cao theo vùng chứa, không theo số món hay thẻ đang lọc. */
+.lop-hop-thoai > :is(.gio-ca, .so-ca) { height: min(720px, 100%); }
+:is(.gio-ca, .so-ca) > .than-hop { min-height: 0; align-content: start; }
+:is(.gio-ca, .so-ca) > :is(.dau-hop, .chan-hop) { flex-shrink: 0; }
+.gio-ca .luoi-o { max-height: none; overflow: visible; }
 .gon .gio-ca .luoi-o, .gon .cho .danh-sach, .gon .luoi-danh-hieu { max-height: none; }
-.bang-ben { max-height: calc(100% - var(--atr) - var(--ad) - 20px); overflow: auto; }
+.bang-ben { height: min(760px, calc(100% - var(--atr) - var(--ad) - 20px)); max-height: calc(100% - var(--atr) - var(--ad) - 20px); overflow: hidden; grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
+.bang-ben .danh-sach-do { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 
 /* màn chào khung thấp: bỏ dòng phụ cho vừa */
 .gon .man-chao { gap: 2px; }
@@ -125,6 +131,11 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .bang-viec small { display: none; }
 .dien-thoai .bang-viec b { font-size: 13px; }
 .dien-thoai .bang-viec .so { font-size: 14px; }
+/* đồ uống đang có tác dụng: hàng chip nhỏ dưới khung việc (hoặc chỗ khung việc khi không có việc) */
+.gon .hang-do-uong { top: calc(var(--atr) + 196px); }
+.dien-thoai .hang-do-uong { left: calc(var(--at) + 6px); top: calc(var(--atr) + 148px); gap: 4px; }
+.dien-thoai #hud:has(#bang-viec[hidden]) .hang-do-uong { top: calc(var(--atr) + 112px); }
+.dien-thoai .chip-uong .gio { min-width: 30px; font-size: 12px; }
 
 /* trên phải: tiền + nút Túi (ô gỗ); 8 nút nằm trong bảng gỗ mỏng bật ra dưới nút Túi */
 .dien-thoai .bang-menu { right: calc(var(--ap) + 6px); top: calc(var(--atr) + 4px); width: auto; padding: 0; display: flex; align-items: center; gap: 6px; border: 0; border-image: none; filter: none; }
@@ -150,13 +161,13 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .bao-ca b { font-size: 14px; }
 .dien-thoai.mo-tui .bao-ca { visibility: hidden; }
 
-/* loa phường: nút loa nhỏ giữa trên; tin mới thì dải mảnh một dòng mở ra tại chỗ nút (khung sơn mài đỏ), chừa chỗ hai góc */
+/* Loa phường giữ tin mới nhất trong dải mảnh một dòng, chừa chỗ hai góc; bấm mở lịch sử. */
 .dien-thoai .nut-loa { top: calc(var(--atr) + 4px); width: 52px; height: 56px; }
-.dien-thoai .loa-bang { top: calc(var(--atr) + 4px); max-width: min(420px, calc(100% - 460px)); gap: 6px; }
+.dien-thoai .loa-bang { top: calc(var(--atr) + 4px); width: min(420px, calc(100% - var(--at) - var(--ap) - 460px)); max-width: none; gap: 6px; }
 .dien-thoai .loa-bang img { margin: -12px 0 -12px -4px; }
 .dien-thoai .loa-bang > span:not(.choang) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .dien-thoai .loa-bang :is(.ten, br, .choang) { display: none; }
-.dien-thoai .loa-bang .tin { font-size: 13px; }
+.dien-thoai .loa-bang .tin { display: block; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
 
 .dien-thoai .thong-bao { top: calc(var(--atr) + 70px); max-width: min(460px, calc(100% - 300px)); font-size: 13px; }
 
@@ -191,7 +202,7 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .lop-hop-thoai { padding: calc(var(--atr) + 22px) calc(var(--ap) + 4px) calc(var(--ad) + 4px) calc(var(--at) + 4px); }
 .dien-thoai .hop-thoai { padding: 10px 8px 4px; }
 .dien-thoai .tx-ruy { font-size: 21px; }
-.dien-thoai .dau-hop { flex-wrap: wrap; gap: 6px 10px; min-height: 0; padding-bottom: 7px; margin-bottom: 8px; }
+.dien-thoai .dau-hop { flex-wrap: wrap; flex-shrink: 0; gap: 6px 10px; min-height: 0; padding-bottom: 7px; margin-bottom: 8px; }
 .dien-thoai .dau-hop .phu { font-size: 12.5px; }
 .dien-thoai .chan-hop { margin-top: 8px; padding-top: 7px; }
 .dien-thoai .chan-hop .phu { font-size: 12px; }
@@ -210,6 +221,11 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .so-ca .than-hop { grid-template-columns: minmax(0, 1fr) 280px; gap: 10px; }
 .dien-thoai .so-ca .luoi-o { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; }
 .dien-thoai .so-ca .dau-hop .thanh { width: 120px; }
+.dien-thoai .moc-so-ca { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 5px; }
+.dien-thoai .moc-so-ca .qua { font-size: 12px; }
+.dien-thoai .moc-so-ca .dau b { font-size: 13px; white-space: nowrap; }
+.dien-thoai .moc-so-ca .so-dem { font-size: 12px; }
+.dien-thoai .moc-so-ca .hang-qua { gap: 2px 6px; }
 .dien-thoai :is(.cho, .noi-npc) .loi-ba { grid-template-columns: auto 1fr; margin-bottom: 9px; }
 .dien-thoai .cho .loi-ba p { font-size: 13px; }
 .dien-thoai .noi-npc .loi-ba p { font-size: 14px; line-height: 20px; }
@@ -231,6 +247,10 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .tin-loa p { font-size: 13px; }
 .dien-thoai .khoe .than-hop { grid-template-columns: auto minmax(0, 1fr); gap: 14px; }
 .dien-thoai .khoe .xem-the { width: auto; height: min(360px, calc(100dvh - 150px)); } /* cả thẻ vừa khung, không phải cuộn mới thấy mã QR */
+/* đổi rác: bỏ lời bác Lâm (lời cảm ơn giữ sông suối sạch vẫn ở chân hộp) cho danh sách rác và bảng quà cao hết hộp */
+.dien-thoai .doi-rac .loi-ba { display: none; }
+.dien-thoai .doi-rac .than-hop { grid-template-columns: minmax(0, 1fr) 250px; }
+.dien-thoai .doi-rac .danh-sach { max-height: none; }
 .dien-thoai .xac-nhan { padding-top: 22px; }
 
 /* màn chào và kết quả câu: logo, tiêu đề lớn và thẻ cá nhỏ lại cho vừa cao 390 */

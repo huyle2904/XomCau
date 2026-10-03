@@ -23,12 +23,23 @@ const SO_VIEC_NGAY = 3;
 const TAT_CA = Object.entries(NPC).flatMap(([npc, n]) => (n.nhiemVu || []).map((v) => ({ ...v, npc })));
 export const CHUOI = TAT_CA.filter((v) => v.loai === 'nguoiMoi');
 const KHO_NGAY = TAT_CA.filter((v) => v.loai === 'ngay');
+const KHO_LE = TAT_CA.filter((v) => v.loai === 'le');
 export const viec = (id) => TAT_CA.find((v) => v.id === id);
 export const soCan = (v) => v.dieuKien.so || 1;
 
 let S = null;
 let bao = () => {}; // (kieu, du): 'tien', 'buoc' { v, tom }, 'xongChuoi', 'viecXong' { v }, 'ngayMoi'
 let thuong = () => ''; // (thuong) cộng thưởng vào S, trả chữ tóm tắt ("+20 xu · +10 giun")
+let ngayHienTai = () => homNay();
+let dangLe = null;
+const viecLe = () => dangLe ? KHO_LE.filter((v) => dangLe(v.le, v.dip)) : [];
+
+// Nối lịch sau khi dữ liệu thế giới về, giữ nguyên tiến độ việc cùng ngày và thêm việc lễ còn thiếu.
+export function datLich(o) {
+  ngayHienTai = o.ngay;
+  dangLe = o.dangLe;
+  return kiemNgay();
+}
 
 // S: trạng thái người chơi; bao, thuong: móc của game. banLuuCu: bản lưu có từ trước khi có chuỗi người mới (đã có cần,
 // đã câu) thì coi như xong chuỗi.
@@ -81,10 +92,14 @@ function bocViec(ngay) {
 // Qua ngày thì bốc bộ việc mới (gọi khi có sự kiện, khi vẽ bảng và định kỳ); chỉ có việc ngày sau chuỗi người mới.
 export function kiemNgay() {
   if (!S || dangHuongDan()) return false;
-  const n = homNay();
-  if (S.viecNgay.ngay === n) return false;
+  const n = ngayHienTai();
+  if (S.viecNgay.ngay === n) {
+    const them = viecLe().filter((v) => !S.viecNgay.ds.some((x) => x.id === v.id));
+    S.viecNgay.ds.push(...them.map((v) => ({ id: v.id, dem: 0, nhan: false })));
+    return them.length > 0;
+  }
   const coCu = !!S.viecNgay.ngay;
-  S.viecNgay = { ngay: n, ds: bocViec(n) };
+  S.viecNgay = { ngay: n, ds: [...bocViec(n), ...viecLe().map((v) => ({ id: v.id, dem: 0, nhan: false }))] };
   if (coCu) bao('ngayMoi');
   return true;
 }
@@ -93,7 +108,7 @@ export function kiemNgay() {
 export function viecHomNay() {
   if (!S || dangHuongDan()) return [];
   kiemNgay();
-  return S.viecNgay.ds.map((x) => ({ ...x, v: viec(x.id) })).filter((x) => x.v).map((x) => ({ ...x, so: soCan(x.v), xong: x.dem >= soCan(x.v) }));
+  return S.viecNgay.ds.map((x) => ({ ...x, v: viec(x.id) })).filter((x) => x.v && (x.v.loai !== 'le' || !dangLe || dangLe(x.v.le, x.v.dip))).map((x) => ({ ...x, so: soCan(x.v), xong: x.dem >= soCan(x.v) }));
 }
 export const soChoNhan = () => viecHomNay().filter((x) => x.xong && !x.nhan).length;
 
@@ -101,6 +116,7 @@ export const soChoNhan = () => viecHomNay().filter((x) => x.xong && !x.nhan).len
 function khop(dk, loai, du) {
   if (dk.su !== loai) return 0;
   for (const k of ['npc', 'man', 'buoc', 'map']) if (dk[k] && dk[k] !== du[k]) return 0;
+  if (dk.loaiCa && !dk.loaiCa.includes(du.id)) return 0;
   if (dk.nuoc && !dk.nuoc.includes(du.nuoc)) return 0;
   if (dk.hiem && !dk.hiem.includes(du.hiem)) return 0;
   if (dk.hiemTu && BAC.indexOf(du.hiem) < BAC.indexOf(dk.hiemTu)) return 0;
@@ -139,7 +155,7 @@ export function su(loai, du = {}) {
   kiemNgay();
   for (const x of S.viecNgay.ds) {
     const v = viec(x.id);
-    if (!v || x.dem >= soCan(v)) continue;
+    if (!v || x.dem >= soCan(v) || (v.loai === 'le' && (!dangLe || !dangLe(v.le, v.dip)))) continue;
     const them = khop(v.dieuKien, loai, du);
     if (!them) continue;
     x.dem = Math.min(soCan(v), x.dem + them);
@@ -170,10 +186,12 @@ export function boQua() {
 
 // nhận thưởng việc ngày đã xong; trả chữ tóm tắt thưởng hoặc null
 export function nhan(id) {
+  kiemNgay();
   const x = S.viecNgay.ds.find((d) => d.id === id);
   const v = viec(id);
-  if (!x || !v || x.nhan || x.dem < soCan(v)) return null;
+  if (!x || !v || x.nhan || x.dem < soCan(v) || (v.loai === 'le' && (!dangLe || !dangLe(v.le, v.dip)))) return null;
   x.nhan = true;
+  if (v.danhHieuDem) S.demDanhHieu[v.danhHieuDem] = (S.demDanhHieu[v.danhHieuDem] || 0) + 1;
   return thuong(v.thuong || {});
 }
 

@@ -1778,7 +1778,7 @@
    25,
    60
   ],
-  "gia": 460,
+  "gia": 380,
   "noi": "Đồi Thông Thác Bạc",
   "hanhVi": "Cắn mồi dứt khoát rồi phóng vọt khỏi mặt nước, quẫy đầu đòi tuột lưỡi.",
   "keo": {
@@ -1816,7 +1816,7 @@
    60,
    150
   ],
-  "gia": 2200,
+  "gia": 1500,
   "noi": "Đồi Thông Thác Bạc",
   "hanhVi": "Nằm lì dưới đáy vực, kéo nặng trịch như kéo khúc gỗ, lâu lâu mới chịu nhích.",
   "keo": {
@@ -1880,7 +1880,8 @@
   "hiem": "thuong",
   "map": "doi-thong-thac-bac",
   "nuoc": [
-   "suoi"
+   "suoi",
+   "vuc-thac"
   ],
   "cm": [
    4,
@@ -1946,7 +1947,10 @@
   "hiem": "thuong",
   "map": "doi-thong-thac-bac",
   "nuoc": [
-   "suoi"
+   "suoi",
+   "vuc-thac",
+   "ho-thong",
+   "be-ca"
   ],
   "cm": [
    8,
@@ -1979,7 +1983,8 @@
   "hiem": "rac",
   "map": "doi-thong-thac-bac",
   "nuoc": [
-   "suoi"
+   "suoi",
+   "vuc-thac"
   ],
   "cm": null,
   "gia": 6,
@@ -2016,7 +2021,7 @@
    40,
    110
   ],
-  "gia": 240,
+  "gia": 170,
   "noi": "Đồi Thông Thác Bạc",
   "hanhVi": "Ăn ốc dưới đáy hồ, cắn chậm mà chắc, lên tới nửa đường còn quẫy một cú.",
   "keo": {
@@ -2050,7 +2055,7 @@
    50,
    150
   ],
-  "gia": 480,
+  "gia": 380,
   "noi": "Đồi Thông Thác Bạc",
   "hanhVi": "Quấn đuôi vào gốc cây chìm, vặn mình như dây thừng, kéo không khéo là đứt cước.",
   "keo": {
@@ -2102,5 +2107,65 @@
    "rongX1": 36,
    "rongCanh": 38
   }
+ },
+ "ca-chep-do-tet": {
+  "ten": "Cá Chép Đỏ Tết", "hiem": "thuong", "map": "le-hoi", "nuoc": null,
+  "cm": [15, 40], "gia": 55, "noi": "Mọi vùng nước trong ba ngày đầu Tết",
+  "hanhVi": "Bơi chậm rồi quẫy đuôi, kéo đều tay là được lộc.",
+  "keo": {"ben": 4.5, "luc": 10, "giay": 40, "nhip": 3, "dai": 0.7, "bat": 0.1, "cuaSo": 1.3, "ria": 3},
+  "meme": "Đầu năm xin một chút lộc cá, cả năm giữ một chút bình yên.",
+  "goiY": "Cá đỏ lấy lộc chỉ gặp từ mùng 1 đến mùng 3 Tết âm lịch.",
+  "le": {"id": "tet"}, "dot": 6,
+  "dung": {"sheet": "sheet-le-hoi.webp", "o": 0, "rongX1": 56, "rongCanh": 60}
+ },
+ "bao-li-xi": {
+  "ten": "Bao Lì Xì Ướt", "hiem": "rac", "map": "le-hoi", "nuoc": null,
+  "cm": null, "gia": 8, "noi": "Mọi vùng nước trong ba ngày đầu Tết",
+  "hanhVi": "Nổi nhẹ trên nước, kéo một chút là về giỏ.",
+  "keo": {"ben": 2, "luc": 30, "giay": 0, "nhip": 0, "dai": 0, "bat": 0, "cuaSo": 1.2, "ria": 0},
+  "meme": "Tiền thì không còn, lời chúc đầu năm vẫn còn nguyên.",
+  "goiY": "Mùng 1 đến mùng 3 Tết, thử nhặt lộc rơi dưới nước.",
+  "le": {"id": "tet"}, "dot": 6,
+  "dung": {"sheet": "sheet-le-hoi.webp", "o": 1, "rongX1": 28, "rongCanh": 30}
+ },
+ "banh-trung-thu": {
+  "ten": "Bánh Trung Thu Lạc Trăng", "hiem": "rac", "map": "le-hoi", "nuoc": null,
+  "cm": null, "gia": 10, "noi": "Mọi vùng nước vào rằm tháng Tám",
+  "hanhVi": "Nặng hơn vẻ ngoài một chút, kéo chậm cho khỏi vỡ.",
+  "keo": {"ben": 2.5, "luc": 28, "giay": 0, "nhip": 0, "dai": 0, "bat": 0, "cuaSo": 1.2, "ria": 0},
+  "meme": "Bánh trôi theo nước, trăng vẫn treo trên trời.",
+  "goiY": "Chỉ xuất hiện đúng rằm tháng 8 âm lịch.",
+  "le": {"id": "trung-thu"}, "dot": 6,
+  "dung": {"sheet": "sheet-le-hoi.webp", "o": 2, "rongX1": 34, "rongCanh": 38}
+ },
+ "long-den-troi": {
+  "ten": "Đèn Sao Trôi Sông", "hiem": "rac", "map": "le-hoi", "nuoc": null,
+  "cm": null, "gia": 12, "noi": "Mọi vùng nước vào rằm tháng Tám",
+  "hanhVi": "Năm cánh sao níu nước, kéo thong thả đừng giật.",
+  "keo": {"ben": 3, "luc": 25, "giay": 0, "nhip": 0, "dai": 0, "bat": 0, "cuaSo": 1.2, "ria": 0},
+  "meme": "Rước đèn trên bờ vui hơn thả đèn xuống sông nha!",
+  "goiY": "Đêm hội rằm tháng Tám, đèn sao đôi khi lạc xuống nước.",
+  "le": {"id": "trung-thu"}, "dot": 6,
+  "dung": {"sheet": "sheet-le-hoi.webp", "o": 3, "rongX1": 36, "rongCanh": 40}
+ },
+ "banh-tro": {
+  "ten": "Bánh Tro Trôi Bờ", "hiem": "rac", "map": "le-hoi", "nuoc": null,
+  "cm": null, "gia": 8, "noi": "Mọi vùng nước vào Tết Đoan Ngọ",
+  "hanhVi": "Gói lá mắc vào lưỡi câu, kéo nhẹ là nhặt được.",
+  "keo": {"ben": 2, "luc": 30, "giay": 0, "nhip": 0, "dai": 0, "bat": 0, "cuaSo": 1.2, "ria": 0},
+  "meme": "Bánh tro ăn trên bờ, gói lá nhớ bỏ vào sọt.",
+  "goiY": "Mùng 5 tháng 5 âm lịch mới có bánh tro lạc xuống nước.",
+  "le": {"id": "doan-ngo"}, "dot": 6,
+  "dung": {"sheet": "sheet-le-hoi.webp", "o": 4, "rongX1": 32, "rongCanh": 36}
+ },
+ "lich-nam-moi": {
+  "ten": "Lịch Đầu Năm Ướt", "hiem": "rac", "map": "le-hoi", "nuoc": null,
+  "cm": null, "gia": 6, "noi": "Mọi vùng nước ngày 1 tháng 1",
+  "hanhVi": "Giấy thấm nước hơi nặng, kéo đều để giữ trang đầu.",
+  "keo": {"ben": 2.5, "luc": 28, "giay": 0, "nhip": 0, "dai": 0, "bat": 0, "cuaSo": 1.2, "ria": 0},
+  "meme": "Năm mới vừa sang, trang đầu đã đi câu trước chủ.",
+  "goiY": "Ngày 1 tháng 1 dương lịch, tìm trang lịch đầu tiên.",
+  "le": {"id": "tet-duong-lich"}, "dot": 6,
+  "dung": {"sheet": "sheet-le-hoi.webp", "o": 5, "rongX1": 28, "rongCanh": 32}
  }
 }

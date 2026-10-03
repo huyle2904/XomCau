@@ -20,16 +20,36 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 | Cần câu trên tay, dây câu, phao | Bản mới | Vẽ mịn, không thuộc GUI (`game/can-cau.js`, `game/cau-ca.js`) |
 | Bắt xoay ngang, toàn màn hình, vùng tai thỏ, chặn cử chỉ | Bản mới | `game/ung-dung/` |
 
+## Yêu cầu người dùng chốt ngày 2026-10-03 (lượt làm tiếp, chưa đổi code)
+
+### Loa phường
+
+- Dải thông báo loa phường luôn hiển thị trên màn hình như phiên bản cũ, không tự thu về chỉ còn nút loa sau vài giây.
+- Dải này hiển thị thông báo mới nhất; khi có thông báo mới thì thay nội dung đang hiện.
+- Bấm vào phần loa mở danh sách để xem nhiều thông báo hơn.
+- Áp dụng cho cả máy tính và điện thoại, giữ kiểu khung pixel đã chốt.
+- Nghiệm thu: để yên qua thời gian tự thu cũ thì tin vẫn hiện; tin mới thay tin cũ; bấm loa xem được các tin trước đó.
+
+### Kích thước khung Túi và Sổ cá
+
+- Mỗi loại khung có kích thước ổn định, hợp lý với màn hình đang dùng.
+- Không thu nhỏ vì có ít nội dung và không nở lớn vì có nhiều nội dung, kể cả khi đổi tab, lọc danh sách hoặc chọn mục khác.
+- Nội dung thiếu thì khung vẫn giữ cỡ; nội dung nhiều thì cuộn hoặc phân trang bên trong khung.
+- Kích thước được điều chỉnh theo thiết bị, viewport và vùng an toàn, không theo số vật phẩm hoặc số loài đang hiện.
+- Không bắt buộc Túi và Sổ cá có cùng kích thước; mỗi khung giữ cỡ riêng ổn định trên cùng viewport.
+- Nghiệm thu: so trạng thái trống, một mục, nhiều mục và đổi tab trên máy tính/điện thoại; khung ngoài không nhảy kích thước theo nội dung.
+
+
 ## Có gì ở đâu
 
 | Đường | Nội dung |
 | --- | --- |
 | `anh/khung/<tên>.png` | 50 mảnh khung, nút, ô, thanh, huy hiệu, ruy băng, bóng nói (cỡ 1x, cắt 9 mảnh), nút tròn `nut-cau*.png`, `nut-tron.png` và 8 mũi tên chỉ đích `mui-ten-<hướng>.png` (cỡ x2). |
-| `anh/icon-px/<tên>-24.png`, `-40.png`, `-64.png` | 32 icon pixel, mỗi icon 3 cỡ hiện x1: 24 đi kèm chữ (chip, dòng), 40 nút HUD, dòng, tiêu đề, 64 ô lớn; 6 icon `bc-*` là biểu cảm khi chơi chung (`choi-chung/README.md`). |
+| `anh/icon-px/<tên>-24.png`, `-40.png`, `-64.png` | 39 icon pixel, mỗi icon 3 cỡ hiện x1: 24 đi kèm chữ (chip, dòng), 40 nút HUD, dòng, tiêu đề, 64 ô lớn; 6 icon `bc-*` là biểu cảm khi chơi chung (`choi-chung/README.md`); `noi-nhanh` (nút câu nói nhanh) là icon chat vẽ thêm ba chấm bằng code; `moi-dau` là mồi dâu tây của cô Hoa (Đồi Thông Thác Bạc); 5 icon `uong-*` là đồ uống quán nước chú Bảy (trà đá, cà phê sữa đá, nước mía, sinh tố bơ, rau má), vẽ hẳn bằng code. |
 | `anh/icon/<tên>.webp` | 25 icon mịn của bản GUI mịn; game không dùng nữa, còn dùng cho thẻ share tin loa và bảng so icon. |
 | `nguon/sheet-icon.webp`, `nguon/sheet-icon-2.webp` | Sheet AI icon, 4 cột x 3 hàng mỗi tấm. |
 | `nguon/sheet-bieu-cam.webp` | Sheet 6 biểu cảm (3 cột x 2 hàng: vẫy tay, cười, tim, wow, buồn, khoe cá), sinh bằng GPT Image với `sheet-icon.webp` và ảnh nhân vật chuẩn làm ảnh mẫu; ô vẫy tay ghép từ một ảnh AI riêng (bàn tay). |
-| `nguon/icon-<tên>.webp` | Icon lẻ vẽ thêm cùng kiểu (`icon-tui.webp`: nút Túi trên điện thoại; `icon-viec.webp`: giấy dó ghi việc có dấu tick, nút Việc và khung theo dõi việc, sinh bằng GPT Image với `sheet-icon-2.webp` làm ảnh mẫu). |
+| `nguon/icon-<tên>.webp` | Icon lẻ vẽ thêm cùng kiểu, nền trong suốt (`icon-tui.webp`: nút Túi trên điện thoại; `icon-viec.webp`: giấy dó ghi việc có dấu tick, nút Việc và khung theo dõi việc; `icon-moi-dau.webp`: hai trái dâu tây, mồi dâu), sinh bằng GPT Image với `sheet-icon-2.webp` làm ảnh mẫu, nền trắng tách bằng tô loang từ mép ảnh. |
 | `cong-cu/gui_kit.py` | Lệnh dựng khung, nút, nút tròn (vẽ bằng code). |
 | `cong-cu/lam_icon_px.py` | Lệnh dựng icon pixel từ ảnh nguồn. |
 | `cong-cu/lam_icon.py` | Lệnh dựng icon mịn `anh/icon/*.webp`. |
@@ -38,7 +58,7 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 | `xem/bo-gui.html` | Trang xem bộ GUI ghép bằng đúng CSS của game (hộp thoại, nút, chip, nhãn, HUD, chữ, icon). |
 | `xem/xem-icon-px.png` | Bảng so icon cũ 20 px x2, icon pixel mới 40 px x1, icon mịn (`lam_icon_px.py` ghi ra). |
 | `xem/xem-icon.png` | Bảng xem icon mịn (`lam_icon.py` ghi ra). |
-| `the-share/share-the-ca.html`, `the-share/share-loa-phuong.html` | Hai trang mẫu thẻ share (thẻ cá, tin loa phường), 360x450 px CSS, vẽ bằng đúng hàm của game (`game/the-share.js`). |
+| `the-share/share-the-ca.html`, `the-share/share-loa-phuong.html` | Hai trang mẫu thẻ share (thẻ cá, tin loa phường), 360x450 px CSS, vẽ bằng đúng hàm của game (`game/the-share.js`); thẻ ảnh check-in (chị Thảo) chỉ có trong game vì ảnh là cảnh chụp lúc chơi. |
 | `the-share/anh/`, `the-share/xem/` | Ảnh trong thẻ share và ảnh thẻ đã xuất 1080x1350. |
 
 ## Bộ khung
@@ -54,6 +74,8 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 - Mũi tên chỉ đích (chuỗi người mới): vàng viền nâu than, thân rộng 5, đầu rộng 13, dài 16 pixel nghệ thuật, vẽ gấp đôi số pixel như nút tròn; 8 hướng là đa giác xoay bội 45 độ rồi raster theo tâm ô (không xoay ảnh nên không nhoè), bóng tính sau khi xoay nên hướng nào cũng sáng trên trái (`mui_ten` trong `gui_kit.py`).
   Game hiện mỗi pixel ảnh bằng round(k x DPR) px thiết bị, vị trí làm tròn về px thiết bị (`game/choi.js` `veMuiTen`); nhấp nhô theo nguyên pixel ảnh.
 - Nút, thẻ cần bấm theo bước người mới (`.goi-bam`): viền vàng `#ffe08a` 3 px nhấp nháy theo nhịp (đổi màu cứng, không mờ, không phát sáng lan).
+- Màn Tài khoản (`game/tai-khoan.js`, kiểu ở `game/choi-chung.css` `.tai-khoan`): ba ô nhập khung giấy dó như ô tên ở màn chào (nhãn in hoa nhỏ màu gỗ đậm phía trên: Tên đăng nhập, Mật khẩu, Nhập lại mật khẩu), nút chính vàng "Đăng ký và giữ tiến trình" hoặc "Đăng nhập", chip đổi chế độ, chip "Đăng xuất" khi đã đăng nhập, dòng lỗi đỏ dưới ô nhập; không email, không link thư.
+- Chip HUD "Chơi chung · N người" (`#chip-mang`, cạnh chip map) thay chip phòng cũ: xám khi "Ngoại tuyến", không có số phòng.
 
 ## Icon
 
@@ -62,7 +84,8 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 - Trong game: `<img class="px" src="gui/anh/icon-px/<tên>-<cỡ>.png" data-icon="<tên>" data-co="<cỡ>">` (hàm `ic(tên, cỡ)` trong `game/gui-man.js`, mặc định cỡ 24).
 - `khopPixel` (`game/choi.js`) chọn ảnh 24, 40 hay 64 và hệ số nguyên m sao cho cỡ x m px thiết bị gần nhất với cỡ mong muốn (gần bằng nhau thì lấy ảnh nhiều pixel hơn): mỗi pixel GUI 2 px thiết bị thì icon 40 x1; 3 px (1920x970 DPR 1,25) thì icon 64 x1 thay cho icon 40 (40 x1 hay x2 đều lệch 33%); 6 px (điện thoại DPR 3) thì icon 40 x3.
 - Icon trên nền CSS (sao cấp độ, cần câu trên nút câu) hiện đúng 1 px ảnh = 1 px thiết kế.
-- Thêm icon: vẽ cùng kiểu với `nguon/sheet-icon.webp` làm ảnh mẫu, lưu vào `nguon/`, thêm tên vào `lam_icon_px.py`, chạy lại.
+- Thêm icon: vẽ cùng kiểu với `nguon/sheet-icon.webp` làm ảnh mẫu, lưu vào `nguon/`, thêm tên vào `lam_icon_px.py`, chạy lại; icon chỉ khác icon có sẵn một chi tiết nhỏ thì vẽ bằng code trên icon đó (`PHAI_SINH` của `lam_icon_px.py`, như `noi-nhanh`).
+- Đồ uống (`uong-<id>`) vẽ hẳn bằng code trên lưới 32 ô rồi qua cùng bước dựng 3 cỡ (`DO_UONG`, `ve_do_uong` của `lam_icon_px.py`): ly nhựa trong viền nâu than, nước 2-3 tông theo từng món, đá viên, ống hút; sinh ảnh AI lúc làm bị lỗi nên không có ảnh nguồn, thêm món thì thêm một dòng màu vào `DO_UONG`.
 
 ## Ảnh sinh vật, vật phẩm
 
@@ -89,7 +112,7 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 - Điện thoại (cạnh ngắn dưới 500 px CSS, hoặc màn chạm cạnh ngắn dưới 600): n là số nguyên gần nhất với 2 x DPR x (cao / 400, kẹp 0,92 đến 1,08), nên cỡ gần bản mới mà khung vẫn phóng nguyên lần (ví dụ 844x390 DPR 3: n = 6, k = 1); lớp `dien-thoai` (và `gon`); bố cục ở `game/choi.css`:
   - Trên trái: thẻ người chơi gỗ mỏng thu nhỏ (ô ảnh gỗ, tên, thanh kinh nghiệm, bỏ danh hiệu), chip map không kèm số người, khung theo dõi việc một dòng (icon việc 24, bỏ dòng phụ).
   - Trên phải: ô tiền và nút Túi (ô gỗ); 8 nút chức năng có nhãn nằm trong bảng gỗ mỏng bật ra (lớp `mo-tui`), chấm đỏ trên Túi khi Sổ cá có loài mới hoặc có thưởng việc chờ nhận.
-  - Giữa trên: nút loa nhỏ (ô gỗ) có số tin chưa đọc; tin mới thì dải sơn mài đỏ một dòng mở ra tại chỗ nút rồi thu về.
+  - Giữa trên: yêu cầu mới là dải loa hiển thị thường trực tin mới nhất, bấm để mở danh sách tin; code hiện tại còn tự thu về nút loa, cần sửa theo mục yêu cầu ngày 2026-10-03 ở trên.
   - Dưới trái: nút chat ô gỗ (điện thoại không có phím Enter); gợi ý tối đa 2 dòng, tự ẩn sau 6 giây (gợi ý trống thì không có khung); bảng tin mỗi tin một dòng, tự mờ sau 7 giây, ẩn khi gợi ý đang hiện.
   - Dưới phải: nút câu, nút mồi giữ cỡ ảnh pixel; bảng chọn mồi mở bên trái.
   - Hộp thoại sát mép, ruy băng đè lên thanh tre, thân hộp cuộn bên trong; lưới trong hộp tự đổi số cột.
@@ -101,7 +124,7 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 
 - Giữ của bản mới: 360x450 px CSS, xuất gấp 3 (1080x1350); chữ Baloo 2 và Nunito, viền mềm, góc bo.
 - Một nguồn vẽ: `game/the-share.js` vẽ thẻ bằng Canvas2D (thẻ cá: tia sáng theo màu bậc, ảnh thẻ cá, tên, chip bậc, cỡ, nơi, câu meme; thẻ tin loa phường: dải LOA PHƯỜNG, tin, cảnh, chip), dùng cho màn Khoe trong game và hai trang mẫu, nên mẫu và ảnh game xuất luôn giống nhau.
-- Mọi thẻ có dòng mời "<tên> rủ bạn câu ở <map> · Phòng N" (tên map và số phòng không ngắt dòng) và mã QR là link mời vào đúng phòng (`game/qr.js`, tự sinh, không gọi dịch vụ ngoài); ô QR nền trắng, mỗi ô QR là số nguyên px thật nên mép sắc, camera đọc được.
+- Mọi thẻ có dòng mời "<tên> rủ bạn câu ở <map>" (tên map không ngắt dòng) và mã QR là link `?map=<map>&moi=<tên>` vào đúng map đó (`game/qr.js`, tự sinh, không gọi dịch vụ ngoài); ô QR nền trắng, mỗi ô QR là số nguyên px thật nên mép sắc, camera đọc được.
 - Trong game: điện thoại gửi ảnh và link qua Web Share, máy tính tải ảnh và chép link (`game/README.md` mục 6, Khoe và link mời).
 - Thẻ cá trong game (`.the-ca`, màn kết quả, sổ cá) là khung pixel cũ, cá là ảnh thẻ nét vừa vùng 300x196 giữa thẻ.
 - Ảnh trong `the-share/xem/`: mở trang ở khung 360x450 DPR 3 rồi chụp (`?the=kraken`, `?the=bong` cho thẻ cá; `share-loa-phuong.html?the=ca` là tin câu được cá); mã QR trong ảnh giải được bằng `cv2.QRCodeDetector`.

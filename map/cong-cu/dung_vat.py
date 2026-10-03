@@ -22,7 +22,7 @@ VAT_THU_VIEN = [
     "gian-luoi", "tru-cong-tre", "tru-cong-tre-2", "gieng", "sen", "luc-binh", "beo", "bui-hoa-giay", "bui-xanh",
     "bui-hoa-trang", "co-lau", "sen-nho", "da-cum", "xuong", "do-ngang", "trau", "ghe-dau", "ghe-dau-2", "chong-tre", "bang-go",
     "bang-go-doi", "keng", "coc-go", "cho-vang", "co", "chieu-co", "gon-nuoc-a", "gon-nuoc-b", "gon-nuoc-c", "co-phuon",
-    "chuon-chuon", "ga", "ga-con", "vit",
+    "chuon-chuon", "ga", "ga-con", "vit", "thung-chai", "nong-ot", "bo-cui", "phao-luoi", "gau-song", "cong-nho",
 ]
 
 

@@ -1,0 +1,32 @@
+// Loa cá Huyền Thoại trở lên cho mọi map qua kênh loa:<khu>.
+// Cùng map đã đọc khi cá giơ lên, nên không đọc hai lần; máy chủ kiểm loài/cỡ và tốc độ gửi.
+import { TEN_MAP } from './du-lieu.js';
+
+export const BAC_LOA_XOM = ['huyen-thoai', 'than-thoai'];
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+export function taoLoaXom({ mang, G, amThanh }) {
+  // con cá vừa câu (đã vào giỏ) đủ bậc thì gửi; trả true nếu đã gửi
+  function gui(id, cm) {
+    const l = G.loai(id);
+    if (!BAC_LOA_XOM.includes(l?.hiem) || !cm) return false;
+    return mang.guiLoa(id, cm);
+  }
+  function nhan(m) {
+    if (m.i === mang.phien) return;
+    if (mang.map === m.map) return; // đã đọc khi thấy cá giơ lên trong map này
+    const l = G.loai(m.loai);
+    if (!l || !BAC_LOA_XOM.includes(l.hiem)) return;
+    const ten = esc(String(m.ten || 'Bạn câu').slice(0, 24));
+    const cm = Number.isFinite(m.cm) ? ` ${Math.round(m.cm)} cm` : '';
+    const noi = esc(TEN_MAP[m.map] || m.map);
+    const than = l.hiem === 'than-thoai';
+    G.docLoa(`<b>${ten}</b> vừa câu được <b>${l.ten}</b>${cm} ở ${noi}, cả xóm ra xem!`, { map: 'chung', khoe: { ca: m.loai }, kieu: than ? 'than-thoai' : 'toan-xom' });
+    if (than) {
+      G.themTin('heThong', `Cá <b>Thần Thoại</b> vừa lên ở ${noi}!`);
+      amThanh.phat('duocHiem', { hiem: 'than-thoai' });
+    }
+  }
+  mang.ngheThem('loa', nhan);
+  return { gui, nhan };
+}

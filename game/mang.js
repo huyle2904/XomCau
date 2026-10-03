@@ -1,24 +1,17 @@
-// Lớp mạng chơi nhiều người (choi-chung/README.md): đường truyền là Supabase Realtime, mỗi phòng một kênh private
-// 'phong:<khu>:<map>:<so>' (người chơi gửi, nhận) và một kênh máy chủ 'mc:<khu>:<map>:<so>' (chỉ nhận: chat, tin bạn bè do
-// Postgres phát); người chơi đăng nhập ẩn danh (phiên lưu localStorage) và giữ một chỗ trong bảng cho_ngoi
-// (supabase/migrations): hàm vao_phong xếp phòng theo luật thiết kế mục 5, RLS chỉ cho người có chỗ vào kênh.
+// Một thế giới chung theo map: kênh private 'map:<khu>:<map>' cho presence/trạng thái,
+// 'mc:<khu>:<map>' chỉ nhận chat/tin bạn bè máy chủ phát. Không chia phòng hay sức chứa.
+// Khách và tài khoản đều dùng JWT role authenticated; RLS kiểm chỗ trong map.
 //
 // File này chỉ lo đường truyền và giao thức (tin gì, khi nào gửi, giới hạn tốc độ); vẽ người khác, chat, biểu cảm ở
 // choi-chung.js. Đổi sang đường truyền khác (ví dụ Cloudflare Durable Objects) thì chỉ sửa file này.
 //
-// Giao thức (mọi tin có `i` = phiên người gửi, toạ độ là đơn vị của map, làm tròn):
-//   presence (track khi vào phòng và khi hồ sơ đổi, tối đa 1 lần mỗi hoSoCachGiay): tên, danh hiệu, cấp, bộ đồ, cần,
-//            cá đẹp nhất, chỗ đứng gần nhất (x, y, hướng) để người vào sau thấy đúng chỗ;
-//   tt       trạng thái công khai mới nhất (đích đi tới, hướng, bước câu, điểm phao, con cá vừa câu và số thứ tự);
-//            chỉ gửi khi đổi, gộp nhiều lần đổi thành một tin, theo ngân sách tin của phòng;
-//   bc       biểu cảm (id), có thể kèm người được vẫy tay.
-// Chat không đi kênh phòng: chèn vào bảng tin_chat (trigger kiểm chỗ ngồi, giới hạn tốc độ ở máy chủ) rồi Postgres phát tin
-// `chat` { i, t } vào kênh máy chủ, nên `i` là phiên thật của người gửi và client sửa code cũng không xả chat được.
-// Kênh máy chủ còn có tin `kb` { toi, loai } (lời mời kết bạn, thành bạn) cho đúng một phiên (ban-be.js).
-//
-// Ngân sách: mỗi tin gửi trong phòng N người tốn N sự kiện của Supabase (1 gửi + N - 1 nhận), nên mỗi người được gửi
-// suKienMoiPhutMotPhong / N² tin mỗi phút (kẹp trong guiToiThieuMoiPhut..guiToiDaMoiPhut), dồn tối đa donToiDa tin.
-// Chat, biểu cảm và trạng thái gấp (vừa câu được cá) được nợ tới donToiDa tin; trạng thái thường chờ tới lượt.
+// Giao thức: presence giữ hồ sơ/chỗ đứng, tt giữ ý định đi/câu mới nhất, bc biểu cảm, sk điểm thi.
+// Chat đi qua tin_chat và trigger máy chủ phát vào mc:, không tin phiên do máy gửi tự nhận.
+// Loa toàn xóm gửi loài/cỡ/map qua loa:<khu>, không có số phòng.
+// Mỗi tin trong map N người tốn N sự kiện: suKienMoiPhutMotMap / N² tin/phút/người.
+// Token bucket gộp trạng thái chờ, chat/biểu cảm/cá mới được nợ tối đa donToiDa.
+
+import { dangNhapAnDanh, layMayChu, nghePhien } from './may-chu.js';
 
 const MOI_PHIEN = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('') + Date.now().toString(36).slice(-4);
 
@@ -28,13 +21,13 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
   const phien = MOI_PHIEN(); // khoá presence và chỗ ngồi của tab này
   let sb = null;
   let kenh = null;
-  let kenhMc = null; // kênh máy chủ của phòng đang ở
-  let phong = null; // { map, so }
-  let muon = null; // phòng đang muốn ở: { map, so } (giữ khi rớt mạng để vào lại đúng phòng)
+  let kenhMc = null; // kênh máy chủ của map đang đứng
+  let map = null; // id map đang đứng
+  let muon = null; // { map }: giữ khi rớt mạng
   let ketNoi = 'tat'; // 'tat' | 'dang-noi' | 'truc-tuyen' | 'ngoai-tuyen'
   let lanThu = 0;
   let henThu = 0;
-  const nguoi = new Map(); // phiên -> hồ sơ (presence) của người khác trong phòng
+  const nguoi = new Map(); // phiên -> hồ sơ người khác trong map
   const ttCho = new Map(); // phiên -> tt tới trước presence
   let hoSo = null;
   let hoSoDaGui = '';
@@ -44,7 +37,8 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
   let ttGap = false;
   let token = NS.donToiDa;
   let tNhip = performance.now();
-  const thongKe = { gui: { tt: 0, chat: 0, bc: 0, hoSo: 0 }, nhan: { tt: 0, chat: 0, bc: 0, kb: 0 }, batDau: performance.now() };
+  const thongKe = { gui: { tt: 0, chat: 0, bc: 0, hoSo: 0, loa: 0 }, nhan: { tt: 0, chat: 0, bc: 0, kb: 0, loa: 0 }, batDau: performance.now() };
+  let kenhLoa = null; // kênh loa toàn xóm của khu
   const chatGan = []; // [thời điểm, câu] các câu đã gửi gần đây
   let tBieuCam = -1e9;
 
@@ -60,35 +54,24 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     ketNoi = moi;
     phat('doiKetNoi', moi, lyDo);
   };
-  const tenKenh = (p) => `phong:${khu}:${p.map}:${p.so}`;
+  const tenKenh = (p) => `map:${khu}:${p.map}`;
   const soNguoi = () => (kenh && ketNoi === 'truc-tuyen' ? nguoi.size + 1 : 0);
   const tocDo = () => {
     const n = Math.max(1, nguoi.size + 1);
-    return Math.max(NS.guiToiThieuMoiPhut, Math.min(NS.guiToiDaMoiPhut, NS.suKienMoiPhutMotPhong / (n * n)));
+    return Math.max(NS.guiToiThieuMoiPhut, Math.min(NS.guiToiDaMoiPhut, NS.suKienMoiPhutMotMap / (n * n)));
   };
 
-  // ---------- đăng nhập ẩn danh (một lần mỗi trình duyệt; phiên tự làm mới) ----------
+  // ---------- đăng nhập ẩn danh (một lần mỗi trình duyệt; phiên tự làm mới; client dùng chung ở may-chu.js) ----------
   let maTruyCap = null; // access token hiện tại (nhả chỗ bằng fetch keepalive khi đóng tab)
   async function dangNhap() {
     if (!sb) {
-      const { createClient } = await import('./vendor/supabase-js-2.117.2.min.js');
-      sb = createClient(D.mayChu.url, D.mayChu.khoa, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'xom-cau:phien-mang' },
-        realtime: { worker: true },
-      });
-      sb.auth.onAuthStateChange((_, s) => { maTruyCap = s?.access_token || null; });
+      sb = await layMayChu(D);
+      nghePhien((s) => { maTruyCap = s?.access_token || null; });
     }
-    const { data } = await sb.auth.getSession();
-    if (data.session) {
-      maTruyCap = data.session.access_token;
-      return;
-    }
-    const { data: d2, error } = await sb.auth.signInAnonymously();
-    if (error) throw error;
-    maTruyCap = d2.session?.access_token || null;
+    maTruyCap = (await dangNhapAnDanh(D))?.access_token || null;
   }
 
-  // ---------- presence: danh sách người trong phòng ----------
+  // ---------- presence: danh sách người trong map ----------
   function dongBo() {
     if (!kenh) return;
     const st = kenh.presenceState();
@@ -128,7 +111,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     phat('doiSoNguoi', soNguoi());
   }
 
-  // ---------- kênh phòng ----------
+  // ---------- kênh map ----------
   async function dongKenh() {
     const k = kenh;
     const mc = kenhMc;
@@ -138,9 +121,9 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     if (k) await sb.removeChannel(k).catch(() => {});
     if (mc) await sb.removeChannel(mc).catch(() => {});
   }
-  // kênh máy chủ: chat (Postgres phát sau khi kiểm), tin bạn bè cho phiên này; vào song song, không chặn việc vào phòng
+  // Kênh máy chủ chỉ nhận: chat đã kiểm và tin bạn bè cho phiên này.
   function moKenhMc(p) {
-    const mc = sb.channel(`mc:${khu}:${p.map}:${p.so}`, { config: { private: true } });
+    const mc = sb.channel(`mc:${khu}:${p.map}`, { config: { private: true } });
     mc.on('broadcast', { event: 'chat' }, ({ payload: m }) => {
       if (mc !== kenhMc || !m?.i || m.i === phien || typeof m.t !== 'string') return;
       thongKe.nhan.chat++;
@@ -154,6 +137,20 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     kenhMc = mc;
     mc.subscribe((st, err) => {
       if (mc === kenhMc && st !== 'SUBSCRIBED') ghi(`mạng: kênh máy chủ ${st}${err ? `: ${err.message}` : ''}`);
+    });
+  }
+  // Loa toàn xóm mở một lần, giữ khi đổi map.
+  function moKenhLoa() {
+    if (kenhLoa) return;
+    const kl = sb.channel(`loa:${khu}`, { config: { private: true } });
+    kl.on('broadcast', { event: 'loa' }, ({ payload: m }) => {
+      if (!m?.i || typeof m.loai !== 'string') return;
+      thongKe.nhan.loa++;
+      phat('loa', m);
+    });
+    kenhLoa = kl;
+    kl.subscribe((st, err) => {
+      if (st !== 'SUBSCRIBED') ghi(`mạng: kênh loa ${st}${err ? `: ${err.message}` : ''}`);
     });
   }
   function moKenh(p) {
@@ -212,17 +209,12 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
   }
 
   async function datCho(p) {
-    const { data, error } = await sb.rpc('vao_phong', {
-      p_phien: phien, p_khu: khu, p_map: p.map, p_muon: p.muon ?? null, p_ban: !!p.ban, p_cu: p.cu ?? null,
-      p_suc_chua: D.phong.sucChua, p_cho_mem: D.phong.choMem, p_trong_toi_thieu: D.phong.trongToiThieu,
-    });
+    const { data, error } = await sb.rpc('vao_map', { p_phien: phien, p_khu: khu, p_map: p.map });
     if (error) throw error;
-    return { so: data[0].so, soCho: data[0].so_nguoi };
+    return data;
   }
 
-  // Vào phòng của map: muon (link mời, chọn trong Bản đồ; ban = link mời của bạn được dùng chỗ mềm), cu (số phòng ở map
-  // trước). Trả về { map, so, muon } hoặc null nếu không nối được (game chơi một mình, tự thử lại sau). Các lần vào, rời
-  // chạy lần lượt (hàng đợi); lần cũ bị lần mới thay thì bỏ dở.
+  // Vào map: không xếp phòng hay chia shard. Lần vào/rời nối tiếp; bỏ lần cũ khi map đã đổi.
   let maVao = 0;
   let hang = Promise.resolve();
   const xepHang = (viec) => {
@@ -231,27 +223,28 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     return lam;
   };
   const hetGio = (ms, chu) => new Promise((_, loi) => setTimeout(() => loi(new Error(chu)), ms));
-  function vaoPhong(p) {
+  function vaoMap(p) {
     const ma = ++maVao;
-    muon = { map: p.map, so: p.muon ?? null, ban: !!p.ban, cu: p.cu ?? null };
+    muon = { map: p.map };
     clearTimeout(henThu);
     datKetNoi('dang-noi');
     return xepHang(async () => {
       if (ma !== maVao) return null;
       try {
         await Promise.race([dangNhap(), hetGio(10000, 'đăng nhập quá 10 giây')]);
+        moKenhLoa();
         await dongKenh();
-        const cho = await datCho(p);
+        await datCho(p);
         if (ma !== maVao) return null;
-        phong = { map: p.map, so: cho.so };
-        muon = { map: p.map, so: cho.so, ban: false, cu: null };
-        await Promise.race([moKenh(phong), hetGio(10000, 'vào kênh quá 10 giây')]);
-        return ma === maVao ? { ...phong, muon: p.muon ?? null } : null;
+        map = p.map;
+        muon = { map: p.map };
+        await Promise.race([moKenh({ map }), hetGio(10000, 'vào kênh quá 10 giây')]);
+        return ma === maVao ? { map } : null;
       } catch (e) {
         if (ma !== maVao) return null;
-        ghi(`mạng: chưa vào được phòng (${e?.message || e})`);
+        ghi(`mạng: chưa vào được map (${e?.message || e})`);
         datKetNoi('ngoai-tuyen', 'loi');
-        phong = null;
+        map = null;
         await dongKenh();
         henNoiLai();
         return null;
@@ -259,7 +252,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     });
   }
 
-  // nối lại với độ chờ tăng dần (5, 10, 20, 40, 60 giây); vào lại đúng phòng đang muốn
+  // Nối lại với độ chờ tăng dần 5..60 giây, vào cùng map.
   function henNoiLai(cho = null) {
     clearTimeout(henThu);
     if (!muon) return;
@@ -268,29 +261,24 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     henThu = setTimeout(async () => {
       if (!muon || document.hidden) return;
       const p = muon;
-      const kq = await vaoPhong({ map: p.map, muon: p.so, ban: true });
+      const kq = await vaoMap({ map: p.map });
       if (kq) phat('daNoiLai', kq);
     }, giay);
   }
 
-  function roiPhong() {
+  function roiMap() {
     ++maVao;
     muon = null;
     clearTimeout(henThu);
     if (ketNoi !== 'tat') datKetNoi('dang-noi');
     return xepHang(async () => {
-      const p = phong;
-      phong = null;
+      const p = map;
+      map = null;
       await dongKenh();
-      if (p && sb) await sb.rpc('roi_phong', { p_phien: phien }).then(() => {}, () => {});
+      if (p && sb) await sb.rpc('roi_map', { p_phien: phien }).then(() => {}, () => {});
     });
   }
 
-  async function dsPhong(map) {
-    if (!sb) return null;
-    const { data, error } = await sb.rpc('ds_phong', { p_khu: khu, p_map: map });
-    return error ? null : data.map((r) => ({ so: r.so, soNguoi: r.so_nguoi }));
-  }
 
   // ---------- gửi ----------
   function gui(event, payload) {
@@ -310,7 +298,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     kenh.track(hoSo).catch(() => {});
   }
 
-  // nhịp gửi: nạp token theo tốc độ của phòng, gửi trạng thái đang chờ, track hồ sơ đang chờ
+  // Nhịp gửi theo ngân sách map, chỉ trạng thái/hồ sơ mới nhất.
   setInterval(() => {
     const now = performance.now();
     token = Math.min(NS.donToiDa, token + (tocDo() / 60) * ((now - tNhip) / 1000));
@@ -330,36 +318,36 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     }
   }, 120);
 
-  // giữ chỗ; chỗ mất (hết hạn khi rớt mạng lâu) thì xếp lại vào đúng phòng
+  // Giữ thành viên map; mất chỗ do rớt mạng lâu thì đăng ký lại.
   setInterval(async () => {
-    if (!phong || !sb || ketNoi !== 'truc-tuyen') return;
+    if (!map || !sb || ketNoi !== 'truc-tuyen') return;
     const { data, error } = await sb.rpc('giu_cho', { p_phien: phien });
     if (!error && data === false) henNoiLai(0);
-  }, D.phong.giuChoGiay * 1000);
+  }, D.theGioi.giuChoGiay * 1000);
 
-  // tab ẩn quá roiKhiAnPhut thì nhả chỗ (không giữ chỗ cho người bỏ máy); hiện lại thì vào lại phòng cũ
+  // Tab ẩn lâu nhả chỗ, hiện lại vào map cũ.
   let henAn = 0;
   let canVaoLai = null;
   document.addEventListener('visibilitychange', () => {
     clearTimeout(henAn);
     if (document.hidden) {
       henAn = setTimeout(() => {
-        if (!phong) return;
-        canVaoLai = { ...phong };
-        roiPhong();
+        if (!map) return;
+        canVaoLai = { map };
+        roiMap();
         datKetNoi('ngoai-tuyen', 'vang');
-      }, D.phong.roiKhiAnPhut * 60000);
+      }, D.theGioi.roiKhiAnPhut * 60000);
     } else if (canVaoLai) {
       const p = canVaoLai;
       canVaoLai = null;
-      vaoPhong({ map: p.map, muon: p.so, ban: true }).then((kq) => kq && phat('daNoiLai', kq));
+      vaoMap({ map: p.map }).then((kq) => kq && phat('daNoiLai', kq));
     } else if (muon && ketNoi === 'ngoai-tuyen') henNoiLai(0);
   });
   window.addEventListener('online', () => muon && ketNoi !== 'truc-tuyen' && henNoiLai(0));
-  // đóng tab: nhả chỗ ngay (fetch keepalive vì trang đang đóng), người khác thấy rời phòng nhờ presence
+  // Đóng tab nhả chỗ bằng keepalive, presence báo người rời map.
   window.addEventListener('pagehide', () => {
-    if (!phong || !sb || !maTruyCap) return;
-    fetch(`${D.mayChu.url}/rest/v1/rpc/roi_phong`, {
+    if (!map || !sb || !maTruyCap) return;
+    fetch(`${D.mayChu.url}/rest/v1/rpc/roi_map`, {
       method: 'POST', keepalive: true,
       headers: { apikey: D.mayChu.khoa, Authorization: `Bearer ${maTruyCap}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ p_phien: phien }),
@@ -368,11 +356,11 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
 
   return {
     phien,
-    vaoPhong,
-    roiPhong,
-    dsPhong,
+    khu,
+    vaoMap,
+    roiMap,
     get ketNoi() { return ketNoi; },
-    get phong() { return phong; },
+    get map() { return map; },
     soNguoi,
     hoSoCua: (id) => nguoi.get(id)?.hs || null,
     // [phiên, hồ sơ] của mọi người khác đang trong kênh (game đối chiếu với người đang vẽ)
@@ -395,7 +383,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
         return { error: { message: e?.message || String(e) } };
       }
     },
-    // tin sự kiện cho cả phòng (gấp: được nợ ngân sách như chat); { ok, mang }
+    // Tin sự kiện trong map (gấp: được nợ ngân sách); { ok, mang }
     guiSuKien(m) {
       if (ketNoi === 'truc-tuyen' && token <= -NS.donToiDa) return { ok: false, ly: 'dong' };
       if (gui('sk', m)) {
@@ -423,7 +411,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
       if (chatGan.some(([t, c]) => c === chu && now - t < C.trungGiay * 1000)) return { ok: false, ly: 'trung' };
       if (ketNoi === 'truc-tuyen' && token <= -NS.donToiDa) return { ok: false, ly: 'dong' };
       chatGan.push([now, chu]);
-      if (!kenh || !phong || ketNoi !== 'truc-tuyen') return { ok: true, mang: false };
+      if (!kenh || !map || ketNoi !== 'truc-tuyen') return { ok: true, mang: false };
       token -= 1;
       thongKe.gui.chat++;
       sb.from('tin_chat').insert({ phien, ten: hoSo?.ten || null, t: chu }).then(({ error }) => {
@@ -433,6 +421,18 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
         phat('chatLoi', /qua nhanh/.test(m) ? 'cham' : /trung/.test(m) ? 'trung' : 'loi');
       }, () => phat('chatLoi', 'loi'));
       return { ok: true, mang: true };
+    },
+    // nghe thêm một loại tin từ module khác (loa-xom.js: 'loa'), cùng cách gọi như các móc truyền lúc tạo
+    ngheThem(ten, f) { nghe[ten] = f; },
+    // loa toàn xóm: con cá Huyền Thoại trở lên vừa câu được (loa-xom.js gọi ngay sau vòng câu thật); máy chủ kiểm và phát cho cả
+    // khu. Trả false nếu đang không có phòng (không gửi được); máy chủ từ chối thì chỉ ghi lỗi.
+    guiLoa(loai, cm) {
+      if (!sb || !map || ketNoi !== 'truc-tuyen') return false;
+      thongKe.gui.loa++;
+      sb.from('loa_xom').insert({ phien, ten: hoSo?.ten || null, loai, cm }).then(({ error }) => {
+        if (error) ghi(`mạng: loa toàn xóm bị từ chối (${error.message})`);
+      }, (e) => ghi(`mạng: loa toàn xóm lỗi (${e?.message || e})`));
+      return true;
     },
     guiBieuCam(e, toi = null) {
       const now = performance.now();

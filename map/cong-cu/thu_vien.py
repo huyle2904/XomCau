@@ -531,6 +531,26 @@ VAT_AI = [
     ("cuon-rom", "ngua-soc", [3], 6.5, 0, "day", [-17, -8, 17, 0], False, "giua"),
     ("soc", "ngua-soc", [4, 5], 10.0, 2, "day", None, False, "giua"),   # ngồi, chạy
     ("thuyen-go", "ngua-soc", [6], 5.7, 0, "day", None, False, "giua"),
+    # đồ sân làng, ruộng (vẽ cho Bến Ông Ba lượt làm đẹp; nong ớt, cuộn dây phao dán phẳng vào nền)
+    ("thung-chai", "san-lang", [0], 8.0, 0, "day", [-22, -9, 22, 0], False, "giua"),
+    ("nong-ot", "san-lang", [1], 8.0, 0, "day", None, False, "giua"),
+    ("bo-cui", "san-lang", [3], 8.0, 0, "day", [-14, -6, 14, 0], False, "giua"),
+    ("phao-luoi", "san-lang", [4], 10.0, 0, "day", None, False, "giua"),
+    ("gau-song", "san-lang", [5], 10.0, 0, "day", [-17, -4, 17, 0], True, "giua"),
+    ("cong-nho", "san-lang", [6], 12.0, 0, "day", None, False, "giua"),
+    # Phố Cầu Son lượt làm đẹp: chung cư dọn tường (don_tuong.py, ô 1,0 px giữ nguyên pixel), bàng tán tầng 2 kiểu, xe khách và
+    # tàu buýt sông vẽ chéo 3/4 như nhà (xe-khach, tau-buyt-song, cay-bang cũ giữ cho Đồi Thông)
+    ("chung-cu-2", "chung-cu-sach", [0], 1.0, 0, "day", [-100, -14, 100, 0], True, "giua"),
+    ("cay-bang-2", "cay-bang-2", [0], 6.6, 0, "day", [-14, -9, 14, 0], True, "giua"),
+    ("cay-bang-3", "cay-bang-2", [1], 5.2, 0, "day", [-14, -9, 14, 0], True, "giua"),
+    ("xe-khach-2", "xe-khach-sach", [0], 1.0, 0, "day", [-128, -30, 128, 0], True, "giua"),
+    ("tau-buyt-song-2", "tau-buyt-song-sach", [0], 1.0, 0, "day", None, False, "giua"),
+    # trang trí lễ (choi-chung/du-lieu.json `leHoi.ds[].vat`): game đặt theo map khi tới dịp, bắt ở đúng ô AI vẽ (~5 px)
+    ("mai-tet", "le-hoi", [0], 1, 0, "day", [-16, -8, 16, 0], True, "giua"),
+    ("quat-tet", "le-hoi", [1], 1, 0, "day", [-14, -8, 14, 0], True, "giua"),
+    ("cau-do-tet", "le-hoi", [2], 1, 0, "day", [-31, -4, 31, 0], False, "giua"),
+    ("long-den-ong-sao", "le-hoi", [3], 1, 0, "day", [-10, -5, 10, 0], True, "giua"),
+    ("den-keo-quan", "le-hoi", [4], 1, 0, "day", [-10, -5, 10, 0], True, "giua"),
 ]
 # vật AI một khung, thêm khung "thở" bằng code (nâng nửa trên 1 ô): (id, ảnh nguồn, chỉ số, fps, chan)
 VAT_THO = [
@@ -541,7 +561,7 @@ VAT_THO = [
 CAM_MAU = {"nha-ong-ca-phe": ["#B253D6", "#AB3C82"],
            # tím lạc vào tán lá, thân cây khi ánh xạ Lab
            **{id_: ["#B253D6", "#AB3C82"] for id_ in ("thong-lon", "thong-lon-2", "thong-nho", "thong-nho-2", "duong-xi",
-                                                       "da-quy", "co-hoa-dai", "bui-tron-trang")}}
+                                                       "da-quy", "co-hoa-dai", "bui-tron-trang", "cay-bang-2", "cay-bang-3")}}
 # id: (các khung, fps, neo, chan, mo)
 VAT_CODE = {
     "gon-nuoc-a": (gon_nuoc(0), 3, "day", None, False),

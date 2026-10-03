@@ -13,6 +13,7 @@ import { heSoGui, trangThaiCoGui } from './gui-co.js';
 
 const LAP_LANH = ['hiem', 'quy', 'huyen-thoai', 'than-thoai'];
 const GUI_TOI_DA = 16; // số cá gửi theo presence (sức chứa lớn nhất của dữ liệu)
+const CA_NHO_NHAT = 18; // bề ngang nhỏ nhất của cá trong bể, pixel nghệ thuật (36 px thiết kế)
 const VIEN = '#2a1a14';
 // nền bể (màu đặc, mỗi mảng 2-3 tông, sáng phía trên): nước theo màu nước của map (#3CBBF0), cát theo lối đá, đá theo dải đá của
 // gui/cong-cu/gui_kit.py, rong theo cỏ, vại sành theo ngói đỏ và gỗ
@@ -265,7 +266,7 @@ export function taoBeCa({ G, S, VP, rig, chuHud, luuNgay }) {
     </div>`;
     return G.hop({
       lop: 'be-ca', rong: 1000, tieuDe: 'Bể cá nhà mình', icon: 'gio-ca',
-      phu: `<b>${ca.length}</b>/${suc} con · người cùng phòng bấm vào bạn là xem được bể này`,
+      phu: `<b>${ca.length}</b>/${suc} con · người cùng map bấm vào bạn là xem được bể này`,
       than: `${be}${ben}`,
       chan: `<span class="phu">${ke ? `Nâng bể chứa được <b>${ke.sucChua}</b> con` : 'Bể đã to nhất rồi'}</span>
         <div class="day-phai">${ke ? `<button class="nut-chinh" data-lam="be-nang" ${S.xu < ke.xu ? 'disabled' : ''}>Nâng bể · ${so(ke.xu)} xu</button>` : ''}<button class="nut-phu" data-lam="be-chup">Chụp bể</button><button class="nut-phu" data-mo="gio-ca">Giỏ cá</button></div>`,
@@ -301,7 +302,9 @@ export function taoBeCa({ G, S, VP, rig, chuHud, luuNgay }) {
     const l = G.loai(c.id);
     const rong = rig.ca[c.id]?.rong || 40; // px thế giới, người cao 100
     const coT = l.cm && c.cm ? 0.85 + (0.3 * (c.cm - l.cm[0])) / Math.max(1, l.cm[1] - l.cm[0]) : 1;
-    const w = Math.max(10, rong * 0.62 * coT * Math.min(B.W / 300, B.H / 170)); // pixel nghệ thuật; bể 300 x 170 thì cá 40 px thế giới khoảng 25
+    // pixel nghệ thuật; bể 300 x 170 thì cá 40 px thế giới khoảng 25; cá nhỏ (lòng tong, lia thia) không nhỏ hơn CA_NHO_NHAT để
+    // vẫn thấy rõ trên bể thấp của điện thoại
+    const w = Math.max(CA_NHO_NHAT, rong * 0.62 * coT * Math.min(B.W / 300, B.H / 170));
     const ca = giu || {
       x: B.W * (0.15 + Math.random() * 0.7), y: B.H * (0.2 + Math.random() * 0.45), vx: 0, vy: 0, tx: 0, ty: 0, hen: 0, huong: Math.random() < 0.5 ? -1 : 1,
       sang: Math.random(),

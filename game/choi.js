@@ -22,13 +22,35 @@ import { taoSuKien } from './su-kien.js';
 import { taoCaTo } from './ca-to.js';
 import { taoBeCa } from './be-ca.js';
 import { taoCauCung } from './cau-cung.js';
+import { taoNoiNhanh } from './noi-nhanh.js';
+import { taoConNuoc } from './con-nuoc.js';
+import { taoLoaXom } from './loa-xom.js';
+import { taoQuanNuoc } from './quan-nuoc.js';
+import { taoDonHang } from './don-hang.js';
+import { taoBanBe } from './ban-be.js';
+import { taoLuuMay } from './luu-may.js';
+import { taoTaiKhoan } from './tai-khoan.js';
+import { taoViecNpc } from './viec-npc.js';
+import { taoLeHoi } from './le-hoi.js';
+import { taoThuCung } from './thu-cung.js';
+import { taoThuCungCanh } from './thu-cung-canh.js';
+import { taoThuCungGui } from './thu-cung-gui.js';
+import { taoLocChat } from './loc-chat.js';
+import { Rectangle } from './vendor/pixi-8.21.0.min.js';
 
 const { npc: NPC, vatPham: VP } = await taiDuLieu();
 
 const query = new URLSearchParams(location.search);
 const DEV = query.get('dev') === '1';
-// ?nguoi=N: số người câu giả trên map lưới ô (Bến Ông Ba, Phố Cầu Son) để thử độ thoáng; không có thì vài người đứng câu như bản cũ
+// ?nguoi=N: số người câu giả trên map lưới ô (Bến Ông Ba, Phố Cầu Son, Đồi Thông Thác Bạc) để thử độ thoáng; không có thì vài người
+// đứng câu như bản cũ
 const NGUOI = Math.max(0, Math.min(80, Math.floor(Number(query.get('nguoi')) || 0)));
+// ?npcThu=<id,id>: gọi NPC trong npc/du-lieu.json tới đứng gần chỗ xuất hiện của map đang chạy, để thử việc của NPC ở map khác
+// hay NPC chưa đặt vào map nào (vd bác Lâm đổi rác, cô Hoa bán mồi dâu, chị Thảo chụp ảnh check-in của Đồi Thông Thác Bạc)
+const NPC_THU = (query.get('npcThu') || '').split(',').filter((id) => NPC[id]);
+// ?caMap=<map>[:<loại nước>]: câu ở map nào cũng ra cá của map đó (và loại nước đó), để thử mồi, cá của map khác hay map chưa vào
+// game (vd ?caMap=doi-thong-thac-bac:vuc-thac cho mồi dâu với cá hồi vân, cá tầm)
+const CA_EP = /^([a-z0-9-]+)(?::([a-z0-9-]+))?$/.exec(query.get('caMap') || '');
 const KHOA_LUU = 'xom-cau:choi:v1';
 const ICON = DUONG.icon;
 const $ = (s) => document.querySelector(s);
@@ -74,6 +96,16 @@ try {
   luu = null;
 }
 G.datNguoiMoi(GOC_MAC_DINH);
+// thú cưng (thu-cung.js, thu-cung-canh.js, thu-cung-gui.js): dựng sau khi nối GUI; khai sớm vì ticker của cảnh chạy trước đó
+let thuCung = null;
+let thuCungCanh = null;
+// lưu đám mây (luu-may.js): có phiên đăng nhập thì đọc bản trên máy chủ trước khi nạp (lấy bản của tài khoản, gộp khi máy và máy
+// chủ khác nhau, bản cũ chỉ ở máy thì đẩy lên sau khi vào game); ?mang=0 thì chỉ lưu máy như cũ
+const luuMay = query.get('mang') === '0' ? null : await taoLuuMay({ G, S, khoaLuu: KHOA_LUU }).catch((e) => {
+  console.info('[xomCau lưu mây] tắt:', e?.message || e);
+  return null;
+});
+if (luuMay) luu = await luuMay.lucDau(luu);
 if (luu) G.napS(luu);
 // map của bản lưu không còn trong game (Ao Làng, Bờ Sông tạm gác): về spawn Bến Ông Ba, xu, cá, đồ giữ nguyên
 if (!DUONG.maps[S.map]) Object.assign(S, { map: 'ben-ong-ba', viTri: null });
@@ -171,15 +203,17 @@ const KHOANG_CACH_CAU = 46;
 // Bộ đồ người câu giả: mọi món của rig đã phát hành (vat-pham/du-lieu.json `do`: món `phatHanh: false` là đồ riêng của
 // NPC hoặc có bản quyền, người giả không mặc); nón có thể không đội.
 const doNguoi = () => Object.fromEntries(O_DO.map((o) => [o, [...(o === 'non' ? [null] : []), ...rig.tuDo[o].map((m) => m.id).filter((id) => VP.do[id]?.phatHanh !== false)]]));
-const HO_NGUOI = ['Bé', 'Sáu', 'Tư', 'Út', 'Hai', 'Bảy', 'Năm', 'Tám', 'Chín', 'Mười', 'Ba', 'Cu'];
-const TEN_RIENG = ['Na', 'Mít', 'Bống', 'Tèo', 'Lúa', 'Mận', 'Ổi', 'Su', 'Heo', 'Ngố', 'Nhím', 'Vịt', 'Gấu', 'Cà', 'Bin', 'Sen', 'Tép', 'Đậu', 'Mơ', 'Khoai'];
-const QUE_NGUOI = ['SàiGòn', 'CàMau', 'CầnThơ', 'BếnTre', 'LongXuyên', 'TràVinh', 'SaĐéc', 'CaoLãnh', 'MỹTho', 'VĩnhLong', 'Lớp5', 'Fisher'];
-const DANH_HIEU = ['', '', '', ...DH.DS.filter((d) => d.loai !== 'vao').map((d) => d.ten)]; // danh hiệu của người câu giả (vat-pham/du-lieu.json)
+// Tên người câu giả kiểu dân xóm (xưng hô + tên gọi ở nhà), không hậu tố vùng miền, không danh hiệu, nhãn mờ như nhãn NPC
+// (lớp `gia`): người chơi thật có tên tự đặt kèm danh hiệu nên không lẫn với người câu giả (tai-lieu/danh-gia/choi-thu-02.md).
+const XUNG_NGUOI = ['Cô', 'Chú', 'Bác', 'Dì', 'Thím', 'Anh', 'Chị', 'Bé', 'Cậu', 'Mợ'];
+const TEN_RIENG = ['Tư', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Út', 'Hai', 'Mười', 'Lan', 'Hồng', 'Tèo', 'Mít', 'Na', 'Bống', 'Lúa', 'Sen', 'Đậu', 'Tí', 'Mận', 'Hên'];
 // các vật là nơi người đi lại hay tới (đứng trước vật): quán, giếng, nhà, ghế, bảng, giàn lưới, chuồng (Bến Ông Ba); cửa hàng,
-// quầy cá, xe bánh mì, bảng thi câu, ghế đá, mái chờ, trạm xe buýt, bến tàu (Phố Cầu Son)
+// quầy cá, xe bánh mì, bảng thi câu, ghế đá, mái chờ, trạm xe buýt, bến tàu (Phố Cầu Son); khung check-in, nhà kính, nhà gỗ, trạm
+// cắm trại, trạm kiểm lâm, ghế khúc gỗ bên lửa trại, biển xe khách (Đồi Thông Thác Bạc)
 const DIEM_DEN = new Set(['quan-nuoc', 'gieng', 'nha-la', 'ghe-dau', 'ghe-dau-2', 'bang-go', 'bang-go-doi', 'gian-luoi', 'chuong-ga', 'cay-gao', 'chieu-co',
   'nha-ong-ca-phe', 'nha-ong-do-cau', 'nha-ong-thoi-trang', 'nha-ong-thu-cung', 'showroom-xe', 'quay-ca', 'xe-banh-mi', 'bang-thi-cau', 'ghe-da',
-  'mai-cho', 'tram-xe-buyt', 'mai-ben-tau']);
+  'mai-cho', 'tram-xe-buyt', 'mai-ben-tau',
+  'khung-checkin', 'nha-kinh', 'nha-co-hoa', 'tram-cam-trai', 'tram-kiem-lam', 'ghe-khuc-go', 'bien-xe-buyt']);
 
 // n hồ sơ không trùng tên, không trùng bộ (tóc, áo, quần, dép, nón); dùng cho người câu giả ở mọi map
 // cần của người câu giả: phần lớn cần tre, thỉnh thoảng cần xịn hoặc skin cho đời
@@ -198,28 +232,43 @@ function taoHoSoNguoi(n, rng) {
   const ra = [];
   for (let i = 0; i < n; i++) {
     let ten;
-    do ten = `${chon(HO_NGUOI)} ${chon(TEN_RIENG)}_${chon(QUE_NGUOI)}`; while ((daTen.has(ten) || TEN_NPC.has(ten.split('_')[0])) && daTen.size < 2000);
+    do ten = `${chon(XUNG_NGUOI)} ${chon(TEN_RIENG)}`; while ((daTen.has(ten) || TEN_NPC.has(ten)) && daTen.size < XUNG_NGUOI.length * TEN_RIENG.length - TEN_NPC.size);
     daTen.add(ten);
     let tp;
     do tp = Object.fromEntries(Object.entries(bo).map(([o, ds]) => [o, chon(ds)])); while (daBo.has(JSON.stringify(tp)) && daBo.size < tongBo);
     daBo.add(JSON.stringify(tp));
-    ra.push({ ten, danhHieu: chon(DANH_HIEU), tp, kieuCan: chonCan(rng) });
+    ra.push({ ten, tp, kieuCan: chonCan(rng) });
   }
   return ra;
 }
 
-// điểm đến của người đi lại: spawn, cổng, trước mặt NPC, trước các vật trong DIEM_DEN, vài chỗ đi được xa nước; mỗi điểm
-// bám về tâm ô lưới tìm đường gần nhất đứng được
+// Chỗ người câu giả không đứng câu, không lấy làm điểm đến: chỗ xuất hiện (spawn, cổng) và vùng hướng dẫn người mới (điểm và
+// NPC đích của chuỗi Ông Ba ở map này, nhiem-vu.js), để người mới tới bến đá, quán nước không thấy một đám người đứng sẵn.
+const XA_CHO_XUAT_HIEN = 90; // ô
+const XA_HUONG_DAN = 130; // ô: bến đá trước cây gạo rộng khoảng 200 ô, chừa thêm một thân người mỗi bên
+function vungTranh(M, def) {
+  const ds = [def.spawn, ...(def.cong || []).map((c) => c.spawn)].filter(Boolean).map((p) => ({ x: p.x, y: p.y, r: XA_CHO_XUAT_HIEN }));
+  for (const v of NV.CHUOI) {
+    const d = v.dich;
+    if (d?.diem && (!d.map || d.map === M.id)) ds.push({ x: d.diem[0], y: d.diem[1], r: XA_HUONG_DAN });
+    const n = d?.npc && (def.npc || []).find((x) => x.id === d.npc);
+    if (n) ds.push({ x: n.x, y: n.y, r: XA_HUONG_DAN });
+  }
+  return ds;
+}
+const trongVungTranh = (ds, x, y) => ds.some((p) => Math.hypot(p.x - x, p.y - y) < p.r);
+
+// điểm đến của người đi lại: trước mặt NPC, trước các vật trong DIEM_DEN, vài chỗ đi được xa nước, trừ vùng tránh;
+// mỗi điểm bám về tâm ô lưới tìm đường gần nhất đứng được
 function diemDiLai(M, def, rng) {
   const ds = [];
+  const tranh = vungTranh(M, def);
   const them = (x, y) => {
     const c = M.luoi.gan(x, y, 12);
     if (!c) return;
     const p = M.luoi.tam(c.c, c.r);
-    if (M.vaCham.chanDiDuoc(p.x, p.y)) ds.push({ x: Math.round(p.x), y: Math.round(p.y) });
+    if (M.vaCham.chanDiDuoc(p.x, p.y) && !trongVungTranh(tranh, p.x, p.y)) ds.push({ x: Math.round(p.x), y: Math.round(p.y) });
   };
-  if (def.spawn) them(def.spawn.x, def.spawn.y);
-  for (const c of def.cong || []) if (c.spawn) them(c.spawn.x, c.spawn.y);
   for (const n of def.npc || []) them(n.x, n.y + 24);
   for (const v of def.vat || []) if (DIEM_DEN.has(v.id)) them(v.x, v.y + 14);
   for (let thu = 0; thu < 300 && ds.length < 40; thu++) {
@@ -234,14 +283,14 @@ function chonNguoiGiaO(M, def) {
   const tong = NGUOI > 0 ? NGUOI : NGUOI_MAC_DINH;
   const soCau = NGUOI > 0 ? Math.ceil(tong / 2) : tong;
   const soDi = tong - soCau;
-  const tranh = [def.spawn, ...(def.cong || []).map((c) => c.spawn), ...(def.npc || [])].filter(Boolean);
-  // chỗ đứng câu: đi được, cách mép nước 3-22 ô (câu được từ 30 ô), xa spawn, cổng, NPC
+  const tranh = [...(def.npc || []).map((p) => ({ x: p.x, y: p.y, r: 60 })), ...vungTranh(M, def)];
+  // chỗ đứng câu: đi được, cách mép nước 3-22 ô (câu được từ 30 ô), xa NPC, chỗ xuất hiện, vùng hướng dẫn
   const ung = [];
   for (let y = 6; y < M.cao; y += 6) {
     for (let x = 6; x < M.rong; x += 6) {
       const d = M.nuocO.khoangCach(x, y);
       if (d < 3 || d > 22 || !M.vaCham.chanDiDuoc(x, y)) continue;
-      if (tranh.every((p) => Math.hypot(p.x - x, p.y - y) > 60)) ung.push({ x, y });
+      if (!trongVungTranh(tranh, x, y)) ung.push({ x, y });
     }
   }
   ung.sort(() => rng() - 0.5);
@@ -265,6 +314,50 @@ function chonNguoiGiaO(M, def) {
   return ra;
 }
 
+// NPC gọi thử (?npcThu): đứng thành hàng trên chỗ xuất hiện của map lưới ô, bám về ô đi được gần nhất; NPC đã có trong map bỏ qua
+function npcThu(M, def) {
+  const sp = def.spawn || { x: M.rong / 2, y: M.cao / 2 };
+  const ra = [];
+  NPC_THU.filter((id) => !(def.npc || []).some((n) => n.id === id)).forEach((id, i) => {
+    const c = M.luoi.gan(sp.x - 120 + i * 90, sp.y - 80, 40);
+    if (!c) return;
+    const p = M.luoi.tam(c.c, c.r);
+    ra.push({ id, x: Math.round(p.x), y: Math.round(p.y), huong: 'xuong', viec: 'thu' });
+  });
+  return ra;
+}
+
+// Ảnh check-in (viec-npc.js, chị Thảo): vùng cảnh 4:3 quanh người chơi (rộng tới 560 px CSS, người ở khoảng 70% chiều cao):
+// canvas Pixi (cảnh pixel, người, bóng) vẽ lại ở 2,5 px mỗi px CSS cho ảnh trong thẻ 1080 x 1350 vẫn nét, chồng lớp mịn (cần, dây,
+// phao); không có nhãn HTML. Toạ độ của stage là px của renderer (map lưới ô: px thiết bị), nên đổi từ px CSS. Trả canvas hoặc null.
+function chupCanh() {
+  if (!canh.T.M || canh.T.chuyen) return null;
+  const W = window.innerWidth;
+  const H = window.innerHeight;
+  const w = Math.min(560, W);
+  const h = Math.min(Math.round(w * 0.75), H);
+  const s = canh.raManHinh(nv.x, nv.y);
+  const x = Math.round(Math.max(0, Math.min(W - w, s.x - w / 2)));
+  const y = Math.round(Math.max(0, Math.min(H - h, s.y - h * 0.72)));
+  const HE = 2.5;
+  const f = canh.app.canvas.width / canh.app.renderer.resolution / canh.app.canvas.getBoundingClientRect().width; // đơn vị stage mỗi px CSS
+  try {
+    const anh = canh.app.renderer.extract.canvas({ target: canh.app.stage, frame: new Rectangle(x * f, y * f, w * f, h * f), resolution: HE / f });
+    const ra = document.createElement('canvas');
+    ra.width = Math.round(w * HE);
+    ra.height = Math.round(h * HE);
+    const g = ra.getContext('2d');
+    g.drawImage(anh, 0, 0, ra.width, ra.height);
+    const min = $('#san .lop-min');
+    const r = canh.min.r;
+    if (min?.width) g.drawImage(min, x * r, y * r, w * r, h * r, 0, 0, ra.width, ra.height);
+    return ra;
+  } catch (e) {
+    ghiLoi(`chụp cảnh: ${e?.message || e}`);
+    return null;
+  }
+}
+
 // ---------- nhãn tên trên đầu ----------
 const lopNhan = $('#nhan-canh');
 const lopCanh = $('#the-gioi');
@@ -284,6 +377,12 @@ let suKien = null; // sự kiện theo map (su-kien.js), dựng sau choiChung
 let caTo = null; // bảng cá to nhất hôm nay (ca-to.js)
 let beCa = null; // bể cá trưng bày (be-ca.js), dựng ngay sau khi nối GUI
 let cauCung = null; // "Câu cùng bạn" (cau-cung.js), dựng sau choiChung
+let taiKhoan = null; // giữ tài khoản bằng email (tai-khoan.js), dựng sau choiChung; cần mạng (không có khi ?mang=0)
+let conNuoc = null; // con nước trên sông (con-nuoc.js), dựng sau suKien (giờ chung)
+let leHoi = null; // lễ theo lịch Việt và chợ phiên (le-hoi.js), dựng sau suKien (giờ chung); trang trí lễ đặt lại khi đổi map, đổi ngày
+let loaXom = null; // loa toàn xóm (loa-xom.js), dựng sau choiChung; cần mạng (không có khi ?mang=0)
+let quanNuoc = null; // đồ uống quán chú Bảy (quan-nuoc.js): tác dụng lên vòng câu, dựng ngay sau khi nối GUI
+let donHang = null; // đơn hàng mỗi ngày của bà Sáu (don-hang.js)
 let sanSangHtml = false; // các phần tử HTML theo cảnh dựng ở cuối file; ticker chạy trước đó thì bỏ qua
 let tChuyenNhanh = -1e9;
 const canh = await taoCanh({
@@ -292,6 +391,7 @@ const canh = await taoCanh({
   phu: $('#phu'),
   maps: DUONG.maps,
   vatCu: DUONG.vatCu,
+  thuVien: DUONG.thuVien, // atlas thư viện vật chung cho trang trí lễ (canh.datTrangTri)
   rig: DUONG.rig,
   gocCa: DUONG.anhCa,
   hoSoNpc: (id) => NPC[id],
@@ -300,8 +400,9 @@ const canh = await taoCanh({
   ghiLoi,
   heSoNhan: () => k,
   coDieuKhien: () => !dangXoayDoc && !G.dangMo() && document.activeElement?.id !== 'chat-vao',
-  taoNhanNpc: (n) => (n.laNpc ? taoTen(n.ten || n.id, '', 'npc') : taoTen(n.ten, n.danhHieu)),
+  taoNhanNpc: (n) => (n.laNpc ? taoTen(n.ten || n.id, '', 'npc') : n.gia ? taoTen(n.ten, '', 'gia') : taoTen(n.ten, n.danhHieu)),
   themNguoi: (M, def) => (M.o ? chonNguoiGiaO(M, def) : chonNguoiGia(M, def)),
+  npcThem: (M, def) => npcThu(M, def),
   capNhatNguoi: (n, dt, thay) => (n.that ? choiChung.capNhatNguoi(n, dt, thay) : cauCa.capNhatNguoi(n, dt, thay)),
   tuCapNhatNv: true,
   khiCapNhat: (dt) => {
@@ -309,6 +410,13 @@ const canh = await taoCanh({
     cauCa.capNhat(dt);
     choiChung?.capNhat(dt);
     if (cauCa.dangCau()) S.giayCau = (S.giayCau || 0) + dt;
+    thuCungCanh?.capNhat(dt);
+    // nết thú cưng chỉ chạy lúc đang chơi và tab đang hiện; loại nước là ô nước câu được gần chân nhất (map lưới ô)
+    if (daVao && !document.hidden && canh.T.M && !canh.T.chuyen) {
+      const M = canh.T.M;
+      const g = M.o ? M.nuocO.ganNhat(nv.x, nv.y) : null;
+      thuCung?.capNhat(dt, { ganNuoc: canh.ganNuoc(), map: M.id, loaiNuoc: g ? M.nuocO.loai(g.x, g.y) : null });
+    }
   },
   khiVeMin: (min, ds) => {
     cauCa?.dsMin(min, ds); // dây, phao ở lớp mịn sau khi cần của mọi người đã đặt
@@ -317,6 +425,13 @@ const canh = await taoCanh({
   khiVeXong: () => sanSangHtml && veHtml(),
   khiThongBao: (chu) => thongBao(chu),
   khiDi: () => cauCa?.huyCau(),
+  // dừng chân khít lên người chơi thật khác (tới cùng một chỗ): bước sang bên tới chỗ trống gần nhất, đang đứng câu được thì
+  // chỗ mới vẫn câu được; người tới sau bước, người đứng trước đứng yên (máy ai nấy tự xét)
+  khiDung: () => {
+    if (cauCa.cau.buoc !== 'khong' || !canh.khitNguoiThat()) return;
+    const p = canh.choTrong(nv.x, nv.y, canh.ganNuoc());
+    if (p) canh.diToiDiem(p.x, p.y);
+  },
   khiDoiMap: (M) => khiDoiMap(M),
   khiBamNuoc: (x, y) => {
     $('#bang-moi').hidden = true;
@@ -346,9 +461,11 @@ S.gio = S.gio.filter((c) => G.loai(c.id)); // bỏ món không còn trong bảng
 // chọn theo bậc với mồi, cần đang dùng và quăng đẹp. Map không có loài nào thì null (cau-ca.js báo chỗ này chưa có cá).
 // Người câu giả coi như dùng Cần Tre với mồi đầu bảng (giun).
 let epCaTiep = null;
+// chỉ số cần đang dùng, cộng tác dụng đồ uống (cuộn nhanh, dễ gặp cá Hiếm: quan-nuoc.js)
 const canDung = () => {
   const can = G.CAN.find((c) => c.id === S.can) || G.CAN[0];
-  return chiSoCan(can, G.capCanCua(can.id));
+  const c = chiSoCan(can, G.capCanCua(can.id));
+  return quanNuoc ? quanNuoc.apCan(c) : c;
 };
 const moiDung = () => (S.soMoi[S.moi] > 0 ? VP.moi.find((m) => m.id === S.moi) : null);
 const CAN_NGUOI_GIA_CHI_SO = chiSoCan(G.CAN[0]);
@@ -361,16 +478,25 @@ function coAnhCa(l) {
   }
   return false;
 }
-// Sự kiện theo map (su-kien.js): loài chỉ ra trong sự kiện bị bỏ ngoài lúc đó, loài được sự kiện nhân thì gắn heSo (chonLoai).
+// Sự kiện theo map (su-kien.js): loài chỉ ra trong sự kiện bị bỏ ngoài lúc đó, loài được sự kiện nhân thì gắn heSo (chonLoai);
+// con nước (con-nuoc.js) nhân thêm heSo theo bậc khi phao rơi vào sông có con nước.
 function chonCa(mapId, nuocId, { gia = false, dep = false, phao = null } = {}) {
   if (!gia && epCaTiep) {
     const id = epCaTiep;
     epCaTiep = null;
     if (G.loai(id) && rig.ca[id]) return id;
   }
-  const coAnh = G.LOAI.filter((l) => l.vung === mapId && coAnhCa(l));
-  const theoMap = suKien ? suKien.locLoai(mapId, coAnh, phao) : coAnh;
-  return chonLoai(loaiTaiCho(theoMap, nuocId), gia ? { moi: VP.moi[0], can: CAN_NGUOI_GIA_CHI_SO } : { moi: moiDung(), can: canDung(), dep });
+  if (CA_EP) [mapId, nuocId] = [CA_EP[1], CA_EP[2] ?? nuocId];
+  // loài lễ (map 'le-hoi', le-hoi.js locLoai) ra ở mọi map trong dịp; chưa có lịch (mạng chưa về) thì chưa ra
+  const coAnh = G.LOAI.filter((l) => (l.vung === mapId || l.vung === G.VUNG_LE.id) && coAnhCa(l));
+  const theoLe = leHoi ? leHoi.locLoai(coAnh) : coAnh.filter((l) => !l.le);
+  const theoMap = suKien ? suKien.locLoai(mapId, theoLe, phao) : theoLe;
+  const taiCho = loaiTaiCho(theoMap, nuocId);
+  const theoNuoc = conNuoc ? conNuoc.locLoai(mapId, nuocId, taiCho) : taiCho;
+  const moi = gia ? VP.moi[0] : moiDung();
+  // mồi kén loài (`loai` của mồi: mồi dâu nhân cá hồi vân, cá tầm) gắn heSo cho loài đó như sự kiện (luat-cau.js chonLoai)
+  const theoMoi = moi?.loai ? theoNuoc.map((l) => (moi.loai[l.id] ? { ...l, heSo: (l.heSo ?? 1) * moi.loai[l.id] } : l)) : theoNuoc;
+  return chonLoai(theoMoi, gia ? { moi, can: CAN_NGUOI_GIA_CHI_SO } : { moi, can: canDung(), dep });
 }
 // Độ khó kéo của loài (`keo` trong sinh-vat/du-lieu.json); loài mới chưa khai thì mượn con đầu tiên cùng bậc có `keo`.
 const daBaoThieuKeo = new Set();
@@ -402,7 +528,8 @@ cauCa = taoCauCa(canh, {
   canDung,
   moiDung,
   texCa,
-  heSoCho: (id, phao) => (suKien?.heSoCho(id, phao) ?? 1) * (cauCung?.heSo() ?? 1),
+  heSoCho: (id, phao) => (suKien?.heSoCho(id, phao) ?? 1) * (cauCung?.heSo() ?? 1) * (quanNuoc?.heSo('cho') ?? 1) * (thuCung?.heSoCho() ?? 1),
+  muCm: (nuocId, mu) => (conNuoc?.muCm(canh.T.M?.id, nuocId) ?? mu) * (quanNuoc?.heSo('muCm') ?? 1),
   lyDoKhongCau: () => {
     if (!S.canCo.has(S.can)) return `Chưa có cần câu. Ra gặp <b>${NPC[NV.CHUOI.find((v) => v.thuong?.can)?.npc]?.ten || 'Ông Ba'}</b> nhận cần nha!`;
     return S.gio.length >= S.gioToiDa ? 'Giỏ đầy rồi! Ra chợ bán bớt nha.' : null;
@@ -421,10 +548,15 @@ cauCa = taoCauCa(canh, {
   khiDuoc: (id, cm) => {
     DH.demCau({ suKien: dangSuKien(), cungBan: (choiChung?.soNguoiThat() || 0) > 0 }); // danh hiệu câu trong sự kiện, câu cùng bạn
     const kq = G.khiCauDuoc(id, cm);
+    thuCung?.khiCauDuoc(id, cm); // mèo xin cá nhỏ sau khi cá đã vào giỏ
     if (!kq.moKetQua) G.baoCa(id, cm);
     G.themTin('toi', `<b>Bạn</b> vừa câu được ${tenCa(id, cm)}${kq.kyLuc ? ' · <b>kỷ lục mới!</b>' : ''}`, { hiem: kq.l.hiem });
     if (kq.lenCap) setTimeout(() => chuHud(`Lên <b>Cấp ${S.cap}</b> rồi!`), 400);
-    if (LOA_DOC.includes(kq.l.hiem)) G.docLoa(`<b>${S.ten}</b> vừa câu được <b>${kq.l.ten}</b>${cm ? ` ${cm} cm` : ''} ở ${tenMap()}, cả xóm ra xem!`, { khoe: { ca: id } });
+    if (LOA_DOC.includes(kq.l.hiem)) {
+      // loa toàn xóm (loa-xom.js): gửi cho mọi phòng mọi map; không gửi được (ngoại tuyến) thì chỉ là loa của map mình
+      const toanXom = !!loaXom?.gui(id, cm);
+      G.docLoa(`<b>${S.ten}</b> vừa câu được <b>${kq.l.ten}</b>${cm ? ` ${cm} cm` : ''} ở ${tenMap()}, cả xóm ra xem!`, { khoe: { ca: id }, kieu: toanXom ? (kq.l.hiem === 'than-thoai' ? 'than-thoai' : 'toan-xom') : null });
+    }
     NV.su('cauDuoc', { id, hiem: kq.l.hiem, nuoc: cauCa.cau.nuoc, map: canh.T.M?.id, kyLuc: kq.kyLuc, lanDau: kq.lanDau });
     suKien?.khiToiDuoc(id, cm, cauCa.cau.nuoc); // thi câu
     caTo?.khiDuoc(id, cm, canh.T.M?.id); // bảng cá to nhất hôm nay
@@ -553,12 +685,15 @@ function khiDoiMap(M) {
   cauCa?.donMap(M);
   for (const [ai, el] of loiNoi) if (ai !== nv) { el.remove(); loiNoi.delete(ai); }
   S.map = M.id;
+  G.loaDoiMap(); // dải loa đang đọc tin của map cũ thì thu ngay, không để tin Bến Ông Ba hiện ở Phố
   S.mapDaDen.add(M.id);
   DH.xet(); // danh hiệu Dân Khắp Xóm
   $('#ten-map').textContent = M.def.ten || M.id;
   $('#so-nguoi').textContent = `${M.npcs.filter((n) => n.gia).length + 1} người câu`;
-  choiChung?.khiDoiMap(M); // vào phòng của map mới, bớt người câu giả khi có người thật
+  datThuCungMap(M); // thú của mình và của người câu giả trên map mới (người thật do choiChung đặt khi vào map chung)
+  choiChung?.khiDoiMap(M); // vào map chung mới, bớt người câu giả khi có người thật
   amThanh.datMap(M.id);
+  datTrangTriLe(); // trang trí lễ của map mới (chưa có lịch thì chưa đặt)
   if (daVao) {
     thongBao(`<b>${M.def.ten}</b> · ${M.def.moTa || G.VUNG.find((v) => v.id === M.id)?.mo || ''}`);
     setTimeout(() => S.map === M.id && G.docTinMap(), 3000); // loa đọc tin của map vừa tới (mỗi tin một lần mỗi phiên)
@@ -566,6 +701,8 @@ function khiDoiMap(M) {
     luuNgay();
   }
 }
+// Trang trí lễ: vật thư viện theo `vat` của lễ đang có, đặt quanh chỗ xuất hiện (canh.js datTrangTri); ngoài dịp thì dọn
+const datTrangTriLe = () => leHoi && canh.datTrangTri(leHoi.lich.le()?.vat || []).catch((e) => ghiLoi(`trang trí lễ: ${e?.message || e}`));
 
 // ---------- màn xe buýt khi chuyển map (canh.js gọi khiChuyen) ----------
 // Ảnh và số đo ở gui/anh/chuyen-map/chuyen-map.json. Nền là cảnh pixel: lớp xa trên lớp gần, cả hai lặp ngang và trôi sang
@@ -690,9 +827,10 @@ async function banDoNho(id, cv) {
 let daVao = false;
 let can_luu = false;
 function luuNgay() {
-  if (!daVao) return;
+  if (!daVao || luuMay?.choLuu() === false) return; // tab khác vừa đổi tài khoản: không đè bản đã gộp
   S.map = canh.T.M?.id || S.map;
-  if (canh.T.M && !canh.T.chuyen) S.viTri = { x: Math.round(nv.x), y: Math.round(nv.y), huong: nv.huong, ...(canh.T.M.o && { kieu: 'o' }) }; // kieu 'o': toạ độ ô của map lưới ô (bản lưu cũ không có)
+  // kieu 'o': toạ độ ô của map lưới ô (bản lưu cũ không có); ban: phiên bản bố cục map (map vẽ lại thì toạ độ cũ về spawn)
+  if (canh.T.M && !canh.T.chuyen) S.viTri = { x: Math.round(nv.x), y: Math.round(nv.y), huong: nv.huong, ...(canh.T.M.o && { kieu: 'o' }), ...(canh.T.M.def.phienBan && { ban: canh.T.M.def.phienBan }) };
   try {
     localStorage.setItem(KHOA_LUU, JSON.stringify(G.xuatS()));
   } catch (e) {
@@ -713,6 +851,7 @@ function apCaiDat(cd) {
   canh.datGocNhin(cd.gocNhin);
   if (!cd.hienChat) for (const el of loiNoi.values()) el.remove();
   amThanh.datCaiDat(cd);
+  choiChung?.apCaiDat(cd); // "Chat trong map" tắt: ẩn ô chat, bỏ chat người khác
   can_luu = true;
 }
 function vaoGame() {
@@ -726,7 +865,19 @@ function vaoGame() {
   const b = NV.buocHienTai();
   if (b) G.themTin('heThong', `Chào <b>${S.ten}</b>! ${b.v.moTa}`);
   G.capNhatViec();
-  choiChung?.batDau(); // nối mạng, vào phòng của map đang đứng (link mời thì đúng phòng trong link)
+  choiChung?.batDau(); // nối mạng, vào map chung đang đứng
+  // đẩy bản lưu lên máy chủ khi đổi map, bán cá, mỗi vài phút, khi tab ẩn; máy khác vừa ghi thì nạp bản đã gộp (giữ chỗ đứng)
+  luuMay?.batDau({
+    luuNgay,
+    apDung(du) {
+      const giu = { map: S.map, viTri: S.viTri };
+      G.napS(du);
+      Object.assign(S, giu);
+      G.capNhatHud();
+      can_luu = true;
+      thongBao('Đã gộp với tiến trình vừa lưu ở máy khác (cá, xu không mất).');
+    },
+  });
 }
 // Nhiệm vụ (nhiem-vu.js): báo tiến độ lên khung theo dõi, xong bước người mới (thưởng, lời NPC trên đầu và ở bảng tin), xong
 // việc ngày, ngày mới. Bản lưu có từ trước khi có chuỗi người mới (không có khoá nguoiMoi) thì coi như đã xong chuỗi.
@@ -763,22 +914,27 @@ G.ket({
     banDoNho,
     gocNhin: GOC_NHIN,
     thongTinChao: () => `${tenMap() || 'Bến Ông Ba'} · ${canh.T.M ? canh.T.M.npcs.filter((n) => (n.gia || n.that) && !n.an).length + 1 : 1} người đang câu`,
-    loiMoi: () => linkMoi, // màn chào: link mời lúc mở game { map, so, ten } hoặc null
-    // thẻ khoe: link mời vào phòng đang ở (chơi chung không dựng được thì link chỉ map)
-    linkMoi: () => choiChung?.linkMoi() || { link: taoLinkMoi({ map: canh.T.M?.id || S.map, ten: S.ten }), map: canh.T.M?.id || S.map, so: null },
-    choiLai: () => {
+    loiMoi: () => linkMoi, // màn chào: link mời lúc mở game { map, ten } hoặc null
+    // thẻ khoe: link vào map đang đứng (chơi chung không dựng được thì tự tạo link map)
+    linkMoi: () => choiChung?.linkMoi() || { link: taoLinkMoi({ map: canh.T.M?.id || S.map, ten: S.ten }), map: canh.T.M?.id || S.map },
+    choiLai: async () => {
       daVao = false;
+      await luuMay?.xoa(); // xoá cả bản trên máy chủ (mất mạng thì lần mở sau bản mới đè lên)
       localStorage.removeItem(KHOA_LUU);
       location.reload();
     },
     khiDoi: () => { can_luu = true; },
+    heSoKn: () => quanNuoc?.heSo('kn') ?? 1, // rau má: thêm kinh nghiệm mỗi con
     khiDoiMan: (ten) => {
       $('#chu-thich').hidden = true;
       if (ten === 'chao') gui.classList.add('o-chao');
-      if (ten === 'ban-do') choiChung?.moBanDo();
       if (ten === 'ho-so') caTo?.veBang();
       beCa?.khiDoiMan(ten);
+      taiKhoan?.khiDoiMan(ten);
     },
+    // tài khoản (tai-khoan.js): dòng trong Cài đặt, chip "Đăng nhập" ở màn chào
+    dongTaiKhoan: () => taiKhoan?.dongCaiDat() || '',
+    nutChao: () => taiKhoan?.nutChao() || '',
   },
 });
 // ket nhiệm vụ có thể báo ngayMoi ngay khi nạp bản lưu hôm trước; GUI phải có móc trước đó.
@@ -790,19 +946,82 @@ if (S.mat) nv.datMat(S.mat);
 // màn chào đổi nam/nữ: lắng nghe để mặc lại đồ mặc định (gui-man.js đặt S.trangPhuc)
 G.capNhatHud();
 beCa = taoBeCa({ G, S, VP, rig, chuHud, luuNgay });
+taoViecNpc({ G, S, NPC, VP, chuHud, luuNgay, chupCanh, amThanh }); // đổi rác (bác Lâm), chụp ảnh check-in (chị Thảo)
+quanNuoc = taoQuanNuoc({ G, S, NPC, VP, chuHud, luuNgay, khopPixel, amThanh, daVao: () => daVao }); // quán nước chú Bảy
+donHang = taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa: (l) => !!rig.ca[l.id] }); // đơn hàng bà Sáu
+// ---------- thú cưng ----------
+// Thú của mình chạy nết ở máy này (thu-cung.js); thú của người câu giả và người thật chỉ là diễn viên (thu-cung-canh.js).
+// Tên thú lọc như tên người chơi (loc-chat.js, từ cấm của choi-chung/du-lieu.json).
+const DC = await fetch(DUONG.choiChung, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status)))).catch((e) => {
+  ghiLoi(`từ cấm: ${e?.message || e}`);
+  return { tuCam: {} };
+});
+const npcBeNa = () => canh.T.M?.npcs.find((x) => x.laNpc && x.id === 'be-na') || null;
+const ganBeNa = () => {
+  const n = npcBeNa();
+  return !!n && Math.hypot(nv.x - n.x, nv.y - n.y) < 90 * canh.tl();
+};
+thuCungCanh = await taoThuCungCanh({ canh, VP, hienTen: () => S.caiDat.hienTen }).catch((e) => {
+  ghiLoi(`ảnh thú cưng: ${e?.message || e}`);
+  return null;
+});
+thuCung = taoThuCung({
+  S, VP, loai: G.loai,
+  loaiRac: (map, loaiNuoc) => loaiTaiCho(G.LOAI.filter((l) => l.vung === map && l.hiem === 'rac'), loaiNuoc),
+  bao: (chu) => chuHud(chu),
+  doi: () => {
+    G.capNhatHud();
+    thuCungCanh?.dat('toi', thuCung.hoSo(), nv);
+    luuNgay();
+  },
+  locTen: taoLocChat(DC.tuCam).loc,
+  khiTimDuoc: () => thuCungCanh?.lamViec('toi'),
+});
+taoThuCungGui({
+  G, S, VP, NPC, thuCung, ganBeNa,
+  diBeNa: (xong) => {
+    const n = npcBeNa();
+    if (G.dangMo()) G.dong();
+    if (G.dangMoBen()) G.dongBen();
+    if (!n) {
+      thongBao(`Tiệm thú cưng của <b>${NPC['be-na'].ten}</b> ở Phố Cầu Son. Mở <b>Bản đồ</b> để đi tới.`);
+      return;
+    }
+    if (ganBeNa()) xong();
+    else {
+      thongBao(`Đang ra chỗ <b>${n.ten}</b>...`);
+      diToiNpc(n, xong);
+    }
+  },
+});
+// Người câu giả: khoảng 1/6 người dẫn một thú ngẫu nhiên trong các loài đang bán (tên là tên loài rút gọn); không có nết
+const TY_LE_THU_GIA = 1 / 6;
+function datThuCungMap(M) {
+  if (!thuCungCanh) return;
+  thuCungCanh.huy();
+  thuCungCanh.dat('toi', thuCung.hoSo(), nv);
+  for (const n of M.npcs) {
+    if (!n.gia || Math.random() >= TY_LE_THU_GIA) continue;
+    const p = VP.banDongHanh[Math.floor(Math.random() * VP.banDongHanh.length)];
+    thuCungCanh.dat(`gia-${n.id}`, { id: p.id, ten: p.ten.split(' ').slice(0, 2).join(' ') }, n.nv);
+  }
+}
+if (canh.T.M) datThuCungMap(canh.T.M);
 
-// ---------- chơi nhiều người (choi-chung.js, mang.js): link mời ?phong=<map>-<số> mở thẳng map đó ----------
+// ---------- chơi nhiều người (choi-chung.js, mang.js): link mời ?map=<map>&moi=<tên> mở thẳng map đó, mọi người cùng map thấy nhau ----------
 const linkMoi = docLinkMoi(query, (id) => !!DUONG.maps[id]);
+let banBe = null;
+let noiNhanh = null; // câu nói nhanh (noi-nhanh.js): cần dữ liệu và chat của chơi chung
 // Dữ liệu mạng không nằm trên đường mở cảnh: request đứng chờ không được giữ màn tải.
 // Nếu người chơi vào trước khi dữ liệu về, nối vào phòng của map hiện tại sau khi dựng xong.
 async function khoiDongChoiChung() {
   choiChung = await taoChoiChung({
-    canh, cauCa, G, S, nv, query, linkMoi, gui, lopCanh, khopPixel, taoTen, noi, chuBay, thongBao, texCa, tenCa, tenMap, beCa,
+    canh, cauCa, G, S, nv, query, linkMoi, gui, lopCanh, khopPixel, taoTen, noi, chuBay, thongBao, texCa, tenCa, tenMap, beCa, thuCung, thuCungCanh,
     heSo: () => k,
     ngheCau: (f) => ngheCau.add(f),
   });
   xomCau.choiChung = choiChung;
-  // sự kiện theo map, bảng cá to nhất hôm nay và thưởng câu cùng bạn
+  // sự kiện theo map, bảng cá to nhất hôm nay, thưởng câu cùng bạn và giao tiếp
   suKien = taoSuKien({
     D: choiChung.duLieu, G, S, canh, query, thongBao, chuBay, chuHud, khopPixel, amThanh, luuNgay,
     daVao: () => daVao, soNguoiThat: () => choiChung.soNguoiThat(), guiSuKien: (m) => choiChung.guiSuKien(m),
@@ -812,22 +1031,32 @@ async function khoiDongChoiChung() {
   cauCung = taoCauCung({
     D: choiChung.duLieu, canh, nv, nguoiThat: () => choiChung.nguoiThat(), dangCau: () => cauCa.cau.buoc !== 'khong', daVao: () => daVao,
   });
-  Object.assign(xomCau, { suKien, caTo, cauCung });
+  banBe = taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel });
+  noiNhanh = taoNoiNhanh({ D: choiChung.duLieu, chat: (c) => choiChung.chat(c), khopPixel });
+  conNuoc = taoConNuoc({ D: choiChung.duLieu, G, canh, query, bayGio: suKien.bayGio, daVao: () => daVao });
+  leHoi = taoLeHoi({ D: choiChung.duLieu, G, S, NPC, query, bayGio: suKien.bayGio, daVao: () => daVao, khopPixel, luuNgay, khiDoiNgay: datTrangTriLe });
+  G.ketLeHoi(leHoi); // giá chợ phiên, đồ lễ, lời NPC ngày lễ
+  datTrangTriLe();
+  if (choiChung.mang) loaXom = taoLoaXom({ mang: choiChung.mang, G, amThanh });
+  if (choiChung.mang) taiKhoan = taoTaiKhoan({ D: choiChung.duLieu, G, luuMay, thongBao, daVao: () => daVao });
+  Object.assign(xomCau, { suKien, caTo, cauCung, banBe, noiNhanh, conNuoc, loaXom, taiKhoan, leHoi });
   if (daVao) choiChung.batDau();
 }
-xomCau.beCa = beCa;
+Object.assign(xomCau, { beCa, luuMay, quanNuoc, donHang, thuCung, thuCungCanh });
 khoiDongChoiChung().catch((e) => ghiLoi(`chơi chung: ${e?.message || e}`));
 
 // ---------- vào map ----------
 const mapDau = linkMoi?.map || (luu && S.map ? S.map : 'ben-ong-ba');
-// toạ độ lưu chỉ hợp với đúng hệ của map: map lưới ô cần kieu 'o' (bản lưu cũ có toạ độ px của Bến Ông Ba cũ thì về spawn)
-const viLuu = luu && S.viTri && mapDau === S.map && (canh.laMapO(mapDau) ? S.viTri.kieu === 'o' : !S.viTri.kieu) ? S.viTri : null;
+// toạ độ lưu chỉ hợp với đúng hệ của map: map lưới ô cần kieu 'o' (bản lưu cũ có toạ độ px của Bến Ông Ba cũ thì về spawn);
+// map có `phienBan` (Phố Cầu Son vẽ lại 1659x948) thì bản lưu phải cùng phiên bản, không thì về spawn để khỏi đứng trong nước
+const phienBanDau = (await canh.layMap(mapDau).catch(() => null))?.phienBan;
+const viLuu = luu && S.viTri && mapDau === S.map && (canh.laMapO(mapDau) ? S.viTri.kieu === 'o' : !S.viTri.kieu) && (!phienBanDau || S.viTri.ban === phienBanDau) ? S.viTri : null;
 if (luu && S.ten) {
   // người chơi cũ: vào thẳng map đã lưu bằng màn xe buýt (thay màn đang tải)
   $('#dang-tai').remove();
   await canh.batDauChuyen(viLuu ? { map: mapDau, vao: viLuu } : { map: mapDau }, true);
   vaoGame();
-  thongBao(linkMoi?.ten ? `<b>${linkMoi.ten}</b> mời bạn câu ở <b>${tenMap()}</b>, đang vào phòng...` : `Chào mừng quay lại, <b>${S.ten}</b>!`);
+  thongBao(linkMoi?.ten ? `<b>${linkMoi.ten}</b> mời bạn câu ở <b>${tenMap()}</b>, đang vào map chung...` : `Chào mừng quay lại, <b>${S.ten}</b>!`);
 } else {
   await canh.napMap(mapDau, viLuu, null).catch(async (e) => {
     ghiLoi(`nạp map ${mapDau}: ${e?.message || e}`);
@@ -858,6 +1087,7 @@ window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && G.dangMo() !== 'chao') G.dong();
     return;
   }
+  if (noiNhanh?.phim(e)) return; // phím Q: bảng câu nói nhanh; đang mở thì 1-9, 0 chọn câu, Esc đóng
   if (choiChung?.phim(e)) return; // phím 1-6 biểu cảm; Esc đóng thẻ người, bảng biểu cảm
   if (e.key === 'Escape') {
     if (!$('#bang-moi').hidden) $('#bang-moi').hidden = true;
@@ -1065,7 +1295,8 @@ function veHtml() {
   veMuiTen();
   for (const [ai, el] of loiNoi) {
     if (ai === nv) {
-      datCho(el, tren.x, tren.y - (theToi.hidden ? 12 : 42) * k);
+      // lời mình nói nằm ngay trên nhãn tên mình (nhãn có thể đã bị đẩy lên trên nhãn NPC)
+      datCho(el, tren.x, theToi.hidden || !theToi._dn ? tren.y - 12 * k : theToi._dn.y / (window.devicePixelRatio || 1) - 2);
       continue;
     }
     if (!ai.nv || ai.nv.destroyed || !ai.nv.visible) {
@@ -1082,9 +1313,10 @@ function veHtml() {
 }
 
 // Nhãn tên trên đầu gọn, không chồng: NPC chỉ hiện tên ("!" khi NPC có việc cho mình ở chuỗi người mới, vai khi lại gần); người
-// câu giả chỉ hiện tên khi lại gần, người chơi thật (choi-chung.js) ở xa vẫn hiện; nhãn chồng lên nhãn đã đặt (NPC, tên mình, rồi
-// người gần trước) thì ẩn, kể cả người thật đứng chồng lên nhau ở chỗ xuất hiện. Vị trí nhãn lấy từ canh.datNhanMan (el._dn: x, y,
-// w, h px thiết bị) vừa đặt trong khung này.
+// câu giả chỉ hiện tên khi lại gần, người chơi thật (choi-chung.js) ở xa vẫn hiện. Tên mình không bao giờ bị ẩn (chỉ nhường chỗ
+// cho thước lực, bảng kéo lúc câu): chồng lên nhãn NPC thì đẩy lên trên nhãn NPC; nhãn người khác chồng lên nhãn đã đặt (NPC,
+// tên mình, rồi người gần trước) thì ẩn, kể cả người thật đứng chồng lên nhau ở chỗ xuất hiện. Vị trí nhãn lấy từ
+// canh.datNhanMan (el._dn: x, y, w, h px thiết bị) vừa đặt trong khung này.
 const GAN_TEN = 160; // px thế giới cũ (nhân canh.tl()): người câu giả gần hơn thì hiện tên
 const GAN_VAI = 110; // NPC gần hơn thì hiện vai
 function veNhanNguoi() {
@@ -1095,7 +1327,7 @@ function veNhanNguoi() {
     const d = Math.hypot(n.x - nv.x, n.y - nv.y);
     if (n.laNpc) {
       const vai = d < GAN_VAI * u ? NPC[n.id]?.vai : '';
-      datChu(n.nhan, `<span class="chu-ten">${n.ten}</span>${NV.coViecVoi(n.id) ? '<span class="cham-npc">!</span>' : ''}${vai ? `<small>${vai}</small>` : ''}`);
+      datChu(n.nhan, `<span class="chu-ten">${n.ten}</span>${NV.coViecVoi(n.id) || donHang?.coViec(n.id) ? '<span class="cham-npc">!</span>' : ''}${vai ? `<small>${vai}</small>` : ''}`);
     } else if (!n.that && d > GAN_TEN * u) {
       n.nhan.hidden = true;
       continue;
@@ -1104,24 +1336,28 @@ function veNhanNguoi() {
   }
   ds.sort((a, b) => (b.n.laNpc - a.n.laNpc) || a.d - b.d);
   const chong = (a, b) => a.x < b.x + b.w + 2 && b.x < a.x + a.w + 2 && a.y < b.y + b.h + 2 && b.y < a.y + a.h + 2;
-  const daDat = [];
-  let xetToi = !theToi.hidden && !!theToi._dn;
+  const daDat = ds.filter(({ n }) => n.laNpc && n.nhan._dn?.x !== undefined).map(({ n }) => n.nhan._dn);
+  // lúc câu: dấu "!" cá cắn, thước lực, bảng kéo trên đầu mình giữ chỗ, nhãn người khác chồng lên thì ẩn (không lẫn "!" của ai)
+  for (const el of [bongBong, guiCau.thuoc, guiCau.bang]) if (!el.hidden && el._dn?.x !== undefined) daDat.push(el._dn);
+  if (!theToi.hidden && theToi._dn?.x !== undefined) {
+    const dpr = window.devicePixelRatio || 1;
+    for (let lan = 0; lan < 4; lan++) {
+      const c = theToi._dn;
+      const npc = daDat.find((o) => chong(o, c));
+      if (!npc) break;
+      datCho(theToi, (c.x + c.w / 2) / dpr, (npc.y - 2) / dpr); // đáy nhãn mình sát trên đỉnh nhãn NPC
+    }
+    daDat.push(theToi._dn);
+  }
   for (const { n } of ds) {
     const r = n.nhan._dn;
-    if (!r || r.x === undefined) continue;
-    // xong nhãn NPC thì tới tên mình: đứng sát NPC (đang nói chuyện, mua bán) thì ẩn tên mình cho nhãn NPC đọc được
-    if (!n.laNpc && xetToi) {
-      xetToi = false;
-      if (daDat.some((o) => chong(o, theToi._dn))) theToi.hidden = true;
-      else daDat.push(theToi._dn);
-    }
-    if (!n.laNpc && daDat.some((o) => chong(o, r))) {
+    if (n.laNpc || !r || r.x === undefined) continue;
+    if (daDat.some((o) => chong(o, r))) {
       n.nhan.hidden = true;
       continue;
     }
     daDat.push(r);
   }
-  if (xetToi && daDat.some((o) => chong(o, theToi._dn))) theToi.hidden = true;
 }
 
 // ---------- mũi tên chỉ đích (chuỗi người mới, nhiem-vu.js dich) ----------
@@ -1134,6 +1370,17 @@ const CO_MUI = { xuong: [30, 36], len: [30, 36], trai: [36, 30], phai: [36, 30],
 const HUONG_8 = ['phai', 'xuong-phai', 'xuong', 'xuong-trai', 'trai', 'len-trai', 'len', 'len-phai'];
 const anhMui = (h) => `${DUONG.goc}gui/anh/khung/mui-ten-${h}.png`;
 for (const h of HUONG_8) new Image().src = anhMui(h); // tải sẵn
+// Đích "ra nước câu" của bước hướng dẫn: điểm trong dữ liệu (bậc bến đá) có thể cách mép nước quá xa để câu, nên mũi tên chỉ
+// vào chỗ đứng câu được gần điểm đó nhất (canh.diemDungCau: đi được, trong tầm câu); tính một lần mỗi map
+const daCoChoCau = new Map();
+function choDungCau(M, diem) {
+  const khoa = `${M.id}:${diem}`;
+  if (!daCoChoCau.has(khoa)) {
+    const p = canh.diemDungCau(diem[0], diem[1]);
+    daCoChoCau.set(khoa, p ? { x: p.x, y: p.y } : { x: diem[0], y: diem[1] });
+  }
+  return { ...daCoChoCau.get(khoa) };
+}
 function dichMuiTen() {
   const d = NV.dich();
   const M = canh.T.M;
@@ -1153,7 +1400,7 @@ function dichMuiTen() {
   if (d.nuoc) {
     if (cauCa.cau.buoc !== 'khong') return null;
     if (canh.ganNuoc()) return hud(nut);
-    return { x: d.diem[0], y: d.diem[1] };
+    return choDungCau(M, d.diem);
   }
   return null;
 }
@@ -1267,6 +1514,7 @@ function veDev() {
 Object.assign(xomCau, {
   G, S, nv, NV, amThanh, k: () => k,
   epCa: (id) => { epCaTiep = id; },
+  chonCa, // chọn loài như lúc phao rơi: chonCa(map, loại nước, { dep }) với mồi, cần đang dùng (thử tác dụng mồi, ?caMap)
   // vòng câu: f(buoc, thongTin) mỗi lần đổi bước (trả về hàm huỷ đăng ký); nhatKyCau: 40 lần đổi bước gần nhất
   ngheCau: (f) => {
     ngheCau.add(f);

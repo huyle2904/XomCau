@@ -3,7 +3,9 @@
 Bố cục là map 640x360 cũ nhân 1,5, chỉnh lại quanh quán nước và cây gạo cho vừa cỡ vật mới.
 Lượt làm thoáng (cho 20-30 người): bớt cây và đồ nhỏ, giảm chi tiết nền một nửa, sân rộng trước quán, lối chính không vật chặn.
 Lượt làm thoáng 2 (người dùng khoanh): bỏ vườn rau, lu nước, chiếu phơi thóc, rào tre ngắn, chòi vá lưới, 2 bảng gỗ giữa sân;
-bỏ bờ cỏ dưới cùng (sông chạy tới mép dưới map); ruộng làm lại thành 3 thửa lúa nước bo góc, ngăn bằng bờ cỏ đứng câu được.
+bỏ bờ cỏ dưới cùng (sông chạy tới mép dưới map); ruộng làm lại thành thửa lúa nước, ngăn bằng bờ cỏ đứng câu được.
+Lượt làm đẹp: 4 thửa lệch nhau bờ cong nhẹ, mỗi thửa một độ lúa; mương uốn có bèo, 2 ống cống nhỏ, gàu sòng; sân nhà Ông Ba
+và sân giàn lưới thêm vết bánh xe, rơm vương, thóc, lá rụng, giọt nước lưới, bó củi, nong ớt, thúng chai, cuộn dây phao.
 Nền vẽ thẳng trên lưới bằng code: bến đá 4 bậc, cỏ có bụi, hoa, đốm.
 
 Đầu ra (trong map/ben-ong-ba/):
@@ -52,21 +54,30 @@ BEN_DA = (705, 603, 903, 672)
 CAU_TRE = [(1154, 606, 1206, 750), (1130, 750, 1230, 786)]  # thân rộng 52 ô, đầu chữ T 100 ô
 VAN_O = [(422, 618, 472, 699), (1322, 618, 1372, 699)]       # ván xuống xuồng rộng 50 ô
 XUONG = [(447, 687), (1347, 687)]  # (x giữa, y đỉnh khung) của 2 xuồng neo
-# ruộng: 3 thửa lúa nước bo góc (x0, y0, x1, y1, bán kính góc), ngăn bằng bờ cỏ rộng 25 ô; bờ trên nằm sát lũy tre.
-# Lên bờ ruộng từ bãi cỏ bên trái (giữa quán và ruộng), đi bờ trên rồi xuống các bờ giữa; mương chạy liền dưới ruộng.
-RUONG_O = [(1066, 164, 1180, 286, 10), (1206, 160, 1316, 284, 10), (1342, 166, 1424, 288, 10)]
-MUONG_O = (1048, 302, 1426, 324)
-KHE_RUONG = [(1080, 285, 1097, 302), (1400, 287, 1417, 302)]  # khe nước từ thửa xuống mương
+# ruộng: 4 thửa lúa nước lệch nhau (đa giác điểm điều khiển, làm tròn Chaikin nên bờ cong nhẹ, góc bo mềm), ngăn bằng bờ cỏ
+# rộng 16-30 ô; bờ trên nằm sát lũy tre; thửa trái chia đôi bằng một bờ con chéo nhẹ. Mỗi thửa một độ lúa: lúa dày sẫm,
+# lúa đang lên, mạ mới cấy (lộ nhiều nước). Lên bờ ruộng từ bãi cỏ bên trái (giữa quán và ruộng), đi bờ trên rồi xuống các
+# bờ giữa; mương uốn nhẹ chạy liền dưới ruộng, nước thửa trái dưới, thửa phải xuống mương qua ống cống nhỏ dưới bờ (bờ dưới
+# liền, không còn khe nước cắt bờ).
+RUONG_O = [
+    ([(1060, 172), (1122, 165), (1184, 168), (1187, 190), (1182, 210), (1120, 213), (1058, 207), (1056, 190)], "day"),
+    ([(1058, 234), (1122, 229), (1184, 232), (1187, 258), (1178, 284), (1120, 290), (1062, 282), (1057, 258)], "lua"),
+    ([(1206, 164), (1266, 158), (1324, 166), (1327, 226), (1320, 284), (1262, 288), (1208, 282), (1203, 224)], "ma"),
+    ([(1348, 180), (1386, 174), (1420, 184), (1418, 232), (1414, 280), (1384, 286), (1350, 278), (1345, 230)], "lua"),
+]
 VUNG_O = (1356, 480, 1437, 519)  # vũng trâu (elip)
 CONG = (1440, 345, 1504, 440)  # khe cổng cao 95 ô (lối chính rộng ít nhất 90 ô tới tận cổng)
 GIOI_HAN = dict(tren=141, trai=78, phai=1431)  # vùng đi được nằm trong lũy tre, bụi tre hai bên
+MUONG_X = (1066, W + 20)  # mương: đầu trái bo tròn (chừa lối 25 ô giữa quán và đầu mương lên bờ ruộng), đầu phải khuất dưới bụi tre
+CONG_RUONG = [1146, 1398]  # x ống cống nhỏ: thửa dưới trái, thửa phải xả xuống mương
+VET_BANH = [(600, 400), (548, 380), (506, 362), (482, 340), (476, 316)]  # tim vết bánh xe bò từ lối chính tới đống rơm
 SAN_QUAN = (860, 500, 250, 115)  # vùng đo sân trống trước quán nước và quanh spawn (elip)
 KHUNG_GOC = (330, 180)  # khung 960x540 quanh quán nước cho ảnh duyệt
 # Mật độ chi tiết nền (túm cỏ mỗi ô 16x16, xác suất cụm hoa, số ô cỏ cho một đốm, xác suất bụi cỏ, số ô cỏ cho một hoa lẻ,
-# số ô đất cho một hạt sỏi, số gạch gợn trên sông, số đốm bèo trên mương, khoảng cách hai khóm cỏ lau ven sông)
+# số ô đất cho một hạt sỏi, số gạch gợn trên sông, số mảng bèo bám mép mương, khoảng cách hai khóm cỏ lau ven sông)
 # Lượt làm thoáng giảm khoảng một nửa (bản trước: tum=(2, 6), cum_hoa=0.7, dom=260, bui_co=0.2, hoa_le=420, soi=30, gon_song=600,
-# beo=110, co_lau=(13, 24)); giữ 3 tông cỏ và vệt lá như cũ.
-CHI_TIET = dict(tum=(1, 4), cum_hoa=0.35, dom=470, bui_co=0.12, hoa_le=620, soi=80, gon_song=320, beo=60, co_lau=(26, 46))
+# co_lau=(13, 24)); giữ 3 tông cỏ và vệt lá như cũ. Lượt làm đẹp đổi 60 đốm bèo lẻ thành mảng bèo bám mép.
+CHI_TIET = dict(tum=(1, 4), cum_hoa=0.35, dom=470, bui_co=0.12, hoa_le=620, soi=80, gon_song=320, beo=18, co_lau=(26, 46))
 
 
 
@@ -82,13 +93,36 @@ def hinh_ben():
     return out
 
 
-def mat_na_thua(x0, y0, x1, y1, r):
-    """Mặt nạ một thửa ruộng: hình chữ nhật bo góc bán kính r."""
+def chaikin(ds, lan=1):
+    """Cắt góc Chaikin `lan` lần trên đa giác kín: chỗ gãy giữa cạnh thành đường cong nhẹ."""
+    p = np.array(ds, float)
+    for _ in range(lan):
+        q = np.roll(p, -1, 0)
+        p = np.stack([0.75 * p + 0.25 * q, 0.25 * p + 0.75 * q], 1).reshape(-1, 2)
+    return np.round(p).astype(np.int32)
+
+
+def mat_na_thua(ds, bo=9):
+    """Mặt nạ một thửa ruộng: đa giác 4 góc có điểm giữa cạnh lệch ra vào vài ô (bờ cong nhẹ, thửa méo như ruộng thật),
+    góc lồi bo tròn bán kính `bo` bằng phép mở hình thái."""
     m = np.zeros((H, W), np.uint8)
-    cv2.rectangle(m, (x0 + r, y0), (x1 - r, y1), 1, -1)
-    cv2.rectangle(m, (x0, y0 + r), (x1, y1 - r), 1, -1)
-    for cx, cy in ((x0 + r, y0 + r), (x1 - r, y0 + r), (x0 + r, y1 - r), (x1 - r, y1 - r)):
-        cv2.circle(m, (cx, cy), r, 1, -1)
+    cv2.fillPoly(m, [chaikin(ds)], 1)
+    k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * bo + 1, 2 * bo + 1))
+    return cv2.morphologyEx(m, cv2.MORPH_OPEN, k) > 0
+
+
+def muong_y(x):
+    """Tim mương (y) và nửa bề rộng tại cột x: uốn nhẹ, hẹp rộng dần; về phía phải nhích lên cho xa cổng."""
+    t = x - MUONG_X[0]
+    y = 316 + 3.5 * math.sin(t / 52) + 1.5 * math.sin(t / 21 + 1) - max(0, x - 1330) / 30
+    return y, 10 + 1.5 * math.sin(x / 37)
+
+
+def mat_na_muong():
+    m = np.zeros((H, W), np.uint8)
+    for x in range(MUONG_X[0], MUONG_X[1]):
+        y, r = muong_y(x)
+        cv2.circle(m, (x, round(y)), round(r), 1, -1)
     return m > 0
 
 
@@ -111,12 +145,9 @@ def ve_nhan():
     n = lam_mo(H, W, 9, HAT + 1)
     dat = (sd + (n - 0.5) * 7) > 0
     lab[dat & (lab == CO)] = DAT
-    for t in RUONG_O:
-        lab[mat_na_thua(*t)] = RUONG
-    x0, y0, x1, y1 = MUONG_O
-    lab[y0:y1 + 1, x0:x1 + 1] = MUONG
-    for x0, y0, x1, y1 in KHE_RUONG:
-        lab[y0:y1 + 1, x0:x1 + 1] = MUONG
+    for ds, _ in RUONG_O:
+        lab[mat_na_thua(ds)] = RUONG
+    lab[mat_na_muong() & (lab != RUONG)] = MUONG
     vm = np.zeros((H, W), np.uint8)
     x0, y0, x1, y1 = VUNG_O
     cv2.ellipse(vm, ((x0 + x1) // 2, (y0 + y1) // 2), ((x1 - x0) // 2, (y1 - y0) // 2), 0, 0, 360, 1, -1)
@@ -170,58 +201,104 @@ class Nen(NenGoc):
         p = np.pad(sau, 1)
         mep = (~sau) & (s.lab == SONG) & (p[:-2, 1:-1] | p[2:, 1:-1] | p[1:-1, :-2] | p[1:-1, 2:])
         s.rgb[mep] = mau("#21BDFB")
-        # ruộng lúa nước: hàng khóm lúa 3 tông thẳng đều (khóm sát nhau theo hàng), giữa hai hàng lộ dải nước xanh trong,
-        # vài gạch gợn trắng ngắn trên dải nước
-        khom = [".A..A..",
-                "AABAABA",
-                ".BBBBB.",
-                "BBCBCBB",
-                ".CCCCC.",
-                "..E.E.."]
-        bang_khom = {"A": "#98D83E", "B": "#60BC29", "C": "#309533", "E": "#3299C7"}
-        buoc_x, buoc_y = 6, 10
+        # ruộng lúa nước: hàng khóm lúa 3 tông thẳng đều theo hàng, giữa hai hàng lộ dải nước xanh trong, vài gạch gợn trắng
+        # ngắn trên dải nước; mỗi thửa một độ lúa (khóm, bước ngang, bước dọc, số gạch gợn): lúa đang lên, mạ mới cấy so le
+        # (khóm nhỏ, lộ nhiều nước có vệt trời sáng, lác đác chỗ mạ chết chưa dặm), lúa dày sẫm gần kín nước
+        khom = {
+            "lua": ([".A..A..", "AABAABA", ".BBBBB.", "BBCBCBB", ".CCCCC.", "..E.E.."], 6, 10, 6),
+            "ma": ([".A.A.", "ABABA", ".BCB.", "..E.."], 9, 10, 10),
+            "day": (["..A.A..", ".AABAA.", "AABBBAA", "BACBCAB", "BCCCCCB", ".CDCDC.", "..E.E.."], 6, 9, 3),
+        }
+        bang_khom = {"A": "#98D83E", "B": "#60BC29", "C": "#309533", "D": "#247920", "E": "#3299C7"}
         r = np.random.default_rng(HAT + 61)
-        for t in RUONG_O:
-            m = mat_na_thua(*t)
+        nuoc_ruong = tuple(mau("#3CBBF0"))
+        for ds, loai in RUONG_O:
+            m = mat_na_thua(ds)
             dm = cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5)
             s.rgb[m] = mau("#3CBBF0")
-            x0, y0, x1, y1, _ = t
-            hang_y = list(range(y0 + 5, y1 - 8, buoc_y))
-            lech_y = (y1 - 8 - hang_y[-1]) // 2
-            for ky in (y + lech_y for y in hang_y):
+            hinh, buoc_x, buoc_y, so_gon = khom[loai]
+            kh, kw = len(hinh), len(hinh[0])
+            ys, xs = np.where(m)
+            x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+            hang_y = list(range(y0 + 5, y1 - kh - 1, buoc_y))
+            lech_y = (y1 - kh - 2 - hang_y[-1]) // 2
+            hang_y = [y + lech_y for y in hang_y]
+            for i, ky in enumerate(hang_y):
                 s.dem_them("hàng lúa")
-                for kx in range(x0 + 3, x1 - 8, buoc_x):
-                    if not all(dm[ky + dy, kx + dx] > 2 for dy in (0, 5) for dx in (0, 6)):
+                lech_x = buoc_x // 2 if loai == "ma" and i % 2 else 0
+                for kx in range(x0 + 3 + lech_x, x1 - kw, buoc_x):
+                    if not all(dm[ky + dy, kx + dx] > 2 for dy in (0, kh - 1) for dx in (0, kw - 1)):
                         continue
-                    for dy, hang in enumerate(khom):
+                    if loai == "ma" and r.random() < 0.05:
+                        continue
+                    for dy, hang in enumerate(hinh):
                         for dx, c in enumerate(hang):
                             if c != ".":
                                 s.dat(kx + dx, ky + dy, bang_khom[c], RUONG)
-            # gạch gợn trắng ngắn nằm trên dải nước giữa hai hàng
-            for _ in range(6):
-                y = int(r.choice(hang_y)) + lech_y + 7
-                x = int(r.integers(x0 + 8, x1 - 14))
-                if all(m[y, x + i] and dm[y, x + i] > 4 and tuple(s.rgb[y, x + i]) == tuple(mau("#3CBBF0")) for i in range(6)):
-                    s.dem_them("gạch gợn ruộng")
-                    for i in range(6):
-                        s.dat(x + i, y, "#B2E7F7" if i in (0, 5) else "#F6F2E8")
+            # gạch gợn trắng ngắn (mạ mới cấy thêm vệt trời sáng dài) nằm trên dải nước giữa hai hàng
+            for k in range(so_gon + (8 if loai == "ma" else 0)):
+                vet_troi = k >= so_gon
+                dai = int(r.integers(8, 15)) if vet_troi else 6
+                y = int(r.choice(hang_y)) + kh + (buoc_y - kh) // 2
+                x = int(r.integers(x0 + 8, x1 - dai - 8))
+                if all(m[y, x + i] and dm[y, x + i] > 4 and tuple(s.rgb[y, x + i]) == nuoc_ruong for i in range(dai)):
+                    s.dem_them("vệt trời ruộng mạ" if vet_troi else "gạch gợn ruộng")
+                    for i in range(dai):
+                        s.dat(x + i, y, "#5DC7FD" if vet_troi else ("#B2E7F7" if i in (0, 5) else "#F6F2E8"))
         v = s.lab == VUNG
         s.rgb[v] = mau("#B49871")
         s.rgb[v & (dist <= 2)] = mau("#CBB799")
         # gạch gợn trắng ngắn tĩnh trên sông
         s.gon_trang(SONG, CHI_TIET["gon_song"], bo_song(0) + 10, H - 4, 8, dist, "gạch gợn sông")
-        # bèo trên mương
-        for _ in range(CHI_TIET["beo"]):
-            s.dem_them("đốm bèo")
-            y, x = int(s.rng.integers(MUONG_O[1] + 6, MUONG_O[3])), int(s.rng.integers(MUONG_O[0], MUONG_O[2] - 3))
-            for dx in range(int(s.rng.integers(2, 4))):
-                s.dat(x + dx, y, "#49A836" if dx else "#98D83E", MUONG)
         s.bo(nuoc, np.isin(s.lab, (DA, TRE, VAN)), s.lab == VUNG)
         # mép trái, phải của ruộng và mương: viền cỏ sẫm 1 ô cho bờ đọc rõ
         ruong = np.isin(s.lab, (RUONG, MUONG))
         p = np.pad(ruong, 1)
         ke_ngang = (p[1:-1, :-2] | p[1:-1, 2:]) & (s.lab == CO) & ~ruong
         s.rgb[ke_ngang] = mau("#309533")
+        s.muong()
+
+    def muong(s):
+        """Mương: bèo tấm bám mép thành từng mảng đốm xanh (dồn ở đầu mương và chỗ uốn), vài khóm bèo cái; nước xả ở miệng
+        ống cống nhỏ (bọt trắng hình quạt). Vẽ sau mặt đứng bờ, chỉ lên ô còn màu mặt nước."""
+        mat = {tuple(mau("#3CBBF0")), tuple(mau("#5DC7FD"))}
+        r = np.random.default_rng(HAT + 67)
+
+        def diem(x, y, h):
+            if 0 <= y < H and 0 <= x < W and s.lab[y, x] == MUONG and tuple(s.rgb[y, x]) in mat:
+                s.rgb[y, x] = mau(h)
+
+        def mang(cx, cy, rx, ry):
+            s.dem_them("mảng bèo")
+            for y in range(cy - ry, cy + ry + 1):
+                for x in range(cx - rx, cx + rx + 1):
+                    d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+                    if d <= 1 and r.random() < 0.75 - 0.4 * d:
+                        diem(x, y, ["#98D83E", "#98D83E", "#60BC29", "#ACE223"][int(r.integers(0, 4))])
+
+        x0 = MUONG_X[0]
+        y, _ = muong_y(x0 + 10)
+        mang(x0 + 10, round(y), 12, 7)  # đầu mương nước đứng: bèo dày
+        for _ in range(CHI_TIET["beo"]):
+            x = int(r.integers(x0 + 24, 1440))
+            y, hw = muong_y(x)
+            ben = 1 if r.random() < 0.5 else -1
+            mang(x, round(y + ben * (hw - 3)), int(r.integers(4, 10)), int(r.integers(2, 4)))
+        for _ in range(5):  # bèo cái: hoa thị lá 3 tông
+            x = int(r.integers(x0 + 20, 1420))
+            y, _ = muong_y(x)
+            y = round(y) + int(r.integers(-3, 4))
+            s.dem_them("khóm bèo cái")
+            for dx, dy, h in ((0, -1, "#ACE223"), (-1, 0, "#98D83E"), (1, 0, "#98D83E"), (0, 0, "#60BC29"), (0, 1, "#309533"),
+                              (-2, 0, "#60BC29"), (2, 0, "#60BC29"), (-1, 1, "#309533"), (1, 1, "#309533")):
+                diem(x + dx, y + dy, h)
+        for x in CONG_RUONG:  # nước xả ở miệng ống cống: quạt bọt trắng dưới miệng ống
+            y, hw = muong_y(x)
+            y0 = round(y - hw) + 3
+            for k in range(6):
+                for dx in range(-2 - k // 2, 3 + k // 2):
+                    if abs(dx) == 2 + k // 2 or (k + dx) % 3 == 0:
+                        diem(x + dx, y0 + k, "#F6F2E8" if k < 3 else "#B2E7F7")
 
     def ben_da(s):
         """Bến đá: sân đá trên, 4 bậc mỗi bậc rộng thêm ra hai bên, mép bậc bắt sáng, mặt đứng tối dần,
@@ -356,6 +433,76 @@ class Nen(NenGoc):
                 s.dat(cx + 1, yb - cao + 1, "#B49871")
             x += int(r.integers(*CHI_TIET["co_lau"]))
 
+    def san_lang(s):
+        """Chi tiết nền sân nhà Ông Ba và sân giàn lưới (vừa phải, đều nằm phẳng, không chặn lối): vết bánh xe bò chở rơm từ lối
+        chính vào tận đống rơm, rơm vương, thóc rải cho gà, lá mít, lá chuối khô rụng, nước nhỏ giọt dưới giàn lưới."""
+        r = np.random.default_rng(HAT + 171)
+        # vết bánh xe: 2 rãnh cách nhau 10 ô theo đường Catmull-Rom qua VET_BANH; rãnh sẫm 2 ô, mép dưới bắt sáng; đứt quãng
+        # theo nhiễu, nhạt dần ở cuối (chỗ xe dừng dỡ rơm trước đống rơm)
+        n = lam_mo(H, W, 5, HAT + 172)
+        p = np.array(VET_BANH, float)
+        diem = []
+        for i in range(len(p) - 1):
+            p0, p1, p2, p3 = p[max(i - 1, 0)], p[i], p[i + 1], p[min(i + 2, len(p) - 1)]
+            for t in np.linspace(0, 1, 80, endpoint=False):
+                diem.append(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t
+                                   + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3))
+        ranh = set()
+        for i, (x, y) in enumerate(diem):
+            tx, ty = diem[min(i + 1, len(diem) - 1)] - diem[max(i - 1, 0)]
+            dai = math.hypot(tx, ty) or 1
+            for ben in (-5, 5):
+                px, py = round(x - ty / dai * ben), round(y + tx / dai * ben)
+                if n[py, px] > 0.22 + 0.5 * max(0, i / len(diem) - 0.88):
+                    ranh |= {(q, py) for q in (px, px + 1) if s.la(py, q, DAT)}
+        for px, py in ranh:
+            s.rgb[py, px] = mau("#C68236")
+        for px, py in ranh:
+            if (px, py + 1) not in ranh:
+                s.dat(px, py + 1, "#F1B274", DAT)
+        s.dem_them("ô vết bánh xe", len(ranh))
+
+        def nhanh(x, y, ds, chi=(CO, DAT)):
+            for dx, dy, h in ds:
+                s.dat(x + dx, y + dy, h, *chi)
+
+        def trong_elip(cx, cy, rx, ry):
+            while True:
+                x, y = r.uniform(-1, 1), r.uniform(-1, 1)
+                if x * x + y * y <= 1:
+                    return round(cx + x * rx), round(cy + y * ry)
+
+        # rơm vương quanh chân đống rơm và rơi dọc vết xe: cọng 3-5 ô vàng rơm, đầu sáng
+        CONG_ROM = [[(0, 0), (1, 0), (2, 0), (3, 0)], [(0, 0), (1, 1), (2, 1), (3, 2)], [(0, 1), (1, 1), (2, 0), (3, 0)],
+                    [(0, 0), (1, 0), (2, 1)]]
+        for k in range(22):
+            x, y = trong_elip(486, 304, 48, 12) if k < 16 else tuple(round(v) for v in diem[int(r.integers(0, len(diem) // 2))])
+            hinh = CONG_ROM[int(r.integers(0, len(CONG_ROM)))]
+            nhanh(x, y, [(dx, dy, "#F9D78A" if j == len(hinh) - 1 else "#F0BE59") for j, (dx, dy) in enumerate(hinh)])
+            s.dem_them("cọng rơm")
+        # thóc rải cho gà trước chuồng gà, chỗ đàn gà đi
+        for _ in range(26):
+            x, y = trong_elip(292, 390, 54, 10)
+            s.dat(x, y, "#F9D78A" if r.random() < 0.6 else "#F0C254", CO, DAT)
+            s.dem_them("hạt thóc")
+        # lá rụng: lá mít vàng, nâu, xanh dưới tán mít; lá chuối khô dưới bụi chuối; vài lá bay ra sân
+        LA = [[(0, 0, 0), (1, 0, 0), (1, 1, 1)], [(0, 0, 0), (1, 1, 0), (1, 0, 1)], [(0, 0, 0), (1, 0, 0), (2, 0, 1)],
+              [(0, 0, 0), (0, 1, 1), (1, 1, 0)]]
+        MAU_LA = [("#F0C254", "#E7AC1F"), ("#C68236", "#A66E3C"), ("#98D83E", "#60BC29"), ("#F1B274", "#C68236")]
+        for cx, cy, rx, ry, so, mau_ in ((676, 318, 72, 22, 16, (0, 1, 2)), (106, 314, 34, 12, 6, (1, 3)),
+                                         (306, 345, 170, 36, 6, (0, 1, 3))):
+            for _ in range(so):
+                x, y = trong_elip(cx, cy, rx, ry)
+                c = MAU_LA[mau_[int(r.integers(0, len(mau_)))]]
+                nhanh(x, y, [(dx, dy, c[k]) for dx, dy, k in LA[int(r.integers(0, len(LA)))]])
+                s.dem_them("lá rụng")
+        # nước nhỏ giọt dưới lưới đang phơi: đốm đất ướt sẫm 1-3 ô (sẫm hơn bóng giàn nên vẫn thấy trong bóng)
+        for _ in range(9):
+            x, y = trong_elip(152, 566, 20, 5)
+            for dx, dy in [(0, 0), (1, 0), (0, 1)][: int(r.integers(1, 4))]:
+                s.dat(x + dx, y + dy, "#A66E3C", DAT)
+            s.dem_them("giọt nước lưới")
+
 
 # ---------------------------------------------------------------- đặt vật
 def bo_tri(vat_lib):
@@ -376,7 +523,7 @@ def bo_tri(vat_lib):
     for x_neo, ds_y in ((30, (230, 350, 470, 590)), (1474, (220, 300, 500, 600))):
         for y in ds_y:
             dv(f"bui-tre-{[1, 2, 3, 5][int(r.integers(0, 4))]}", x_neo + int(r.integers(-6, 7)), y + int(r.integers(-8, 9)), r.random() < 0.5)
-    # nhà Ông Ba, sân phơi để trống: cụm đồ của nhà (giếng, đống rơm, chuồng gà)
+    # nhà Ông Ba, sân phơi thoáng: cụm đồ của nhà (giếng, đống rơm, chuồng gà, bó củi; nong ớt dán nền ở DAN)
     dv("nha-la", 294, 294)
     ok = vat_lib["nha-la"].get("ongKhoi")
     if ok:
@@ -387,6 +534,7 @@ def bo_tri(vat_lib):
     dv("dong-rom", 484, 294)
     dv("cay-mit", 676, 300)
     dv("bui-hoa-trang", 165, 458)
+    dv("bo-cui", 374, 304)  # bó củi dựa chân tường, dưới bếp (ngoài lối chính)
     # quán nước Ông Ba: cụm ghế đẩu, chõng, kẻng trong dải ngồi trước quán, ngoài lối chính
     dv("quan-nuoc", 880, 380)
     dv("keng", 1044, 388)
@@ -401,6 +549,13 @@ def bo_tri(vat_lib):
     dv("cho-vang", 636, 628)
     # giàn phơi lưới (chú Tư Lưới đứng vá cạnh giàn)
     dv("gian-luoi", 152, 560)
+    dv("thung-chai", 336, 580)  # thúng chai úp phơi cạnh lối xuống sông
+    # ruộng, mương: gàu sòng dựng bờ nam đầu mương, gàu treo trên mặt nước; ống cống nhỏ xả nước thửa trái, thửa phải
+    y, hw = muong_y(1094)
+    dv("gau-song", 1094, round(y + hw) + 6)
+    for x in CONG_RUONG:
+        y, hw = muong_y(x)
+        dv("cong-nho", x, round(y - hw) + 3)
     # bến đá, cầu tre, xuồng
     dv("co-phuon", 699, 606)
     for x, y in XUONG:
@@ -430,8 +585,9 @@ def bo_tri(vat_lib):
             continue
         dv(["gon-nuoc-a", "gon-nuoc-b", "gon-nuoc-c"][dat_ % 3], x, y)
         dat_ += 1
-    for x in (1100, 1250, 1380):
-        dv("gon-nuoc-c", x, 312)
+    for x in (1180, 1300) + tuple(CONG_RUONG):  # gợn trên mương (dưới miệng 2 ống cống là nước xả)
+        y, hw = muong_y(x)
+        dv("gon-nuoc-c", x, round(y - hw) + (10 if x in CONG_RUONG else round(hw) + 2))
     return v
 
 
@@ -439,7 +595,7 @@ def bo_tri(vat_lib):
 DAN = [
     ("sen", 190, 700, False), ("sen-nho", 615, 696, False), ("sen", 1470, 700, True),
     ("luc-binh", 1300, 852, True), ("luc-binh", 110, 816, False), ("beo", 520, 790, False), ("da-cum", 1020, 612, False),
-    ("beo", 1040, 846, True),
+    ("beo", 1040, 846, True), ("nong-ot", 198, 352, False), ("phao-luoi", 166, 600, False),
 ]
 
 NPC = [
@@ -459,7 +615,7 @@ CON_VAT = [
     {"loai": "ga", "duong": [[180, 393], [330, 405], [390, 362], [225, 377]], "tocDo": 8},
     {"loai": "ga-con", "duong": [[204, 399], [354, 411], [408, 369], [249, 383]], "tocDo": 8},
     {"loai": "ga-con", "duong": [[216, 408], [366, 420], [420, 378], [261, 392]], "tocDo": 8},
-    {"loai": "co", "duong": [[1112, 236], [1130, 230], [1120, 222]], "tocDo": 2},
+    {"loai": "co", "duong": [[1104, 262], [1124, 256], [1114, 248]], "tocDo": 2},
     {"loai": "co", "duong": [[1372, 262], [1388, 256], [1396, 268]], "tocDo": 2},
     {"loai": "chuon-chuon", "duong": [[1080, 303], [1230, 294], [1380, 306], [1410, 294], [1230, 309]], "tocDo": 21},
     {"loai": "chuon-chuon", "duong": [[165, 606], [345, 594], [285, 612]], "tocDo": 18},
@@ -599,6 +755,7 @@ def main():
     n.ben_da()
     n.cau_tre()
     n.van()
+    n.san_lang()
     dan_phang(n.rgb, DAN, vat_lib, atlas)
     vat = bo_tri(vat_lib)
     for o in vat:

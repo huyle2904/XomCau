@@ -454,6 +454,13 @@ const MOI_TRUONG = {
     chim: { khoang: [2, 5], so: [3, 7], cao: [2800, 4200], dai: [0.035, 0.06], muc: 0.07, se: true },
     thanhPho: { muc: 0.06 },
   },
+  // thác ầm ở xa (dải rộng, to hơn suối), gió reo qua rừng thông, chim rừng thưa và cao
+  'doi-thong-thac-bac': {
+    nuoc: { muc: 0.24, tan: 900, q: 0.45 },
+    roc: { khoang: [2, 5], muc: 0.06 },
+    gio: { muc: 0.09 },
+    chim: { khoang: [4, 10], so: [2, 4], cao: [3000, 5200], dai: [0.05, 0.1], muc: 0.06 },
+  },
   macDinh: {
     nuoc: { muc: 0.15, tan: 600, q: 0.8 },
     roc: { khoang: [3, 7], muc: 0.05 },
@@ -601,6 +608,7 @@ const NHAC = {
   'ao-lang': { goc: 261.63, bpm: 66, thang: 'bac', nghi: [4, 7.5], cao: 9 },
   'bo-song': { goc: 196, bpm: 60, thang: 'bac', nghi: [5, 9], cao: 12, rong: true },
   'pho-cau-son': { goc: 293.66, bpm: 76, thang: 'xuan', nghi: [2.5, 5], cao: 9, vui: true },
+  'doi-thong-thac-bac': { goc: 220, bpm: 62, thang: 'bac', nghi: [4, 7.5], cao: 11, rong: true },
   macDinh: { goc: 261.63, bpm: 68, thang: 'bac', nghi: [3.5, 6.5], cao: 9 },
 };
 const BAC_ON_DINH = [0, 3, 5, 8, 10, 13]; // gốc và sol ở các quãng tám

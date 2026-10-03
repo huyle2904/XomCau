@@ -31,10 +31,25 @@
       "Câu được con nào lạ thì đem Ông coi, Ông trả giá đàng hoàng.",
       "Nghe nói trên Phố Cầu Son có thi câu, khi nào con lên đó thử coi."
     ],
+    "noiLe": {
+      "tet": "Chúc con năm mới câu đâu dính đó! Ông có việc lấy lộc đầu năm, mở bảng Việc nha.",
+      "doan-ngo": "Ăn bánh tro chưa con? Mùng 5 tháng 5, câu ít cá sạch rồi ghé Ông nhận quà.",
+      "trung-thu": "Trăng rằm tròn quá con! Câu xong ghé Ông nhận quà Trung Thu, nhớ giữ bờ sông sạch.",
+      "tet-duong-lich": "Năm mới khai cần cho may nha con, Ông có quà cho chuyến câu đầu năm."
+    },
+    "choPhien": {
+      "thu": [6, 0],
+      "heSo": 1.5,
+      "nhom": [
+        {"ten": "Cá mương và ruộng", "loai": ["ca-long-tong", "ca-lia-thia", "ca-bay-mau"]},
+        {"ten": "Cá sông", "loai": ["ca-lim-kim", "ca-me-vinh"]}
+      ]
+    },
     "cho": {
       "tieuDe": "Ông Ba thu mua",
       "xung": "Ông",
       "nhom": ["ban", "moi", "can", "do"],
+      "chiBan": { "do": ["ao-ba-lo-xanh", "ao-ba-lo-soc", "ao-dai-do", "quan-dui-do", "quan-dui-kaki", "dep-lao-do", "non-la", "mu-tai-beo", "khan-dong-do", "mu-rom", "dep-to-ong", "khan-ran-co", "ao-dai-tet", "non-ong-sao", "khan-ran-doan-ngo", "non-nam-moi"] },
       "loi": {
         "ban": "Câu được gì cứ đưa Ông, Ông trả <b>đúng giá chợ</b>. Rác Ông cũng mua, khỏi vứt bậy xuống sông.",
         "moi": "Giun Ông đào sau vườn đó, mập lắm. Câu cá đồng ở bến này thì giun là đủ.",
@@ -98,6 +113,30 @@
         "ten": "Bán cá lấy 200 xu", "moTa": "Bán cá được 200 xu trong ngày là có lời đó con.",
         "dieuKien": {"su": "ban", "dem": "xu", "so": 200},
         "thuong": {"xu": 40}
+      },
+      {
+        "id": "le-tet-khai-can", "loai": "le", "le": "tet",
+        "ten": "Khai cần đón Tết", "moTa": "Câu 3 con cá trong dịp Tết, rác không tính, nhận lộc đầu năm của Ông Ba.",
+        "dieuKien": {"su": "cauDuoc", "so": 3, "khongRac": true},
+        "danhHieuDem": "le-tet", "thuong": {"xu": 100, "moi": {"tep": 3}}
+      },
+      {
+        "id": "le-doan-ngo", "loai": "le", "le": "doan-ngo",
+        "ten": "Chuyến câu Đoan Ngọ", "moTa": "Câu 5 con cá ngày mùng 5 tháng 5 âm lịch rồi nhận quà Đoan Ngọ.",
+        "dieuKien": {"su": "cauDuoc", "so": 5, "khongRac": true},
+        "danhHieuDem": "le-doan-ngo", "thuong": {"xu": 80, "moi": {"cam": 10}}
+      },
+      {
+        "id": "le-trung-thu", "loai": "le", "le": "trung-thu",
+        "ten": "Câu cá dưới trăng rằm", "moTa": "Câu 3 con cá ngày rằm tháng Tám, ghé bảng Việc nhận quà Trung Thu.",
+        "dieuKien": {"su": "cauDuoc", "so": 3, "khongRac": true},
+        "danhHieuDem": "le-trung-thu", "thuong": {"xu": 80, "moi": {"giun": 10}}
+      },
+      {
+        "id": "le-nam-moi", "loai": "le", "le": "tet-duong-lich",
+        "ten": "Cá đầu năm", "moTa": "Câu 3 con cá ngày 1 tháng 1, nhận lời chúc và quà của Ông Ba.",
+        "dieuKien": {"su": "cauDuoc", "so": 3, "khongRac": true},
+        "danhHieuDem": "le-nam-moi", "thuong": {"xu": 100, "moi": {"tep": 3}}
       }
     ]
   },
@@ -192,7 +231,19 @@
       "Ngồi quán chú mà nhìn ra hồ là thấy cá chép quẫy liền.",
       "Sáng nào mấy ông câu cũng ghé đây khoe cá, nghe hoài mà con nào cũng to hơn hôm qua.",
       "Bạc xỉu hay đen đá? Thôi chú pha đen đá, tỉnh người để giật cần cho kịp."
-    ]
+    ],
+    "noiLe": {
+      "tet": "Tết tới, chú pha ly cà phê thơm đãi câu chuyện đầu năm. Chúc con kéo toàn cá bự!",
+      "doan-ngo": "Ăn rượu nếp xong thì uống ly trà cho mát, ngồi câu thong thả nha con.",
+      "trung-thu": "Chú ngồi coi trăng ở Cầu Son, con câu được cá thì ghé kể chú nghe.",
+      "tet-duong-lich": "Chúc mừng năm mới! Cà phê đầu năm còn nóng, ngồi lại với chú chút nha."
+    },
+    "quanNuoc": {
+      "nut": "Gọi nước",
+      "tieuDe": "Quán nước chú Bảy",
+      "loi": "Uống gì con? Ly nào cũng có tác dụng một lúc thôi, hết thì ghé chú gọi ly mới. Mỗi món một ly, uống hết mới gọi lại được.",
+      "camOn": "Ly của con nè, uống cho mát rồi câu tiếp nha!"
+    }
   },
   "anh-tuan": {
     "ten": "Anh Tuấn",
@@ -225,6 +276,12 @@
       "Nón lá với mũ tai bèo bán chạy nhất, trời nắng mà.",
       "Mặc đồ đẹp đi thi câu, thua cá thì cũng thắng ảnh."
     ],
+    "noiLe": {
+      "tet": "Tết phải mặc đẹp chứ con! Đồ lễ cô chỉ bán đúng dịp, mua rồi thì mặc quanh năm.",
+      "doan-ngo": "Mùng 5 tháng 5, lựa chiếc khăn đội đầu cho mát rồi ra sông nha con.",
+      "trung-thu": "Trung Thu có nón đèn ông sao, đội lên chụp ảnh dưới trăng là đẹp lắm!",
+      "tet-duong-lich": "Năm mới, nón mới! Cô chúc con câu may mắn cả năm nha."
+    },
     "cho": {
       "tieuDe": "Shop cô Mai",
       "xung": "Cô",
@@ -239,11 +296,12 @@
     "tp": {"toc":"toc-no-hong","ao":"vay-yem-hong","quan":"quan-dui-xanh","dep":"dep-lao-hong","non":null},
     "vai": "Tiệm thú cưng",
     "noi": [
-      "Tiệm em sắp có mèo mướp nè! Nó ngồi cạnh anh chị câu, thấy cá cắn là kêu meo liền.",
-      "Mấy bé mèo đang tập ngồi yên, chưa ra tiệm được. Mấy bữa nữa ghé lại nha.",
-      "Mèo nhà em mê cá lắm, câu mười con là nó xin một con đó.",
-      "Em đang dạy mèo bắt chuột, mà nó chỉ thích nằm ngủ trên ghế đá."
-    ]
+      "Tiệm em có mèo mướp, chó vàng, vịt con, gà con nè! Đón một bé về là nó theo anh chị đi câu khắp xóm.",
+      "Mèo nhà em mê cá lắm, câu mười con là nó xin một con nhỏ đó. Cho ăn hạt thì nó kêu meo gọi cá cắn nhanh hơn.",
+      "Chó vàng hay đào giun, gà con nhặt vảy cá, vịt con thì mò đồ ve chai cạnh bờ nước. Bé nào no bụng cũng chăm hơn.",
+      "Hạt cho thú em bán 30 xu một phần, cho ăn là bé no bụng 5 phút chơi."
+    ],
+    "thuCung": {"nut": "Tiệm thú cưng"}
   },
   "chi-hai": {
     "ten": "Chị Hai",
@@ -286,12 +344,33 @@
       "Cá Koi đại gia mà câu được thì đem qua Bà, Bà trả cao.",
       "Hồi sáng có thằng nhỏ đem bán cái điện thoại cục gạch, Bà cũng mua luôn."
     ],
+    "noiLe": {
+      "tet": "Năm mới Bà chúc con đầy giỏ cá, quầy Bà vẫn cân đúng giá nha!",
+      "doan-ngo": "Đoan Ngọ, Bà vừa ăn bánh tro xong. Đơn cá hôm nay vẫn chờ con đó.",
+      "trung-thu": "Trăng rằm đẹp quá! Cá câu được dưới trăng đem qua Bà cân cho.",
+      "tet-duong-lich": "Chúc con năm mới nhiều lộc cá, Bà mở quầy chờ bà con khai cần đây."
+    },
     "cho": {
       "tieuDe": "Quầy Cá Phố bà Sáu",
       "xung": "Bà",
       "nhom": ["ban"],
       "loi": {
         "ban": "Đưa cá đây Bà cân cho. Cá Chép hôm nay vẫn <b>giá gấp đôi</b> nha."
+      }
+    },
+    "datHang": {
+      "nut": "Đơn hàng của Bà",
+      "tieuDe": "Đơn hàng hôm nay của bà Sáu",
+      "soCon": [1, 2],
+      "heSoGia": [2, 3],
+      "bac": {"thuong": 6, "kha": 3, "hiem": 1},
+      "thuongDu": {"kn": 20, "vatLieu": {"vay-ca": 3}},
+      "loi": {
+        "dat": "Hôm nay Bà cần {ca}. Câu được thì đem qua đây, Bà trả gấp mấy lần giá chợ, đủ đơn Bà cho thêm vảy cá để con nâng cần.",
+        "con": "Đơn hôm nay còn thiếu {ca} đó con, Bà chờ nha.",
+        "du": "Đơn hôm nay đủ rồi, cảm ơn con nhiều. Mai năm giờ sáng Bà đặt tiếp nha.",
+        "giao": "Con này đẹp nè, Bà trả {xu} xu.",
+        "duDon": "Đủ đơn rồi! Bà gửi thêm {thuong}."
       }
     }
   },
@@ -316,5 +395,110 @@
       "Bác chạy tuyến này hai chục năm, khách nào đi câu cũng xách về cá.",
       "Đường đèo quanh co mà bác nhắm mắt cũng chạy được. Đùa thôi, bác mở mắt mà."
     ]
+  },
+  "chi-thao": {
+    "ten": "Chị Thảo",
+    "tp": {"toc":"toc-mai-bang","ao":"ao-khoac-hong-may-anh","quan":"quan-jean","dep":"giay-the-thao","non":null},
+    "vai": "Chụp ảnh check-in",
+    "noi": [
+      "Đứng cạnh khung trái tim này chụp một tấm đi em, thác đằng sau lên hình đẹp dữ lắm.",
+      "Chị chụp dạo ở thác này năm năm rồi, ai cười tươi chị chụp miễn phí.",
+      "Hôm qua có anh câu được cá tầm, giơ lên chụp mà cá quẫy văng cả máy ảnh của chị.",
+      "Sương sớm trên đồi là đẹp nhất, mà ai câu cá cũng ngủ nướng, chẳng ai thấy.",
+      "Ảnh check-in có mã QR đó, gửi bạn bè quét một cái là lên đồi câu chung liền."
+    ],
+    "checkIn": {
+      "nut": "Chụp ảnh check-in",
+      "loi": "Đứng yên, cười tươi nè! Một, hai, ba... Xong rồi, ảnh có cả mã QR, gửi bạn bè là họ lên câu chung với em.",
+      "chuThich": ["Lên đồi hít khí trời", "Thác Bạc mát rượi, cá cũng mát tay", "Câu cá ngắm thông, quên hết mọi lo", "Sương xuống rồi, cá lên chưa?"]
+    }
+  },
+  "bac-lam": {
+    "ten": "Bác Lâm",
+    "tp": {"toc":"toc-ngan","ao":"ao-kiem-lam","quan":"quan-kiem-lam","dep":"giay-da-den","non":"mu-kiem-lam"},
+    "vai": "Kiểm lâm, đổi rác lấy quà",
+    "noi": [
+      "Suối trên đồi mà sạch thì cá hồi mới về đẻ. Câu được rác thì đem lại Bác, đừng thả xuống lại nha.",
+      "Bác đi tuần bờ suối mỗi sáng, nhặt được cả túi dép tông với bình nước móp.",
+      "Con thấy ai xả rác xuống thác thì nhắc giùm Bác một tiếng, nói nhẹ thôi.",
+      "Rừng thông này Bác trồng từ hồi tóc còn đen. Giờ cây cao hơn Bác ba chục lần rồi.",
+      "Rác đổi ở chỗ Bác có quà, thỉnh thoảng có cả mồi dâu của cô Hoa đó."
+    ],
+    "doiRac": {
+      "tieuDe": "Trạm kiểm lâm: đổi rác lấy quà",
+      "xung": "Bác",
+      "loi": "Rác câu được đưa Bác, mỗi món Bác bốc một món quà. Đồ quý như điện thoại vàng thì con đem ra chợ bán, Bác chỉ đổi rác thường thôi.",
+      "camOn": "Cảm ơn con giữ sông suối sạch nha!",
+      "qua": [
+        {"ts": 55, "thuong": {"xu": 6}},
+        {"ts": 20, "thuong": {"xu": 15}},
+        {"ts": 15, "thuong": {"moi": {"giun": 3}}},
+        {"ts": 7, "thuong": {"moi": {"cam": 2}}},
+        {"ts": 2, "thuong": {"moi": {"tep": 1}}},
+        {"ts": 1, "thuong": {"moi": {"dau": 1}}, "hiem": true}
+      ]
+    }
+  },
+  "co-hoa": {
+    "ten": "Cô Hoa",
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-len-tap-de","quan":"quan-dai-den","dep":"dep-to-ong","non":"non-rong-vanh"},
+    "vai": "Vườn dâu, bán mồi dâu",
+    "noi": [
+      "Dâu Cô trồng không phun thuốc, người ăn ngọt, cá hồi ăn cũng mê.",
+      "Cá hồi vân ở vực thác kén ăn lắm, giun với cám nó ngó lơ, thả miếng dâu là nó lao tới.",
+      "Hái dâu phải hái lúc sương còn đọng, trái mới giòn. Con muốn hái thử không?",
+      "Có ông khách câu được cá tầm, mừng quá đem cả ký dâu ra thưởng cho cá. Cá không ăn, ông ăn hết.",
+      "Mấy bồn cẩm tú cầu trước nhà là Cô trồng tặng ai lên đồi chụp hình đó."
+    ],
+    "cho": {
+      "tieuDe": "Vườn dâu cô Hoa",
+      "xung": "Cô",
+      "nhom": ["moi"],
+      "chiBan": { "moi": ["dau"] },
+      "loi": {
+        "moi": "Mồi dâu tươi hái sáng nay. Cá hồi vân với cá tầm ở vực thác mê lắm, câu ở suối cũng được."
+      }
+    }
+  },
+  "anh-kiet": {
+    "ten": "Anh Kiệt",
+    "tp": {"toc":"toc-ngan","ao":"ao-khoac-da-ngoai","quan":"quan-short-kaki","dep":"giay-the-thao","non":"mu-len"},
+    "vai": "Trạm cắm trại",
+    "noi": [
+      "Lửa trại tối nay anh nhóm sẵn, ai câu mệt thì ghé ngồi hơ tay, nướng cá.",
+      "Lều với ghế xếp anh đang đặt hàng, về là cho thuê, ngủ lại đồi ngắm sao luôn.",
+      "Đêm qua có con sóc tha mất gói xôi của anh, sáng ra thấy nó ngồi ăn trên cây thông.",
+      "Đi suối nhớ bước trên đá kê cho chắc, trượt chân là ướt từ đầu tới chân như anh hồi tuần trước."
+    ]
+  },
+  "chu-ba": {
+    "ten": "Chú Ba",
+    "tp": {"toc":"toc-ngan","ao":"ao-so-mi-bo","quan":"quan-jean","dep":"giay-da-den","non":"mu-cao-boi"},
+    "vai": "Bãi ngựa",
+    "noi": [
+      "Hai con ngựa này tên Mây với Gió. Con Gió hiền, con Mây hay giỡn, lại gần là nó ngửi túi kiếm dâu.",
+      "Cưỡi ngựa dạo đồi thì đợi chú sửa xong yên đã nha con, chừng vài bữa nữa.",
+      "Chú chải lông ngựa từ sáng tới giờ, bóng như tóc mấy cô đi chụp hình.",
+      "Ngựa trên đồi ăn cỏ thông, chạy dai lắm. Đua với xe khách của bác tài còn hơn."
+    ]
+  },
+  "bac-tai-xe-khach-doi": {
+    "ten": "Bác tài xe khách",
+    "tp": {"toc":"toc-ngan","ao":"ao-khoac-da-nau","quan":"quan-dai-den","dep":"giay-da-den","non":null},
+    "vai": "Xe khách về phố, gom cá",
+    "noi": [
+      "Xe về Phố Cầu Son chạy liền nè, lên xe ngồi cho ấm, ngoài này gió lạnh lắm.",
+      "Cá trên đồi to con hơn dưới phố, đưa đây Bác gom chở về chợ dưới phố cho, trả tiền liền tay.",
+      "Bác chạy lên chạy xuống ngày ba chuyến, chuyến nào cũng có người ôm cá tầm ngủ quên.",
+      "Ai say xe thì ngồi ghế đầu, bác chạy chậm qua mấy khúc cua đèo."
+    ],
+    "cho": {
+      "tieuDe": "Xe khách bác tài",
+      "xung": "Bác",
+      "nhom": ["ban"],
+      "loi": {
+        "ban": "Đưa cá đây Bác gom chở về chợ dưới phố cho, trả tiền liền tay. Đỡ mắc công con xách giỏ nặng lên xe."
+      }
+    }
   }
 }

@@ -3,17 +3,14 @@
     "url": "https://ydsochspzftcoofghezz.supabase.co",
     "khoa": "sb_publishable_jxuL8LyUHVWOoTrb7Lxb2g_41HW-Yq9"
   },
-  "phong": {
-    "sucChua": 8,
-    "choMem": 2,
-    "trongToiThieu": 0.25,
+  "theGioi": {
     "giuChoGiay": 45,
     "roiKhiAnPhut": 5
   },
   "nganSach": {
-    "suKienMoiPhutMotPhong": 1500,
-    "guiToiDaMoiPhut": 30,
-    "guiToiThieuMoiPhut": 4,
+    "suKienMoiPhutMotMap": 4200,
+    "guiToiDaMoiPhut": 60,
+    "guiToiThieuMoiPhut": 6,
     "donToiDa": 3,
     "hoSoCachGiay": 8
   },
@@ -43,6 +40,18 @@
       { "id": "khac", "ten": "Lý do khác" }
     ]
   },
+  "luuMay": {
+    "moiPhut": 3,
+    "cachGiay": 20,
+    "kiemGiay": 10,
+    "choLucDauGiay": 3
+  },
+  "taiKhoan": {
+    "tenNganNhat": 3,
+    "tenDaiNhat": 24,
+    "matKhauNganNhat": 8,
+    "matKhauByteToiDa": 72
+  },
   "bieuCam": [
     { "id": "vay-tay", "ten": "Vẫy tay", "icon": "bc-vay-tay" },
     { "id": "cuoi", "ten": "Cười", "icon": "bc-cuoi" },
@@ -53,10 +62,48 @@
   ],
   "bieuCamCachGiay": 1.5,
   "bieuCamHienGiay": 3,
+  "cauNhanh": [
+    "Cá cắn kìa!",
+    "Đỉnh nóc kịch trần!",
+    "Đi câu chung hông?",
+    "Mồi đâu cho xin con giun",
+    "Hên xui thôi",
+    "Về ăn cơm nè",
+    "Con này to quá trời!",
+    "Lại dính rác nữa rồi",
+    "Chỗ này cá ăn mạnh nè",
+    "Cảm ơn nha!"
+  ],
   "tuCam": {
     "coDau": ["lồn", "cặc", "buồi", "địt", "đụ", "đĩ", "đéo", "đếch", "đù má", "đụ má", "địt mẹ", "óc chó", "mẹ mày", "thằng ngu", "con ngu", "đồ ngu"],
     "khongDau": ["dm", "dmm", "dcm", "dcmm", "dkm", "vl", "vcl", "vkl", "cl", "clgt", "clm", "cmm", "cc", "ditme", "dume", "duma", "cai lon", "con di", "dau buoi", "oc cho"],
     "chanTu": ["zalo", "tele", "telegram", "fb", "facebook", "inbox", "ib", "t.me"]
+  },
+  "conNuoc": {
+    "chuKyPhut": 30,
+    "nuocLonPhut": 15,
+    "lechPhut": 7,
+    "song": { "ben-ong-ba": ["song", "sau"], "pho-cau-son": ["song", "song-sau"] },
+    "pha": {
+      "lon": {
+        "ten": "Nước lớn",
+        "moTa": "Nước lên đầy sông, cá to vô bờ kiếm ăn, ít rác",
+        "bao": "Nước lên rồi bà con ơi! Ra sông câu cá to nè.",
+        "rac": 0.6,
+        "bac": { "kha": 1.3, "hiem": 1.5, "quy": 1.5, "huyen-thoai": 1.5, "than-thoai": 1.5 },
+        "muCm": 1.2,
+        "gonMoiVanO": 2
+      },
+      "rong": {
+        "ten": "Nước ròng",
+        "moTa": "Nước rút, rác dưới bùn lộ ra, cá nhỏ ăn nhiều hơn",
+        "bao": "Nước ròng rồi, sông cạn lộ rác, cá nhỏ ăn mồi lia lịa.",
+        "rac": 1.6,
+        "bac": { "thuong": 1.3, "kha": 0.85, "hiem": 0.7, "quy": 0.7, "huyen-thoai": 0.7, "than-thoai": 0.7 },
+        "muCm": 2.6,
+        "gonMoiVanO": 0.3
+      }
+    }
   },
   "suKien": [
     {
@@ -121,5 +168,41 @@
         "batDau": "<b>Cá hồi vượt thác</b>! Ở vực thác cá hồi vân ra gấp 3, <b>Thần Thác Bạc</b> có thể cắn câu trong 2 phút."
       }
     }
-  ]
+  ],
+  "leHoi": {
+    "muiGio": 7,
+    "gioDoi": 0,
+    "ds": [
+      {
+        "id": "tet",
+        "ten": "Tết Nguyên Đán",
+        "lich": [["2026-02-17", "2026-02-19"], ["2027-02-06", "2027-02-08"], ["2028-01-26", "2028-01-28"], ["2029-02-13", "2029-02-15"], ["2030-02-02", "2030-02-04"]],
+        "vat": ["mai-tet", "quat-tet", "cau-do-tet"],
+        "loa": "Tết về rồi bà con ơi! Ghé Ông Ba nhận việc đầu năm, câu cá lấy lộc rồi khoe áo Tết nha.",
+        "moTa": "Ba ngày đầu năm âm lịch Việt Nam, từ mùng 1 đến hết mùng 3 Tết."
+      },
+      {
+        "id": "doan-ngo",
+        "ten": "Tết Đoan Ngọ",
+        "lich": [["2026-06-19", "2026-06-19"], ["2027-06-09", "2027-06-09"], ["2028-05-28", "2028-05-28"], ["2029-06-16", "2029-06-16"], ["2030-06-05", "2030-06-05"]],
+        "loa": "Mùng 5 tháng 5 rồi! Ăn bánh tro xong ra bờ sông câu, Ông Ba có việc Đoan Ngọ cho bà con.",
+        "moTa": "Mùng 5 tháng 5 âm lịch Việt Nam."
+      },
+      {
+        "id": "trung-thu",
+        "ten": "Trung Thu",
+        "lich": [["2026-09-25", "2026-09-25"], ["2027-09-15", "2027-09-15"], ["2028-10-03", "2028-10-03"], ["2029-09-22", "2029-09-22"], ["2030-09-12", "2030-09-12"]],
+        "vat": ["long-den-ong-sao", "den-keo-quan"],
+        "loa": "Rằm tháng Tám, trăng tròn trên sông! Bà con câu xong ghé Ông Ba nhận quà Trung Thu nha.",
+        "moTa": "Rằm tháng 8 âm lịch Việt Nam."
+      },
+      {
+        "id": "tet-duong-lich",
+        "ten": "Tết Dương Lịch",
+        "lich": [["2026-01-01", "2026-01-01"], ["2027-01-01", "2027-01-01"], ["2028-01-01", "2028-01-01"], ["2029-01-01", "2029-01-01"], ["2030-01-01", "2030-01-01"]],
+        "loa": "Chúc mừng năm mới! Khai cần đầu năm, Ông Ba tặng quà cho bà con câu được cá.",
+        "moTa": "Ngày 1 tháng 1 dương lịch."
+      }
+    ]
+  }
 }

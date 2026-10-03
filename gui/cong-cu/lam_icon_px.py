@@ -3,7 +3,7 @@
 Bản cũ: icon 12, 20, 32 px phóng x2 trong game. Bản này: 24, 40, 64 px hiện x1, nên mỗi icon có gấp đôi số pixel.
 Cách làm giống `xu_ly_icon` bản cũ (cùng sheet AI, cùng `pixelize`), chỉ khác lưới gấp đôi và một bước dọn hạt:
 1. Tách icon từ sheet AI (`gui/nguon/sheet-icon.webp`, `sheet-icon-2.webp`, 4 cột x 3 hàng; `sheet-bieu-cam.webp`, 3 cột x 2 hàng)
-   và icon lẻ (`LE`: `icon-tui.webp`, `icon-viec.webp`).
+   và icon lẻ (`LE`: `icon-tui.webp`, `icon-viec.webp`, `icon-moi-dau.webp`; nền trong suốt).
 2. `pixelize` (cong-cu-chung/xu_ly_sprite.py): thu BOX về lưới sao cho cạnh dài của hình bằng cỡ - 2,
    ép về bảng màu chung `cong-cu-chung/bang-mau-chung.npy` (có hồng, xanh dương; bỏ 3 màu gần đen tuyền có độ sáng
    dưới TOI_NHAT để không đen tuyền, ô tối rơi về nâu than), alpha cứng,
@@ -11,8 +11,13 @@ Cách làm giống `xu_ly_icon` bản cũ (cùng sheet AI, cùng `pixelize`), ch
    8 ô kề thì lấy màu đó; giữ chấm tương phản cao (mắt, điểm sáng, dấu x).
 4. Đặt giữa ô vuông cỡ x cỡ, nền trong suốt.
 
-Ra: gui/anh/icon-px/<tên>-24.png, -40.png, -64.png (32 tên) và gui/xem/xem-icon-px.png
-(mỗi icon: bản cũ 20 px phóng x2, bản mới 40 px x1, icon mịn webp thu về 40 px nếu có; cùng cỡ trên màn).
+Ra: gui/anh/icon-px/<tên>-24.png, -40.png, -64.png (33 tên từ ảnh AI, 5 icon đồ uống vẽ bằng code `DO_UONG`, cộng icon phái sinh
+`PHAI_SINH`) và gui/xem/xem-icon-px.png (mỗi icon: bản cũ 20 px phóng x2, bản mới 40 px x1, icon mịn webp thu về 40 px nếu có;
+cùng cỡ trên màn).
+Icon đồ uống (quán nước chú Bảy, vat-pham/du-lieu.json `doUong`): vẽ mịn bằng code ở 400 px (ly viền nâu than, nước 3 tông sáng
+trái tối phải, đá, ống hút, đồ trang trí theo món, màu lấy sẵn trong bảng màu chung) rồi đi đúng các bước 2-4 như ảnh AI.
+Icon phái sinh vẽ thêm bằng code lên icon đã có, đúng lưới của icon gốc: `noi-nhanh` (nút câu nói nhanh khi chơi chung) là
+bóng chat có ba chấm nâu than ở giữa.
 
 Chạy: python gui/cong-cu/lam_icon_px.py
 """
@@ -43,8 +48,9 @@ ICON = {
     "sheet-icon.webp": ["xu", "ngoc-trai", "loa-phuong", "gio-ca", "so-ca", "cho", "can-cau", "thung-da", "cai-dat", "chat", "moi-giun", "cup"],
     "sheet-icon-2.webp": ["tu-do", "ban-do", "moi-cam", "moi-tep", "moi-banh-mi", "vay-ca", "day-cuoc", "phieu-giam-gia", "ho-so", "khoe", "sao", "thu"],
 }
-# icon lẻ vẽ thêm cùng kiểu (một hình mỗi ảnh): túi (nút Túi điện thoại), việc (nhiệm vụ ngày, chuỗi người mới)
-LE = {"tui": "icon-tui.webp", "viec": "icon-viec.webp"}
+# icon lẻ vẽ thêm cùng kiểu (một hình mỗi ảnh, AI vẽ với sheet-icon-2 làm ảnh tham chiếu): túi (nút Túi điện thoại), việc
+# (nhiệm vụ ngày, chuỗi người mới), mồi dâu (Cô Hoa ở Đồi Thông Thác Bạc)
+LE = {"tui": "icon-tui.webp", "viec": "icon-viec.webp", "moi-dau": "icon-moi-dau.webp"}
 # 6 biểu cảm khi chơi nhiều người (choi-chung/du-lieu.json `bieuCam`), một sheet AI 3 cột x 2 hàng; ô vẫy tay ghép từ một
 # ảnh AI riêng (bàn tay) vì ảnh đầu tiên vẽ người bị cắt ngang thân
 BIEU_CAM = {"sheet-bieu-cam.webp": ["bc-vay-tay", "bc-cuoi", "bc-tim", "bc-wow", "bc-buon", "bc-khoe-ca"]}
@@ -69,7 +75,92 @@ def nguon() -> dict[str, Image.Image]:
         c = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
         c[..., 3] = np.where(lab[ys.min():ys.max() + 1, xs.min():xs.max() + 1] == k, c[..., 3], 0)
         ra[t] = Image.fromarray(c)
+    for t in DO_UONG:
+        s = ve_do_uong(t)
+        ra[f"uong-{t}"] = s.crop(s.getbbox())
     return ra
+
+
+# Đồ uống: thông số từng ly (màu nước 3 tông sáng, vừa, tối lấy trong bảng màu chung; mức nước; đá; ống hút; trang trí)
+DO_UONG = {
+    "ca-phe-sua-da": dict(mau=[(197, 128, 61), (154, 92, 68), (120, 71, 38)], muc=118, da=True, ong=(197, 35, 46), day=(104, 51, 33)),
+    "tra-da": dict(mau=[(250, 162, 53), (234, 140, 15), (205, 107, 18)], muc=104, da=True, gan=True, rong=(250, 196)),
+    "nuoc-mia": dict(mau=[(239, 209, 155), (211, 184, 146), (178, 165, 110)], muc=112, da=True, mia=True, tac=True),
+    "sinh-to-bo": dict(mau=[(173, 172, 32), (152, 147, 38), (127, 128, 61)], muc=96, ong=(255, 128, 190), kem=True, rong=(244, 200), cao=(110, 372)),
+    "rau-ma": dict(mau=[(86, 154, 90), (54, 105, 75), (30, 89, 62)], muc=112, da=True, la=True),
+}
+KINH = (140, 236, 250)  # thân ly và đá: xanh trong
+SANG = (252, 248, 232)  # vệt sáng, sữa đặc
+
+
+def ve_do_uong(loai: str) -> Image.Image:
+    """Ly nước vẽ mịn 400 x 420 (ảnh nguồn như ảnh AI): thân ly hình thang viền nâu than, nước 3 tông, đá, ống hút, trang trí."""
+    D = DO_UONG[loai]
+    v = (*VIEN, 255)
+    im = Image.new("RGBA", (400, 420), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    tren, duoi = D.get("cao", (70, 372))
+    wt, wb = D.get("rong", (236, 178))
+    p = [(200 - wt / 2, tren), (200 + wt / 2, tren), (200 + wb / 2, duoi), (200 - wb / 2, duoi)]
+    lw = 16
+
+    def que(x0, y0, x1, y1, mau, w=14):
+        d.line([(x0, y0), (x1, y1)], fill=v, width=w + 16)
+        d.line([(x0, y0), (x1, y1)], fill=(*mau, 255), width=w)
+
+    if D.get("mia"):  # khúc mía cắm vào ly (vẽ trước để thân ly đè lên phần trong)
+        que(232, D["muc"] + 40, 300, 0, (173, 172, 32), 26)
+        for t in (0.35, 0.65):
+            x, y = 232 + 68 * t, D["muc"] + 40 - (D["muc"] + 40) * t
+            d.line([(x - 18, y + 4), (x + 18, y - 4)], fill=v, width=8)
+    d.polygon(p, fill=v)
+    trong = [(p[0][0] + lw, p[0][1] + lw * 0.6), (p[1][0] - lw, p[1][1] + lw * 0.6),
+             (p[2][0] - lw * 0.8, p[2][1] - lw * 1.6), (p[3][0] + lw * 0.8, p[3][1] - lw * 1.6)]
+    d.polygon(trong, fill=(*KINH, 255))
+
+    def x_o(y, ben):
+        t = (y - trong[0][1]) / (trong[3][1] - trong[0][1])
+        return trong[0][0] + (trong[3][0] - trong[0][0]) * t if ben < 0 else trong[1][0] + (trong[2][0] - trong[1][0]) * t
+
+    y0, y1 = D["muc"], trong[3][1]
+    m0, m1, m2 = [(*c, 255) for c in D["mau"]]
+    d.polygon([(x_o(y0, -1), y0), (x_o(y0, 1), y0), (x_o(y1, 1), y1), (x_o(y1, -1), y1)], fill=m1)
+    d.polygon([(x_o(y0, -1), y0), (x_o(y0, -1) + 34, y0), (x_o(y1, -1) + 34, y1), (x_o(y1, -1), y1)], fill=m0)
+    d.polygon([(x_o(y0, 1) - 34, y0), (x_o(y0, 1), y0), (x_o(y1, 1), y1), (x_o(y1, 1) - 34, y1)], fill=m2)
+    if D.get("day"):  # cà phê lắng đáy
+        yd = y1 - 70
+        d.polygon([(x_o(yd, -1), yd), (x_o(yd, 1), yd), (x_o(y1, 1), y1), (x_o(y1, -1), y1)], fill=(*D["day"], 255))
+    d.line([(x_o(y0, -1), y0 + 4), (x_o(y0, 1), y0 + 4)], fill=m0, width=12)
+    if D.get("kem"):  # sữa đặc rưới trên mặt sinh tố
+        d.ellipse([140, y0 - 34, 262, y0 + 26], fill=v)
+        d.ellipse([150, y0 - 26, 252, y0 + 16], fill=(*SANG, 255))
+        d.arc([176, y0 - 16, 228, y0 + 8], 200, 520, fill=(211, 184, 146, 255), width=8)
+    if D.get("da"):
+        for x, y, s in [(144, y0 + 10, 54), (206, y0 + 20, 56), (160, y0 + 70, 46)]:
+            d.rectangle([x, y, x + s, y + s], fill=v)
+            d.rectangle([x + 8, y + 8, x + s - 8, y + s - 8], fill=(*KINH, 255))
+            d.rectangle([x + 14, y + 14, x + s * 0.5, y + s * 0.42], fill=(*SANG, 255))
+    if D.get("gan"):  # ly nhựa trà đá có gân
+        for gx in (0.3, 0.5, 0.7):
+            xa = trong[0][0] + (trong[1][0] - trong[0][0]) * gx
+            xb = trong[3][0] + (trong[2][0] - trong[3][0]) * gx
+            d.line([(xa, trong[0][1] + 8), (xb, trong[3][1] - 8)], fill=m2, width=6)
+    if D.get("ong"):
+        que(236, y0 + 70, 290, 2, D["ong"])
+    if D.get("tac"):  # lát tắc trên miệng ly nước mía
+        d.ellipse([92, tren - 46, 172, tren + 34], fill=v)
+        d.ellipse([102, tren - 36, 162, tren + 24], fill=(250, 162, 53, 255))
+        d.ellipse([116, tren - 22, 148, tren + 10], fill=(255, 214, 64, 255))
+    if D.get("la"):  # nhánh rau má ba lá tròn
+        las = [(250, tren - 30, 34), (296, tren - 6, 30), (226, tren + 4, 26)]
+        for x, y, r in las:
+            d.ellipse([x - r - 8, y - r - 8, x + r + 8, y + r + 8], fill=v)
+        for x, y, r in las:
+            d.ellipse([x - r, y - r, x + r, y + r], fill=(86, 154, 90, 255))
+            d.ellipse([x - r * 0.6, y - r * 0.7, x, y - r * 0.1], fill=(173, 172, 32, 255))
+    d.line([(p[0][0] + 6, tren + 8), (p[1][0] - 6, tren + 8)], fill=(*SANG, 255), width=8)
+    d.line([(trong[0][0] + 16, trong[0][1] + 26), (trong[3][0] + 12, trong[3][1] - 26)], fill=(*SANG, 255), width=10)
+    return im
 
 
 def don_hat(im: Image.Image) -> Image.Image:
@@ -105,6 +196,26 @@ def icon(s: Image.Image, co: int, bang: np.ndarray) -> Image.Image:
     out = Image.new("RGBA", (co, co))
     out.alpha_composite(im, ((co - im.width) // 2, (co - im.height) // 2))
     return out
+
+
+def noi_nhanh(chat: Image.Image) -> Image.Image:
+    """Bóng chat + ba chấm vuông màu viền, đặt giữa thân bóng (bỏ đuôi: chỉ các hàng ruột rộng ít nhất 60% hàng rộng nhất)."""
+    a = np.array(chat)
+    co = a.shape[0]
+    ruot = (a[..., 3] > 0) & (a[..., :3].astype(int).sum(2) > 600)
+    rong = ruot.sum(1)
+    than = np.where(rong >= 0.6 * rong.max())[0]
+    cy = (than.min() + than.max() + 1) / 2
+    xs = np.where(ruot[than].any(0))[0]
+    cx = (xs.min() + xs.max() + 1) / 2
+    d = max(2, round(co / 12))
+    x0, y0 = round(cx - 2.5 * d), round(cy - d / 2)
+    for i in range(3):
+        a[y0:y0 + d, x0 + 2 * d * i:x0 + 2 * d * i + d] = (*VIEN, 255)
+    return Image.fromarray(a)
+
+
+PHAI_SINH = {"noi-nhanh": ("chat", noi_nhanh)}
 
 
 def icon_cu(ten: str) -> Image.Image | None:
@@ -147,6 +258,10 @@ def main() -> None:
     for t in ten:
         for co in CO:
             icon(src[t], co, bang).save(RA / f"{t}-{co}.png")
+    for t, (goc, ve) in PHAI_SINH.items():
+        for co in CO:
+            ve(Image.open(RA / f"{goc}-{co}.png").convert("RGBA")).save(RA / f"{t}-{co}.png")
+    ten = sorted([*ten, *PHAI_SINH])
     XEM.mkdir(parents=True, exist_ok=True)
     bang_xem(ten).convert("RGB").save(XEM / "xem-icon-px.png")
     print(len(ten), "icon x", len(CO), "cỡ ->", RA)

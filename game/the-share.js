@@ -1,5 +1,6 @@
-// THẺ KHOE (thẻ share) vẽ bằng Canvas2D: thẻ cá và thẻ tin loa phường kiểu bản mới (gui/the-share/, AGENTS.md mục 8), kèm dòng
-// mời và mã QR dẫn vào đúng phòng người chơi đang câu (link mời ?phong=<map>-<số>&moi=<tên>, choi-chung.js).
+// THẺ KHOE (thẻ share) vẽ bằng Canvas2D: thẻ cá, thẻ tin loa phường và thẻ ảnh check-in (chị Thảo, viec-npc.js) kiểu bản mới
+// (gui/the-share/, AGENTS.md mục 8), kèm dòng mời và mã QR dẫn vào đúng map người chơi đang câu (link mời
+// ?map=<map>&moi=<tên>, choi-chung.js).
 // Một nguồn vẽ cho cả game (ảnh 1080 x 1350 khi bấm Khoe) và hai trang mẫu gui/the-share/share-the-ca.html,
 // share-loa-phuong.html. Toạ độ thiết kế 360 x 450 (như thẻ CSS cũ), vẽ ở hệ số k: k = 3 là ảnh 1080 x 1350.
 // Mã QR (qr.js) vẽ theo px thật của canvas, mỗi ô QR là số nguyên px nên mép ô sắc, camera đọc được.
@@ -465,15 +466,107 @@ function veCanhLoa(g, k, d, x, y, w, h) {
   g.restore();
 }
 
+// ---------- thẻ ảnh check-in (chị Thảo chụp, npc/du-lieu.json `checkIn`) ----------
+// d: { anh: canvas hoặc ảnh chụp cảnh quanh người chơi, ten, map, ngay, chuThich, moi: { link, dong, phu } }
+// Ảnh dán kiểu ảnh lấy liền (khung trắng nghiêng, băng dính vàng), chữ chú thích dưới ảnh, khối mời có mã QR ở đáy.
+function veTheCheckIn(cv, k, d) {
+  const g = datCo(cv, k);
+  const W = THE.rong, H = THE.cao;
+  const nen = g.createLinearGradient(0, 0, 0, H);
+  nen.addColorStop(0, '#cfe8e2');
+  nen.addColorStop(0.55, '#eef0dc');
+  nen.addColorStop(1, '#f6e7c8');
+  g.fillStyle = nen;
+  g.fillRect(0, 0, W, H);
+  // hàng thông mờ phía sau ảnh
+  g.fillStyle = 'rgba(46, 110, 84, .16)';
+  for (const [x, h] of [[18, 120], [58, 160], [96, 110], [262, 150], [300, 125], [338, 165]]) {
+    g.beginPath();
+    g.moveTo(x, 300 - h);
+    g.lineTo(x + 26, 300);
+    g.lineTo(x - 26, 300);
+    g.closePath();
+    g.fill();
+  }
+  // đầu thẻ: logo và nhãn CHECK-IN
+  chu(g, 'Xóm Câu', 16, 34, `800 20px ${FONT_TD}`, VIEN);
+  const nhan = 'CHECK-IN';
+  const wNhan = doRong(g, nhan, `800 12px ${FONT_TD}`, 1) + 20;
+  g.fillStyle = VIEN;
+  oTron(g, W - 16 - wNhan, 15, wNhan, 21, 11);
+  g.fill();
+  chu(g, nhan, W - 16 - wNhan + 10, 15 + 15, `800 12px ${FONT_TD}`, '#f8c24a', { gian: 1 });
+
+  // ảnh lấy liền nghiêng nhẹ
+  const QR = 84, caoMoi = QR + 16;
+  const yMoi = H - 18 - caoMoi;
+  const fw = 292, fh = Math.min(262, yMoi - 14 - 50), fx = (W - fw) / 2, fy = 48;
+  g.save();
+  g.translate(fx + fw / 2, fy + fh / 2);
+  g.rotate((-2.2 * Math.PI) / 180);
+  g.translate(-fw / 2, -fh / 2);
+  g.shadowColor = 'rgba(42, 26, 20, .35)';
+  g.shadowBlur = 8;
+  g.shadowOffsetY = 4;
+  g.fillStyle = '#fffdf6';
+  g.fillRect(0, 0, fw, fh);
+  g.shadowColor = 'transparent';
+  const pw = fw - 20, ph = fh - 20 - 38;
+  g.fillStyle = '#9fc7c0';
+  g.fillRect(10, 10, pw, ph);
+  if (d.anh) {
+    const aw = d.anh.naturalWidth || d.anh.width, ah = d.anh.naturalHeight || d.anh.height;
+    const t = Math.max(pw / aw, ph / ah); // phủ kín ô ảnh, cắt phần thừa
+    const sw = pw / t, sh = ph / t;
+    g.drawImage(d.anh, (aw - sw) / 2, (ah - sh) / 2, sw, sh, 10, 10, pw, ph);
+  }
+  g.strokeStyle = 'rgba(42, 26, 20, .25)';
+  g.lineWidth = 1;
+  g.strokeRect(10.5, 10.5, pw - 1, ph - 1);
+  // chú thích viết dưới ảnh
+  let coCT = 17;
+  while (coCT > 12 && doRong(g, d.chuThich || '', `700 ${coCT}px ${FONT_TD}`) > pw) coCT--;
+  chu(g, d.chuThich || '', fw / 2, ph + 10 + 26, `700 ${coCT}px ${FONT_TD}`, '#4a3326', { canh: 'center' });
+  // băng dính vàng
+  g.save();
+  g.translate(fw / 2, 0);
+  g.rotate((5 * Math.PI) / 180);
+  g.fillStyle = 'rgba(248, 194, 74, .78)';
+  g.fillRect(-38, -9, 76, 18);
+  g.restore();
+  g.restore();
+
+  // khối dưới: ai check-in ở đâu, ngày, dòng mời và mã QR
+  g.fillStyle = VIEN;
+  oTron(g, 16, yMoi, W - 32, caoMoi, 10);
+  g.fill();
+  const xChu = 28, rongChu = W - 32 - 24 - QR - 10;
+  const fTen = (dam) => `${dam ? 900 : 700} 14px ${FONT_CHU}`;
+  const dongTen = xepDong(g, doanChu(`<b>${escChu(d.ten)}</b> check-in ở <b>${escChu(d.map).replace(/ /g, '&nbsp;')}</b>`), rongChu, fTen, 2);
+  veDong(g, dongTen, xChu, yMoi + 22, 17, fTen, '#fff6e0', '#fff6e0');
+  let y = yMoi + 22 + dongTen.length * 17;
+  const fMoi = () => `700 12px ${FONT_CHU}`;
+  const dong = xepDong(g, [{ t: d.moi?.phu || 'Quét mã là vào câu cùng, không cần tải app', dam: false }], rongChu, fMoi, 2);
+  veDong(g, dong, xChu, y + 4, 15, fMoi, '#f8c24a', '#f8c24a');
+  y += 4 + dong.length * 15;
+  chu(g, d.ngay || '', xChu, Math.min(y + 4, yMoi + caoMoi - 10), `600 11px ${FONT_CHU}`, '#d8c6a4');
+  if (d.moi?.link) veQR(g, k, d.moi.link, W - 16 - 8 - QR, yMoi + 8, QR);
+  return cv;
+}
+// chữ người chơi đặt trong đoạn có <b>: thoát ký tự HTML để doanChu không hiểu nhầm thẻ
+const escChu = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 // ---------- dựng ảnh thẻ ----------
-// loai 'ca' | 'loa'; du: dữ liệu như veTheCa, veTheLoa nhưng ảnh là id/đường (anhCa: id loài; canh.ca: id loài) để module tự tải.
-// Trả { cv, blob } ở hệ số k (mặc định 3: 1080 x 1350).
+// loai 'ca' | 'loa' | 'checkin'; du: dữ liệu như veTheCa, veTheLoa, veTheCheckIn nhưng ảnh cá là id (anhCa: id loài; canh.ca: id
+// loài) để module tự tải; ảnh check-in là canvas chụp sẵn. Trả { cv, blob } ở hệ số k (mặc định 3: 1080 x 1350).
 export async function dungThe(loai, du, k = 3) {
   await taiFont();
   const cv = document.createElement('canvas');
   if (loai === 'ca') {
     const anh = du.anhCa ? await taiAnh(`${DUONG.sinhVat.the}${du.anhCa}.webp`).catch(() => null) : null;
     veTheCa(cv, k, { ...du, anh });
+  } else if (loai === 'checkin') {
+    veTheCheckIn(cv, k, du);
   } else {
     const goc = `${DUONG.goc}gui/`;
     const [anhLoa, nen, nv, ca] = await Promise.all([

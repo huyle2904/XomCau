@@ -13,7 +13,8 @@
     {"id":"giun","ten":"Giun đất","icon":"moi-giun","ghiChu":"Rẻ, cá Thường và Khá đều ăn","gia":5,"rac":0.17},
     {"id":"cam","ten":"Cám thơm","icon":"moi-cam","ghiChu":"Cá Khá cắn nhiều hơn, ít rác hơn giun","gia":15,"rac":0.12,"hiem":{"kha":1.6},"cho":0.9},
     {"id":"tep","ten":"Tép sống","icon":"moi-tep","ghiChu":"Cá Hiếm, Quý hay đớp, ít rác","gia":40,"rac":0.08,"hiem":{"kha":1.2,"hiem":2.2,"quy":1.8,"huyen-thoai":1.5,"than-thoai":1.5},"cho":0.9},
-    {"id":"banh-mi","ten":"Bánh mì nhúng sữa","icon":"moi-banh-mi","ghiChu":"Mồi bí truyền của Ông Tư: cá Quý trở lên mê, gần như không rác","gia":120,"capMo":10,"rac":0.05,"hiem":{"kha":1.3,"hiem":2.5,"quy":3,"huyen-thoai":3,"than-thoai":3},"cho":0.8}
+    {"id":"banh-mi","ten":"Bánh mì nhúng sữa","icon":"moi-banh-mi","ghiChu":"Mồi bí truyền của Ông Tư: cá Quý trở lên mê, gần như không rác","gia":120,"capMo":10,"rac":0.05,"hiem":{"kha":1.3,"hiem":2.5,"quy":3,"huyen-thoai":3,"than-thoai":3},"cho":0.8},
+    {"id":"dau","ten":"Mồi dâu tây","icon":"moi-dau","ghiChu":"Dâu vườn cô Hoa: cá hồi vân, cá tầm ở vực thác mê tít","gia":60,"rieng":true,"rac":0.08,"hiem":{"hiem":1.5,"quy":1.5},"loai":{"ca-hoi-van":1.5,"ca-tam":4},"cho":0.85}
   ],
   "vatLieu": [
     {"id":"vay-ca","ten":"Vảy cá","icon":"vay-ca","ghiChu":"Rơi ra khi thả cá về ao, dùng nâng cấp cần"},
@@ -30,6 +31,20 @@
     "non-la": {"gia":300},
     "mu-tai-beo": {"gia":360},
     "khan-dong-do": {"gia":600},
+    "ao-thun-ca": {"gia":320},
+    "ao-phong-tet": {"gia":450},
+    "ao-so-mi-caro": {"gia":400},
+    "ao-khoac-gio": {"gia":650},
+    "vay-hoa": {"gia":700},
+    "quan-jean": {"gia":350},
+    "quan-short-kaki": {"gia":220},
+    "dep-to-ong": {"gia":120},
+    "giay-the-thao": {"gia":500},
+    "toc-xoan": {"gia":400},
+    "toc-mai-bang": {"gia":400},
+    "mu-rom": {"gia":250},
+    "non-bao-hiem": {"gia":450},
+    "khan-ran-co": {"gia":200},
     "do-nguoi-nhen": {"phatHanh":false,"lyDo":"nhân vật có bản quyền, chỉ để thử"},
     "mu-nguoi-nhen": {"phatHanh":false,"lyDo":"nhân vật có bản quyền, chỉ để thử"},
     "toc-ong-ba": {"phatHanh":false,"lyDo":"đồ riêng của NPC Ông Ba"},
@@ -53,11 +68,716 @@
     "quan-tap-trang": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (ông Tư)"},
     "giay-vai-den": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (ông Tư)"},
     "ao-dong-phuc-xanh": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bác tài xe khách)"},
-    "mu-luoi-trai-xanh": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bác tài xe khách)"}
+    "mu-luoi-trai-xanh": {"phatHanh":false,"lyDo":"đồ riêng NPC Phố Cầu Son (bác tài xe khách)"},
+    "ao-khoac-da-ngoai": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (anh Kiệt)"},
+    "mu-len": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (anh Kiệt)"},
+    "ao-len-tap-de": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (cô Hoa)"},
+    "non-rong-vanh": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (cô Hoa)"},
+    "ao-so-mi-bo": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (chú Ba)"},
+    "mu-cao-boi": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (chú Ba)"},
+    "ao-kiem-lam": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (bác Lâm)"},
+    "quan-kiem-lam": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (bác Lâm)"},
+    "mu-kiem-lam": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (bác Lâm)"},
+    "ao-khoac-hong-may-anh": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (chị Thảo)"},
+    "ao-khoac-da-nau": {"phatHanh":false,"lyDo":"đồ riêng NPC Đồi Thông (bác tài xe khách Đồi)"}
   },
   "banDongHanh": [
-    {"id": "meo-muop", "ten": "Mèo Mướp Xin Cá", "moTa": "Ngồi cạnh bạn lúc câu. Cứ 10 con thì xin 1 con, cho ăn thì nó kêu meo báo cá cắn sớm hơn."}
-  ],
+  {
+    "id": "meo-muop",
+    "ten": "Mèo Mướp Xin Cá",
+    "gia": 9000,
+    "moTa": "Đi theo, nằm ngủ khi nghỉ, ngồi cạnh lúc câu; cứ 10 con xin một cá nhỏ Thường trong giỏ. No bụng thì kêu meo gọi cá cắn nhanh hơn.",
+    "hinh": {
+      "nguon": "nguon/meo-muop-mem.webp",
+      "caoO": 22
+    },
+    "net": {
+      "xinMoi": 10,
+      "choNo": 0.8
+    },
+    "anh": {
+      "di-0": {
+        "xuong": {
+          "file": "anh/thu-cung/meo-muop/di-0-xuong.png",
+          "neo": [
+            115.0,
+            228
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "trai": {
+          "file": "anh/thu-cung/meo-muop/di-0-trai.png",
+          "neo": [
+            115.0,
+            237
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "len": {
+          "file": "anh/thu-cung/meo-muop/di-0-len.png",
+          "neo": [
+            96.0,
+            228
+          ],
+          "oMoiPx": 0.09565217391304348
+        }
+      },
+      "di-1": {
+        "xuong": {
+          "file": "anh/thu-cung/meo-muop/di-1-xuong.png",
+          "neo": [
+            96.0,
+            236
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "trai": {
+          "file": "anh/thu-cung/meo-muop/di-1-trai.png",
+          "neo": [
+            114.0,
+            240
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "len": {
+          "file": "anh/thu-cung/meo-muop/di-1-len.png",
+          "neo": [
+            95.0,
+            234
+          ],
+          "oMoiPx": 0.09565217391304348
+        }
+      },
+      "ngoi": {
+        "xuong": {
+          "file": "anh/thu-cung/meo-muop/ngoi-xuong.png",
+          "neo": [
+            104.0,
+            230
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "trai": {
+          "file": "anh/thu-cung/meo-muop/ngoi-trai.png",
+          "neo": [
+            124.0,
+            231
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "len": {
+          "file": "anh/thu-cung/meo-muop/ngoi-len.png",
+          "neo": [
+            105.0,
+            231
+          ],
+          "oMoiPx": 0.09565217391304348
+        }
+      },
+      "nam": {
+        "xuong": {
+          "file": "anh/thu-cung/meo-muop/nam-xuong.png",
+          "neo": [
+            113.0,
+            182
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "trai": {
+          "file": "anh/thu-cung/meo-muop/nam-trai.png",
+          "neo": [
+            128.0,
+            182
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "len": {
+          "file": "anh/thu-cung/meo-muop/nam-len.png",
+          "neo": [
+            134.0,
+            174
+          ],
+          "oMoiPx": 0.09565217391304348
+        }
+      },
+      "xin": {
+        "xuong": {
+          "file": "anh/thu-cung/meo-muop/xin-xuong.png",
+          "neo": [
+            101.0,
+            229
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "trai": {
+          "file": "anh/thu-cung/meo-muop/xin-trai.png",
+          "neo": [
+            101.0,
+            229
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "len": {
+          "file": "anh/thu-cung/meo-muop/xin-len.png",
+          "neo": [
+            78.0,
+            231
+          ],
+          "oMoiPx": 0.09565217391304348
+        }
+      },
+      "vui": {
+        "xuong": {
+          "file": "anh/thu-cung/meo-muop/vui-xuong.png",
+          "neo": [
+            155.0,
+            238
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "trai": {
+          "file": "anh/thu-cung/meo-muop/vui-trai.png",
+          "neo": [
+            127.0,
+            231
+          ],
+          "oMoiPx": 0.09565217391304348
+        },
+        "len": {
+          "file": "anh/thu-cung/meo-muop/vui-len.png",
+          "neo": [
+            154.0,
+            238
+          ],
+          "oMoiPx": 0.09565217391304348
+        }
+      }
+    }
+  },
+  {
+    "id": "cho-vang",
+    "ten": "Chó Vàng Đào Giun",
+    "gia": 10000,
+    "moTa": "Theo chân bạn, ngồi canh lúc câu; thỉnh thoảng đào được giun đất. No bụng thì chăm đào hơn.",
+    "hinh": {
+      "nguon": "nguon/cho-vang-mem.webp",
+      "caoO": 24
+    },
+    "net": {
+      "moi": "giun",
+      "giay": 180,
+      "xacSuat": 0.35,
+      "xacSuatNo": 0.65
+    },
+    "anh": {
+      "di-0": {
+        "xuong": {
+          "file": "anh/thu-cung/cho-vang/di-0-xuong.png",
+          "neo": [
+            125.0,
+            274
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "trai": {
+          "file": "anh/thu-cung/cho-vang/di-0-trai.png",
+          "neo": [
+            129.0,
+            273
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "len": {
+          "file": "anh/thu-cung/cho-vang/di-0-len.png",
+          "neo": [
+            106.0,
+            273
+          ],
+          "oMoiPx": 0.09230769230769231
+        }
+      },
+      "di-1": {
+        "xuong": {
+          "file": "anh/thu-cung/cho-vang/di-1-xuong.png",
+          "neo": [
+            122.0,
+            276
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "trai": {
+          "file": "anh/thu-cung/cho-vang/di-1-trai.png",
+          "neo": [
+            126.0,
+            273
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "len": {
+          "file": "anh/thu-cung/cho-vang/di-1-len.png",
+          "neo": [
+            109.0,
+            275
+          ],
+          "oMoiPx": 0.09230769230769231
+        }
+      },
+      "ngoi": {
+        "xuong": {
+          "file": "anh/thu-cung/cho-vang/ngoi-xuong.png",
+          "neo": [
+            118.0,
+            260
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "trai": {
+          "file": "anh/thu-cung/cho-vang/ngoi-trai.png",
+          "neo": [
+            124.0,
+            257
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "len": {
+          "file": "anh/thu-cung/cho-vang/ngoi-len.png",
+          "neo": [
+            107.0,
+            259
+          ],
+          "oMoiPx": 0.09230769230769231
+        }
+      },
+      "nam": {
+        "xuong": {
+          "file": "anh/thu-cung/cho-vang/nam-xuong.png",
+          "neo": [
+            131.0,
+            199
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "trai": {
+          "file": "anh/thu-cung/cho-vang/nam-trai.png",
+          "neo": [
+            137.0,
+            200
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "len": {
+          "file": "anh/thu-cung/cho-vang/nam-len.png",
+          "neo": [
+            114.0,
+            201
+          ],
+          "oMoiPx": 0.09230769230769231
+        }
+      },
+      "xin": {
+        "xuong": {
+          "file": "anh/thu-cung/cho-vang/xin-xuong.png",
+          "neo": [
+            115.0,
+            223
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "trai": {
+          "file": "anh/thu-cung/cho-vang/xin-trai.png",
+          "neo": [
+            101.5,
+            225
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "len": {
+          "file": "anh/thu-cung/cho-vang/xin-len.png",
+          "neo": [
+            116.0,
+            222
+          ],
+          "oMoiPx": 0.09230769230769231
+        }
+      },
+      "vui": {
+        "xuong": {
+          "file": "anh/thu-cung/cho-vang/vui-xuong.png",
+          "neo": [
+            171.0,
+            247
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "trai": {
+          "file": "anh/thu-cung/cho-vang/vui-trai.png",
+          "neo": [
+            217.0,
+            243
+          ],
+          "oMoiPx": 0.09230769230769231
+        },
+        "len": {
+          "file": "anh/thu-cung/cho-vang/vui-len.png",
+          "neo": [
+            145.0,
+            254
+          ],
+          "oMoiPx": 0.09230769230769231
+        }
+      }
+    }
+  },
+  {
+    "id": "vit-con",
+    "ten": "Vịt Con Mò Rác",
+    "gia": 6000,
+    "moTa": "Lạch bạch theo chân, cạnh bờ nước thì mò được đồ bán ve chai. No bụng thì chăm mò hơn.",
+    "hinh": {
+      "nguon": "nguon/vit-con-mem.webp",
+      "caoO": 14
+    },
+    "net": {
+      "rac": true,
+      "giay": 180,
+      "xacSuat": 0.35,
+      "xacSuatNo": 0.65
+    },
+    "anh": {
+      "di-0": {
+        "xuong": {
+          "file": "anh/thu-cung/vit-con/di-0-xuong.png",
+          "neo": [
+            93.0,
+            231
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "trai": {
+          "file": "anh/thu-cung/vit-con/di-0-trai.png",
+          "neo": [
+            118.0,
+            232
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "len": {
+          "file": "anh/thu-cung/vit-con/di-0-len.png",
+          "neo": [
+            90.0,
+            231
+          ],
+          "oMoiPx": 0.08092485549132948
+        }
+      },
+      "di-1": {
+        "xuong": {
+          "file": "anh/thu-cung/vit-con/di-1-xuong.png",
+          "neo": [
+            98.0,
+            205
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "trai": {
+          "file": "anh/thu-cung/vit-con/di-1-trai.png",
+          "neo": [
+            117.0,
+            206
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "len": {
+          "file": "anh/thu-cung/vit-con/di-1-len.png",
+          "neo": [
+            92.0,
+            205
+          ],
+          "oMoiPx": 0.08092485549132948
+        }
+      },
+      "ngoi": {
+        "xuong": {
+          "file": "anh/thu-cung/vit-con/ngoi-xuong.png",
+          "neo": [
+            97.0,
+            173
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "trai": {
+          "file": "anh/thu-cung/vit-con/ngoi-trai.png",
+          "neo": [
+            119.0,
+            173
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "len": {
+          "file": "anh/thu-cung/vit-con/ngoi-len.png",
+          "neo": [
+            96.0,
+            173
+          ],
+          "oMoiPx": 0.08092485549132948
+        }
+      },
+      "nam": {
+        "xuong": {
+          "file": "anh/thu-cung/vit-con/nam-xuong.png",
+          "neo": [
+            137.0,
+            169
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "trai": {
+          "file": "anh/thu-cung/vit-con/nam-trai.png",
+          "neo": [
+            141.0,
+            174
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "len": {
+          "file": "anh/thu-cung/vit-con/nam-len.png",
+          "neo": [
+            125.0,
+            183
+          ],
+          "oMoiPx": 0.08092485549132948
+        }
+      },
+      "xin": {
+        "xuong": {
+          "file": "anh/thu-cung/vit-con/xin-xuong.png",
+          "neo": [
+            116.0,
+            230
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "trai": {
+          "file": "anh/thu-cung/vit-con/xin-trai.png",
+          "neo": [
+            108.0,
+            226
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "len": {
+          "file": "anh/thu-cung/vit-con/xin-len.png",
+          "neo": [
+            117.0,
+            225
+          ],
+          "oMoiPx": 0.08092485549132948
+        }
+      },
+      "vui": {
+        "xuong": {
+          "file": "anh/thu-cung/vit-con/vui-xuong.png",
+          "neo": [
+            120.0,
+            204
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "trai": {
+          "file": "anh/thu-cung/vit-con/vui-trai.png",
+          "neo": [
+            117.0,
+            211
+          ],
+          "oMoiPx": 0.08092485549132948
+        },
+        "len": {
+          "file": "anh/thu-cung/vit-con/vui-len.png",
+          "neo": [
+            119.0,
+            208
+          ],
+          "oMoiPx": 0.08092485549132948
+        }
+      }
+    }
+  },
+  {
+    "id": "ga-con",
+    "ten": "Gà Con Nhặt Vảy",
+    "gia": 7000,
+    "moTa": "Theo bạn quanh xóm, thỉnh thoảng nhặt một vảy cá dùng nâng cần. No bụng thì chăm nhặt hơn.",
+    "hinh": {
+      "nguon": "nguon/ga-con-mem.webp",
+      "caoO": 12
+    },
+    "net": {
+      "vatLieu": "vay-ca",
+      "giay": 210,
+      "xacSuat": 0.35,
+      "xacSuatNo": 0.65
+    },
+    "anh": {
+      "di-0": {
+        "xuong": {
+          "file": "anh/thu-cung/ga-con/di-0-xuong.png",
+          "neo": [
+            95.0,
+            233
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "trai": {
+          "file": "anh/thu-cung/ga-con/di-0-trai.png",
+          "neo": [
+            96.0,
+            226
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "len": {
+          "file": "anh/thu-cung/ga-con/di-0-len.png",
+          "neo": [
+            102.0,
+            230
+          ],
+          "oMoiPx": 0.05454545454545454
+        }
+      },
+      "di-1": {
+        "xuong": {
+          "file": "anh/thu-cung/ga-con/di-1-xuong.png",
+          "neo": [
+            93.0,
+            232
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "trai": {
+          "file": "anh/thu-cung/ga-con/di-1-trai.png",
+          "neo": [
+            103.0,
+            227
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "len": {
+          "file": "anh/thu-cung/ga-con/di-1-len.png",
+          "neo": [
+            102.0,
+            228
+          ],
+          "oMoiPx": 0.05454545454545454
+        }
+      },
+      "ngoi": {
+        "xuong": {
+          "file": "anh/thu-cung/ga-con/ngoi-xuong.png",
+          "neo": [
+            95.0,
+            220
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "trai": {
+          "file": "anh/thu-cung/ga-con/ngoi-trai.png",
+          "neo": [
+            105.0,
+            221
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "len": {
+          "file": "anh/thu-cung/ga-con/ngoi-len.png",
+          "neo": [
+            100.0,
+            220
+          ],
+          "oMoiPx": 0.05454545454545454
+        }
+      },
+      "nam": {
+        "xuong": {
+          "file": "anh/thu-cung/ga-con/nam-xuong.png",
+          "neo": [
+            116.0,
+            155
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "trai": {
+          "file": "anh/thu-cung/ga-con/nam-trai.png",
+          "neo": [
+            141.0,
+            160
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "len": {
+          "file": "anh/thu-cung/ga-con/nam-len.png",
+          "neo": [
+            125.0,
+            170
+          ],
+          "oMoiPx": 0.05454545454545454
+        }
+      },
+      "xin": {
+        "xuong": {
+          "file": "anh/thu-cung/ga-con/xin-xuong.png",
+          "neo": [
+            130.0,
+            203
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "trai": {
+          "file": "anh/thu-cung/ga-con/xin-trai.png",
+          "neo": [
+            107.0,
+            200
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "len": {
+          "file": "anh/thu-cung/ga-con/xin-len.png",
+          "neo": [
+            115.0,
+            204
+          ],
+          "oMoiPx": 0.05454545454545454
+        }
+      },
+      "vui": {
+        "xuong": {
+          "file": "anh/thu-cung/ga-con/vui-xuong.png",
+          "neo": [
+            136.0,
+            189
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "trai": {
+          "file": "anh/thu-cung/ga-con/vui-trai.png",
+          "neo": [
+            111.0,
+            196
+          ],
+          "oMoiPx": 0.05454545454545454
+        },
+        "len": {
+          "file": "anh/thu-cung/ga-con/vui-len.png",
+          "neo": [
+            109.0,
+            189
+          ],
+          "oMoiPx": 0.05454545454545454
+        }
+      }
+    }
+  }
+],
+  "doAnThu": {"ten":"Hạt cho thú cưng","gia":30,"giayNo":300},
   "nguoiMoi": {
     "do": ["toc-ngan", "toc-duoi-ngua", "ao-ba-lo-trang", "quan-dui-xanh", "dep-lao-xanh", "non-la"],
     "can": "can-tre",
@@ -65,6 +785,29 @@
   },
   "beCa": {
     "bac": [{"sucChua": 4}, {"sucChua": 6, "xu": 600}, {"sucChua": 9, "xu": 1800}, {"sucChua": 12, "xu": 4000}, {"sucChua": 16, "xu": 8000}]
+  },
+  "doUong": [
+    {"id": "tra-da", "ten": "Trà đá", "icon": "uong-tra-da", "gia": 40, "phut": 5, "hieuUng": {"cuon": 1.1}, "moTa": "Mát cổ, tay cuộn nhẹ hẳn."},
+    {"id": "ca-phe-sua-da", "ten": "Cà phê sữa đá", "icon": "uong-ca-phe-sua-da", "gia": 60, "phut": 5, "hieuUng": {"cho": 0.85}, "moTa": "Tỉnh người, phao nhấp là thấy liền."},
+    {"id": "nuoc-mia", "ten": "Nước mía", "icon": "uong-nuoc-mia", "gia": 60, "phut": 5, "hieuUng": {"muCm": 0.8}, "moTa": "Ngọt lừ, cá cắn câu cũng toàn con bự."},
+    {"id": "sinh-to-bo", "ten": "Sinh tố bơ", "icon": "uong-sinh-to-bo", "gia": 250, "phut": 5, "hieuUng": {"hiemTroLen": 1.25}, "moTa": "Béo ngậy, uống vô là hên."},
+    {"id": "rau-ma", "ten": "Rau má", "icon": "uong-rau-ma", "gia": 30, "phut": 8, "hieuUng": {"kn": 1.5}, "moTa": "Mát gan, câu con nào cũng học thêm được chút."}
+  ],
+  "thuongSoCa": {
+    "ben-ong-ba": [
+      {"so": 5, "thuong": {"moi": {"giun": 10}}},
+      {"so": "het", "thuong": {"xu": 400, "kn": 30, "moi": {"cam": 15}, "vatLieu": {"vay-ca": 3}}, "danhHieu": "trum-ao-ong-ba"}
+    ],
+    "pho-cau-son": [
+      {"so": 5, "thuong": {"moi": {"cam": 5}}},
+      {"so": 10, "thuong": {"kn": 20, "moi": {"tep": 3}}},
+      {"so": 15, "thuong": {"xu": 600, "kn": 40, "vatLieu": {"vay-ca": 5}}},
+      {"so": "het", "thuong": {"xu": 1500, "kn": 80, "moi": {"banh-mi": 5}}, "danhHieu": "chua-ho-son"}
+    ],
+    "doi-thong-thac-bac": [
+      {"so": 5, "thuong": {"xu": 200, "moi": {"dau": 5}}},
+      {"so": "het", "thuong": {"xu": 1500, "kn": 80, "moi": {"dau": 10}, "vatLieu": {"vay-ca": 5}}}
+    ]
   },
   "danhHieu": [
     {"id": "tay-cau-moi", "ten": "Tay Câu Mới", "dk": "Vào xóm câu lần đầu", "loai": "vao"},
@@ -79,6 +822,10 @@
     {"id": "ban-cau-chi-cot", "ten": "Bạn Câu Chí Cốt", "dk": "Câu 5 con khi có bạn câu chung phòng", "loai": "dem", "dem": "cungBan", "so": 5, "thuong": {"xu": 150, "moi": {"cam": 10}}},
     {"id": "vua-ho-son", "ten": "Vua Hồ Son", "dk": "Thắng một vòng Thi câu Hồ Son (Phố Cầu Son)", "loai": "thiCau", "so": 1, "thuong": {"kn": 50}},
     {"id": "dai-gia-xom-cau", "ten": "Đại Gia Xóm Câu", "dk": "Có 10.000 xu trong túi", "loai": "xu", "so": 10000, "thuong": {"moi": {"tep": 10}}},
+    {"id": "khai-can-don-tet", "ten": "Khai Cần Đón Tết", "dk": "Nhận quà việc Khai cần đón Tết", "loai": "dem", "dem": "le-tet", "so": 1},
+    {"id": "tay-cau-doan-ngo", "ten": "Tay Câu Đoan Ngọ", "dk": "Nhận quà việc Chuyến câu Đoan Ngọ", "loai": "dem", "dem": "le-doan-ngo", "so": 1},
+    {"id": "ban-cau-trang-ram", "ten": "Bạn Câu Trăng Rằm", "dk": "Nhận quà việc Câu cá dưới trăng rằm", "loai": "dem", "dem": "le-trung-thu", "so": 1},
+    {"id": "loc-ca-dau-nam", "ten": "Lộc Cá Đầu Năm", "dk": "Nhận quà việc Cá đầu năm", "loai": "dem", "dem": "le-nam-moi", "so": 1},
     {"id": "nguoi-goi-rong", "ten": "Người Gọi Rồng", "dk": "Câu được Cá Chép Hóa Rồng", "loai": "moLoai", "loaiCa": ["ca-chep-hoa-rong"], "an": true, "thuong": {"xu": 1000, "kn": 100}}
   ],
   "xe": [

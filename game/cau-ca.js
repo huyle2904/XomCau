@@ -18,6 +18,7 @@ import * as HO from './hinh-hoc-o.js';
 
 const BUOC_CO_PHAO = ['quang', 'cho', 'can', 'keo', 'dut', 'song'];
 const BUOC_CO_DAY = ['quang', 'cho', 'can', 'keo', 'song'];
+const MU_CM = 1.8; // số mũ cỡ cá thường: cm = min + (max - min) x u^MU_CM, cá nhỏ ra nhiều hơn cá to
 
 // Phao vẽ mịn, đơn vị "pixel nhân vật" (P() đơn vị thế giới): bóng tròn đỏ trên, trắng lụa dưới, que có chóp, viền nâu than; gốc
 // toạ độ ở mặt nước. `px`: độ dài 1 px thiết bị theo đơn vị này, để nét viền luôn khoảng 1 px.
@@ -73,6 +74,8 @@ class DiemPhao {
 // canh: đối tượng trả về từ taoCanh. moc:
 //   chonCa(mapId, nuocId, { gia, dep, phao }) -> id loài (phao: điểm phao, cho sự kiện theo vùng); doKho(id) -> { hiem, keo }
 //   heSoCho(id, phao) -> nhân thời gian chờ cá cắn (sự kiện làm cá cắn nhanh, su-kien.js; không có thì 1)
+//   muCm(nuocId, mu) -> số mũ cỡ cá: cm = min + (max - min) x u^muCm, mu là số mũ thường (MU_CM 1,8, cá nhỏ nhiều hơn); con nước
+//   (con-nuoc.js) đổi số mũ ở sông, đồ uống nước mía (quan-nuoc.js) nhân thêm
 //   canDung() -> chỉ số cần đang dùng (luat-cau.js chiSoCan); moiDung() -> mồi đang dùng hoặc null (hết mồi)
 //   texCa(id) -> { tex, ten, cm, k } (ảnh trong cảnh, cỡ cm); matMoi() (cá đã cắn câu mà đứt dây, sổng)
 //   lyDoKhongCau() -> chuỗi lý do (giỏ đầy...) hoặc null; khiDuoc(id, cm) -> kết quả (để mở màn kết quả)
@@ -214,7 +217,7 @@ export function taoCauCa(canh, moc) {
       quang(ngam, KHONG_NAP);
       return;
     }
-    const p = canh.diemDungCau(ngam.x, ngam.y);
+    const p = canh.diemDungCau(ngam.x, ngam.y, true); // chỗ đó có người thật đứng thì đứng cạnh họ, không khít
     if (!p) {
       moc.thongBao('Không tới gần chỗ nước đó được');
       return;
@@ -394,7 +397,7 @@ export function taoCauCa(canh, moc) {
     const id = cau.loai;
     const c = moc.texCa(id);
     cau.ca = { id, ...c };
-    cau.cm = c.cm ? Math.round(c.cm[0] + (c.cm[1] - c.cm[0]) * rng() ** 1.8) : null;
+    cau.cm = c.cm ? Math.round(c.cm[0] + (c.cm[1] - c.cm[0]) * rng() ** (moc.muCm?.(cau.nuoc, MU_CM) ?? MU_CM)) : null;
     cau.tu = { x: phao.x, y: phao.y };
     cau.phaoDich = null;
     cau.tran = null;

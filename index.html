@@ -44,17 +44,21 @@
     </button>
     <div class="dong-cho-o">
       <button class="chip" id="chip-map" data-mo="ban-do" data-chu-thich="Bản đồ, đi nhanh tới map đã tới (M)"><img class="px" src="gui/anh/icon-px/ban-do-24.png" data-icon="ban-do" data-co="24" alt=""><span id="ten-map">Bến Ông Ba</span> <span class="nhat" id="so-nguoi"></span></button>
-      <!-- phòng chơi chung: "Phòng 2 · 3/8", "Đang nối...", "Ngoại tuyến" (choi-chung.js); bấm mở Bản đồ để đổi phòng, mời bạn -->
-      <button class="chip chip-phong" id="chip-phong" data-mo="ban-do" hidden></button>
+      <!-- chơi chung: "Chơi chung · 3 người", "Đang nối...", "Ngoại tuyến" (choi-chung.js); mọi người cùng map thấy nhau, không chia phòng -->
+      <button class="chip chip-mang" id="chip-mang" data-mo="ban-do" hidden></button>
       <!-- bạn bè: "Bạn bè · 2" (số bạn đang chơi), chấm đỏ khi có lời mời kết bạn (ban-be.js); bấm mở bảng Bạn bè -->
       <button class="chip chip-ban" id="chip-ban" hidden></button>
       <!-- sự kiện của map: "Đò cập bến · 3:12 nữa", vàng khi đang diễn ra (su-kien.js); bấm xem mô tả -->
       <button class="chip chip-su-kien" id="chip-su-kien" hidden></button>
+      <!-- con nước trên sông: "Nước lớn · 12:30" (xanh nước) hoặc "Nước ròng · 4:05" (con-nuoc.js); bấm xem tác dụng -->
+      <button class="chip chip-con-nuoc" id="chip-con-nuoc" hidden></button>
       <!-- "Câu cùng bạn · cắn nhanh 10%": câu gần một người chơi thật (cau-cung.js) -->
       <button class="chip chip-cau-cung bat" id="chip-cau-cung" hidden></button>
     </div>
     <!-- khung theo dõi việc: bước người mới đang làm hoặc việc hôm nay (gui-man.js capNhatViec) -->
     <button class="bang-viec bang-giay" id="bang-viec" data-mo="nhiem-vu" data-chu-thich="Việc trong xóm (N)" hidden></button>
+    <!-- đồ uống quán chú Bảy đang có tác dụng: mỗi ly một chip icon + đồng hồ phút chơi còn lại (quan-nuoc.js) -->
+    <div class="hang-do-uong" id="hang-do-uong" hidden></div>
 
     <nav class="bang-menu bang-giay">
       <div class="tui-tien">
@@ -76,17 +80,20 @@
     </nav>
     <div class="bao-ca" id="bao-ca" hidden></div>
 
-    <!-- loa phường: nút loa nhỏ giữa trên có số tin chưa đọc; tin mới thì dải loa trượt ra rồi thu về nút (gui-man.js) -->
+    <!-- loa phường: giữ tin mới nhất, bấm mở lịch sử; tin mới thay nội dung, không tự thu (gui-man.js) -->
     <button class="nut-loa" id="nut-loa" data-mo="loa-phuong" data-chu-thich="Loa phường (L)" aria-label="Loa phường"><img class="px" src="gui/anh/icon-px/loa-phuong-40.png" data-icon="loa-phuong" data-co="40" alt=""><span class="cham-do" id="so-loa"></span></button>
-    <div class="loa-bang" id="loa-bang" hidden></div>
+    <button class="loa-bang" id="loa-bang" data-mo="loa-phuong" aria-label="Tin loa phường mới nhất, mở lịch sử" hidden></button>
     <div class="thong-bao" id="thong-bao" hidden></div>
 
     <button class="nut-chat" id="nut-chat" aria-label="Chat"><img class="px" src="gui/anh/icon-px/chat-40.png" data-icon="chat" data-co="40" alt=""></button>
     <!-- biểu cảm: nút ô gỗ, bảng 6 biểu cảm (phím 1-6 trên máy tính); thẻ người khác khi bấm vào người (choi-chung.js) -->
     <button class="nut-bieu-cam" id="nut-bieu-cam" aria-label="Biểu cảm" data-chu-thich="Biểu cảm (phím 1 tới 6)"><img class="px" src="gui/anh/icon-px/bc-cuoi-40.png" data-icon="bc-cuoi" data-co="40" alt=""></button>
     <div class="bang-bieu-cam bang-giay" id="bang-bieu-cam" hidden></div>
+    <!-- câu nói nhanh: nút ô gỗ cạnh nút biểu cảm, bảng câu ngắn gửi như chat (phím Q, rồi 1-9, 0; noi-nhanh.js) -->
+    <button class="nut-bieu-cam nut-noi-nhanh" id="nut-noi-nhanh" aria-label="Câu nói nhanh" data-chu-thich="Câu nói nhanh (phím Q)" hidden><img class="px" src="gui/anh/icon-px/noi-nhanh-40.png" data-icon="noi-nhanh" data-co="40" alt=""></button>
+    <div class="bang-noi-nhanh bang-giay" id="bang-noi-nhanh" hidden></div>
     <div class="the-nguoi-khac bang-giay" id="the-nguoi-khac" hidden></div>
-    <!-- bảng Thi câu Hồ Son: 3 người dẫn đầu cả phòng, đếm ngược, kết quả (su-kien.js) -->
+    <!-- bảng Thi câu Hồ Son: 3 người dẫn đầu cả map, đếm ngược, kết quả (su-kien.js) -->
     <div class="bang-thi-cau bang-giay" id="bang-thi-cau" hidden></div>
     <!-- hỏi khi có lời mời kết bạn mới: "<tên> muốn kết bạn" Đồng ý, Để sau (ban-be.js) -->
     <div class="hoi-ket-ban bang-giay" id="hoi-ket-ban" hidden></div>

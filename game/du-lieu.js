@@ -6,7 +6,7 @@
 const url = (tuGame) => new URL(tuGame, import.meta.url).href;
 
 // tên map (id trùng thư mục trong map/); dùng cho Bản đồ, Sổ cá, màn xe buýt, thông báo cổng và trang xem sinh vật. Ao Làng, Bờ
-// Sông là map cũ tạm gác (không có trong `DUONG.maps`, dữ liệu giữ trong map/ để làm lại); Đồi Thông Thác Bạc chưa dựng.
+// Sông là map cũ tạm gác (không có trong `DUONG.maps`, dữ liệu giữ trong map/ để làm lại).
 export const TEN_MAP = {
   'ben-ong-ba': 'Bến Ông Ba', 'pho-cau-son': 'Phố Cầu Son', 'doi-thong-thac-bac': 'Đồi Thông Thác Bạc', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông',
 };
@@ -26,8 +26,10 @@ export const DUONG = {
   maps: {
     'ben-ong-ba': { json: url('../map/ben-ong-ba/ben-ong-ba.json'), vat: url('../map/ben-ong-ba/vat.json') },
     'pho-cau-son': { json: url('../map/pho-cau-son/pho-cau-son.json'), vat: url('../map/pho-cau-son/vat.json') },
+    'doi-thong-thac-bac': { json: url('../map/doi-thong-thac-bac/doi-thong-thac-bac.json'), vat: url('../map/doi-thong-thac-bac/vat.json') },
   },
   vatCu: url('../map/vat-cu/atlas.json'), // thư viện vật của map cũ
+  thuVien: url('../map/thu-vien/vat.json'), // thư viện vật chung (map/README.md mục 14.1): game lấy vật trang trí lễ từ đây
 };
 
 // JSON luôn hỏi lại máy chủ (không dùng bản đệm kiểu đoán) vì dữ liệu hay được xuất lại
@@ -43,4 +45,16 @@ export function taiDuLieu() {
   da ||= Promise.all([docJson('../npc/du-lieu.json'), docJson('../vat-pham/du-lieu.json'), docJson('../sinh-vat/du-lieu.json')])
     .then(([npc, vatPham, sinhVat]) => ({ npc, vatPham, sinhVat }));
   return da;
+}
+
+let npcMap = null;
+// id NPC -> id map đang mở; không tải ảnh map, chỉ đọc vị trí NPC từ JSON.
+export function taiNpcMap() {
+  npcMap ||= Promise.all(Object.entries(DUONG.maps).map(async ([id, m]) => {
+    const r = await fetch(m.json, { cache: 'no-cache' });
+    if (!r.ok) throw new Error(`${r.status}: ${m.json}`);
+    const d = await r.json();
+    return (d.npc || []).map((n) => [n.id, id]);
+  })).then((ds) => Object.fromEntries(ds.flat()));
+  return npcMap;
 }
