@@ -74,7 +74,7 @@ export function taoSuKien(g) {
     if (!s) return null;
     const sk = theoId.get(s.id);
     const co = !!sk && sk.map === mapId && trangThai(sk).dang && trongVung(sk, phao);
-    if (!co) return s.chi ? false : null;
+    if (!co) return s.chi && !l.troiRa ? false : null; // troiRa: loài ra nhờ trời đổi (troi-doi.js) dù ngoài giờ sự kiện
     return { heSo: s.gap ?? 1, nhanh: s.nhanh ?? 1 };
   }
   // bỏ loài `chi` ngoài sự kiện, gắn heSo (luat-cau.js chonLoai) cho loài được sự kiện nhân
@@ -83,7 +83,7 @@ export function taoSuKien(g) {
     for (const l of ds) {
       const h = hieuUng(l, mapId, phao);
       if (h === false) continue;
-      ra.push(h && h.heSo !== 1 ? { ...l, heSo: h.heSo } : l);
+      ra.push(h && h.heSo !== 1 ? { ...l, heSo: (l.heSo ?? 1) * h.heSo } : l);
     }
     return ra;
   }
@@ -336,7 +336,7 @@ export function taoSuKien(g) {
   setInterval(nhip, 500);
   return {
     bayGio,
-    trangThai: (id) => (theoId.has(id) ? { ...trangThai(theoId.get(id)), lech: Math.round(lech), dongBo } : null),
+    trangThai: (id, t) => (theoId.has(id) ? { ...trangThai(theoId.get(id), t), lech: Math.round(lech), dongBo } : null),
     locLoai,
     heSoCho,
     khiToiDuoc,

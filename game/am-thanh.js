@@ -6,7 +6,7 @@
 // (chính sách tự phát của trình duyệt); tab ẩn thì tạm dừng toàn bộ. Lên lịch bằng setTimeout nhìn trước ngắn,
 // nút đã phát xong tự ngắt kết nối để nhẹ CPU trên điện thoại.
 //
-// API: amThanh.phat(ten, tuyChon), datMap(id), datCaiDat({ nhac, tiengDong }), moKhoa(), trangThai(), doThu(ten, tuyChon).
+// API: amThanh.phat(ten, tuyChon), datMap(id), datTroi(kieu), datCaiDat({ nhac, tiengDong }), moKhoa(), trangThai(), doThu(ten, tuyChon).
 
 const AC = globalThis.AudioContext || globalThis.webkitAudioContext;
 const OAC = globalThis.OfflineAudioContext || globalThis.webkitOfflineAudioContext;
@@ -308,6 +308,13 @@ const SFX = {
     tiengToe(nh, dich, t0, 1.0 * v, 0.28);
     return ting(nh, dich, 1760, t0 + 0.03, 0.5, 0.32 * v);
   },
+  // Sinh vật khe nứt cắn (mo-dau.js / an-mung.js): chuông đồng trầm ngân, thêm "ting" ngọc cao
+  chuongNgoc(nh, dich, t0, tc) {
+    const v = vAm(tc);
+    ting(nh, dich, 392, t0, 1.8, 0.3 * v);
+    ting(nh, dich, 587.33, t0 + 0.02, 1.4, 0.16 * v);
+    return ting(nh, dich, 2349.32, t0 + 0.18, 0.9, 0.12 * v);
+  },
   // Quay máy: một tích cơ khí, cao hơn khi quay nhanh
   keo(nh, dich, t0, tc) {
     const v = vAm(tc);
@@ -444,6 +451,21 @@ const SFX = {
     nh.noi(o, nh.bao(t0, 0.01, 0.42, 0.9 * v), dich);
     tiengToe(nh, dich, t0 + 0.02, 1.6 * v, 0.7);
     return tiengToe(nh, dich, t0 + 0.25, 0.8 * v, 0.5);
+  },
+  // Sấm xa (Giông, troi-doi.js): sau chớp `tre` giây; ì ầm trầm lăn dài, đầu có tiếng rắc nghẹt vì ở xa
+  samXa(nh, dich, t0, tc) {
+    const v = vAm(tc);
+    const t = t0 + (tc.tre ?? 0);
+    const n = nh.on(t, t + 4.2);
+    const f = nh.loc('lowpass', 220, 0.8);
+    f.frequency.setValueAtTime(220, t);
+    f.frequency.exponentialRampToValueAtTime(70, t + 3.8);
+    const run = nh.am(0.7);
+    nh.lfo(giua(5, 8), 0.3, run.gain, t, t + 4.2);
+    nh.noi(n, f, run, nh.bao(t, 0.35, 3.2, 0.9 * v, 0.3), dich);
+    const c = nh.on(t, t + 0.6);
+    nh.noi(c, nh.loc('bandpass', 700, 0.9), nh.bao(t, 0.02, 0.45, 0.22 * v), dich);
+    return t + 4.2;
   },
 };
 function vAm(tc) { return kep(tc.am ?? 1, 0, 1); }
@@ -622,8 +644,60 @@ function taoBoMoiTruong(g, dich, id, t0) {
   return bo;
 }
 
+// ---------- Trời đổi (troi-doi.js) ----------
+// Mưa: nhiễu hồng lọc dải cao (hạt lộp độp) + dải trầm (mưa trên mặt nước), lên xuống nhẹ
+function lopMua(nh, dich, muc, t0) {
+  const n = nh.on(t0);
+  const a = nh.am(muc);
+  nh.lfo(0.13, muc * 0.15, a.gain, t0);
+  nh.noi(n, nh.loc('highpass', 1200, 0.5), nh.loc('lowpass', 6500, 0.4), a, dich);
+  const n2 = nh.on(t0);
+  nh.noi(n2, nh.loc('bandpass', 450, 0.6), nh.am(muc * 0.5), dich);
+}
+// Nước xoáy: nhiễu lọc thấp cộng hưởng, tần số lọc đưa qua lại chậm như nước cuộn
+function lopXoay(nh, dich, muc, t0) {
+  const n = nh.on(t0);
+  const f = nh.loc('lowpass', 260, 2.5);
+  const a = nh.am(muc);
+  nh.lfo(0.22, 120, f.frequency, t0);
+  nh.lfo(0.17, muc * 0.5, a.gain, t0);
+  nh.noi(n, f, a, dich);
+}
+// Nước nhỏ giọt: "tách" sin ngắn rơi tần số, lệch trái phải
+function suKienGiot(g, dich, t, c) {
+  const nh = taoNhom(g);
+  const tan = giua(1400, 2600);
+  const o = nh.dao('sine', tan, t, t + 0.09);
+  o.frequency.setValueAtTime(tan, t);
+  o.frequency.exponentialRampToValueAtTime(tan * 0.6, t + 0.07);
+  nh.noi(o, nh.bao(t, 0.003, 0.07, c.muc * giua(0.5, 1)), nh.pan(giua(-0.7, 0.7)), dich);
+  nh.xong();
+  return t + giua(c.khoang[0], c.khoang[1]);
+}
+const TROI_AM = {
+  sam: { gio: 0.08 },
+  mua: { mua: 0.13, giot: { khoang: [0.12, 0.5], muc: 0.05 } },
+  xoay: { xoay: 0.16, gio: 0.04 },
+  suong: { gio: 0.05 },
+  giong: { mua: 0.22, giot: { khoang: [0.08, 0.3], muc: 0.06 }, xoay: 0.12, gio: 0.1 },
+};
+// Bộ tiếng trời đổi (bus môi trường, chồng lên bộ của map): id là kiểu
+function taoBoTroi(g, dich, id, t0) {
+  const c = TROI_AM[id] || {};
+  const nh = taoNhom(g);
+  const nut = nh.am(0);
+  nut.connect(dich);
+  const bo = { id, nut, muc: 1, hangDoi: [], lenLich(t1) { chayHangDoi(bo, t1); }, dung(t) { nh.dung(t); } };
+  if (c.mua) lopMua(nh, nut, c.mua, t0);
+  if (c.xoay) lopXoay(nh, nut, c.xoay, t0);
+  if (c.gio) lopGio(nh, nut, { muc: c.gio }, t0);
+  if (c.giot) lapLai(bo, t0 + giua(0.2, 0.8), (t) => suKienGiot(g, nut, t, c.giot));
+  return bo;
+}
+
 // ---------- Nhạc nền sinh tự động ----------
-const THANG = { bac: [0, 2, 5, 7, 9], xuan: [0, 2, 4, 7, 9] }; // nửa cung từ gốc
+// nửa cung từ gốc; tram: ngũ cung oán (Do Mib Fa Sol Sib), nhạc chuyển sang lúc trời đổi
+const THANG = { bac: [0, 2, 5, 7, 9], xuan: [0, 2, 4, 7, 9], tram: [0, 3, 5, 7, 10] };
 // goc: tần số gốc; bpm; thang; nghi: khoảng nghỉ giữa câu (giây); cao: số bậc dùng được; vui: nhiều nốt ngắn hơn
 const NHAC = {
   'ben-ong-ba': { goc: 261.63, bpm: 72, thang: 'bac', nghi: [3, 6], cao: 9 },
@@ -697,9 +771,12 @@ function sinhCau(g, dich, bo, tt) {
   tt.tTiep = t0 + tong * nhip + giua(c.nghi[0], c.nghi[1], nn);
 }
 
-// Bộ nhạc cho một map: nut (gain đầu ra, bắt đầu 0), lenLich(t1), dung(t)
+// Bộ nhạc cho một map: nut (gain đầu ra, bắt đầu 0), lenLich(t1), dung(t). id `<map>:tram`: trời đổi, hạ một quãng bốn, ngũ cung
+// oán, chậm và thưa hơn
 function taoBoNhac(g, dich, id, t0) {
-  const c = NHAC[id] || NHAC.macDinh;
+  const [m, tram] = id.split(':');
+  const c0 = NHAC[m] || NHAC.macDinh;
+  const c = tram ? { ...c0, goc: c0.goc * 0.75, thang: 'tram', bpm: Math.round(c0.bpm * 0.85), nghi: [c0.nghi[0] + 1.5, c0.nghi[1] + 2.5], vui: false } : c0;
   const nh = taoNhom(g);
   const nut = nh.am(0);
   nut.connect(dich);
@@ -716,9 +793,10 @@ function taoBoNhac(g, dich, id, t0) {
 let ctx = null, g = null, phanTich = null;
 let daMoKhoa = false;
 let map = 'ben-ong-ba';
+let troi = null; // kiểu trời đổi đang có (datTroi) hoặc null
 const caiDat = { nhac: 'vua', tiengDong: 'vua' };
 let an = typeof document !== 'undefined' ? !!document.hidden : false;
-const bo = { nhac: null, moiTruong: null }; // bộ đang phát
+const bo = { nhac: null, moiTruong: null, troi: null }; // bộ đang phát
 const cacBo = []; // mọi bộ cần lên lịch
 let hen = 0;
 const lanCuoi = {};
@@ -762,9 +840,12 @@ function capNhatBo(loai) {
   if (!ctx || !daMoKhoa) return;
   const tat = caiDat[loai === 'nhac' ? 'nhac' : 'tiengDong'] === 'tat';
   if (tat) { if (bo[loai]) thayBo(loai, null); return; }
-  if (bo[loai] && bo[loai].id === map) return;
+  const id = loai === 'nhac' ? (troi ? `${map}:tram` : map) : loai === 'troi' ? troi : map;
+  if (!id) { if (bo[loai]) thayBo(loai, null); return; }
+  if (bo[loai] && bo[loai].id === id) return;
   const t = ctx.currentTime;
-  thayBo(loai, loai === 'nhac' ? taoBoNhac(g, g.busNhac, map, t + 1) : taoBoMoiTruong(g, g.busMoiTruong, map, t));
+  const dich = loai === 'nhac' ? g.busNhac : g.busMoiTruong;
+  thayBo(loai, loai === 'nhac' ? taoBoNhac(g, dich, id, t + 1) : loai === 'troi' ? taoBoTroi(g, dich, id, t) : taoBoMoiTruong(g, dich, id, t));
 }
 function apDungCaiDat() {
   if (!ctx) return;
@@ -774,6 +855,7 @@ function apDungCaiDat() {
   truot(g.busSfx.gain, MUC_AM[caiDat.tiengDong], t, 0.3);
   capNhatBo('nhac');
   capNhatBo('moiTruong');
+  capNhatBo('troi');
 }
 
 // Mức RMS tức thời ở đầu ra master (0..1), để kiểm tra
@@ -842,6 +924,12 @@ function datMap(id) {
   capNhatBo('nhac');
   capNhatBo('moiTruong');
 }
+// Trời đổi (troi-doi.js): kiểu đang có ('sam', 'mua', 'xoay', 'suong', 'giong') hoặc null; nhạc chuyển giọng trầm, thêm lớp tiếng trời
+function datTroi(kieu) {
+  troi = kieu || null;
+  capNhatBo('nhac');
+  capNhatBo('troi');
+}
 
 function datCaiDat(cd = {}) {
   if (cd.nhac in MUC_AM) caiDat.nhac = cd.nhac;
@@ -850,15 +938,16 @@ function datCaiDat(cd = {}) {
 }
 
 function trangThai() {
-  return { ctx: ctx ? ctx.state : 'none', moKhoa: daMoKhoa, map, nhac: caiDat.nhac, tiengDong: caiDat.tiengDong, an, muc: docMuc() };
+  return { ctx: ctx ? ctx.state : 'none', moKhoa: daMoKhoa, map, troi, nhac: caiDat.nhac, tiengDong: caiDat.tiengDong, an, muc: docMuc() };
 }
 
-// Dựng một tiếng (hoặc 'nhac' / 'moiTruong:<map>') vào OfflineAudioContext, trả { giay, dinh, rms }
+// Dựng một tiếng (hoặc 'nhac' / 'moiTruong:<map>' / 'troi:<kiểu>') vào OfflineAudioContext, trả { giay, dinh, rms }
 async function doThu(ten, tuyChon = {}) {
   if (!OAC) throw new Error('Không có OfflineAudioContext');
   const sr = 44100;
   const mt = ten.startsWith('moiTruong:') ? ten.slice('moiTruong:'.length) : null;
-  const dai = ten === 'nhac' || mt ? 8 : 5;
+  const tr = ten.startsWith('troi:') ? ten.slice('troi:'.length) : null;
+  const dai = ten === 'nhac' || mt || tr ? 8 : 5;
   const octx = new OAC(2, Math.ceil(dai * sr), sr);
   const go = taoDoThi(octx);
   let giay = dai;
@@ -866,8 +955,8 @@ async function doThu(ten, tuyChon = {}) {
     const b = taoBoNhac(go, go.busNhac, tuyChon.map || map, 0.2);
     b.nut.gain.value = b.muc;
     b.lenLich(dai);
-  } else if (mt) {
-    const b = taoBoMoiTruong(go, go.busMoiTruong, mt, 0);
+  } else if (mt || tr) {
+    const b = mt ? taoBoMoiTruong(go, go.busMoiTruong, mt, 0) : taoBoTroi(go, go.busMoiTruong, tr, 0);
     b.nut.gain.value = 1;
     b.lenLich(dai);
   } else {
@@ -888,7 +977,7 @@ async function doThu(ten, tuyChon = {}) {
   return { giay: Math.round(giay * 1000) / 1000, dinh: Math.round(dinh * 1000) / 1000, rms: Math.round(rms * 10000) / 10000 };
 }
 
-export const amThanh = { phat, datMap, datCaiDat, moKhoa, trangThai, doThu };
+export const amThanh = { phat, datMap, datTroi, datCaiDat, moKhoa, trangThai, doThu };
 
 // ---------- Gắn vào trình duyệt ----------
 if (typeof window !== 'undefined') {

@@ -300,6 +300,7 @@ export async function taoChoiChung(g) {
     q.caDien = { t: 0, tu, id, cm, ten: c.ten };
     q.phao.visible = false;
     const l = G.loai(id);
+    if (l.nhom === 'khe-nut') g.anMung?.cotNgoc(tu.x, tu.y); // sinh vật khe nứt: cột ngọc 3 giây ở chỗ người đó câu (an-mung.js)
     G.themTin('nguoiThat', `<b>${esc(q.hs.ten)}</b> vừa câu được ${g.tenCa(id, cm)}`, { hiem: l.hiem });
     if (['quy', 'huyen-thoai', 'than-thoai'].includes(l.hiem)) G.docLoa(`<b>${esc(q.hs.ten)}</b> vừa câu được <b>${l.ten}</b>${cm ? ` ${cm} cm` : ''} ở ${g.tenMap()}, cả xóm ra xem!`);
   }
@@ -490,6 +491,7 @@ export async function taoChoiChung(g) {
     tat: 'Chat trong map đang tắt. Bật lại trong <b>Cài đặt</b> nha.',
   };
   function chat(vao) {
+    g.khiChat?.(vao); // câu gọi bống cạnh giếng (goi-bong.js): nghe cả khi chat map tắt hay gửi không được
     if (S.caiDat.chatMap === false) return g.thongBao(LY_CHAT.tat);
     const r = loc.loc(vao, D.chat.dai);
     if (!r.chu) return;

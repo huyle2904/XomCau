@@ -1,0 +1,32 @@
+{
+  "ghiChu": "Màu nối sau bảng nhân vật pixel (map/cong-cu/bang-mau.json + nhan-vat/cong-cu/mau-them-pixel.json) cho xe và thú cưng pixel B, chọn từ các cụm màu của sheet AI lệch bảng chung quá 9 Lab. Chỉ nối thêm ở cuối.",
+  "mau": {
+    "#C3CC85": "xe điện mini: xanh ô liu sáng",
+    "#9DA76A": "xe điện mini: ô liu",
+    "#85915A": "xe điện mini: ô liu tối",
+    "#6A7245": "xe điện mini: ô liu đậm",
+    "#C2E5C0": "Cúp, xe đạp: xanh bạc hà sáng",
+    "#A3D4A2": "Cúp, xe đạp: xanh bạc hà",
+    "#86B985": "Cúp, xe đạp: xanh bạc hà tối",
+    "#66905C": "Cúp, xe đạp: xanh bạc hà đậm",
+    "#EDC79C": "yếm kem xe máy, Dream",
+    "#871F1F": "Dream: đỏ mận",
+    "#661917": "Dream: đỏ mận tối",
+    "#C91E1C": "Air Blade: đỏ thẫm",
+    "#4C4D55": "SH: xám than",
+    "#6C6D74": "SH: xám",
+    "#8A8B92": "SH: xám sáng",
+    "#FCA313": "siêu xe: vàng cam",
+    "#FB8B06": "siêu xe: cam",
+    "#E46701": "siêu xe: cam tối",
+    "#4F5A6C": "kính tối",
+    "#62809C": "kính xanh xám",
+    "#FCD6A5": "mèo: kem",
+    "#FA9A30": "mèo: cam",
+    "#E8701A": "mèo: cam tối",
+    "#B9500F": "mèo: vằn đậm",
+    "#FCAB30": "chó: vàng",
+    "#E28A20": "chó: vàng tối",
+    "#FDD03A": "vịt, gà: vàng"
+  }
+}

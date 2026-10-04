@@ -1,11 +1,88 @@
 # Nhân vật
 
-Nhân vật người chơi và NPC là một rig ghép mảnh: một thân chung, mọi tóc, áo, quần, dép, nón là lớp riêng gắn vào xương.
-Nhân vật là diễn viên mềm (`AGENTS.md` mục 3, 4): mảnh giữ đúng nét, màu, alpha của ảnh gốc `nguon/goc/*.png`, không thu về lưới, không ép bảng màu.
-Người dùng chốt bộ mềm sau khi chơi thử: bộ pixel thu về lưới map (1 pixel nhân vật = 1 ô) bị mờ, răng cưa, lệch nét với ảnh gốc, đã bỏ.
+Nhân vật người chơi, NPC và người câu giả có hai đường vẽ, game tự chọn theo bộ đồ đang mặc (`game/rig-nhan-vat.js`):
+
+- Pixel B (người dùng chốt sau bản thử A, B): khung pixel vẽ sẵn 5 hướng x 14 khung, 2 px sprite mỗi ô map, người cao khoảng 114 px sprite, mỗi ô đồ một lớp cùng neo. Người chơi, người thật khác, người câu giả luôn vẽ pixel: ô đang mặc món chưa có bản pixel tạm vẽ món pixel cùng ô (`thayPixel`), bản lưu giữ nguyên, Tủ đồ ghi "Chưa có bản pixel" dưới món đó. NPC, NPC động vẽ pixel khi mọi món có bản pixel.
+- Rig ghép mảnh mềm (cũ, đang chuyển dần sang pixel): một thân chung, tóc, áo, quần, dép, nón là lớp gắn vào xương, lọc tuyến tính có mipmap. NPC, NPC động có món chưa có bản pixel thì cả người vẽ đường này; ảnh GUI (Tủ đồ, avatar) của bộ có món chưa có pixel cũng vẽ đường này.
+
+## Nhân vật pixel B
+
+### Có gì ở đâu
+
+| Đường | Nội dung |
+| --- | --- |
+| `nguon/pixel/nam-<n>-<khung>-<khung>.webp` | 7 sheet GPT Image 2 của nam mặc bộ mặc định, mỗi sheet 2 hàng (khung) x 5 cột (xuong, xuong-trai, trai, len-trai, len): dung, di1-di4, quang1-quang3, cho, can, keo1-keo2, gioCa, ngoi (ngồi xe, không vẽ xe). Ảnh tham chiếu: `nam-1-dung-di1.webp` cho các sheet sau, nó lấy ảnh nam 5 hướng người dùng đã duyệt. |
+| `nguon/pixel/nu-dung.webp` | Nữ đứng 5 hướng, tóc đuôi ngựa, không nón: nguồn tóc nữ và mặt nữ (có mi). |
+| `nguon/pixel/nu-non-la-5-huong.webp`, `luffy-5-huong.webp` | Ảnh người dùng đã duyệt (nữ đội nón lá, Luffy): nguồn nón lá và mũ rơm Luffy 5 hướng. |
+| `nguon/pixel/toc-xoan-mai-bang.webp`, `non-tai-beo-rom.webp`, `non-bao-hiem-khan-dong.webp`, `non-ong-sao-nam-moi.webp`, `khan-ran-doan-ngo.webp` | Sheet GPT Image 2 (PB2) của tóc, đồ đội đầu: người đứng bộ mặc định 5 hướng, mỗi hàng một món (danh sách ở `NGUON_DAU`); tham chiếu `nam-1-dung-di1.webp` và ảnh món mềm cắt từ `xem/do-ban.png`. |
+| `cong-cu/dung_pixel.py` | Lệnh dựng: bắt lưới, ép bảng, tách đầu và thân, tách lớp, vẽ đồ bằng code, biểu cảm, atlas, `rig-pixel.json`, ảnh duyệt. |
+| `cong-cu/pixel_luoi.py` | Bắt lưới ảnh AI về lưới sprite (cỡ khối số thực chung cho sheet, dò pha từng hình), ép bảng màu, alpha cứng. |
+| `cong-cu/mau-them-pixel.json` | 7 màu nối sau bảng map cho nhân vật (tóc, quần xanh than, da tối, má) và các màu cấm ánh xạ (trắng tinh, viền GUI, mái rơm). |
+| `anh/pixel/<ô>-<món>.png`, `than.png`, `dau-troc.png`, `mat-nam.png`, `mat-nu.png` | Atlas mỗi món một ảnh (thêm món không đổi ảnh món cũ). |
+| `anh/pixel/rig-pixel.json` | Định dạng ở mục sau. |
+| `xem/pixel-b.png` | Ảnh duyệt: 4 bộ (mặc định nam, nữ nón lá, Luffy, người nhện) x 5 hướng đứng và khung đi, quăng, kéo, giơ cá, ngồi xe; hàng cuối 4 biểu cảm nam, nữ; phóng 3 lần nearest. |
+| `xem/pixel-b-dau.png` | Mỗi tóc, nón, khăn một hàng: 5 hướng đứng tóc ngắn rồi 5 hướng tóc đuôi ngựa (tóc: nam, nữ cùng bộ đồ); phóng 2 lần. |
+| `xem/pixel-b-do.png` | Mỗi áo, quần, dép một hàng: 5 hướng đứng, khung đi, chờ, kéo, giơ cá, ngồi (hướng xuống), đi, quăng (trái), đi xuống-trái, chờ lên-trái; phóng 2 lần. |
+
+### Cách dựng
+
+- Bắt lưới: cỡ khối k = 403 / 114 px ảnh mỗi px sprite cho mọi sheet nam (người đứng cao 403 px; bề rộng khối tóc giống nhau ở mọi sheet nên cùng cỡ), 540 / 114 cho sheet 2135x736; dò pha lưới từng hình; mỗi khối lấy màu đa số ở lõi khối sau khi ánh xạ Lab về bảng người (viền, nâu than, tóc 2 tông, da 4 tông, má, trắng 3 tông, xanh than 3 tông); bỏ pixel lẻ; lọc đa số 3x3 trong các tông da để da không lốm đốm.
+- Đầu dùng chung theo hướng: đầu của khung đứng (các hàng trên `CAT`, hàng cằm) là đầu tham chiếu; mỗi khung khác dò độ dời đầu (khớp lớp màu đầu tham chiếu), bỏ vùng đầu của khung đó rồi đặt đầu tham chiếu theo độ dời, nên đầu không méo, không giật giữa các khung.
+  Nắm tay vẽ trước mặt (quăng, kéo) giữ lại thành lớp vẽ sau đầu (`TAY_TRUOC`: hộp theo toạ độ khung đã bắt lưới, khoá `<hướng>/<khung>/t` trong atlas).
+- Tách lớp bộ mặc định theo màu trên mỗi khung: ba lỗ (trắng), quần đùi (xanh than, thành phần ở thân), dép (xanh than, thành phần ở đáy khung), mỗi lớp kèm viền kề; thân trần là khung đó với ba lỗ, dép tô màu da gần nhất, quần thành da và quần lót trắng ở mép trên.
+- Đầu: tóc là tóc (2 tông) và viền dính tóc; đầu trọc giữ vùng mặt, tai, sọ (khối đầu bóc gai tóc, co lại) tô da 2 tông, viền ngoài; mặt là mảnh nét mặt (mày, mắt, má, miệng cùng da quanh) trong hộp nét mặt, chỉ ở 3 hướng nhìn thấy mặt.
+- Nữ: khớp thân khung đứng nữ vào khung đứng nam, lấy tóc (nối với khối tóc trên đầu, dây buộc đổi đỏ) và mặt nữ; thân dùng chung với nam (luật chỉ khác kiểu tóc). Tóc khai `mat: "nu"` nên game vẽ mặt nữ.
+- Nón từ ảnh duyệt (nón lá, mũ rơm Luffy): khớp bóng thân và da mặt dưới vào khung đứng nam, nón là vùng chạm mép trên ảnh (không tóc, không viền) cộng mặt dưới vành và viền kề. Mỗi tóc có bản cắt theo từng nón (`<hướng>@<nón>`): bỏ tóc cao hơn mép trên nón ở cùng cột.
+- Đồ đội đầu PB2 (`NON_KHAC`, vẽ trên chính cậu bé mặc định): khớp khung đứng vào khung đứng nam rồi lấy phần khác đầu nam (so 3x3), khối lớn nhất, lấp lỗ, cắt trên mắt; bỏ ô màu tóc (tóc lòi dưới vành là tóc nam), trừ khăn ca rô `NON_GIU_TOC` dùng đúng màu tóc. Sheet khác cỡ (`k` None trong `NGUON_DAU`) đo cỡ khối theo khoảng mép trên áo ba lỗ tới chân.
+- Tóc PB2 (`toc-xoan` nam, `toc-mai-bang` nữ): khớp thân, màu tóc là các màu nhiều nhất ở đỉnh đầu, giữ khối nối với đỉnh (`toc_ngoai`).
+- Đồ vẽ bằng code trên mặt nạ vùng của từng khung (đều giữa các khung, theo đúng dáng khung AI):
+  - `ao-luffy`: ba lỗ cộng tay áo (da tay trên cách vai không quá 7 px theo đường đi trong tay), đỏ 3 tông theo độ sáng cũ, viền cổ tay áo; hướng nhìn từ trước mở vạt lộ ngực, nẹp tối, cúc vàng.
+  - `quan-luffy`: quần đùi cộng 5 px chân dưới, jean 3 tông, gấu lật trắng 2 hàng và viền.
+  - `dep-rom-vang`: vùng dép đổi sang rơm vàng 3 tông.
+  - Đồ bán PB2 (hàm ở mục "đồ bán vẽ code" của `dung_pixel.py`, đổi màu 3 tông theo độ sáng cũ bằng `doi_tong`): ba lỗ xanh, ba lỗ sọc (sọc theo toạ độ neo), đùi đỏ, đùi kaki, dép lào đỏ là đổi màu lớp mặc định; áo thun in cá, áo phông Tết (tay ngắn 5 px, cổ màu, hình in dán trên ngực), sơ mi ca rô (ca rô theo toạ độ neo, nẹp khuy, cổ bẻ), áo khoác gió (tay dài tới cổ tay, thân dưới xanh than, dải trắng, cổ đứng, khoá kéo), váy hoa (che quần, vạt váy nối 4 px xuống chân, hoa nhí), áo dài đỏ và áo dài Tết (che quần, quần trắng, tay dài viền kim tuyến, cổ đứng, tà trước hẹp từ eo xuống gần mắt cá, Tết thêm hoa mai), quần jean dài (tới mắt cá, chỉ vàng gấu), short kaki (gấu xắn, nắp túi hộp), dép tổ ong và giày thể thao (dép cộng bàn chân, đế xám, lỗ tổ ong hoặc sọc đỏ), khăn rằn quàng cổ (ô nón vẽ trên thân theo khung, `than: true`).
+  - `do-nguoi-nhen` (che quần, dép): thân, tay, bàn tay đỏ, lưới chéo nâu đậm theo toạ độ neo (không trôi giữa khung), quần và chân xanh than, ủng đỏ, nhện nhỏ trước ngực.
+  - `mu-nguoi-nhen` (che tóc, mặt, `anDau`: không vẽ đầu trọc dưới): elip vừa đầu trọc cộng cằm, đỏ 3 tông, tia và vòng lưới từ giữa hai mắt, hai mắt trắng viền dày ở đúng chỗ mắt của lớp mặt.
+- Biểu cảm sửa trên lưới từ mặt bình thường (`bieu_cam`): chớp mắt (mắt thành vạch), vui (mắt cong, miệng mở có lưỡi), ngạc nhiên (mắt cao thêm 1 px, miệng tròn).
+- Điểm nắm tay cầm cần (`_TAY`) và điểm ngồi xe (`NGOI`) đo tay trên ảnh ghép có lưới neo; đổi sheet thì đo lại.
+
+### Định dạng `anh/pixel/rig-pixel.json`
+
+- Toạ độ là px sprite, gốc ở neo chân (giữa bàn chân khung đứng cộng độ dời đầu, đáy khung), y hướng xuống; `tiLe`: ô map mỗi px sprite (0,5).
+- `huong`: 5 hướng vẽ; `tuThe`: tên khung theo tư thế (`di`: 4 khung một chu kỳ hai bước, `quang`: vung, quăng, vươn theo đoạn của `THOI_QUANG`, `keo`: 2 khung đổi theo lực).
+- `dau[huong][khung]`: góc trái trên của đầu so với neo; lớp đầu (đầu trọc, mặt, tóc, nón) có toạ độ so với góc đó.
+- `tay[huong][khung]`: nắm tay cầm cần (khung có cần); `ngoi[huong]`: điểm mông chạm yên của khung `ngoi`; `dinhDau[huong]`: đỉnh đầu trọc (so với góc đầu).
+- `than`, `dau-troc`, `mat-nam`, `mat-nu`, `do[ô][món]`: `{ anh, khung }`, `khung[khoá] = [x, y, w, h, ox, oy]` (ô trong atlas, góc so với neo hoặc góc đầu); khoá lớp thân `<hướng>/<khung>` (và `/t` phần vẽ sau đầu), lớp đầu `<hướng>` (tóc thêm `<hướng>@<nón>`), mặt `<hướng>/<biểu cảm>`.
+- Món có thể có `che` (ô bị che), `anDau`, `dinh[huong]` (tóc, nón: đỉnh so với góc đầu), `mat` (tóc: `nam` hoặc `nu`).
+- `tuDo`: món chỉ có bản pixel (game nối vào tủ đồ của `rig.json`); `thayMem`: món mềm thay cho món chỉ có bản pixel khi người đó phải vẽ đường mềm; `thayPixel`: món pixel thay theo ô (tóc theo giới của người chơi nếu biết, không thì theo kiểu tóc; nón bỏ trống).
+
+### Món đã có bản pixel
+
+Tóc `toc-ngan`, `toc-duoi-ngua`, `toc-xoan`, `toc-mai-bang`; áo `ao-ba-lo-trang`, `ao-ba-lo-xanh`, `ao-ba-lo-soc`, `ao-thun-ca`, `ao-phong-tet`, `ao-so-mi-caro`, `ao-khoac-gio`, `vay-hoa`, `ao-dai-do`, `ao-dai-tet`, `ao-luffy`, `do-nguoi-nhen`; quần `quan-dui-xanh`, `quan-dui-do`, `quan-dui-kaki`, `quan-jean`, `quan-short-kaki`, `quan-luffy`; dép `dep-lao-xanh`, `dep-lao-do`, `dep-to-ong`, `giay-the-thao`, `dep-rom-vang`; nón `non-la`, `mu-tai-beo`, `khan-dong-do`, `mu-rom`, `non-bao-hiem`, `non-ong-sao`, `non-nam-moi`, `khan-ran-doan-ngo`, `khan-ran-co`, `mu-rom-luffy`, `mu-nguoi-nhen`.
+Mọi món người chơi mặc được (bán, đồ lễ, đồ người mới) đã có bản pixel; còn lại là đồ riêng NPC (phase 4).
+
+### Dựng lại
+
+- `python nhan-vat/cong-cu/dung_pixel.py`: xoá rồi tạo lại `anh/pixel/`, ghi `xem/pixel-b.png`, `pixel-b-dau.png`, `pixel-b-do.png` (khoảng 30 giây; lần đầu sau khi đổi sheet bắt lưới khoảng 2 phút, kết quả đệm ở `%TEMP%/xomcau-pixel-dem.pkl`). Đường ảnh atlas trong `rig-pixel.json` có `?v=<băm nội dung>` để trình duyệt không dùng atlas cũ với toạ độ khung mới.
+- Thêm món: đồ dáng thường vẽ code thì thêm hàm vào mục đồ vẽ code của `dung_pixel.py` và một dòng vào `LK`; tóc, đồ đội đầu từ sheet AI 5 hướng (người đứng bộ mặc định, tham chiếu `nam-1-dung-di1.webp` và ảnh món mềm) thì thêm vào `NGUON_DAU` (đồ vẽ trên cậu bé mặc định thêm vào `NON_KHAC`, tóc mới thêm vào `MAT_TOC`); món che quần vào `CHE`; tên món chỉ có bản pixel vào `TEN_MOI`, món mềm thay vào `THAY_MEM`, giá vào `vat-pham/du-lieu.json`.
+
+### Chỗ còn yếu
+
+- Một bộ khung AI cho mọi đồ: đồ vẽ code theo dáng khung (tay áo, gấu quần), không có tà áo, váy bay theo chân; khung đi hướng xuống bước ngắn (dáng AI).
+- Nắm tay trước mặt lấy theo hộp tay đặt (`TAY_TRUOC`), nên đổi sheet phải đặt lại; mép hộp có thể kéo theo 1-2 px mặt cũ của khung.
+- Mặt nam ở góc chéo và nghiêng là nét AI bắt lưới (miệng mảnh); biểu cảm chớp mắt để lại mảng da phẳng chỗ mắt.
+- Mũ người nhện vẽ bằng code (GPT Image từ chối vẽ người nhện): tròn hơn đầu thường, lưới tia và vòng.
+- Đồ PB2 vẽ code theo dáng khung bộ mặc định: áo dài, váy không bay theo chân khi đi (tà là hộp cứng theo eo), tay áo dài theo đường đi trong da tay nên khung tay vung lộ cổ tay ngắn; khăn rằn quàng cổ chỉ là vòng và một đầu rủ, không vắt qua vai như bản mềm.
+- Nón PB2 tách từ cậu bé mặc định: tóc dưới vành là tóc người mặc (tóc ngắn, đuôi ngựa đã cắt theo mép trên nón), nón ông sao và nón giấy hẹp hơn đầu nên tóc lòi hai bên; mũ tai bèo, mũ rơm sáng tối hơi khác bản mềm.
+- Ở s lẻ (3) mỗi px sprite 1,5 px thiết bị nên khối không đều; s = 1 (Xa trên màn nhỏ) lọc tuyến tính nên nhân vật mềm hơn cảnh.
+- NPC mặc đồ chưa có pixel vẽ mềm cạnh người pixel; người chơi mặc đồ chưa có pixel thì trên cảnh chỉ thấy bộ thay (ba lỗ, quần đùi, dép lào, tóc ngắn hoặc đuôi ngựa, không nón) dù GUI vẫn vẽ món thật; xe, thú, cá giơ tay còn mềm (phase sau).
+- Ảnh GUI của bộ đồ pixel phóng nearest khi mỗi px sprite ra từ 2 px thiết bị hoặc số nguyên, còn lại co mịn.
+
+## Rig ghép mảnh mềm
+
+Rig mềm (`AGENTS.md` mục 3, 4 trước pixel B): mảnh giữ đúng nét, màu, alpha của ảnh gốc `nguon/goc/*.png`, không thu về lưới, không ép bảng màu.
 Game vẽ rig bằng `game/rig-nhan-vat.js` (PixiJS), đọc `nhan-vat/anh/rig.json`, lọc tuyến tính có mipmap.
 
-## Có gì ở đâu
+### Có gì ở đâu (rig mềm)
 
 | Đường | Nội dung |
 | --- | --- |
@@ -26,7 +103,7 @@ Game vẽ rig bằng `game/rig-nhan-vat.js` (PixiJS), đọc `nhan-vat/anh/rig.j
 | `xem/nhan-vat-chuan.png` | Ảnh duyệt chuẩn: 6 bộ đồ x 8 hướng đúng cỡ trong game (2 px mỗi ô map), và nam, nữ 8 hướng phóng to (1 px ảnh mảnh = 1 px). |
 | `xem/do-ban.png` | Ảnh duyệt đồ bán: mọi món có giá trong `vat-pham/du-lieu.json` mục `do`, mỗi món tên, giá, 8 hướng cỡ trong game trên nam mặc định, nam hướng xuống và nữ hướng xuống-trái phóng to. |
 
-## Định dạng `anh/rig.json`
+### Định dạng `anh/rig.json`
 
 - `"mem": true`: rig diễn viên mềm.
 - `"tiLeAnh"`: px thế giới cho mỗi px ảnh mảnh (0,25974; người nam hướng xuống cao 385 px ảnh = 100 px thế giới, khoảng 57 ô map). Rig vẽ sprite mảnh co đúng chừng đó lần.
@@ -37,14 +114,14 @@ Game vẽ rig bằng `game/rig-nhan-vat.js` (PixiJS), đọc `nhan-vat/anh/rig.j
 - `tuDo` là danh mục tủ đồ theo ô (toc, ao, quan, dep, non), `macDinh` là bộ đồ mặc định nam, nữ.
 - `ca.<id>`: sinh vật trong cảnh (giơ trên đầu khi câu được, NPC câu), mọi sinh vật trong `sinh-vat/du-lieu.json`: `anh` là tên file `<id>.png` trong `sinh-vat/anh/canh/` (diễn viên mềm, dựng bởi `sinh-vat/cong-cu/xuat_the.py`), `ten`, `cm` (rác là `[0, 0]`), `rong` (rộng trong cảnh, px thế giới, `dung.rongCanh`). Game co ảnh về đúng `rong`.
 
-## Dựng lại
+### Dựng lại rig mềm
 
 - `python nhan-vat/cong-cu/nhan_vat_manh.py`: xoá rồi tạo lại `nhan-vat/anh/`, ghi lại `xem/nhan-vat-chuan.png`, `xem/do-ban.png` và `npc/xem/npc-trang-phuc.png` (khoảng 2 phút).
 - Lúc chạy, các trang đọc rig có thể lỗi tải vài giây; chạy xong tải lại trang.
 - Khung gốc chỉ phải dựng lại khi đổi sheet AI: `python cong-cu-chung/nhan_vat_4_huong.py nhan-vat/nguon/sheet-nhan-vat-4-huong.webp nhan-vat/nguon`.
 - Ảnh sinh vật trong cảnh không dựng ở đây: `python sinh-vat/cong-cu/xuat_the.py` (xem `sinh-vat/README.md`).
 
-## Cách dựng mảnh
+### Cách dựng mảnh
 
 - Tách mảnh, khớp nối, vá chỗ khuất: cổ kéo dài dưới đầu, đầu đùi kéo dài dưới quần, hướng nghiêng vẽ lại lưng áo và quần dưới cánh tay, hướng chéo dựng lại sườn áo và quần dưới cánh tay gần (tránh bị khoét rỗng khi vung tay), viền chung 4 px giữa hai mảnh để xoay không hở khớp.
 - Hướng chéo dựng từ ảnh gốc `nam-xuong-trai.png` và `nam-len-trai.png`: chuẩn hoá lúc nạp (alpha nhị phân tại ngưỡng 128, cân bằng độ sáng vùng tối và quần xanh về `nam-xuong.png` để khi quay hướng không bị giật màu).
@@ -55,7 +132,7 @@ Game vẽ rig bằng `game/rig-nhan-vat.js` (PixiJS), đọc `nhan-vat/anh/rig.j
 - Mảnh sau khi uốn được chạy qua dải viền ngoài (`lam_manh`) để mép viền nâu đồng nhất với các hướng chuẩn.
 - Nón giữ alpha mềm của mép khi co về cỡ đầu.
 
-## Thêm món đồ
+### Thêm món đồ mềm
 
 - Đổi màu vải của đồ gốc: thêm một dòng vào `AO`, `QUAN` hoặc `DEP` (tên, màu vải; `None` giữ màu gốc; 2 màu là sọc ngang).
 - Nón mới: vẽ sheet 3 cột (xuống, trái, lên) như `sheet-non.webp` vào `nguon/`, thêm dòng vào `NON` (sheet, ô theo hướng, hệ số rộng so với tóc, đáy vành theo hướng) và `SO_HANG_SHEET_NON`.
@@ -67,7 +144,7 @@ Game vẽ rig bằng `game/rig-nhan-vat.js` (PixiJS), đọc `nhan-vat/anh/rig.j
 - Đồ riêng NPC: thêm `{ "phatHanh": false, "lyDo": "..." }` cho món trong `vat-pham/du-lieu.json` mục `do`, không thì người chơi mặc miễn phí và người câu giả mặc luôn.
 - `tuDo` sinh tự động từ các bảng trên; muốn đổi bộ đồ mặc định thì sửa `MAC_DINH`.
 
-## Đồ riêng NPC Phố Cầu Son
+### Đồ riêng NPC Phố Cầu Son
 
 Mỗi NPC một bộ đọc ra nghề ngay từ xa; ảnh duyệt `npc/xem/npc-trang-phuc.png` (mọi NPC trong `npc/du-lieu.json`, dựng cùng lệnh).
 Đồ riêng NPC Đồi Thông ở mục sau.
@@ -88,7 +165,7 @@ Mỗi NPC một bộ đọc ra nghề ngay từ xa; ảnh duyệt `npc/xem/npc-t
 - Áo thường (`than_ao_thuong`): vùng áo gốc thêm phần quần trên gấu và cổ áo bao lỗ cổ; tay áo ngắn hay dài (`tay_ao`); tạp dề, váy, nơ tràn ra ngoài dáng thân dùng `phu_vai`.
 - Mũ lưỡi trai: hệ số rộng, đáy vành, dời ngang theo hướng (`MU_LUOI_TRAI_*`), khe quai cài sau mũ lấp màu tóc.
 
-## Đồ bán cho người chơi
+### Đồ bán cho người chơi
 
 Giá ở `vat-pham/du-lieu.json` mục `do`; Shop cô Mai (Phố Cầu Son) bán mọi món có giá, Ông Ba (Bến Ông Ba) chỉ bán đồ quê (`chiBan.do` trong `npc/du-lieu.json`).
 Món có `le` (id lễ trong `choi-chung/du-lieu.json`) là đồ lễ: chỉ hiện ở chợ trong dịp đó (`duocBan` của `game/gui-man.js`), mua rồi thì mặc quanh năm.
@@ -116,7 +193,7 @@ Tủ đồ: món chưa có hiện chú thích người bán (`nguoiBanDo` trong 
 | `khan-ran-doan-ngo` | nón | khăn rằn ca rô nâu than kem quấn đầu kiểu nông dân, đuôi khăn thắt bên tai (sheet AI 1 hàng, lỗ giữa lấp như khăn đóng) | có, dịp Đoan Ngọ (`le: "doan-ngo"`) |
 | `non-nam-moi` | nón | nón giấy chóp sọc chéo đỏ, vàng, kem, chấm bi, quả bông vàng trên đỉnh, đai vàng dưới vành; nhỏ (0,64 bề rộng đầu) để chóp không vượt khung nới | có, dịp Tết Dương Lịch (`le: "tet-duong-lich"`) |
 
-## Đồ riêng NPC Đồi Thông
+### Đồ riêng NPC Đồi Thông
 
 | NPC | Bộ | Món mới |
 | --- | --- | --- |
@@ -127,7 +204,7 @@ Tủ đồ: món chưa có hiện chú thích người bán (`nguoiBanDo` trong 
 | Chị Thảo (chụp ảnh check-in) | áo khoác hồng khoá kéo, máy ảnh đeo cổ, quần jean, giày thể thao, tóc mái bằng | `ao-khoac-hong-may-anh` |
 | Bác tài xe khách Đồi | áo khoác da nâu ve to lộ áo trong xám, quần dài đen, giày da | `ao-khoac-da-nau` |
 
-## Đồ riêng NPC động
+### Đồ riêng NPC động
 
 Mỗi NPC động một bộ theo phong cách riêng (`npc/npc-dong.json`); ảnh duyệt `npc/xem/npc-trang-phuc.png` (cùng các NPC tĩnh).
 
@@ -146,13 +223,13 @@ Mỗi NPC động một bộ theo phong cách riêng (`npc/npc-dong.json`); ản
 - Dây chuyền vàng của Anh Lê Phú: vẽ mịn bằng code với các mắt xích vàng to bản, rủ trước ngực ở hướng xuống, cong sau gáy ở hướng lên.
 - Đầu trọc của Anh Lê Phú: da đầu tròn trơn sạch phủ kín các lỗi của đầu nền ở cả 5 hướng, viền nâu đậm dày như viền gốc, có bóng 2-3 tông và vệt sáng nhỏ trên đỉnh.
 
-## Luật riêng
+### Luật riêng rig mềm
 
 - Giữ nét, màu, alpha của ảnh gốc; không thu về lưới, không ép bảng màu, không đen tuyền (vùng tối nâng về nâu than).
 - Mặt bình thường là nét mặt ảnh gốc; biểu cảm khác, họa tiết vẽ ở độ phân giải khung gốc, khử răng cưa, nét dày cỡ nét viền gốc.
 - Mỗi mảnh giữ thêm viền chung 4 px ở khung gốc để xoay không hở khớp.
 
-## Chỗ còn yếu
+### Chỗ còn yếu của rig mềm
 
 - Chỗ cắt mảnh (vai, cổ tay áo, mép tà) có viền nâu 5 px, ảnh gốc không có nét đó; khi tay xoay vẫn thấy mép cắt.
 - Hoa văn chữ thập trên tà áo dài thành hình thoi nhỏ (nét nối tâm các ô kề chéo); khuy áo bà ba cùng bề dày với nẹp.

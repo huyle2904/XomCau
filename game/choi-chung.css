@@ -82,6 +82,10 @@
 .chip-con-nuoc.nuoc-lon .ten { color: var(--nuoc); }
 .dien-thoai .chip-con-nuoc .nhat { display: none; }
 
+/* trời đổi (troi-doi.js): chữ chàm như lớp sầm, vàng khi đang có */
+.chip-troi-doi .ten { font-weight: 800; color: #2c3a66; }
+.chip-troi-doi.bat .nhat { color: var(--go-dam); }
+
 /* bảng Thi câu Hồ Son: bên phải dưới chỗ báo cá (máy tính), bên trái dưới khung việc (điện thoại) */
 .bang-thi-cau { position: absolute; z-index: 3; right: calc(var(--ap) + 12px); top: calc(var(--atr) + 372px); width: 250px; display: grid; gap: 4px; padding: 2px 4px 4px; pointer-events: none; }
 .gon .bang-thi-cau { top: calc(var(--atr) + 312px); }

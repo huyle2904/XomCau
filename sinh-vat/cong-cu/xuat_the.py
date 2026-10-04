@@ -7,7 +7,7 @@ sheet như ảnh thẻ. Sprite x1, bóng x1 giữ nguyên, không đụng.
 Mỗi ảnh:
 1. Lấy ô theo `dung.sheet`, `dung.o` trong sinh-vat/du-lieu.json (vật phẩm theo `NGUON_VAT_PHAM`), chọn mảng như
    `extract_sprites` (bỏ vệt nhiễu nhỏ), nới `NO_MEP` px để giữ mép mềm.
-   Ảnh nguồn nền trắng (không có kênh alpha, như meo-muop.webp) được xoá nền trước bằng `xoa_nen_trang`.
+   Ảnh nguồn nền trắng (không có kênh alpha) được xoá nền trước bằng `xoa_nen_trang`.
 2. Alpha mịn: kéo [ALPHA_THAP, ALPHA_CAO] về [0, 255] (bỏ nhiễu alpha 1-2 ngoài vật, ruột vật đặc 255).
 3. Khử quầng nền: điểm mép nửa trong suốt sáng hơn điểm đặc gần nhất (sót màu nền trắng) lấy màu điểm đặc đó.
 4. Không đen tuyền: vùng gần đen nâng về nâu than `MAU_SAN` (độ sáng dưới `NGUONG_DEN`, càng tối nâng càng nhiều).
@@ -52,7 +52,7 @@ NGUON_VAT_PHAM = {  # id -> (ảnh trong vat-pham/nguon, số cột, số hàng,
     "can-tre": ("sheet-can-cau.webp", 3, 2, 0), "can-may": ("sheet-can-cau.webp", 3, 2, 1),
     "can-nam-cham": ("sheet-can-cau.webp", 3, 2, 2), "can-khuong-tu-nha": ("sheet-can-cau.webp", 3, 2, 3),
     "skin-can-neon": ("sheet-can-cau.webp", 3, 2, 4), "skin-can-xuong-kraken": ("sheet-can-cau.webp", 3, 2, 5),
-    "meo-muop": ("meo-muop.webp", 1, 1, 0),  # GPT Image 2, lấy x1 phóng to làm tham chiếu dáng và màu, nền trắng
+    # thú cưng, xe: ảnh thẻ dựng từ khung pixel B (vat-pham/cong-cu/dung_thu_cung.py, dung_xe.py), không ở đây
 }
 
 
@@ -244,7 +244,7 @@ def anh_xem() -> None:
         r, c = divmod(i, cot)
         nen.alpha_composite(o_xem(ten, chu, phan), (6 + c * (O_W + 6), y + r * (O_H + 6)))
     y += so_hang_sv * (O_H + 6) + 4
-    d.text((12, y + 6), "Vật phẩm (vat-pham/nguon: sheet-can-cau.webp, meo-muop.webp)", fill=CHU, font=font(22))
+    d.text((12, y + 6), "Vật phẩm (vat-pham/nguon/sheet-can-cau.webp)", fill=CHU, font=font(22))
     y += 40
     for i, (ten, chu, phan) in enumerate(hang_vp):
         r, c = divmod(i, cot)

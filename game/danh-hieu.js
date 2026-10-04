@@ -53,7 +53,8 @@ export function tienDo(d) {
     case 'vao':
       return { dem: 1, so: 1 };
     case 'moLoai': {
-      const ds = loaiKhop(d, true);
+      // sinh vật khe nứt (nhiều con chỉ ra lúc trời đổi, gọi bống) không bắt buộc cho danh hiệu mở hết loài
+      const ds = loaiKhop(d, true).filter((l) => l.nhom !== 'khe-nut');
       return { dem: ds.filter((l) => S.daMo.has(l.id)).length, so: ds.length };
     }
     case 'denMap':

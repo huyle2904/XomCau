@@ -160,7 +160,6 @@ Thử NPC của map chưa vào game ở mọi map: `?npcThu=bac-lam,co-hoa,chi-t
 ## Luật riêng
 
 - Mọi món đồ NPC mặc phải nằm trong `rig.json`; không đưa ảnh NPC vẽ sẵn vào repo.
-- Đồ có bản quyền (đồ người nhện) không dùng cho NPC phát hành.
 - Người câu giả không phải NPC: họ sinh lúc chạy (`game/choi.js`), có tên kiểu dân xóm (xưng hô + tên gọi ở nhà, như "Cô Tư", "Bé Na"; không trùng tên NPC), tóc, bộ đồ ngẫu nhiên, chỉ mặc đồ đã phát hành; nhãn tên mờ như nhãn NPC, không danh hiệu, để không lẫn với người chơi thật.
 
 ## Chỗ còn yếu

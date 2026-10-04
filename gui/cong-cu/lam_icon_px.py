@@ -2,8 +2,8 @@
 
 Bản cũ: icon 12, 20, 32 px phóng x2 trong game. Bản này: 24, 40, 64 px hiện x1, nên mỗi icon có gấp đôi số pixel.
 Cách làm giống `xu_ly_icon` bản cũ (cùng sheet AI, cùng `pixelize`), chỉ khác lưới gấp đôi và một bước dọn hạt:
-1. Tách icon từ sheet AI (`gui/nguon/sheet-icon.webp`, `sheet-icon-2.webp`, 4 cột x 3 hàng; `sheet-bieu-cam.webp`, 3 cột x 2 hàng)
-   và icon lẻ (`LE`: `icon-tui.webp`, `icon-viec.webp`, `icon-moi-dau.webp`; nền trong suốt).
+1. Tách icon từ sheet AI (`gui/nguon/sheet-icon.webp`, `sheet-icon-2.webp`, 4 cột x 3 hàng; `sheet-bieu-cam.webp`, 3 cột x 2 hàng;
+   `sheet-ky-vat.webp`, 4 cột x 2 hàng) và icon lẻ (`LE`: `icon-tui.webp`, `icon-viec.webp`, `icon-moi-dau.webp`; nền trong suốt).
 2. `pixelize` (cong-cu-chung/xu_ly_sprite.py): thu BOX về lưới sao cho cạnh dài của hình bằng cỡ - 2,
    ép về bảng màu chung `cong-cu-chung/bang-mau-chung.npy` (có hồng, xanh dương; bỏ 3 màu gần đen tuyền có độ sáng
    dưới TOI_NHAT để không đen tuyền, ô tối rơi về nâu than), alpha cứng,
@@ -11,13 +11,15 @@ Cách làm giống `xu_ly_icon` bản cũ (cùng sheet AI, cùng `pixelize`), ch
    8 ô kề thì lấy màu đó; giữ chấm tương phản cao (mắt, điểm sáng, dấu x).
 4. Đặt giữa ô vuông cỡ x cỡ, nền trong suốt.
 
-Ra: gui/anh/icon-px/<tên>-24.png, -40.png, -64.png (33 tên từ ảnh AI, 1 icon mượn ảnh mềm của phần khác `MUON`, 5 icon đồ uống vẽ
-bằng code `DO_UONG`, 3 icon nhà riêng vẽ bằng code `VE_NHA`, cộng icon phái sinh `PHAI_SINH`) và gui/xem/xem-icon-px.png (mỗi icon:
+Ra: gui/anh/icon-px/<tên>-24.png, -40.png, -64.png (34 tên từ ảnh AI, 5 icon đồ uống vẽ
+bằng code `DO_UONG`, 3 icon nhà riêng vẽ bằng code `VE_NHA`, 5 icon trời đổi vẽ bằng code `VE_TROI`, cộng icon phái sinh `PHAI_SINH`) và gui/xem/xem-icon-px.png (mỗi icon:
 bản cũ 20 px phóng x2, bản mới 40 px x1, icon mịn webp thu về 40 px nếu có; cùng cỡ trên màn).
 Icon đồ uống (quán nước chú Bảy, vat-pham/du-lieu.json `doUong`): vẽ mịn bằng code ở 400 px (ly viền nâu than, nước 3 tông sáng
 trái tối phải, đá, ống hút, đồ trang trí theo món, màu lấy sẵn trong bảng màu chung) rồi đi đúng các bước 2-4 như ảnh AI.
 Icon nhà riêng (game/nha-gui.js): `nha` (nhà lá mái rơm, cửa gỗ, cửa sổ), `trang-tri` (bình sứ cắm sen), `tv` (tivi khung gỗ có
 râu ăng-ten); vẽ mịn ở 400 px cùng cách như đồ uống (viền nâu than, mỗi mảng 3 tông sáng phía trên) rồi đi các bước 2-4.
+Icon trời đổi (game/troi-doi.js, chip trên trái): `troi-sam` (mây chàm), `troi-mua` (mây xám, hạt mưa chéo), `troi-xoay` (mặt nước
+xoáy ngọc, nhánh trắng), `troi-suong` (ba dải sương ngà), `troi-giong` (mây chàm, sét vàng); vẽ mịn 400 px cùng cách icon nhà.
 Icon phái sinh vẽ thêm bằng code lên icon đã có, đúng lưới của icon gốc: `noi-nhanh` (nút câu nói nhanh khi chơi chung) là
 bóng chat có ba chấm nâu than ở giữa.
 
@@ -38,7 +40,7 @@ from scipy import ndimage
 
 GOC = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(GOC / "cong-cu-chung"))
-from duong_dan import GUI, VAT_PHAM  # noqa: E402
+from duong_dan import GUI  # noqa: E402
 from xu_ly_sprite import extract_sprites, pixelize, tai_bang_mau  # noqa: E402
 
 NGUON = GUI / "nguon"
@@ -51,14 +53,15 @@ ICON = {
     "sheet-icon-2.webp": ["tu-do", "ban-do", "moi-cam", "moi-tep", "moi-banh-mi", "vay-ca", "day-cuoc", "phieu-giam-gia", "ho-so", "khoe", "sao", "thu"],
 }
 # icon lẻ vẽ thêm cùng kiểu (một hình mỗi ảnh, AI vẽ với sheet-icon-2 làm ảnh tham chiếu): túi (nút Túi điện thoại), việc
-# (nhiệm vụ ngày, chuỗi người mới), mồi dâu (Cô Hoa ở Đồi Thông Thác Bạc)
-LE = {"tui": "icon-tui.webp", "viec": "icon-viec.webp", "moi-dau": "icon-moi-dau.webp"}
-# icon lấy từ ảnh mềm đã có của phần khác (cùng nét ảnh gốc nhân vật): xe (nút lên xuống xe, màn xe) là xe máy nhìn ngang
-# (vat-pham/anh/xe/xe-may/trai.png, ảnh tĩnh do vat-pham/cong-cu/dung_xe.py dựng)
-MUON = {"xe": VAT_PHAM / "anh" / "xe" / "xe-may" / "trai.png"}
+# (nhiệm vụ ngày, chuỗi người mới), mồi dâu (Cô Hoa ở Đồi Thông Thác Bạc); xe (nút lên xuống xe, màn xe) là xe máy nhìn ngang
+# chép từ ảnh xe mềm cũ trước khi xe chuyển sang pixel B
+LE = {"tui": "icon-tui.webp", "viec": "icon-viec.webp", "moi-dau": "icon-moi-dau.webp", "xe": "icon-xe-may.webp"}
 # 6 biểu cảm khi chơi nhiều người (choi-chung/du-lieu.json `bieuCam`), một sheet AI 3 cột x 2 hàng; ô vẫy tay ghép từ một
 # ảnh AI riêng (bàn tay) vì ảnh đầu tiên vẽ người bị cắt ngang thân
 BIEU_CAM = {"sheet-bieu-cam.webp": ["bc-vay-tay", "bc-cuoi", "bc-tim", "bc-wow", "bc-buon", "bc-khoe-ca"]}
+# 7 kỷ vật của sinh vật khe nứt (vat-pham/du-lieu.json `vatLieu`, tên icon = id), một sheet AI 4 cột x 2 hàng (ô cuối trống),
+# AI vẽ với sheet-icon-2 làm ảnh tham chiếu, nền trắng đã xoá thành alpha
+KY_VAT = {"sheet-ky-vat.webp": ["num-ti-ha-ba", "manh-mai-da", "hat-gao-than", "vay-bong-vang", "vay-rong-chep", "bot-thac-bac", "rau-thuong-luong"]}
 DON_NGUONG = 60  # tổng sai khác RGB tối đa để coi một ô lẻ là hạt nhiễu
 TOI_NHAT = 18  # bỏ màu bảng có độ sáng dưới mức này (gần đen tuyền)
 
@@ -71,8 +74,11 @@ def nguon() -> dict[str, Image.Image]:
     for sheet, ten in BIEU_CAM.items():
         for t, s in zip(ten, extract_sprites(Image.open(NGUON / sheet), cols=3, rows=2)):
             ra[t] = s
-    # icon lẻ và icon mượn: giữ mảng liền lớn nhất
-    for t, f in [*((t, NGUON / f) for t, f in LE.items()), *MUON.items()]:
+    for sheet, ten in KY_VAT.items():
+        for t, s in zip(ten, extract_sprites(Image.open(NGUON / sheet), cols=4, rows=2)):
+            ra[t] = s
+    # icon lẻ: giữ mảng liền lớn nhất
+    for t, f in ((t, NGUON / f) for t, f in LE.items()):
         a = np.array(Image.open(f).convert("RGBA"))
         lab, n = ndimage.label(a[..., 3] > 40)
         k = np.argmax(ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))) + 1
@@ -80,7 +86,7 @@ def nguon() -> dict[str, Image.Image]:
         c = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
         c[..., 3] = np.where(lab[ys.min():ys.max() + 1, xs.min():xs.max() + 1] == k, c[..., 3], 0)
         ra[t] = Image.fromarray(c)
-    for t, ve in VE_NHA.items():
+    for t, ve in {**VE_NHA, **VE_TROI}.items():
         s = ve()
         ra[t] = s.crop(s.getbbox())
     for t in DO_UONG:
@@ -265,6 +271,96 @@ def ve_tv() -> Image.Image:
 
 
 VE_NHA = {"nha": ve_nha, "trang-tri": ve_trang_tri, "tv": ve_tv}
+
+
+# ---------- icon trời đổi (game/troi-doi.js, chip cạnh chip con nước): vẽ mịn 400 x 400 cùng cách icon nhà ----------
+MAY_SAM = [(150, 160, 196, 255), (104, 114, 158, 255), (64, 72, 116, 255)]
+MAY_MUA = [(232, 238, 246, 255), (184, 196, 216, 255), (132, 148, 176, 255)]
+
+
+def _may(im: Image.Image, v: tuple, mau: list, dx: float = 0, dy: float = 0, k: float = 1.0) -> None:
+    """Đám mây ba cụm tròn trên đáy phẳng (k: tỉ lệ quanh tâm ảnh): viền nâu than, mép sáng trên trái, thân vừa, đáy tối."""
+    cum = [(130, 170, 70), (210, 130, 92), (292, 180, 64)]
+    day = [62, 170, 348, 250]
+    f = lambda x, y: (200 + (x - 200) * k + dx, 200 + (y - 200) * k + dy)  # noqa: E731
+
+    def hinh(them: float = 0, lx: float = 0, ly: float = 0) -> np.ndarray:
+        m = Image.new("L", im.size, 0)
+        d = ImageDraw.Draw(m)
+        for x, y, r in cum:
+            cx, cy = f(x, y)
+            r = r * k + them
+            d.ellipse([cx - r + lx, cy - r + ly, cx + r + lx, cy + r + ly], fill=255)
+        (x0, y0), (x1, y1) = f(day[0], day[1]), f(day[2], day[3])
+        d.rounded_rectangle([x0 - them + lx, y0 - them + ly, x1 + them + lx, y1 + them + ly], radius=40 * k + them, fill=255)
+        return np.array(m)
+
+    than = hinh()
+    vua = np.minimum(hinh(0, 16 * k, 26 * k), than)
+    (x0, _), (x1, y1) = f(day[0], 0), f(day[2], day[3])
+    toi = np.zeros_like(than)
+    toi[max(0, int(y1 - 30 * k)):, max(0, int(x0 - 20)):int(x1 + 20)] = 255
+    toi = np.minimum(toi, than)
+    for mau_, m in ((v, hinh(16)), (mau[0], than), (mau[1], vua), (mau[2], toi)):
+        im.paste(mau_, (0, 0, *im.size), Image.fromarray(m))
+
+
+def ve_troi_sam() -> Image.Image:
+    """Mây sầm: đám mây chàm xám nặng, đáy tối."""
+    im, _, v = _ve_nen()
+    _may(im, v, MAY_SAM, dy=20, k=1.05)
+    return im
+
+
+def ve_troi_mua() -> Image.Image:
+    """Mưa rào: mây xám nhạt, bốn hạt mưa xanh rơi chéo."""
+    im, d, v = _ve_nen()
+    for x, y in ((120, 286), (190, 312), (260, 286), (330, 312)):
+        d.line([(x, y), (x - 26, y + 70)], fill=v, width=34)
+        d.line([(x, y), (x - 26, y + 70)], fill=(60, 187, 240, 255), width=14)
+    _may(im, v, MAY_MUA, dy=-10)
+    return im
+
+
+def ve_troi_xoay() -> Image.Image:
+    """Nước xoáy: mặt nước elip, giữa xanh ngọc sâu, hai nhánh xoắn trắng."""
+    im, d, v = _ve_nen()
+    d.ellipse([20, 92, 380, 320], fill=v)
+    d.ellipse([36, 108, 364, 304], fill=(60, 187, 240, 255))
+    d.ellipse([86, 136, 314, 276], fill=(63, 205, 196, 255))
+    d.ellipse([140, 168, 260, 244], fill=(34, 174, 176, 255))
+    d.ellipse([178, 190, 222, 222], fill=(19, 138, 147, 255))
+    trang = (252, 248, 232, 255)
+    d.arc([60, 120, 340, 292], 200, 330, fill=trang, width=16)
+    d.arc([60, 120, 340, 292], 20, 150, fill=trang, width=16)
+    d.arc([118, 156, 282, 256], 250, 20, fill=trang, width=12)
+    d.arc([118, 156, 282, 256], 70, 200, fill=trang, width=12)
+    return im
+
+
+def ve_troi_suong() -> Image.Image:
+    """Sương: ba dải sương trắng ngà lệch nhau, viền nâu than."""
+    im, d, v = _ve_nen()
+    kem = [(252, 248, 232, 255), (226, 222, 210, 255)]
+    for x0, x1, y in ((40, 300, 110), (100, 370, 196), (30, 280, 282)):
+        d.rounded_rectangle([x0 - 16, y - 16, x1 + 16, y + 56], radius=40, fill=v)
+        d.rounded_rectangle([x0, y, x1, y + 40], radius=24, fill=kem[1])
+        d.rounded_rectangle([x0 + 14, y + 4, x1 - 40, y + 18], radius=8, fill=kem[0])
+    return im
+
+
+def ve_troi_giong() -> Image.Image:
+    """Giông: mây sầm phía trên, tia sét vàng to đánh xuống (vẽ trước, mây đè lên chân sét)."""
+    im, d, v = _ve_nen()
+    set_ = [(222, 200), (140, 318), (200, 318), (150, 398), (296, 270), (232, 270), (272, 200)]
+    d.line([*set_, set_[0]], fill=v, width=34, joint="curve")
+    d.polygon(set_, fill=(240, 194, 84, 255))
+    d.line([(222, 214), (170, 300)], fill=(252, 236, 150, 255), width=12)
+    _may(im, v, MAY_SAM, dy=-58, k=0.86)
+    return im
+
+
+VE_TROI = {"troi-sam": ve_troi_sam, "troi-mua": ve_troi_mua, "troi-xoay": ve_troi_xoay, "troi-suong": ve_troi_suong, "troi-giong": ve_troi_giong}
 
 
 def don_hat(im: Image.Image) -> Image.Image:

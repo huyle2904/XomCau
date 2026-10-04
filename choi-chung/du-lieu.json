@@ -105,6 +105,69 @@
       }
     }
   },
+  "troiDoi": {
+    "map": ["ben-ong-ba", "pho-cau-son", "doi-thong-thac-bac"],
+    "oPhut": 15,
+    "muiGio": 7,
+    "khungGio": [[5, 7], [17, 19], [20, 23]],
+    "tiLeTrongKhung": 0.35,
+    "tiLeNgoaiKhung": 0.08,
+    "keoDaiGiay": [180, 300],
+    "baoTruocGiay": 60,
+    "chuyenGiay": 20,
+    "sangLaiGiay": 3,
+    "suKienLon": ["thi-cau-ho-son", "ca-hoi-vuot-thac"],
+    "ketThuc": "Trời quang rồi, ai gặp con lạ thì đem Ông Ba coi nha!",
+    "mauSam": "#1E2A4A",
+    "mua": { "mauHat": "#B2E7F7", "tocDo": 380, "lech": 0.28, "gonGiay": 0.35 },
+    "xoay": {
+      "r": 34,
+      "vongQuay": 0.35,
+      "mauNgoc": ["#86E3D8", "#3FCDC4", "#22AEB0", "#138A93"],
+      "nuoc": {
+        "ben-ong-ba": ["song", "sau"],
+        "pho-cau-son": ["ho", "quanh-dao", "song", "song-sau"],
+        "doi-thong-thac-bac": ["ho-thong", "vuc-thac"]
+      },
+      "nuocLonGap": 2
+    },
+    "suong": { "mau": "#F6F2E8", "alpha": 0.42, "tocDo": [6, 14] },
+    "theoMap": { "doi-thong-thac-bac": { "mua": 20, "suong": 10 } },
+    "kieu": {
+      "sam": {
+        "ten": "Trời sầm", "icon": "troi-sam", "tiLe": 35, "sam": 0.25,
+        "bac": { "huyen-thoai": 3 },
+        "moTa": "Huyền Thoại ra gấp 3, con khe nứt Quý ra nhiều hơn",
+        "loa": "Alo alo! Trời sầm sì kìa bà con, dưới sông coi bộ có động!"
+      },
+      "mua": {
+        "ten": "Mưa rào", "icon": "troi-mua", "tiLe": 30, "sam": 0.15, "hat": 12, "toiDaHat": 600, "nhanh": 1.3,
+        "bac": { "huyen-thoai": 2 },
+        "moTa": "Cá cắn nhanh hơn, Huyền Thoại ra gấp 2, con khe nứt Quý ra nhiều hơn",
+        "loa": "Mưa tới rồi, ai có nón đội vô, cá mê mưa lắm nha!"
+      },
+      "xoay": {
+        "ten": "Nước xoáy", "icon": "troi-xoay", "tiLe": 20, "sam": 0.2, "xoay": true, "thanThoai": "trongXoay",
+        "bac": { "huyen-thoai": 3 },
+        "trongXoay": { "huyen-thoai": 4 },
+        "moTa": "Thả phao vô vòng xoáy: Thần Thoại có thể lên, Huyền Thoại gấp 4; ngoài vòng Huyền Thoại gấp 3",
+        "loa": "Nước xoáy kìa! Ra mép nước coi thử có con gì lạ!"
+      },
+      "suong": {
+        "ten": "Sương", "icon": "troi-suong", "tiLe": 0, "sam": 0.08, "suong": 4,
+        "bac": { "huyen-thoai": 3 },
+        "moTa": "Sương giăng, Huyền Thoại ra gấp 3",
+        "loa": "Sương xuống dày rồi bà con, coi chừng dưới hồ có con gì lạ lên!"
+      },
+      "giong": {
+        "ten": "Giông", "icon": "troi-giong", "tiLe": 5, "sam": 0.3, "hat": 18, "toiDaHat": 850, "xoay": true, "chop": [20, 40],
+        "thanThoai": "moiCho",
+        "bac": { "huyen-thoai": 4, "than-thoai": 2 },
+        "moTa": "Thần Thoại gấp 2 ở mọi chỗ nước, Huyền Thoại gấp 4",
+        "loa": "Giông tới! Bà con câu cẩn thận, nghe nói giông là có con lớn lên!"
+      }
+    }
+  },
   "suKien": [
     {
       "id": "do-cap-ben",

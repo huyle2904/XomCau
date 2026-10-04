@@ -47,11 +47,11 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 | `anh/khung/<tên>.png` | 50 mảnh khung, nút, ô, thanh, huy hiệu, ruy băng, bóng nói (cỡ 1x, cắt 9 mảnh), nút tròn `nut-cau*.png`, `nut-tron.png`, đế và núm cần đi `de-can.png`, `num-can.png` và 8 mũi tên chỉ đích `mui-ten-<hướng>.png` (cỡ x2). |
 | `anh/man-tai/` | Ảnh màn tải: `nen.png` (cảnh cắt từ ảnh map Bến Ông Ba), `phao.png`, `gon.png` (dải vòng gợn) (`cong-cu/dung_man_tai.py`). |
 | `du-lieu.json` | `meo`: mẹo vui hiện ở màn tải và màn xe buýt; `manTai`: số đo ảnh màn tải (cỡ nền, chỗ phao, khung gợn; script ghi). |
-| `anh/icon-px/<tên>-24.png`, `-40.png`, `-64.png` | 43 icon pixel, mỗi icon 3 cỡ hiện x1: 24 đi kèm chữ (chip, dòng), 40 nút HUD, dòng, tiêu đề, 64 ô lớn; 6 icon `bc-*` là biểu cảm khi chơi chung (`choi-chung/README.md`); `noi-nhanh` (nút câu nói nhanh) là icon chat vẽ thêm ba chấm bằng code; `moi-dau` là mồi dâu tây của cô Hoa (Đồi Thông Thác Bạc); 5 icon `uong-*` là đồ uống quán nước chú Bảy (trà đá, cà phê sữa đá, nước mía, sinh tố bơ, rau má), vẽ hẳn bằng code; `xe` (nút lên xuống xe, màn xe) mượn ảnh xe máy nhìn ngang `vat-pham/anh/xe/xe-may/trai.png` (`MUON` của `lam_icon_px.py`); `nha` (nhà lá), `trang-tri` (bình sen), `tv` (tivi râu ăng-ten) của nhà riêng vẽ hẳn bằng code (`VE_NHA`). |
+| `anh/icon-px/<tên>-24.png`, `-40.png`, `-64.png` | 43 icon pixel, mỗi icon 3 cỡ hiện x1: 24 đi kèm chữ (chip, dòng), 40 nút HUD, dòng, tiêu đề, 64 ô lớn; 6 icon `bc-*` là biểu cảm khi chơi chung (`choi-chung/README.md`); `noi-nhanh` (nút câu nói nhanh) là icon chat vẽ thêm ba chấm bằng code; `moi-dau` là mồi dâu tây của cô Hoa (Đồi Thông Thác Bạc); 5 icon `uong-*` là đồ uống quán nước chú Bảy (trà đá, cà phê sữa đá, nước mía, sinh tố bơ, rau má), vẽ hẳn bằng code; `xe` (nút lên xuống xe, màn xe) từ ảnh xe máy nhìn ngang `nguon/icon-xe-may.webp` (chép từ ảnh xe mềm cũ trước khi xe chuyển sang pixel B); `nha` (nhà lá), `trang-tri` (bình sen), `tv` (tivi râu ăng-ten) của nhà riêng vẽ hẳn bằng code (`VE_NHA`). |
 | `anh/icon/<tên>.webp` | 25 icon mịn của bản GUI mịn; game không dùng nữa, còn dùng cho thẻ share tin loa và bảng so icon. |
 | `nguon/sheet-icon.webp`, `nguon/sheet-icon-2.webp` | Sheet AI icon, 4 cột x 3 hàng mỗi tấm. |
 | `nguon/sheet-bieu-cam.webp` | Sheet 6 biểu cảm (3 cột x 2 hàng: vẫy tay, cười, tim, wow, buồn, khoe cá), sinh bằng GPT Image với `sheet-icon.webp` và ảnh nhân vật chuẩn làm ảnh mẫu; ô vẫy tay ghép từ một ảnh AI riêng (bàn tay). |
-| `nguon/icon-<tên>.webp` | Icon lẻ vẽ thêm cùng kiểu, nền trong suốt (`icon-tui.webp`: nút Túi trên điện thoại; `icon-viec.webp`: giấy dó ghi việc có dấu tick, nút Việc và khung theo dõi việc; `icon-moi-dau.webp`: hai trái dâu tây, mồi dâu), sinh bằng GPT Image với `sheet-icon-2.webp` làm ảnh mẫu, nền trắng tách bằng tô loang từ mép ảnh. |
+| `nguon/icon-<tên>.webp` | Icon lẻ vẽ thêm cùng kiểu, nền trong suốt (`icon-tui.webp`: nút Túi trên điện thoại; `icon-viec.webp`: giấy dó ghi việc có dấu tick, nút Việc và khung theo dõi việc; `icon-moi-dau.webp`: hai trái dâu tây, mồi dâu), sinh bằng GPT Image với `sheet-icon-2.webp` làm ảnh mẫu, nền trắng tách bằng tô loang từ mép ảnh; `icon-xe-may.webp`: xe máy mềm nhìn ngang cho icon `xe`. |
 | `cong-cu/gui_kit.py` | Lệnh dựng khung, nút, nút tròn (vẽ bằng code). |
 | `cong-cu/lam_icon_px.py` | Lệnh dựng icon pixel từ ảnh nguồn. |
 | `cong-cu/lam_icon.py` | Lệnh dựng icon mịn `anh/icon/*.webp`. |
@@ -102,7 +102,7 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 ## Ảnh sinh vật, vật phẩm
 
 - Giữ của bản mới: GUI dùng ảnh thẻ nét cắt thẳng từ ảnh gốc AI, không dùng sprite x1 phóng to.
-  - Sinh vật: `sinh-vat/anh/the/<id>.webp`; vật phẩm (cần, skin, bạn đồng hành): `vat-pham/anh/the/<id>.webp`; cạnh dài tới 384 px, nền trong suốt.
+  - Sinh vật: `sinh-vat/anh/the/<id>.webp`; vật phẩm (cần, skin): `vat-pham/anh/the/<id>.webp`; cạnh dài tới 384 px, nền trong suốt. Xe, thú cưng: khung pixel B phóng nguyên lần (`vat-pham/cong-cu/dung_xe.py`, `dung_thu_cung.py`).
   - Mục chưa mở: bóng một màu cùng hình ở `the-bong/<id>.webp`.
   - Dựng bằng `sinh-vat/cong-cu/xuat_the.py`; đường ở `DUONG.sinhVat.the`, `.theBong`, `DUONG.vatPham.the`, `.theBong` (`game/du-lieu.js`).
 - Đặt trong ô, khung pixel bản cũ: ô lưới `.o-vat .anh`, khung độ hiếm `.khung-hiem`, ô nhỏ `.khung-nho`, báo cá `.bao-ca .khung-anh`, khung cần `.khung-can`, thẻ cá `.the-ca .ca`, ô đột biến `.o-db`, thẻ vùng bản đồ.
@@ -141,7 +141,7 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 - Mọi thẻ có dòng mời "<tên> rủ bạn câu ở <map>" (tên map không ngắt dòng) và mã QR là link `?map=<map>&moi=<tên>` vào đúng map đó (`game/qr.js`, tự sinh, không gọi dịch vụ ngoài); ô QR nền trắng, mỗi ô QR là số nguyên px thật nên mép sắc, camera đọc được.
 - Trong game: điện thoại gửi ảnh và link qua Web Share, máy tính tải ảnh và chép link (`game/README.md` mục 6, Khoe và link mời).
 - Thẻ cá trong game (`.the-ca`, màn kết quả, sổ cá) là khung pixel cũ, cá là ảnh thẻ nét vừa vùng 300x196 giữa thẻ.
-- Ảnh trong `the-share/xem/`: mở trang ở khung 360x450 DPR 3 rồi chụp (`?the=kraken`, `?the=bong` cho thẻ cá; `share-loa-phuong.html?the=ca` là tin câu được cá); mã QR trong ảnh giải được bằng `cv2.QRCodeDetector`.
+- Ảnh trong `the-share/xem/`: mở trang ở khung 360x450 DPR 3 rồi chụp (`?the=bach-tuoc`, `?the=bong` cho thẻ cá; `share-loa-phuong.html?the=ca` là tin câu được cá); mã QR trong ảnh giải được bằng `cv2.QRCodeDetector`.
 
 ## Dựng lại
 

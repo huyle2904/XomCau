@@ -25,6 +25,23 @@
     "ten": "Ông Ba",
     "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la"},
     "vai": "Thu mua cá",
+    "keChuyen": {
+      "nut": "Nghe chuyện khe nứt",
+      "camera": [830, 700],
+      "khe": [[800, 748], [1186, 738]],
+      "bong": [[620, 772], [1040, 760]],
+      "buoc": [
+        {"canh": "quan", "loi": "Ê, người mới về xóm hả con? Ông là Ông Ba, câu ở bến này từ hồi còn để chỏm."},
+        {"canh": "o-tranh", "loi": "Mấy năm nay người ta xả rác, hút cát, chích điện cá đủ trò, sông nước bị hành dữ lắm."},
+        {"canh": "khe", "loi": "Hành riết, đáy nước nứt ra mấy khe. Ở đâu, từ hồi nào thì không ai chắc."},
+        {"canh": "bong", "loi": "Từ đó thỉnh thoảng có con kỳ lạ trồi lên: bống của cô Tấm, thuồng luồng con, cá chép đang hoá rồng..."},
+        {"canh": "troi-doi", "loi": "Hễ trời đổi bất thường, sầm tối, mưa rào, nước xoáy, là mấy con đó hay lên nhất. Loa phường la làng là biết."},
+        {"canh": "ve", "loi": "Ông bà nói dưới đó là Thuỷ Cung, thiệt hay không Ông cũng chịu. Con câu được thì đem Ông, Ông trả giá cao.", "nut": "Dạ!"},
+        {"canh": "qua", "loi": "Nè, cây <b>Cần Tre</b> với <b>20 con giun</b>. Ra bến đá câu thử 3 con cá hiền trước, được thì đem lại Ông.", "nut": "Cảm ơn Ông", "quaNguoiMoi": true}
+      ],
+      "boQua": "Đáy sông nứt khe rồi, thỉnh thoảng có con lạ trồi lên. Trời đổi thì canh nha!",
+      "loaCu": "Alo alo! Ông Ba có chuyện lạ dưới sông muốn kể, ghé quán nước nghe nha."
+    },
     "noi": [
       "Câu cá là phải kiên nhẫn con à. Phao nhấp nhấp thì đừng giật vội, chìm hẳn rồi hẵng giật.",
       "Bến này hồi Ông còn nhỏ đã có rồi. Cá ở đây hiền, hợp người mới tập.",
@@ -60,7 +77,7 @@
     "nhiemVu": [
       {
         "id": "nm-chao", "loai": "nguoiMoi",
-        "ten": "Chào Ông Ba", "moTa": "Ra quán nước chào Ông Ba, Ông có quà cho người mới.",
+        "ten": "Chào Ông Ba", "moTa": "Ra quán nước nghe Ông Ba kể chuyện, Ông có quà cho người mới.",
         "dieuKien": {"su": "noiChuyen", "npc": "ong-ba"}, "dich": {"npc": "ong-ba"},
         "loi": "Chào con! Mới về xóm hả? Ông tặng con cây <b>Cần Tre</b> với <b>20 con giun</b>. Ra bến đá trước cây gạo câu thử coi, được 3 con thì đem lại Ông.",
         "nut": "Cảm ơn Ông",
@@ -70,7 +87,7 @@
         "id": "nm-cau", "loai": "nguoiMoi",
         "ten": "Câu 3 con", "moTa": "Ra bến đá trước cây gạo câu 3 con. Phao chìm hẳn mới giật.",
         "dieuKien": {"su": "cauDuoc", "so": 3}, "dich": {"nuoc": true, "map": "ben-ong-ba", "diem": [805, 610]},
-        "xong": "Giỏi lắm! Đem cá lại quán nước, Ông mua cho.",
+        "xong": "Giỏi lắm! Toàn cá hiền. Bữa nào trời đổi thì canh mấy con lạ nghe. Đem cá lại quán, Ông mua cho.",
         "thuong": {"xu": 20}
       },
       {
@@ -78,7 +95,7 @@
         "ten": "Bán cá cho Ông Ba", "moTa": "Đem cá trong giỏ lại quán nước bán cho Ông Ba.",
         "dieuKien": {"su": "ban", "npc": "ong-ba"}, "dich": {"npc": "ong-ba"},
         "loi": "Cá đẹp đó con! Bấm <b>Xem hàng</b> rồi bán cho Ông, Ông trả đàng hoàng.",
-        "xong": "Có tiền rồi đó. Sắm thêm mồi đi con, hết mồi là chỉ câu được rác với cá Thường thôi.",
+        "xong": "Có tiền rồi đó. Con lạ dưới khe lên mà bán thì còn được thêm kỷ vật, để dành nâng cần. Sắm thêm mồi đi con, hết mồi là chỉ câu được rác với cá Thường thôi.",
         "thuong": {"xu": 30}
       },
       {
@@ -93,7 +110,7 @@
         "id": "nm-so-ca", "loai": "nguoiMoi",
         "ten": "Xem sổ cá", "moTa": "Mở Sổ cá coi mình đã câu được những con nào.",
         "dieuKien": {"su": "moMan", "man": "so-ca"}, "dich": {"hud": "so-ca"},
-        "xong": "Giờ con là dân câu thiệt rồi! Mỗi ngày xóm có 3 việc nhỏ, bấm <b>Việc</b> để coi.",
+        "xong": "Sổ ghi cả cá thường lẫn sinh vật khe nứt đó con. Mỗi ngày xóm có 3 việc nhỏ, bấm <b>Việc</b> để coi.",
         "thuong": {"xu": 50, "kn": 20}
       },
       {
@@ -113,6 +130,33 @@
         "ten": "Bán cá lấy 200 xu", "moTa": "Bán cá được 200 xu trong ngày là có lời đó con.",
         "dieuKien": {"su": "ban", "dem": "xu", "so": 200},
         "thuong": {"xu": 40}
+      },
+      {
+        "id": "ngay-ban-khe", "loai": "ngay",
+        "ten": "Bán sinh vật khe nứt", "moTa": "Câu được con lạ dưới khe thì đem bán một con, Ông coi một chút rồi trả giá cao.",
+        "dieuKien": {"su": "ban", "nhom": "khe-nut"},
+        "thuong": {"xu": 100, "kn": 20}
+      },
+      {
+        "id": "kn-troi-doi", "loai": "kheNut",
+        "ten": "Câu lúc trời đổi", "moTa": "Câu 1 con cá lúc trời đổi (trời sầm, mưa rào, nước xoáy...). Loa phường báo là ra mép nước liền.",
+        "dieuKien": {"su": "cauDuoc", "troiDoi": true, "khongRac": true},
+        "xong": "Thấy chưa, trời đổi là nước khác liền. Cứ canh vậy là có ngày gặp con lạ.",
+        "thuong": {"moi": {"tep": 3}}
+      },
+      {
+        "id": "kn-khe", "loai": "kheNut",
+        "ten": "Gặp sinh vật khe nứt", "moTa": "Câu 1 sinh vật khe nứt bất kỳ, con Quý như Bạch Tuộc Con, Rùa Đá Sơn Tinh cũng được.",
+        "dieuKien": {"su": "cauDuoc", "nhom": "khe-nut"},
+        "xong": "Trời đất, con lạ dưới khe lên thiệt! Đem bán là được thêm kỷ vật đó con, cất kỹ, sau này có chỗ dùng.",
+        "thuong": {"moi": {"banh-mi": 1}}
+      },
+      {
+        "id": "kn-ky-vat", "loai": "kheNut", "an": true,
+        "ten": "Dùng kỷ vật", "moTa": "Dùng kỷ vật lần đầu: nâng ngọc cho cần hay đổi đồ.",
+        "dieuKien": {"su": "dungKyVat"},
+        "xong": "Kỷ vật mà xài đúng chỗ là cần nó khác liền. Câu tiếp đi con!",
+        "thuong": {"xu": 100}
       },
       {
         "id": "le-tet-khai-can", "loai": "le", "le": "tet",
@@ -173,7 +217,8 @@
       "Ngồi xuống uống chén chè đã cháu. Câu cá mà vội là cá nó biết liền.",
       "Chè này cụ hái ở vườn nhà, chát chát mà ngọt hậu, như đời người vậy.",
       "Hồi trẻ cụ câu được con cá trê to bằng bắp chân, cả xóm kéo ra coi.",
-      "Trời mát thế này cá ăn mồi khỏe lắm, đi câu đi cháu."
+      "Trời mát thế này cá ăn mồi khỏe lắm, đi câu đi cháu.",
+      "Trời sầm kiểu này là dưới sông có con gì lạ lên đó, ra mép nước canh đi cháu."
     ],
     "nhiemVu": [
       {
@@ -181,6 +226,12 @@
         "ten": "Câu cá Khá", "moTa": "Cụ thèm coi một con cá Khá trở lên, câu giùm cụ nha.",
         "dieuKien": {"su": "cauDuoc", "hiemTu": "kha"},
         "thuong": {"xu": 80}
+      },
+      {
+        "id": "ngay-troi-doi-3", "loai": "ngay",
+        "ten": "Câu lúc trời đổi", "moTa": "Trời đổi thì câu 3 con cho cụ coi, rác không tính nha cháu.",
+        "dieuKien": {"su": "cauDuoc", "so": 3, "troiDoi": true, "khongRac": true},
+        "thuong": {"xu": 80, "moi": {"cam": 5}}
       }
     ]
   },

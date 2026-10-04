@@ -46140,9 +46140,9 @@
    ],
    "rong": 50
   },
-  "kraken-con": {
-   "anh": "kraken-con.png",
-   "ten": "Kraken Con Chưa Cai Sữa",
+  "bach-tuoc-con": {
+   "anh": "bach-tuoc-con.png",
+   "ten": "Bạch Tuộc Con Nhà Hà Bá",
    "cm": [
     20,
     40
@@ -46679,6 +46679,24 @@
     0
    ],
    "rong": 32
+  },
+  "rua-da-son-tinh": {
+   "anh": "rua-da-son-tinh.png",
+   "ten": "Rùa Đá Sơn Tinh",
+   "cm": [
+    30,
+    70
+   ],
+   "rong": 64
+  },
+  "oc-gao-than": {
+   "anh": "oc-gao-than.png",
+   "ten": "Ốc Gạo Thần",
+   "cm": [
+    6,
+    14
+   ],
+   "rong": 46
   }
  }
 }

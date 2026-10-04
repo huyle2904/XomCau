@@ -11,14 +11,18 @@
 // chanA/chanB (tay cầm cần theo `tayCam` của rig.json).
 // Diễn viên mềm: mảnh ở độ phân giải ảnh gốc, rig.json có "tiLeAnh" (px thế giới cho mỗi px ảnh, khoảng 0,26) nên sprite
 // mảnh co đúng chừng đó lần; texture mảnh và ảnh cá trong cảnh lọc tuyến tính có mipmap (thu nhỏ vài lần không lấp lánh).
-import { Assets, Container, Graphics, Point, Sprite } from './vendor/pixi-8.21.0.min.js';
+// Nhân vật pixel B (nhan-vat/anh/pixel/rig-pixel.json, nhan-vat/cong-cu/dung_pixel.py): khung vẽ sẵn theo hướng x tư thế,
+// 2 px sprite mỗi ô map, lọc nearest, vị trí vẽ làm tròn về nửa ô. Người mặc toàn món có bản pixel thì vẽ pixel (5 hướng vẽ
+// thật), có món chưa có pixel thì cả người vẽ đường mềm cũ (món chỉ có pixel thì thay bằng món mềm `thayMem`).
+import { Assets, Container, Graphics, Point, Rectangle, Sprite, Texture } from './vendor/pixi-8.21.0.min.js';
 import { DAI_CAN, DUOI_CAN, layBanVeCan, layContextCan } from './can-cau.js';
 import { HUONG_8, huongTheo8, huongVe, laLen, laPhai, laTrai } from './hinh-hoc.js';
+import { PX_O } from './hinh-hoc-o.js';
 
 export { HUONG_8, huongTheo8, laLen, laTrai };
 
-// Tạm thời: mảnh hướng chéo đang uốn từ xuong/len nên vỡ hình (tóc nữ, nón, mặt); vẽ hướng chéo bằng mảnh hướng ngang
-// cho tới khi có rig pixel vẽ thật 5 hướng. Hướng logic vẫn 8 (đi, mạng, xe giữ nguyên).
+// Đường mềm: mảnh hướng chéo uốn từ xuong/len nên vỡ hình (tóc nữ, nón, mặt); vẽ hướng chéo bằng mảnh hướng ngang.
+// Đường pixel có 5 hướng vẽ thật nên không dùng hàm này.
 export const huongVeNv = (h) => huongVe(h).replace(/^(xuong|len)-trai$/, 'trai');
 
 // Tuỳ chọn: độ dài 1 px màn hình theo đơn vị rig, để nét viền cần câu (vẽ mịn bằng code, can-cau.js) dày khoảng 1 px. Mặc định 1.
@@ -69,14 +73,131 @@ export async function taiRig(url, gocCa = null) {
   const manh = [...ds];
   const urlManh = (p) => new URL(p, goc).href;
   const dsUrl = [...manh.map(urlManh), ...Object.values(rig.ca).map(urlCa)];
-  const tex = await Assets.load(dsUrl);
+  const [tex, pixel] = await Promise.all([Assets.load(dsUrl), taiPixel(goc)]);
   rig.anh = (p) => tex[urlManh(p)];
   rig.anhCa = (id) => tex[urlCa(rig.ca[id])];
   for (const t of Object.values(tex)) {
     t.source.scaleMode = 'linear';
     t.source.autoGenerateMipmaps = true; // mipmap tạo khi đưa lên GPU lần đầu
   }
+  rig.pixel = pixel;
+  // món chỉ có bản pixel (bộ Luffy) vào tủ đồ cùng các món mềm
+  if (pixel) for (const o of O_DO) for (const m of pixel.tuDo[o] || []) if (!rig.tuDo[o].some((x) => x.id === m.id)) rig.tuDo[o].push(m);
+  rig.coMon = (o, id) => !!(rig.huong.xuong.do[o]?.[id] || pixel?.do[o]?.[id]);
   return rig;
+}
+
+// rig-pixel.json và atlas từng món (cùng thư mục pixel/ cạnh rig.json); không có thì null (game chạy đường mềm).
+// Mỗi món: khung[khoá] = [x, y, w, h, ox, oy] (ô trong atlas, góc so với neo chân hoặc góc đầu) -> tex[khoá] = { t, x, y }.
+async function taiPixel(goc) {
+  let px;
+  try {
+    const r = await fetch(new URL('pixel/rig-pixel.json', goc), { cache: 'no-cache' });
+    if (!r.ok) return null;
+    px = await r.json();
+  } catch {
+    return null;
+  }
+  const g = new URL('pixel/', goc);
+  const muc = [px.than, px['dau-troc'], px['mat-nam'], px['mat-nu'], ...O_DO.flatMap((o) => Object.values(px.do[o]))];
+  const nguon = await Assets.load([...new Set(muc.map((m) => new URL(m.anh, g).href))]);
+  for (const m of muc) {
+    const s = nguon[new URL(m.anh, g).href].source;
+    s.scaleMode = 'nearest';
+    s.autoGenerateMipmaps = false;
+    m.tex = {};
+    for (const [k, [x, y, w, h, ox, oy]] of Object.entries(m.khung)) m.tex[k] = { t: new Texture({ source: s, frame: new Rectangle(x, y, w, h) }), x: ox, y: oy };
+  }
+  px.s = PX_O * px.tiLe; // đơn vị rig mỗi px sprite
+  return px;
+}
+
+// Bộ đồ có vẽ được bằng pixel không: mọi ô (trừ ô bị món pixel khác che, nón để trống được) có bản pixel. Trả về Map ô bị che -> id.
+function chePixel(px, tp) {
+  if (!px) return null;
+  const che = new Map();
+  for (const o of O_DO) for (const c of (tp[o] && px.do[o][tp[o]]?.che) || []) che.set(c, tp[o]);
+  for (const o of O_DO) {
+    if (che.has(o)) continue;
+    if (!tp[o]) {
+      if (o === 'non') continue;
+      return null;
+    }
+    if (!px.do[o][tp[o]]) return null;
+  }
+  return che;
+}
+
+// Bộ đồ để vẽ pixel khi người đó luôn vẽ pixel: món chưa có bản pixel tạm thay bằng món pixel cùng ô (`thayPixel`; tóc theo giới
+// nếu biết, không thì theo kiểu tóc; nón bỏ trống). Chỉ đổi lúc vẽ, bản lưu giữ nguyên.
+function tpPixel(px, tp, gioi) {
+  const ra = {};
+  for (const o of O_DO) {
+    const id = tp[o];
+    const t = px.thayPixel[o];
+    if (!id || px.do[o][id]) ra[o] = id || null;
+    else if (o === 'toc') ra[o] = gioi ? (gioi === 'nu' ? 'toc-duoi-ngua' : 'toc-ngan') : t[id] || t['*'];
+    else ra[o] = t;
+  }
+  if (!ra.toc) ra.toc = gioi === 'nu' ? 'toc-duoi-ngua' : 'toc-ngan';
+  return ra;
+}
+
+// Các lớp của một khung pixel theo thứ tự vẽ, gọi dat(mục tex, gx, gy) (gx, gy: góc đầu hoặc 0, px sprite so với neo): thân, quần,
+// áo, dép, đồ ô nón vẽ trên thân (khăn quàng cổ, `than`); đầu trọc, mặt, tóc (bản cắt theo nón nếu có), nón; cuối cùng phần thân
+// vẽ trước đầu (nắm tay trước mặt, khoá "/t"). Dùng chung cho game (NhanVat) và ảnh GUI (anhPixel).
+const O_THAN = ['quan', 'ao', 'dep', 'non'];
+function lopPixel(px, tp, che, hg, khung, mat, dat) {
+  const k = `${hg}/${khung}`;
+  const than = (i) => (i < 0 ? px.than : (!che.has(O_THAN[i]) && tp[O_THAN[i]] && px.do[O_THAN[i]][tp[O_THAN[i]]]) || null);
+  for (let i = -1; i < O_THAN.length; i++) {
+    const e = than(i)?.tex[k];
+    if (e) dat(e, 0, 0);
+  }
+  const [gx, gy] = px.dau[hg][khung];
+  if (!(tp.non && px.do.non[tp.non]?.anDau)) dat(px['dau-troc'].tex[hg], gx, gy); // mũ trùm kín (anDau) thay cả đầu
+  const toc = !che.has('toc') && tp.toc && px.do.toc[tp.toc];
+  const m = !che.has('mat') && px[`mat-${toc?.mat || 'nam'}`]?.tex[`${hg}/${mat}`];
+  if (m) dat(m, gx, gy);
+  const t = toc && (toc.tex[`${hg}@${tp.non}`] || toc.tex[hg]);
+  if (t) dat(t, gx, gy);
+  const n = tp.non && px.do.non[tp.non]?.tex[hg];
+  if (n) dat(n, gx, gy);
+  for (let i = -1; i < O_THAN.length; i++) {
+    const e = than(i)?.tex[`${k}/t`];
+    if (e) dat(e, 0, 0);
+  }
+}
+
+// Ảnh GUI của bộ đồ vẽ bằng pixel (khung đứng): { cv (canvas 1 px = 1 px sprite), ax, ay (neo trong cv), lat } hoặc null nếu bộ
+// đồ chưa vẽ được bằng pixel.
+export function anhPixel(rig, tp, huong = 'xuong', mat = 'binh-thuong') {
+  const px = rig.pixel;
+  const che = chePixel(px, tp);
+  if (!che) return null;
+  const hg = huongVe(huong);
+  const cv = document.createElement('canvas');
+  cv.width = 200; // đủ vùng cắt "toan" của GUI (±88 x, -172..16 y px sprite quanh neo)
+  cv.height = 200;
+  const ax = 100, ay = 180;
+  const g = cv.getContext('2d');
+  lopPixel(px, tp, che, hg, 'dung', mat, (e, gx, gy) => {
+    const f = e.t.frame;
+    g.drawImage(e.t.source.resource, f.x, f.y, f.width, f.height, ax + gx + e.x, ay + gy + e.y, f.width, f.height);
+  });
+  return { cv, ax, ay, lat: laPhai(huong) };
+}
+
+// Lọc atlas pixel theo cỡ hiện: mỗi px sprite từ 1 px thiết bị trở lên thì nearest (sắc), nhỏ hơn (góc nhìn Xa ở s = 1: nửa px) thì
+// tuyến tính để co đều thay vì rụng mất nửa số pixel. canh.js gọi khi đổi hệ số s.
+export function locPixel(rig, pxThietBiMoiPx) {
+  const px = rig.pixel;
+  if (!px) return;
+  const kieu = pxThietBiMoiPx >= 1 - 1e-6 ? 'nearest' : 'linear';
+  for (const m of [px.than, px['dau-troc'], px['mat-nam'], px['mat-nu'], ...O_DO.flatMap((o) => Object.values(px.do[o]))]) {
+    const s = Object.values(m.tex)[0]?.t.source;
+    if (s && s.scaleMode !== kieu) s.scaleMode = kieu;
+  }
 }
 
 // Các mảnh ảnh của một món đồ theo xương: [[tên xương, {anh, x, y}], ...] (bỏ khoá phụ như dinh, tocHien).
@@ -106,7 +227,9 @@ function tuTheRong() {
 }
 
 export class NhanVat extends Container {
-  constructor(rig, trangPhuc) {
+  // luonPixel: người chơi, người thật khác, người câu giả luôn vẽ pixel (món chưa có pixel tạm thay khi vẽ); NPC thì vẽ pixel chỉ khi
+  // mọi món có bản pixel. gioi ('nam' | 'nu', đặt trước datTrangPhuc nếu biết): chọn tóc thay.
+  constructor(rig, trangPhuc, { luonPixel = false, gioi = null } = {}) {
     super();
     this.rig = rig;
     const bong = new Graphics().ellipse(0, -1, 15, 4.5).fill({ color: 0x28341e, alpha: 0.28 });
@@ -136,6 +259,22 @@ export class NhanVat extends Container {
     this.ngonMin = null; // ngọn cần trong toạ độ thế giới, theo đúng chỗ đã vẽ ở lớp mịn
     this.canMa = null; // ma trận rig sang thế giới của cần (tinhCanMin)
     this.canThongSo = null;
+    // đường pixel: pxGoc (trong lat, đơn vị rig) chứa pxHinh (phóng px.s: 1 đơn vị = 1 px sprite, 14 sprite dùng lại) và nút cần
+    // pxCan; pxChe: Map ô bị che khi đang vẽ pixel, null khi vẽ đường mềm; tpVe: bộ đồ đang vẽ pixel (đã thay món chưa có pixel)
+    this.luonPixel = luonPixel && !!rig.pixel;
+    this.gioi = gioi;
+    this.pxChe = null;
+    this.tpVe = null;
+    this.pxKhung = 'dung';
+    this.pxLech = [0, 0];
+    if (rig.pixel) {
+      this.pxGoc = new Container();
+      this.pxHinh = new Container();
+      this.pxHinh.scale.set(rig.pixel.s);
+      this.pxSp = Array.from({ length: 14 }, () => this.pxHinh.addChild(new Sprite()));
+      this.pxCan = new Graphics();
+      this.pxGoc.addChild(this.pxHinh, this.pxCan);
+    }
     this.datTrangPhuc(trangPhuc || rig.macDinh.nam);
     this.#hienHuong();
   }
@@ -209,12 +348,16 @@ export class NhanVat extends Container {
 
   #hienHuong() {
     this.lat.removeChildren();
-    this.lat.addChild(this.#b.goc);
+    this.lat.addChild(this.pxChe ? this.pxGoc : this.#b.goc);
     this.lat.scale.x = laPhai(this.huong) ? -1 : 1;
     if (this.xe) {
       this.xe.datHuong(this.huong);
       this.children[0].width = 2 * this.xe.bong.rx;
       this.children[0].height = 2 * this.xe.bong.ry;
+    }
+    if (this.pxChe) {
+      // cần sau người khi quay lên (trang không có lớp mịn; trong game canh.js xếp cần ở lớp mịn)
+      this.pxGoc.setChildIndex(this.pxCan, laLen(this.huong) ? 0 : 1);
     }
     this.matDangHien = null;
     this.#doiMat();
@@ -266,14 +409,20 @@ export class NhanVat extends Container {
 
   // Ô đang bị món khác che -> id món che (vd. mặc đồ người nhện thì quần, dép không hiện).
   get oBiChe() {
-    return this.#b.che;
+    return this.pxChe || this.#b.che;
+  }
+
+  // id món mềm để vẽ ô o (món chỉ có bản pixel thì lấy món mềm thay thế)
+  #idMem(b, o) {
+    const id = this.trangPhuc[o];
+    return id && (b.h.do[o][id] ? id : this.rig.pixel?.thayMem?.[id] || null);
   }
 
   // Dựng lại lớp đồ trên mọi xương của cả 3 hướng để xoay người không lệch đồ. Ô bị che thì tắt lớp nhưng
-  // vẫn nhớ món đang chọn, cởi món che ra là hiện lại.
+  // vẫn nhớ món đang chọn, cởi món che ra là hiện lại. Rồi chọn đường vẽ: pixel nếu mọi món có bản pixel.
   #veDo() {
     for (const b of Object.values(this.bo)) {
-      const mon = Object.fromEntries(O_DO.map((o) => [o, this.trangPhuc[o] && b.h.do[o][this.trangPhuc[o]]]));
+      const mon = Object.fromEntries(O_DO.map((o) => [o, this.#idMem(b, o) && b.h.do[o][this.#idMem(b, o)]]));
       const anNen = new Set();
       b.che.clear();
       for (const o of O_DO) {
@@ -295,6 +444,11 @@ export class NhanVat extends Container {
       }
       this.#catToc(b);
     }
+    const truoc = !!this.pxChe;
+    const tpVe = this.luonPixel ? tpPixel(this.rig.pixel, this.trangPhuc, this.gioi) : this.trangPhuc;
+    this.pxChe = chePixel(this.rig.pixel, tpVe);
+    this.tpVe = tpVe;
+    if (truoc !== !!this.pxChe && this.bo) this.#hienHuong();
     this.matDangHien = null;
     this.#doiMat();
   }
@@ -302,7 +456,7 @@ export class NhanVat extends Container {
   #catToc(b) {
     const toc = b.xuong.dau.lop.toc;
     if (!toc) return;
-    const non = this.trangPhuc.non && b.h.do.non[this.trangPhuc.non];
+    const non = this.#idMem(b, 'non') && b.h.do.non[this.#idMem(b, 'non')];
     if (non?.tocHien && toc.visible) {
       b.catToc.clear().poly(non.tocHien.flatMap(([x, y]) => [x - b.kd.x, y - b.kd.y])).fill({ color: 0xffffff });
       b.catToc.visible = true;
@@ -314,10 +468,11 @@ export class NhanVat extends Container {
   }
 
   #doiMat(tam) {
-    const b = this.#b;
     const k = tam || this.matChon || this.matTuDong;
     if (k === this.matDangHien) return;
     this.matDangHien = k;
+    if (this.pxChe) return this.#vePx();
+    const b = this.#b;
     const s = b.xuong.dau.lop.mat;
     const m = b.h.mat[k] || b.h.mat['binh-thuong'];
     s.visible = !!m && !b.che.has('mat');
@@ -335,9 +490,13 @@ export class NhanVat extends Container {
     this.#doiMat();
   }
 
+  get #canNut() {
+    return this.pxChe ? this.pxCan : this.#b.can;
+  }
+
   // Ngọn cần trong hệ toạ độ của `trong`; null khi đang cất cần.
   ngonCan(trong) {
-    const can = this.#b.can;
+    const can = this.#canNut;
     if (!can.visible || !can.ngon) return null;
     return trong.toLocal(can.toGlobal(can.ngon));
   }
@@ -345,8 +504,17 @@ export class NhanVat extends Container {
   // Đỉnh đầu (đỉnh nón hoặc đỉnh tóc nếu có) trong hệ toạ độ của `trong`, để đặt bong bóng thoại; xe ẩn người lái thì lấy nóc xe.
   dinhDau(trong) {
     if (this.xe?.anNguoi) return trong.toLocal(this.toGlobal(this.xe.dinh));
+    if (this.pxChe) {
+      const px = this.rig.pixel;
+      const hg = huongVe(this.huong);
+      const tp = this.tpVe;
+      const non = tp.non && px.do.non[tp.non];
+      const toc = !this.pxChe.has('toc') && tp.toc && px.do.toc[tp.toc];
+      const y = Math.min(px.dinhDau[hg], non?.dinh ? non.dinh[hg] : Infinity, toc ? toc.dinh[hg] : Infinity);
+      return trong.toLocal(this.pxHinh.toGlobal({ x: this.pxLech[0], y: px.dau[hg][this.pxKhung][1] + y + this.pxLech[1] }));
+    }
     const b = this.#b;
-    const non = this.trangPhuc.non && b.h.do.non[this.trangPhuc.non];
+    const non = this.#idMem(b, 'non') && b.h.do.non[this.#idMem(b, 'non')];
     const toc = !b.che.has('toc') && this.trangPhuc.toc && b.h.do.toc[this.trangPhuc.toc];
     const y = Math.min(b.h.dinhDau[1], non ? non.dinh : toc ? toc.dinh : Infinity);
     return trong.toLocal(b.xuong.dau.toGlobal({ x: b.h.dinhDau[0] - b.kd.x, y: y - b.kd.y }));
@@ -355,7 +523,7 @@ export class NhanVat extends Container {
   capNhat(dt, keoVe) {
     this.tTrangThai += dt;
     const t = this.tTrangThai;
-    const hg = huongVeNv(this.huong);
+    const hg = this.pxChe ? huongVe(this.huong) : huongVeNv(this.huong);
     const tt = tuTheRong();
     const tho = Math.sin((performance.now() / 1000) * Math.PI * 0.9);
     const tc = TU_THE_CAN[hg];
@@ -455,7 +623,8 @@ export class NhanVat extends Container {
     if (this.matChon || this.matTuDong !== 'binh-thuong') tam = null;
     if (this.giatDien > 0) tam = 'ngac-nhien';
     this.#doiMat(tam);
-    this.#apDung(tt, hg, keoVe);
+    if (this.pxChe) this.#apDungPx(tt, hg, keoVe);
+    else this.#apDung(tt, hg, keoVe);
   }
 
   // Tư thế ngồi xe: hông ở điểm ngồi của xe (nhún theo xe), thân chồm theo hướng đi (hướng nghiêng và chéo), chân co lên yên
@@ -472,7 +641,7 @@ export class NhanVat extends Container {
     this.viTruoc.y = this.y;
     this.tXe = (this.tXe + quang / CHU_KY_DAP) % 1;
     xe.capNhat(quang, this.tXe);
-    if (xe.anNguoi) return;
+    if (xe.anNguoi || this.pxChe) return; // pixel: khung ngồi đặt ở #apDungPx
     const sx = this.lat.scale.x;
     this.lat.position.set(xe.ngoi.x - b.hong.x * sx, xe.ngoi.y - b.hong.y);
     const thang = hg === 'xuong' || hg === 'len';
@@ -531,6 +700,127 @@ export class NhanVat extends Container {
     }
   }
 
+  // Đường pixel: chọn khung theo trạng thái (đi theo nhịp bước, quăng theo đoạn của THOI_QUANG, kéo đổi 2 khung theo lực), dời cả
+  // hình khi giơ cá (nảy) và bị giật điện (run), cần ở điểm nắm tay của khung, góc cần như đường mềm (TU_THE_CAN theo hướng vẽ thật).
+  // Neo chân làm tròn về nửa ô (1 px sprite) để pixel người trùng lưới màn ở s chẵn.
+  #apDungPx(tt, hg, keoVe) {
+    const px = this.rig.pixel;
+    const t = this.tTrangThai;
+    const tt_ = this.trangThai;
+    let khung = 'dung';
+    if (this.xe) khung = 'ngoi';
+    else if (tt_ === 'di') khung = px.tuThe.di[Math.floor(this.tDi * NHIP_DI * 4) % 4];
+    else if (tt_ === 'nap') khung = 'quang1';
+    else if (tt_ === 'quang') {
+      const { vung, tha, ve } = THOI_QUANG;
+      khung = t < vung ? 'quang1' : t < vung + tha ? 'quang2' : t < vung + tha + ve ? 'quang3' : 'cho';
+    } else if (tt_ === 'cho' || tt_ === 'can' || tt_ === 'gioCa') khung = tt_;
+    else if (tt_ === 'keo') khung = Math.floor(t / (this.dangKeo ? 0.16 : 0.45)) % 2 ? 'keo2' : 'keo1';
+    let ox = 0, oy = 0;
+    if (tt_ === 'gioCa' && t < 0.5 && !this.xe) oy = (-3.2 * Math.abs(Math.sin(t * Math.PI * 2))) / px.s;
+    if (tt_ === 'can') oy -= Math.abs(Math.sin(t * 38)) > 0.7 ? 1 : 0;
+    if (this.giatDien > 0) {
+      const g = (performance.now() / 1000) * 70;
+      ox += (2.2 * Math.sin(g)) / px.s;
+      oy -= (1.6 * Math.abs(Math.sin(g * 0.71))) / px.s;
+    }
+    this.pxKhung = khung;
+    this.pxLech[0] = Math.round(ox);
+    this.pxLech[1] = Math.round(oy);
+    this.#vePx();
+    const can = this.pxCan;
+    const tay = px.tay[hg]?.[khung];
+    can.visible = tt.can !== null && !!tay;
+    if (can.visible) {
+      can.position.set((tay[0] + this.pxLech[0]) * px.s, (tay[1] + this.pxLech[1]) * px.s);
+      can.rotation = tt.can * DO;
+      this.#veCan(can, tt.cong, keoVe);
+    }
+    // vị trí lat: ngồi xe thì điểm ngồi của khung vào điểm ngồi của xe; rồi làm tròn neo về nửa ô
+    let bx = 0, by = 0;
+    if (this.xe && !this.xe.anNguoi) {
+      const n = px.ngoi[hg];
+      bx = this.xe.ngoi.x - n[0] * px.s * this.lat.scale.x;
+      by = this.xe.ngoi.y - n[1] * px.s;
+    }
+    const sc = Math.abs(this.scale.x) || 1;
+    const nua = px.s * sc; // nửa ô theo đơn vị của cha
+    const wx = this.x + bx * sc, wy = this.y + by * sc;
+    this.lat.position.set(bx + (Math.round(wx / nua) * nua - wx) / sc, by + (Math.round(wy / nua) * nua - wy) / sc);
+  }
+
+  // Đặt texture, vị trí các sprite theo khung pixel đang hiện (pxKhung, pxLech) và mặt đang hiện.
+  #vePx() {
+    if (!this.pxChe) return;
+    let i = 0;
+    const [lx, ly] = this.pxLech;
+    lopPixel(this.rig.pixel, this.tpVe, this.pxChe, huongVe(this.huong), this.pxKhung, this.matDangHien || 'binh-thuong', (e, gx, gy) => {
+      const s = this.pxSp[i++];
+      s.texture = e.t;
+      s.position.set(lx + gx + e.x, ly + gy + e.y);
+      s.visible = true;
+    });
+    for (; i < this.pxSp.length; i++) this.pxSp[i].visible = false;
+  }
+
+  // Vòng nắm tay cầm cần trong toạ độ của tinhCanMin (gốc cần, bán kính 4 px sprite): canh.js xoá cần trong vòng này bằng hình người
+  // để nắm tay nằm trên cần (hướng xuống, ngang). null khi không cầm cần.
+  vongTay() {
+    if (!this.canMa) return null;
+    const [a, b, , , tx, ty] = this.canMa;
+    return { x: tx, y: ty, r: 4 * (PX_O / 2) * Math.hypot(a, b) };
+  }
+
+  // Xoá khỏi lớp mịn (canh.js capNhatLopMin, Canvas2D MIN.g) phần bị người này che: vẽ destination-out mọi sprite đang hiện của
+  // người (pixel hay mềm), theo biến đổi tới `trong` (lớp y của cảnh). vong: chỉ xoá trong vòng tròn đó (toạ độ `trong`).
+  xoaMin(MIN, trong, vong = null) {
+    if (!this.visible || this.destroyed || !this.lat.visible) return;
+    const g = MIN.g;
+    const k = MIN.k;
+    g.save();
+    if (vong) {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.beginPath();
+      g.arc(MIN.ox + k * vong.x, MIN.oy + k * vong.y, k * vong.r, 0, Math.PI * 2);
+      g.clip();
+    }
+    g.globalCompositeOperation = 'destination-out';
+    g.imageSmoothingEnabled = !this.pxChe;
+    const ve = (sp) => {
+      const tex = sp.texture;
+      const src = tex?.source?.resource;
+      if (!src || !src.width) return;
+      // ma trận sprite -> trong, nhân dồn localTransform lên tới trong
+      let a = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0, al = 1;
+      for (let n = sp; n && n !== trong; n = n.parent) {
+        if (!n.visible) return;
+        n.updateLocalTransform();
+        const L = n.localTransform;
+        const a2 = L.a * a + L.c * b, b2 = L.b * a + L.d * b, c2 = L.a * c + L.c * d, d2 = L.b * c + L.d * d;
+        const tx2 = L.a * tx + L.c * ty + L.tx, ty2 = L.b * tx + L.d * ty + L.ty;
+        a = a2; b = b2; c = c2; d = d2; tx = tx2; ty = ty2;
+        al *= n.alpha;
+      }
+      const f = tex.frame;
+      g.setTransform(k * a, k * b, k * c, k * d, MIN.ox + k * tx, MIN.oy + k * ty);
+      g.globalAlpha = al;
+      g.drawImage(src, f.x, f.y, f.width, f.height, -sp.anchor.x * f.width, -sp.anchor.y * f.height, f.width, f.height);
+    };
+    if (this.pxChe) {
+      for (const sp of this.pxSp) if (sp.visible) ve(sp);
+    } else {
+      const di = (n) => {
+        for (const c of n.children) {
+          if (!c.visible) continue;
+          if (c instanceof Sprite) ve(c);
+          else di(c);
+        }
+      };
+      di(this.#b.goc);
+    }
+    g.restore();
+  }
+
   // Thông số cần: khi kéo, ngọn cong về phía phao. Hình vẽ ở can-cau.js (một context dùng chung cho mỗi kiểu cần).
   #veCan(g, cong, keoVe) {
     let chieu = 1;
@@ -555,7 +845,7 @@ export class NhanVat extends Container {
   // bitmap): lấy khung toạ độ của nút `can` trong `trong` (lớp y của cảnh). Gọi mỗi khung SAU khi vị trí người đã làm tròn (bàn
   // tay vừa vẽ). Đặt ngonMin (cho dây câu) và canMa (ma trận rig sang thế giới); trả về false nếu không có cần để vẽ.
   tinhCanMin(trong) {
-    const can = this.#b.can;
+    const can = this.#canNut;
     if (!this.visible || this.destroyed || !can.visible || !can.ngon || !this.canThongSo) {
       this.ngonMin = null;
       this.canMa = null;

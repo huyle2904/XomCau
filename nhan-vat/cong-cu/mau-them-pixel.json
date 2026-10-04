@@ -1,0 +1,13 @@
+{
+ "ghiChu": "Màu nối thêm sau bảng map (map/cong-cu/bang-mau.json) cho nhân vật pixel B. Chỉ nối thêm ở cuối. cam: màu không được ánh xạ ảnh AI vào (trắng tinh, viền GUI, mái rơm làm da ngả vàng).",
+ "mau": {
+  "#4A3A3A": "tóc",
+  "#5E4C4C": "tóc bắt sáng",
+  "#3A4270": "quần đùi xanh than",
+  "#2C3256": "quần tối",
+  "#4E5A8C": "quần bắt sáng",
+  "#EE9548": "da tối",
+  "#F28C82": "má hồng"
+ },
+ "cam": ["#FFFFFF", "#2A1A14", "#F0BE59"]
+}

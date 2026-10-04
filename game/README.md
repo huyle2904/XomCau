@@ -64,7 +64,7 @@ Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ m�
 | `can-di.js` | Cần đi nổi trên màn chạm (mục Phím, chạm): đế, núm `#can-di`, nguồn hướng và tốc độ cho `canh.datCan`. |
 | `viec-npc.js` | Việc của NPC ngoài cửa hàng (khoá trong `npc/du-lieu.json`): đổi rác lấy quà (`doiRac`, bác Lâm), chụp ảnh check-in (`checkIn`, chị Thảo); đăng ký màn, nút vào `gui-man.js` bằng `themMan` (mục 6, Việc của NPC Đồi Thông). |
 | `am-thanh.js` | Âm thanh tổng hợp bằng WebAudio, không file âm thanh: tiếng động `amThanh.phat(tên)`, tiếng môi trường và nhạc nền ngũ cung theo map (mục 6, Âm thanh). |
-| `rig-nhan-vat.js` | Bộ vẽ rig ghép mảnh dựng từ `nhan-vat/anh/rig.json` (diễn viên mềm, lọc tuyến tính có mipmap), 8 hướng (`HUONG_8`; `xuong-phai`, `phai`, `len-phai` lật ngang hướng trái tương ứng): tư thế đứng, đi, lấy đà (`nap`: giữ ở cuối cú vung), quăng, chờ, cắn, kéo (cần cong, tay run theo `cangDay`), giơ cá, ngồi xe (`datXe`); bị giật điện (`giatDien` giây: run người chồng lên mọi tư thế, mặt ngạc nhiên); dùng chung cho game và trang xem. |
+| `rig-nhan-vat.js` | Nhân vật, 8 hướng (`HUONG_8`; `xuong-phai`, `phai`, `len-phai` lật ngang hướng trái tương ứng): tư thế đứng, đi, lấy đà (`nap`: giữ ở cuối cú vung), quăng, chờ, cắn, kéo (cần cong, tay run theo `cangDay`), giơ cá, ngồi xe (`datXe`); bị giật điện (`giatDien` giây: run người, mặt ngạc nhiên); dùng chung cho game và trang xem. Hai đường vẽ: pixel B (`nhan-vat/anh/pixel/rig-pixel.json`: khung vẽ sẵn 5 hướng x 14 khung, lọc nearest, neo làm tròn nửa ô) và rig ghép mảnh mềm (`nhan-vat/anh/rig.json`, lọc tuyến tính có mipmap). `new NhanVat(rig, tp, { luonPixel })`: người chơi, người thật, người câu giả (`canh.js` `taoNhanVat`) luôn vẽ pixel, ô mặc món chưa có pixel tạm vẽ món pixel cùng ô (`thayPixel`, tóc theo `nv.gioi`), bản lưu giữ nguyên; NPC, NPC động vẽ pixel khi mọi món có bản pixel, không thì mềm (món chỉ có bản pixel thì vẽ món mềm `thayMem`). `anhPixel` ghép ảnh GUI, `xoaMin` xoá phần lớp mịn bị thân che, `locPixel` đổi lọc atlas theo s. |
 | `hinh-hoc.js` | Hàm thuần: 8 hướng nhìn (`HUONG_8`, `huongTheo8(dx, dy)`, `laTrai`, `laPhai`, `laLen`, `huongVe`, vectơ quăng `HUONG_VEC`), và cho map cũ: đa giác, va chạm theo hộp, A*, camera, điểm rơi phao theo px thế giới. |
 | `hinh-hoc-o.js` | Hàm thuần cho map lưới ô: đa giác thành lưới ô, trường khoảng cách tới nước, va chạm theo hộp chân, A*, điểm rơi phao theo ô; hằng số lưới và luật câu ở đầu file. |
 | `du-lieu.js` | Mọi đường tới ảnh, map, rig (`DUONG`; `DUONG.maps` là các map có trong game), tên map (`TEN_MAP`, cả map đang ẩn và chưa dựng), và `taiDuLieu()` đọc 3 file JSON dữ liệu. |
@@ -92,10 +92,11 @@ Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ m�
 | `npc-dong.js` | NPC động theo giờ chung (`npc/npc-dong.json`): nhân vật mạng chế đi bộ ghé người chơi hay chạy xe máy qua lối chính, Tư Chích chích điện người đang câu, Ba Chọi bị công an xã dí nhảy xuống nước (nước động); tia điện ở lớp mịn, gợn ở lớp nước, rung màn (mục 6, NPC động). |
 | `quan-nuoc.js` | Quán nước chú Bảy: màn `quan-nuoc` (nút "Gọi nước" đăng ký qua `themViecNpc`), đồ uống có tác dụng theo phút chơi, hàng chip đồng hồ trên trái (mục 6, Quán nước, đơn bà Sáu, sổ cá có thưởng). |
 | `thu-cung.js` | Luật thú cưng (không DOM, Pixi): mua, dẫn, đặt tên (lọc như tên người chơi), cho ăn, nết theo loài, dữ liệu presence `hoSo()` (mục 6, Thú cưng). |
-| `thu-cung-canh.js` | Diễn viên thú cưng mềm trên cảnh: đi theo vệt chân chủ, ngồi cạnh lúc câu, nằm khi nghỉ, nhảy vui khi chủ giơ cá, diễn lúc đào, mổ, lặn; dùng chung cho mình, người câu giả, người thật. |
+| `thu-cung-canh.js` | Diễn viên thú cưng pixel B trên cảnh (atlas mỗi loài, 5 hướng vẽ, nearest, neo làm tròn nửa ô): đi theo vệt chân chủ, ngồi cạnh lúc câu, nằm khi nghỉ, nhảy vui khi chủ giơ cá, diễn lúc đào, mổ, lặn; dùng chung cho mình, người câu giả, người thật. |
 | `thu-cung-gui.js` | Màn `thu-cung` (tiệm Bé Na và tủ thú của mình, tab đồ ăn) và `thu-cung-ten` (đặt tên); nút "Tiệm thú cưng" trong hộp thoại NPC có khoá `thuCung` qua `themViecNpc`. |
 | `xe.js` | Luật xe (không DOM): `S.xe` (đã mua, xe đang dùng, đang cưỡi), mua, chọn, lên, xuống (`doiCuoi`), presence `hoSo()`; `ganXe(nv, du)` gắn hình xe cho một diễn viên (mình và người thật khác) (mục 6, Xe). |
-| `xe-ve.js` | Diễn viên xe mềm: khung xe đã khoét bánh, bánh tròn lăn riêng theo quãng đường (ảnh bánh xoay trong khớp co theo elip), lớp trước vẽ đè người lái, nhún; 8 hướng (hướng phải lật hướng trái); `taiXe` tải ảnh một lần mỗi xe. |
+| `xe-ve.js` | Diễn viên xe pixel B: atlas mỗi xe, khung xe, lớp trước vẽ đè người lái, mảnh bánh quay theo pha (quãng lăn / bán kính); 8 hướng (hướng phải lật hướng trái), neo làm tròn nửa ô như người pixel; `taiXe` tải atlas một lần mỗi xe. |
+| `loc-pixel.js` | Lọc ảnh pixel B của xe, thú cưng theo cỡ hiện (nearest, tuyến tính khi mỗi px sprite dưới 1 px thiết bị), `canh.js` gọi khi đổi s như `locPixel` của rig. |
 | `xe-gui.js` | Màn `xe` (showroom chị Hai và xe của mình: mua, chọn xe đang dùng, lên, xuống xe); nút "Xem xe" trong hộp thoại NPC có khoá `xe` qua `themViecNpc`. |
 | `nha.js` | Luật nhà riêng (không DOM): `S.nha`, `S.khoNoiThat`, mua, nâng cấp, mua đồ, vào nhà mình (cổng Xóm Nhà, map ảo `nha`), tới nhà bạn, nội thất trên cảnh (`canh.datVatDat`), kiểm chỗ đặt, quyền vào nhà, TV, bảng `nha` và tin kênh nhà (mục 6, Nhà riêng). |
 | `nha-gui.js`, `nha.css` | Thẻ `nha`, `noiThat` của cô Út trong khung chợ (`G.themNhomCho`), nút Trang trí và Nhà trong nhà mình, bảng trang trí (kho, chọn, đặt, lật, cất), màn `nha` (quyền vào nhà, TV). |
@@ -139,15 +140,15 @@ Cổng sang map chưa có trong `DUONG.maps` thành cổng `dong-tam`: bước v
 
 ## 4. Luật một lưới (map lưới ô)
 
-- Cảnh pixel (map, vật, con vật, gợn nước) cùng một lưới ô: không xoay, không co giãn lẻ, chỉ lật ngang. Diễn viên mềm (nhân vật, NPC, người câu giả, cá giơ tay) và bóng dưới chân của họ không thuộc lưới: lọc tuyến tính có mipmap, đi mượt không làm tròn về ô. Cần câu, dây câu, phao, vòng đếm cổng vẽ mịn ở lớp riêng (mục "Hai lớp vẽ").
+- Cảnh pixel (map, vật, con vật, gợn nước) cùng một lưới ô: không xoay, không co giãn lẻ, chỉ lật ngang. Nhân vật pixel B (người chơi, NPC, người câu giả mặc toàn món có bản pixel), xe, thú cưng là lưới thứ hai mịn gấp đôi (2 px sprite mỗi ô): neo làm tròn về nửa ô, lọc nearest khi mỗi px sprite từ 1 px thiết bị (s chẵn thì đều), s = 1 (Xa) thì lọc tuyến tính (`locPixel`, `loc-pixel.js`). Diễn viên mềm (người mặc món chưa có pixel, cá giơ tay) và bóng dưới chân không thuộc lưới: lọc tuyến tính có mipmap, đi mượt. Cần câu, dây câu, phao, vòng đếm cổng vẽ mịn ở lớp riêng (mục "Hai lớp vẽ").
 - `s = max(1, round(min(W / 960, H / 540)), ceil(max(W / rộng map, H / cao map)))` với W, H là px thiết bị (đo bằng `ResizeObserver` hộp `device-pixel-content-box`, lệch thì lấy `innerWidth x DPR`).
-- Canvas Pixi cỡ px thiết bị (`vw * s` x `vh * s`, `vw = ceil(W / s)`, `vh = ceil(H / s)`), `theGioi` phóng s lần: map, vật, gợn nước nearest phóng nguyên lần; nhân vật, NPC, người câu giả, cá lọc tuyến tính có mipmap (mảnh ảnh gốc co khoảng 3 lần mà không lấp lánh).
+- Canvas Pixi cỡ px thiết bị (`vw * s` x `vh * s`, `vw = ceil(W / s)`, `vh = ceil(H / s)`), `theGioi` phóng s lần: map, vật, gợn nước nearest phóng nguyên lần; nhân vật, xe, thú cưng pixel nearest (1 px sprite = s/2 px thiết bị); diễn viên mềm lọc tuyến tính có mipmap (mảnh ảnh gốc co khoảng 3 lần mà không lấp lánh).
 - Khung nhìn không lớn hơn map (nhờ số hạng `ceil`), nên màn rộng thì thấy thêm map, không dải đen, camera kẹp trong map.
 - Camera làm tròn về px thiết bị (1/s ô) để người đi mượt mà ô map vẫn trùng lưới px thiết bị. Vật làm tròn khi dựng.
 - Vị trí người đi mượt theo giây (số lẻ), không làm tròn.
 - Bóng dưới chân (`taoNhanVat` trong `canh.js`, số ở `BONG`): elip mềm 54 x 17 đơn vị rig, tâm đậm, viền mờ dần, sắc nâu than ấm, blend `multiply` nên nền tối đi mà vẫn giữ sắc đất, cỏ, đá; là con của nhân vật nên đi theo người từng px thiết bị, không nhích theo ô.
   Bóng cũ là elip pixel nhạt bám lưới ô, nhích từng ô so với người đi mượt, làm diễn viên mềm trông như dán lên map (`tai-lieu/danh-gia/choi-thu-01.md`).
-- Nhân vật phóng `tl = 1 / HO.PX_O` (đơn vị rig là px thế giới cũ, `HO.PX_O` = 1672 / 960 ở `hinh-hoc-o.js`); sprite mảnh co `rig.tiLeAnh` (px thế giới mỗi px ảnh).
+- Nhân vật phóng `tl = 1 / HO.PX_O` (đơn vị rig là px thế giới cũ, `HO.PX_O` = 1672 / 960 ở `hinh-hoc-o.js`); sprite pixel phóng `PX_O / 2` (`rig.pixel.s`), sprite mảnh mềm co `rig.tiLeAnh` (px thế giới mỗi px ảnh).
 - Góc nhìn trong Cài đặt: Xa, Vừa là s - 1, s (không nhỏ hơn mức vừa đủ che hết khung); lưu số 0 hoặc 1, mặc định Vừa cả máy tính lẫn điện thoại; bản lưu cũ có 2, 3 (Gần, Sát đã bỏ) về Vừa.
   Gần, Sát bị bỏ vì người dùng thấy phóng to làm vỡ pixel. Trên map cũ hai cấp ứng với 100, 120 % của góc nhìn chuẩn (thấy ít nhất 1672 x 941 px thế giới).
 - Map nhà (khoá `nha`, `map/nha-cap-<n>`): Vừa là s lớn nhất cho cả nhà nằm trọn trong màn, Xa là s - 1; camera đứng yên, nhà ở giữa ngang, dọc dồn 3/4 chỗ thừa lên trên để HUD trên ít che tường; ngoài nhà là nền nâu than `#362824` (nền renderer, không dải đen tuyền).
@@ -162,12 +163,14 @@ Cổng sang map chưa có trong `DUONG.maps` thành cổng `dong-tam`: bước v
 
 | Lớp | Là gì | Cách vẽ |
 | --- | --- | --- |
-| Cảnh | map, vật, gợn nước (pixel); nhân vật, NPC, người câu giả, cá giơ lên (diễn viên mềm) | Pixi, canvas cỡ px thiết bị: cảnh nearest phóng nguyên lần s, diễn viên mềm lọc tuyến tính có mipmap (map cũ: `rt` như trước) |
+| Cảnh | map, vật, gợn nước, nhân vật, xe, thú cưng pixel B (pixel); người mặc món chưa có pixel, cá giơ lên (diễn viên mềm) | Pixi, canvas cỡ px thiết bị: cảnh và diễn viên pixel nearest, diễn viên mềm lọc tuyến tính có mipmap (map cũ: `rt` như trước) |
 | Mịn | cần câu trên tay (mọi người), dây câu, phao, vòng đếm cổng | Canvas2D riêng `canvas.lop-min` đè lên canvas Pixi, khử răng cưa, toạ độ thế giới không làm tròn |
 
 - Lớp mịn có độ phân giải `min(DPR, 2)` px bitmap mỗi px CSS (`DPR_MIN_TOI_DA` ở `canh.js`): nét cần, dây vẫn mịn (dây dày 1,25 px bitmap, viền cần 1 px bitmap) mà canvas phủ cả màn không nặng như ở DPR 3 đủ; số đo FPS ở mục 8.
 - Khung vẽ chung `MIN` (`canh.min`): `g` (Canvas2D), `k` (px bitmap mỗi đơn vị thế giới), `ox`, `oy` (gốc), `netVe` (đơn vị rig mỗi px bitmap), `pd` (px bitmap mỗi px thiết bị).
   Mỗi khung `capNhatLopMin` xoá lớp, vẽ cần của mọi người xếp theo y (`NhanVat.veCanMin`), rồi gọi `khiVeMin` (`cau-ca.js`: dây và phao), rồi vòng đếm cổng.
+  Vật và người (người chơi, NPC, người câu giả, người thật) có y lớn hơn z của việc vẽ nào chồng hộp với mình thì xoá phần mình phủ (`NhanVat.xoaMin`: `destination-out` mọi sprite đang hiện của người, pixel hay mềm).
+  Cần theo hướng: quay lên (`laLen`) thì z cần nhỏ hơn y người một chút nên thân và tay che cần (tay nắm trên cần); hướng xuống, ngang thì cần trước thân rồi xoá lại trong vòng nắm tay (`vongTay`, 4 px sprite quanh gốc cần) để nắm tay đè lên cần.
   Chạy ngay trước lần vẽ của app (ticker ưu tiên -24,5) nên cần luôn khớp bàn tay vừa vẽ.
 - Cần câu: `NhanVat.kieuCan` là id cần hoặc skin (`choi.js` đặt `nv.kieuCan = kieuCanTu(S.can, S.skin)` mỗi khung; người câu giả có `kieuCan` riêng chọn theo trọng số).
   `can-cau.js` dựng hình theo đơn vị rig từ gốc nắm tay, dùng chung cho mọi người cùng kiểu (khoá theo kiểu, độ cong, chiều cong, phía máy quay, cỡ px); `veCanMin` chỉ đặt ma trận rồi phát lại.
@@ -591,13 +594,13 @@ Mô phỏng lại kinh tế (cách ở mục Vòng câu: bot phản xạ 0,3 gi�
 
 ### Thú cưng (`thu-cung.js`, `thu-cung-canh.js`, `thu-cung-gui.js`)
 
-Dữ liệu `banDongHanh`, `doAnThu` và bảng nết, giá ở `vat-pham/README.md` mục Thú cưng; ảnh mềm `vat-pham/anh/thu-cung/`.
+Dữ liệu `banDongHanh`, `doAnThu` và bảng nết, giá ở `vat-pham/README.md` mục Thú cưng; atlas pixel `vat-pham/anh/thu-cung/<id>.png`.
 
 - Mua ở tiệm Bé Na (Phố Cầu Son, NPC có khoá `thuCung` trong `npc/du-lieu.json`): màn `thu-cung` mở từ hộp thoại Bé Na, nút "Thú cưng" ở Tủ đồ và Hồ sơ; không đứng gần Bé Na thì chỉ xem thú đã có, bấm "Ghé Bé Na" là đi tới (map khác thì nhắc mở Bản đồ).
 - Mỗi người dẫn một thú (`S.thuCung.dang`), đổi hoặc "Để ở nhà" bất cứ lúc nào; đặt tên tối đa 16 ký tự, chỉ chữ, số, khoảng trắng và `_ . -`, qua bộ lọc chat (`loc-chat.js`); hạt 30 xu một phần, cho ăn là no 300 giây chơi (chỉ đếm khi tab hiện, như đồ uống). Mở từ tiệm thì mọi thao tác xong vẫn ở tiệm.
 - Nết chỉ chạy ở máy chủ của thú (`khiCapNhat` của `choi.js`, sau `cauCa.capNhat`): mèo xin một cá Thường nhỏ trong giỏ sau mỗi 10 con câu được (gọi sau `G.khiCauDuoc`), no thì nhân thời gian chờ 0,8 (`heSoCho`); chó, gà mỗi 180, 210 giây có 35% (no 65%) ra giun, vảy cá; vịt chỉ khi chân gần nước, ra rác thường (không `hiemHon`) của map và loại nước đang đứng (`loaiTaiCho` trên rác của `G.LOAI`), giỏ đầy thì không.
   Lúc ra đồ, cảnh diễn `lamViec`: chó cào đất, gà cúi mổ, vịt lạch bạch qua bờ tới ô nước câu được gần nhất (`nuocO.ganNhat`, trong 70 ô), lặn rồi về bờ.
-- Trên cảnh: thú là diễn viên mềm xếp theo y trong `lopY`, bóng mềm như người, tên là nhãn HTML `.ten-nv.thu` đặt sau camera (ticker ưu tiên -50). Thú bước lại vệt chân của chủ cách sau khoảng 24 ô, tốc độ theo phần vệt dư nên đi đều; chủ dừng thì ra ngồi cạnh bên không quay ra nước, không sát người khác; câu thì ngồi, nghỉ hơn 12 giây thì nằm, thỉnh thoảng xin ăn, chủ giơ cá thì nhảy vui; đổi map, qua cổng, xe buýt hoặc dịch chuyển xa thì đặt lại cạnh chủ (chưa có chỗ trống thì chưa hiện). Chi tiết ở `vat-pham/README.md` mục Thú cưng.
+- Trên cảnh: thú là diễn viên pixel B xếp theo y trong `lopY` (5 hướng vẽ, hướng 8 phía theo vệt), bóng mềm như người, tên là nhãn HTML `.ten-nv.thu` đặt sau camera (ticker ưu tiên -50). Thú bước lại vệt chân của chủ cách sau khoảng 24 ô, tốc độ theo phần vệt dư nên đi đều; chủ dừng thì ra ngồi cạnh bên không quay ra nước, không sát người khác; câu thì ngồi, nghỉ hơn 12 giây thì nằm, thỉnh thoảng xin ăn, chủ giơ cá thì nhảy vui; đổi map, qua cổng, xe buýt hoặc dịch chuyển xa thì đặt lại cạnh chủ (chưa có chỗ trống thì chưa hiện). Chi tiết ở `vat-pham/README.md` mục Thú cưng.
 - Người câu giả: mỗi map khoảng 1/6 người dẫn một thú ngẫu nhiên (tên loài rút gọn), chỉ là diễn viên, không có nết. Người thật: `thu` `{ id, ten }` trong presence (`choi-chung.js`), máy nhận kiểm id có trong `banDongHanh`, lọc tên rồi đặt diễn viên khi vào, đổi, rời.
 - Kiểm tra tự động: `xomCau.thuCung` (mua, chon, datTen, choAn, muaDoAn, hoSo) và `xomCau.thuCungCanh` (dat, bo, vui, lamViec).
 
@@ -605,7 +608,7 @@ Dữ liệu `banDongHanh`, `doAnThu` và bảng nết, giá ở `vat-pham/README
 
 - Mọi người trên cảnh (mình, NPC, người câu giả, người chơi thật khác) quay 8 hướng: `xuong`, `xuong-trai`, `trai`, `len-trai`, `len`, `len-phai`, `phai`, `xuong-phai`; rig có mảnh vẽ cho 5 hướng (`nhan-vat/README.md`), ba hướng có `phai` là lật ngang hướng `trai` tương ứng.
 - Hướng theo vectơ đi chia 8 góc 45 độ (`huongTheo8`): bấm hai phím là đi chéo (tốc độ chéo bằng tốc độ thẳng), đi theo đường A* quay theo từng đoạn, quăng câu quay về phía phao (`HUONG_VEC` có 8 hướng).
-- Tư thế ở hướng chéo dùng xương như hướng thẳng (`tayA`, `tayB`, `chanA`, `chanB`): đi kiểu nhún hông như hướng xuống, lên; giơ cá giang hai tay; tay cầm cần là `tayCam` của rig.json (`xuong-trai` tay bên phải ảnh, `len-trai` tay bên trái ảnh), góc tay và cần từng hướng ở `TU_THE_CAN` của `rig-nhan-vat.js`.
+- Nhân vật pixel có 5 hướng vẽ thật (xuong, xuong-trai, trai, len-trai, len), mỗi hướng 14 khung (`tuThe` của `rig-pixel.json`); điểm nắm tay cầm cần từng khung (`tay`), góc cần từng hướng ở `TU_THE_CAN` của `rig-nhan-vat.js`. Đường mềm (người mặc món chưa có pixel) vẫn vẽ hướng chéo bằng mảnh hướng ngang (`huongVeNv`) vì mảnh chéo uốn bị vỡ hình.
 - Mọi chỗ so hướng dùng `laTrai`, `laPhai`, `laLen` (`hinh-hoc.js`): cá giơ tay lật khi hướng có `trai`, bảng kéo đặt dưới chân khi hướng bắt đầu bằng `len`, dây câu xếp sau người khi quay lên; presence nhận đủ 8 giá trị của `h` (`laHuong`), giá trị lạ thì về `xuong`.
 - Thú cưng chỉ có 3 hướng vẽ: hướng chéo của chủ dùng ảnh xuống hoặc lên của thú, lật khi có `phai`.
 
@@ -632,8 +635,8 @@ Dữ liệu khoá `xe` của `vat-pham/du-lieu.json` (định dạng, ảnh, l�
   Không đi được thì thử hộp nhỏ nhất của xe (lách chỗ hẹp, vừa quay đầu sát vật); đang kẹt cả hộp nhỏ (vừa qua cổng ra sát vật) thì như chân người để lái ra.
   Bấm đất thì tìm đường trên lưới A* riêng của xe (`canh.js` `luoiDi`, dựng theo hộp nhỏ nhất, dựng lại khi va chạm map đổi).
 - Cưỡi giữ qua cổng, đi nhanh, tải lại trang (`S.xe.cuoi`); thú cưng chạy theo kịp (tốc độ bám nhân `tocDo` của xe).
-- Hình: người lái ngồi với hông ở điểm `ngoi` của xe (nhún theo khung), thân chồm theo hướng đi (hướng nghiêng, chéo), chân co lên yên, hai tay xoay cho bàn tay hướng về điểm tay lái `tay`; lớp `truoc` của xe vẽ đè lên người.
-  Bóng dưới chân giãn theo cỡ xe từng hướng.
+- Hình: xe pixel B (atlas `vat-pham/anh/xe/<id>.png`); người lái pixel là khung `ngoi` đặt điểm mông vào `ngoi` của xe, vẽ giữa khung xe và lớp `truoc`; người lái đường mềm (NPC động mặc đồ chưa có pixel) ngồi theo hông, chồm theo `nguoiLai.chom`, tay hướng về `tay`.
+  Bánh quay theo quãng lăn (8 pha), xe không nhún. Bóng dưới chân giãn theo cỡ xe từng hướng.
   Xe điện mini ẩn người lái, tên và bóng nói đặt trên nóc xe.
 - Người chơi thật khác: presence có `xe` (id hoặc null; máy nhận kiểm id có trong khoá `xe`), người đó hiện trên xe và đi với tốc độ của xe; lên, xuống, đổi xe cập nhật khi presence đổi.
 - Kiểm tra tự động: `xomCau.xe` (`ds`, `co(id)`, `dangChon()`, `dangCuoi()`, `mua(id)`, `chon(id)`, `len()`, `xuong()`, `doiCuoi()`, `hoSo()`), `xomCau.trangThai().xe`, `xomCau.canh.T.xe` (thông số cưỡi).
@@ -822,7 +825,7 @@ FPS Đồi Thông so với Phố Cầu Son, `?nguoi=25`, đổi map xen kẽ (5 
 - HUD và hộp thoại điện thoại kiểu pixel dựng lại theo số đo của bản GUI mịn; HUD điện thoại đo được khoảng 18,7% màn ở 844x390 (có khung theo dõi việc, nút loa, nút biểu cảm, mũi tên); khung pixel vẫn x2 nên khung tre hộp thoại chiếm nhiều chỗ hơn bản mịn.
 - Trên giả lập điện thoại, worker giải mã ảnh của Pixi treo nên game tắt worker (`preferWorkers: false`); chưa thử trên điện thoại thật, chưa thử chạm thật (chỉ gọi hàm và bấm chuột).
 - Toàn màn hình trên iPhone chỉ có khi cài vào Màn hình chính: trong Safari hay Chrome iOS vẫn có thanh công cụ (hạn chế của WebKit, không có cách gọi từ trang). Lớp phủ xoay ngang không thể khoá hướng ở iOS, chỉ nhắc.
-- Cần, dây, phao nằm ở lớp mịn đè lên cảnh nên không tự bị vật che; `capNhatLopMin` xếp mọi việc vẽ theo y và "xoá" phần vật nằm trước phủ lên (`destination-out` với ảnh vật theo độ mờ đang hiện). Người đứng trước không che cần của người đứng sau (chỉ vật che).
+- Cần, dây, phao nằm ở lớp mịn đè lên cảnh nên không tự bị che; `capNhatLopMin` xếp mọi việc vẽ theo y và "xoá" phần vật, người nằm trước phủ lên (`destination-out`). Người mềm xoá theo mọi mảnh đang hiện (mặt nạ cắt tóc khi đội nón không tính), nên phần tóc lòi quanh nón mềm vẫn che dây một chút.
 - Lớp mịn ở DPR 3 chỉ 2 px bitmap mỗi px CSS (phóng 1,5 lần bởi trình duyệt): nét mềm hơn một chút so với DPR 3 đủ; chưa thử trên điện thoại thật.
 - FPS chỉ đo trên trình duyệt không giao diện (trần 100 Hz); vẽ rig nhiều mảnh ảnh rời (chưa gom atlas) là chỗ tốn nhất khi số người tăng.
 - Máy chủ tĩnh `python -m http.server` không gửi header chống cache nên cần Ctrl+F5 sau khi đổi ảnh.
