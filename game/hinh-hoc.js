@@ -221,7 +221,17 @@ export function buocTruot(chanDiDuoc, x, y, dx, dy) {
   return null;
 }
 
-export const huongTheo = (dx, dy) => (Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'trai' : 'phai') : dy < 0 ? 'len' : 'xuong');
+// ---- 8 hướng nhìn ----
+// Hướng vẽ riêng: xuong, xuong-trai, trai, len-trai, len; ba hướng có 'phai' là lật ngang hướng 'trai' tương ứng.
+export const HUONG_8 = ['xuong', 'xuong-trai', 'trai', 'len-trai', 'len', 'len-phai', 'phai', 'xuong-phai'];
+const LA_BAN = ['phai', 'xuong-phai', 'xuong', 'xuong-trai', 'trai', 'len-trai', 'len', 'len-phai']; // theo góc atan2 (y xuống)
+export const huongTheo8 = (dx, dy) => LA_BAN[(Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) + 8) % 8];
+export const laTrai = (h) => h.includes('trai');
+export const laPhai = (h) => h.includes('phai');
+export const laLen = (h) => h.startsWith('len');
+export const laHuong = (h) => HUONG_8.includes(h);
+// hướng có ảnh vẽ (hướng phải lấy hướng trái rồi lật)
+export const huongVe = (h) => h.replace('phai', 'trai');
 
 // ---- camera ----
 export const heSoCoSo = (rongKhung, caoKhung) => Math.max(rongKhung / KHUNG_GOC.rong, caoKhung / KHUNG_GOC.cao);
@@ -277,7 +287,11 @@ export function diemGanNhat(x, y, dat, rMax = 400, buoc = 8, uuTien = null) {
 }
 
 // ---- quăng phao ----
-export const HUONG_VEC = { xuong: [0, 1], len: [0, -1], trai: [-1, 0], phai: [1, 0] };
+const CHEO = Math.SQRT1_2;
+export const HUONG_VEC = {
+  xuong: [0, 1], len: [0, -1], trai: [-1, 0], phai: [1, 0],
+  'xuong-trai': [-CHEO, CHEO], 'xuong-phai': [CHEO, CHEO], 'len-trai': [-CHEO, -CHEO], 'len-phai': [CHEO, -CHEO],
+};
 export const TAM_QUANG = [60, 170]; // phao rơi cách chân 60-170 px
 // `laNuoc(x, y)`: id vùng nước (mặt nước không có lối đi đè lên) hoặc null.
 // Hướng quăng: giữ hướng đang nhìn nếu phía trước có nước trong tầm quăng, không thì hướng khác có nước,
@@ -289,10 +303,10 @@ export function huongRaNuoc(chan, huong, laNuoc) {
     return false;
   };
   if (coNuoc(huong)) return huong;
-  const khac = ['xuong', 'len', 'trai', 'phai'].find((h) => h !== huong && coNuoc(h));
+  const khac = HUONG_8.find((h) => h !== huong && coNuoc(h));
   if (khac) return khac;
   const p = diemGanNhat(chan.x, chan.y, (x, y) => !!laNuoc(x, y), 260, 10);
-  return p ? huongTheo(p.x - chan.x, p.y - chan.y) : huong;
+  return p ? huongTheo8(p.x - chan.x, p.y - chan.y) : huong;
 }
 // Điểm rơi: theo hướng quăng (hoặc về phía điểm bấm `ngam`), cách chân 60-170 px, lệch ngang ±30 khi không ngắm;
 // điểm định rơi không phải nước thì rút ngắn dần, vẫn không được thì lùi về điểm nước gần điểm định rơi nhất.

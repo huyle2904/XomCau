@@ -11,11 +11,13 @@ Cách làm giống `xu_ly_icon` bản cũ (cùng sheet AI, cùng `pixelize`), ch
    8 ô kề thì lấy màu đó; giữ chấm tương phản cao (mắt, điểm sáng, dấu x).
 4. Đặt giữa ô vuông cỡ x cỡ, nền trong suốt.
 
-Ra: gui/anh/icon-px/<tên>-24.png, -40.png, -64.png (33 tên từ ảnh AI, 5 icon đồ uống vẽ bằng code `DO_UONG`, cộng icon phái sinh
-`PHAI_SINH`) và gui/xem/xem-icon-px.png (mỗi icon: bản cũ 20 px phóng x2, bản mới 40 px x1, icon mịn webp thu về 40 px nếu có;
-cùng cỡ trên màn).
+Ra: gui/anh/icon-px/<tên>-24.png, -40.png, -64.png (33 tên từ ảnh AI, 1 icon mượn ảnh mềm của phần khác `MUON`, 5 icon đồ uống vẽ
+bằng code `DO_UONG`, 3 icon nhà riêng vẽ bằng code `VE_NHA`, cộng icon phái sinh `PHAI_SINH`) và gui/xem/xem-icon-px.png (mỗi icon:
+bản cũ 20 px phóng x2, bản mới 40 px x1, icon mịn webp thu về 40 px nếu có; cùng cỡ trên màn).
 Icon đồ uống (quán nước chú Bảy, vat-pham/du-lieu.json `doUong`): vẽ mịn bằng code ở 400 px (ly viền nâu than, nước 3 tông sáng
 trái tối phải, đá, ống hút, đồ trang trí theo món, màu lấy sẵn trong bảng màu chung) rồi đi đúng các bước 2-4 như ảnh AI.
+Icon nhà riêng (game/nha-gui.js): `nha` (nhà lá mái rơm, cửa gỗ, cửa sổ), `trang-tri` (bình sứ cắm sen), `tv` (tivi khung gỗ có
+râu ăng-ten); vẽ mịn ở 400 px cùng cách như đồ uống (viền nâu than, mỗi mảng 3 tông sáng phía trên) rồi đi các bước 2-4.
 Icon phái sinh vẽ thêm bằng code lên icon đã có, đúng lưới của icon gốc: `noi-nhanh` (nút câu nói nhanh khi chơi chung) là
 bóng chat có ba chấm nâu than ở giữa.
 
@@ -36,7 +38,7 @@ from scipy import ndimage
 
 GOC = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(GOC / "cong-cu-chung"))
-from duong_dan import GUI  # noqa: E402
+from duong_dan import GUI, VAT_PHAM  # noqa: E402
 from xu_ly_sprite import extract_sprites, pixelize, tai_bang_mau  # noqa: E402
 
 NGUON = GUI / "nguon"
@@ -51,6 +53,9 @@ ICON = {
 # icon lẻ vẽ thêm cùng kiểu (một hình mỗi ảnh, AI vẽ với sheet-icon-2 làm ảnh tham chiếu): túi (nút Túi điện thoại), việc
 # (nhiệm vụ ngày, chuỗi người mới), mồi dâu (Cô Hoa ở Đồi Thông Thác Bạc)
 LE = {"tui": "icon-tui.webp", "viec": "icon-viec.webp", "moi-dau": "icon-moi-dau.webp"}
+# icon lấy từ ảnh mềm đã có của phần khác (cùng nét ảnh gốc nhân vật): xe (nút lên xuống xe, màn xe) là xe máy nhìn ngang
+# (vat-pham/anh/xe/xe-may/trai.png, ảnh tĩnh do vat-pham/cong-cu/dung_xe.py dựng)
+MUON = {"xe": VAT_PHAM / "anh" / "xe" / "xe-may" / "trai.png"}
 # 6 biểu cảm khi chơi nhiều người (choi-chung/du-lieu.json `bieuCam`), một sheet AI 3 cột x 2 hàng; ô vẫy tay ghép từ một
 # ảnh AI riêng (bàn tay) vì ảnh đầu tiên vẽ người bị cắt ngang thân
 BIEU_CAM = {"sheet-bieu-cam.webp": ["bc-vay-tay", "bc-cuoi", "bc-tim", "bc-wow", "bc-buon", "bc-khoe-ca"]}
@@ -66,15 +71,18 @@ def nguon() -> dict[str, Image.Image]:
     for sheet, ten in BIEU_CAM.items():
         for t, s in zip(ten, extract_sprites(Image.open(NGUON / sheet), cols=3, rows=2)):
             ra[t] = s
-    # icon lẻ: giữ mảng liền lớn nhất
-    for t, f in LE.items():
-        a = np.array(Image.open(NGUON / f).convert("RGBA"))
+    # icon lẻ và icon mượn: giữ mảng liền lớn nhất
+    for t, f in [*((t, NGUON / f) for t, f in LE.items()), *MUON.items()]:
+        a = np.array(Image.open(f).convert("RGBA"))
         lab, n = ndimage.label(a[..., 3] > 40)
         k = np.argmax(ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))) + 1
         ys, xs = np.where(lab == k)
         c = a[ys.min():ys.max() + 1, xs.min():xs.max() + 1].copy()
         c[..., 3] = np.where(lab[ys.min():ys.max() + 1, xs.min():xs.max() + 1] == k, c[..., 3], 0)
         ra[t] = Image.fromarray(c)
+    for t, ve in VE_NHA.items():
+        s = ve()
+        ra[t] = s.crop(s.getbbox())
     for t in DO_UONG:
         s = ve_do_uong(t)
         ra[f"uong-{t}"] = s.crop(s.getbbox())
@@ -161,6 +169,102 @@ def ve_do_uong(loai: str) -> Image.Image:
     d.line([(p[0][0] + 6, tren + 8), (p[1][0] - 6, tren + 8)], fill=(*SANG, 255), width=8)
     d.line([(trong[0][0] + 16, trong[0][1] + 26), (trong[3][0] + 12, trong[3][1] - 26)], fill=(*SANG, 255), width=10)
     return im
+
+
+# ---------- icon nhà riêng: vẽ mịn 400 x 400, viền nâu than, mảng 3 tông (sáng trên/trái, tối dưới/phải) ----------
+def _ve_nen() -> tuple[Image.Image, ImageDraw.ImageDraw, tuple]:
+    im = Image.new("RGBA", (400, 400), (0, 0, 0, 0))
+    return im, ImageDraw.Draw(im), (*VIEN, 255)
+
+
+def ve_nha() -> Image.Image:
+    """Nhà lá: mái rơm vàng, vách tre, cửa gỗ, cửa sổ trời xanh."""
+    im, d, v = _ve_nen()
+    ram = [(248, 214, 120, 255), (240, 190, 89, 255), (205, 150, 60, 255)]
+    vach = [(239, 209, 155, 255), (211, 184, 146, 255), (178, 140, 96, 255)]
+    go = [(197, 128, 61, 255), (166, 110, 60, 255), (120, 71, 38, 255)]
+    d.rectangle([78, 170, 322, 360], fill=v)  # vách
+    d.rectangle([94, 182, 306, 346], fill=vach[1])
+    d.rectangle([94, 182, 306, 214], fill=vach[0])
+    d.rectangle([272, 182, 306, 346], fill=vach[2])
+    for x in (140, 186, 232):  # nẹp tre dọc
+        d.line([(x, 214), (x, 346)], fill=vach[2], width=6)
+    d.rectangle([160, 240, 236, 360], fill=v)  # cửa gỗ
+    d.rectangle([174, 254, 222, 346], fill=go[1])
+    d.rectangle([174, 254, 188, 346], fill=go[0])
+    d.rectangle([208, 254, 222, 346], fill=go[2])
+    d.rectangle([248, 226, 304, 280], fill=v)  # cửa sổ
+    d.rectangle([260, 238, 292, 268], fill=(60, 187, 240, 255))
+    d.line([(276, 238), (276, 268)], fill=v, width=8)
+    d.polygon([(24, 196), (200, 40), (376, 196)], fill=v)  # mái rơm
+    d.polygon([(54, 182), (200, 64), (346, 182)], fill=ram[1])
+    d.polygon([(54, 182), (200, 64), (210, 92), (92, 182)], fill=ram[0])
+    d.polygon([(54, 182), (346, 182), (334, 170), (66, 170)], fill=ram[2])
+    for x0 in (120, 170, 230, 280):  # vệt rơm
+        d.line([(x0, 150), (x0 + 18, 176)], fill=ram[2], width=8)
+    d.rectangle([186, 30, 214, 64], fill=v)  # chóp mái
+    return im
+
+
+def ve_trang_tri() -> Image.Image:
+    """Bình sứ trắng hoa văn xanh cắm hai bông sen hồng và lá sen."""
+    im, d, v = _ve_nen()
+    la = [(140, 214, 90, 255), (119, 201, 71, 255), (63, 140, 60, 255)]
+    hong = [(255, 190, 220, 255), (255, 128, 190, 255), (217, 73, 120, 255)]
+    su = [(252, 248, 232, 255), (230, 228, 220, 255), (190, 196, 214, 255)]
+    d.line([(200, 210), (150, 90)], fill=v, width=26)  # cuống
+    d.line([(200, 210), (262, 100)], fill=v, width=26)
+    d.line([(200, 210), (150, 90)], fill=la[2], width=10)
+    d.line([(200, 210), (262, 100)], fill=la[2], width=10)
+    d.ellipse([40, 120, 170, 190], fill=v)  # lá sen
+    d.ellipse([54, 132, 158, 180], fill=la[1])
+    d.ellipse([60, 134, 120, 160], fill=la[0])
+    for cx, cy in ((150, 82), (262, 92)):  # bông sen
+        d.polygon([(cx - 52, cy + 10), (cx, cy - 66), (cx + 52, cy + 10), (cx, cy + 42)], fill=v)
+        d.polygon([(cx - 36, cy + 6), (cx, cy - 46), (cx + 36, cy + 6), (cx, cy + 28)], fill=hong[1])
+        d.polygon([(cx - 36, cy + 6), (cx, cy - 46), (cx, cy + 28)], fill=hong[0])
+        d.polygon([(cx, cy - 46), (cx + 36, cy + 6), (cx, cy + 28)], fill=hong[2])
+    d.rectangle([160, 196, 240, 236], fill=v)  # cổ bình
+    d.ellipse([96, 218, 304, 384], fill=v)  # thân bình
+    d.rectangle([174, 204, 226, 240], fill=su[1])
+    d.ellipse([112, 232, 288, 368], fill=su[1])
+    d.ellipse([124, 240, 220, 330], fill=su[0])
+    d.chord([112, 232, 288, 368], 20, 160, fill=su[2])
+    d.rectangle([112, 286, 288, 306], fill=(60, 120, 200, 255))  # dải hoa văn xanh
+    for x in (134, 176, 218, 260):
+        d.rectangle([x, 280, x + 12, 312], fill=(60, 120, 200, 255))
+    return im
+
+
+def ve_tv() -> Image.Image:
+    """Tivi khung gỗ, màn xanh có vệt sáng, hai núm vàng, râu ăng-ten."""
+    im, d, v = _ve_nen()
+    go = [(197, 128, 61, 255), (166, 110, 60, 255), (120, 71, 38, 255)]
+    man = [(178, 230, 250, 255), (60, 187, 240, 255), (40, 120, 200, 255)]
+    d.line([(200, 92), (126, 18)], fill=v, width=18)  # râu
+    d.line([(200, 92), (286, 22)], fill=v, width=18)
+    d.line([(200, 92), (126, 18)], fill=(214, 176, 122, 255), width=6)
+    d.line([(200, 92), (286, 22)], fill=(214, 176, 122, 255), width=6)
+    d.ellipse([110, 4, 142, 36], fill=v)
+    d.ellipse([270, 6, 302, 38], fill=v)
+    d.rectangle([84, 330, 124, 370], fill=v)  # chân
+    d.rectangle([276, 330, 316, 370], fill=v)
+    d.rounded_rectangle([36, 84, 364, 346], radius=34, fill=v)  # vỏ gỗ
+    d.rounded_rectangle([52, 100, 348, 330], radius=24, fill=go[1])
+    d.rounded_rectangle([52, 100, 348, 140], radius=24, fill=go[0])
+    d.rectangle([52, 296, 348, 312], fill=go[2])
+    d.rounded_rectangle([72, 120, 270, 306], radius=22, fill=v)  # màn
+    d.rounded_rectangle([86, 134, 256, 292], radius=14, fill=man[1])
+    d.polygon([(86, 220), (86, 134), (190, 134)], fill=man[0])
+    d.rectangle([86, 264, 256, 292], fill=man[2])
+    d.line([(110, 190), (150, 150)], fill=(252, 248, 232, 255), width=12)  # vệt sáng
+    for cy in (162, 230):  # núm
+        d.ellipse([280, cy - 26, 332, cy + 26], fill=v)
+        d.ellipse([292, cy - 14, 320, cy + 14], fill=(240, 194, 84, 255))
+    return im
+
+
+VE_NHA = {"nha": ve_nha, "trang-tri": ve_trang_tri, "tv": ve_tv}
 
 
 def don_hat(im: Image.Image) -> Image.Image:

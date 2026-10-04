@@ -14,23 +14,26 @@ Game vẽ rig bằng `game/rig-nhan-vat.js` (PixiJS), đọc `nhan-vat/anh/rig.j
 | `anh/do/<ô>/<món>-<hướng>-<xương>.png` | Tóc, áo, quần, dép, nón theo từng xương. |
 | `anh/mat/<hướng>-<biểu cảm>.png` | Lớp mặt: bình thường, vui, ngạc nhiên, chớp mắt (hướng lên không có mặt). |
 | `anh/xem-nam.png`, `anh/xem-nu.png` | Ảnh chọn nhân vật (hướng xuống, gấp 2 cỡ thế giới), ghép đúng luật của rig. |
-| `nguon/goc/<giới>-<hướng>.png` | Khung gốc 350x395, neo chân giữa đáy, đã nâng vùng tối; thân, mặt, đồ mặc định lấy từ đây. Ảnh chuẩn nhân vật. |
+| `nguon/goc/<giới>-<hướng>.png` | Khung gốc 350x395, neo chân giữa đáy; 5 hướng vẽ thật: xuong, xuong-trai, trai, len-trai, len. Ảnh chuẩn nhân vật; hai hướng chéo được chuẩn hoá lúc nạp. |
 | `nguon/sheet-nhan-vat-4-huong.webp` | Sheet AI 2 hàng (nam, nữ) x 4 cột (xuống, trái, phải, lên), nguồn của `nguon/goc/`. |
 | `nguon/sheet-non.webp`, `nguon/sheet-khan-dong.webp` | Nón lá, mũ tai bèo, khăn đóng; mỗi hàng 3 cột (xuống, trái, lên). |
 | `nguon/sheet-mu-luoi-trai.webp` | Mũ lưỡi trai rêu (anh Tuấn), xanh (bác tài xe khách); 2 hàng x 3 cột (xuống, trái, lên), GPT Image 2 theo `sheet-non.webp` và ảnh gốc nhân vật. |
 | `nguon/sheet-mu-rom-bao-hiem.webp`, `nguon/sheet-mu-len-rong-vanh.webp`, `nguon/sheet-mu-cao-boi-kiem-lam.webp` | Mũ rơm, nón bảo hiểm (bán); mũ len, nón rộng vành, mũ cao bồi, mũ kiểm lâm (NPC Đồi Thông); mỗi sheet 2 hàng x 3 cột (xuống, trái, lên), GPT Image 2 theo cùng ảnh tham chiếu. |
+| `nguon/sheet-non-le.webp`, `nguon/sheet-khan-ran-dau.webp` | Đồ lễ Ông Ba bán theo dịp: nón ông sao (Trung Thu), nón giấy năm mới (Tết Dương Lịch) 2 hàng x 3 cột; khăn rằn quấn đầu (Đoan Ngọ) 1 hàng x 3 cột; GPT Image 2 theo `sheet-mu-rom-bao-hiem.webp`, `sheet-khan-dong.webp` và ảnh gốc nhân vật. |
+| `nguon/sheet-mu-cong-an-bao-ho.webp` | Mũ công an xã (Công an xã), mũ bảo hộ (Thầy Lộc); 2 hàng x 3 cột (xuống, trái, lên), GPT Image 2 theo `sheet-mu-rom-bao-hiem.webp`, `sheet-non-le.webp` và ảnh gốc nhân vật. |
 | `cong-cu/nhan_vat_manh.py` | Lệnh dựng mảnh, mặt, đồ, rig.json, ảnh chọn nhân vật, ảnh duyệt chuẩn, ảnh duyệt đồ bán, ảnh duyệt trang phục NPC (`npc/xem/npc-trang-phuc.png`). |
-| `xem/16-nhan-vat-ghep-manh.html` | Trang thử: đi 4 hướng, câu, đổi đồ, đổi biểu cảm, soi x1 đến x3. |
-| `xem/nhan-vat-chuan.png` | Ảnh duyệt chuẩn: 6 bộ đồ (nam, nữ, nón lá, áo dài và khăn đóng, mũ tai bèo, Ông Ba) x 4 hướng đúng cỡ trong game (2 px mỗi ô map), và nam, nữ 4 hướng phóng to (1 px ảnh mảnh = 1 px). |
-| `xem/do-ban.png` | Ảnh duyệt đồ bán: mọi món có giá trong `vat-pham/du-lieu.json` mục `do`, mỗi món tên, giá, 4 hướng cỡ trong game trên nam mặc định, nam hướng xuống và nữ hướng trái phóng to. |
+| `xem/16-nhan-vat-ghep-manh.html` | Trang thử: đi 8 hướng (giữ hai phím là đi chéo), xoay 8 hướng, câu, đổi đồ, đổi biểu cảm, soi x1 đến x3. |
+| `xem/nhan-vat-chuan.png` | Ảnh duyệt chuẩn: 6 bộ đồ x 8 hướng đúng cỡ trong game (2 px mỗi ô map), và nam, nữ 8 hướng phóng to (1 px ảnh mảnh = 1 px). |
+| `xem/do-ban.png` | Ảnh duyệt đồ bán: mọi món có giá trong `vat-pham/du-lieu.json` mục `do`, mỗi món tên, giá, 8 hướng cỡ trong game trên nam mặc định, nam hướng xuống và nữ hướng xuống-trái phóng to. |
 
 ## Định dạng `anh/rig.json`
 
 - `"mem": true`: rig diễn viên mềm.
 - `"tiLeAnh"`: px thế giới cho mỗi px ảnh mảnh (0,25974; người nam hướng xuống cao 385 px ảnh = 100 px thế giới, khoảng 57 ô map). Rig vẽ sprite mảnh co đúng chừng đó lần.
-- Toạ độ (góc mảnh, khớp, bàn tay, đỉnh đầu, `tocHien`) là px thế giới từ điểm neo chân, y hướng xuống, làm tròn 4 chữ số; hướng phải là lật hướng trái lúc chạy.
-- `huong.<hướng>.xuong`: xương `than`, `dau`, `tayA`, `tayB`, `chanA`, `chanB` (hướng trái: `tayGan`, `tayXa`, `chanGan`, `chanXa`, thêm `thanSau` cho tà áo sau), mỗi xương có ảnh nền, khớp, x, y.
-- `huong.<hướng>.do.<ô>.<món>`: mảnh theo xương; `che` là các ô bị che khi mặc, `anNen` là xương bị ẩn ảnh nền, nón có `tocHien` (vùng tóc hiện dưới vành, đa giác bậc thang theo px khung gốc).
+- Toạ độ (góc mảnh, khớp, bàn tay, đỉnh đầu, `tocHien`) là px thế giới từ điểm neo chân, y hướng xuống, làm tròn 4 chữ số; 3 hướng bên phải (len-phai, phai, xuong-phai) là bản lật ngang của các hướng trái tương ứng lúc chạy (JS đặt scale.x = -1).
+- `huong` có đúng 5 khoá: `xuong`, `xuong-trai`, `trai`, `len-trai`, `len`.
+- `huong.<hướng>.xuong`: xương `than`, `dau`, `tayA`, `tayB`, `chanA`, `chanB` (riêng hướng trái: `tayGan`, `tayXa`, `chanGan`, `chanXa`, thêm `thanSau` cho tà áo sau), mỗi xương có ảnh nền, khớp, x, y.
+- `huong.<hướng>.thuTu` và `tayCam`: thứ tự vẽ xương và tay cầm cần câu; hướng xuong-trai có `thuTu` `[chanA, chanB, tayA, than, tayB, dau]` và `tayCam` `tayB`; hướng len-trai có `thuTu` `[chanA, chanB, tayB, than, tayA, dau]` và `tayCam` `tayA`.
 - `tuDo` là danh mục tủ đồ theo ô (toc, ao, quan, dep, non), `macDinh` là bộ đồ mặc định nam, nữ.
 - `ca.<id>`: sinh vật trong cảnh (giơ trên đầu khi câu được, NPC câu), mọi sinh vật trong `sinh-vat/du-lieu.json`: `anh` là tên file `<id>.png` trong `sinh-vat/anh/canh/` (diễn viên mềm, dựng bởi `sinh-vat/cong-cu/xuat_the.py`), `ten`, `cm` (rác là `[0, 0]`), `rong` (rộng trong cảnh, px thế giới, `dung.rongCanh`). Game co ảnh về đúng `rong`.
 
@@ -43,10 +46,13 @@ Game vẽ rig bằng `game/rig-nhan-vat.js` (PixiJS), đọc `nhan-vat/anh/rig.j
 
 ## Cách dựng mảnh
 
-- Tách mảnh, khớp nối, vá chỗ khuất (cổ dưới đầu, đầu đùi dưới quần, lưng dưới cánh tay ở hướng nghiêng) và viền chung 4 px giữa hai mảnh để xoay không hở khớp; chi tiết ở đầu `nhan_vat_manh.py`.
-- Mép mảnh: dải 5 px (`VIEN_MANH`) sát mép ngoài, chỗ cắt qua màu sáng (tà áo dài, cổ tay áo, mũ trùm) chuyển dần về nâu `#3F2E2B` như nét viền gốc; chỗ đã tối (nét viền gốc) giữ nguyên; trừ chỗ nối liền mảnh khác (đầu nối cổ, quần nối dưới áo). Px trong suốt mang màu px đặc gần nhất nên lọc tuyến tính không lem viền sáng.
-- Mặt: biểu cảm bình thường dán lại đúng mắt, lông mày, má, miệng gốc vào chỗ đã vá da trên đầu nền; vui (mắt cười, miệng mở có lưỡi), ngạc nhiên (lông mày nhướn, mắt gốc kéo cao thêm 1/5, miệng tròn), chớp mắt (vạch ngang bo tròn, giữ miệng gốc) vẽ mịn ở 4 lần độ phân giải khung gốc rồi thu về (`mat_mem`).
-- Họa tiết (lưới nhện, hình nhện, mắt mặt nạ, viền kim tuyến, viền tà, khuy, đường may, ranh vải) vẽ bằng `HoaTiet`: lưới mịn 4 ô mỗi px khung gốc, mỗi nét nới thành nét tròn dày 4,5 px (`NET_HOA`, cỡ nét mảnh của ảnh gốc) rồi thu về theo tỉ lệ phủ nên khử răng cưa; cỡ hình (nhện 5x5, hoa chữ thập 3x3) và khoảng cách khuy đo bằng ô map (`O_MAP`).
+- Tách mảnh, khớp nối, vá chỗ khuất: cổ kéo dài dưới đầu, đầu đùi kéo dài dưới quần, hướng nghiêng vẽ lại lưng áo và quần dưới cánh tay, hướng chéo dựng lại sườn áo và quần dưới cánh tay gần (tránh bị khoét rỗng khi vung tay), viền chung 4 px giữa hai mảnh để xoay không hở khớp.
+- Hướng chéo dựng từ ảnh gốc `nam-xuong-trai.png` và `nam-len-trai.png`: chuẩn hoá lúc nạp (alpha nhị phân tại ngưỡng 128, cân bằng độ sáng vùng tối và quần xanh về `nam-xuong.png` để khi quay hướng không bị giật màu).
+- Thân nền, mặt, tóc ngắn và đổi màu mặc định của áo ba lỗ, quần đùi, dép lào ở hướng chéo được dựng trực tiếp từ ảnh gốc chéo.
+- Mọi món đồ vẽ code, tóc và nón khác ở hướng chéo được tạo bằng cách uốn mẫu ngược song tuyến tính (silhouette-to-silhouette inverse map) từ hướng chuẩn tương ứng (hướng xuống cho xuống-trái, hướng lên cho lên-trái).
+- Bản đồ uốn chia theo từng xương: trục y nội suy tuyến tính từng đoạn qua các mốc đo (đầu: đỉnh sọ và cắt cổ; thân: cắt cổ, ranh áo quần, đáy quần), trục x từng hàng nội suy giữa mép trái, đường trục và mép phải của dáng xương, làm mịn theo hàng và ngoại suy tuyến tính ra ngoài dáng để mang theo tà váy, tạp dề, vành nón.
+- Đầu dùng bản đồ ngang độc lập hàng từ sọ trọc: nét mặt (mái tóc, mắt, râu) dịch theo tâm mặt góc 3/4, chóp nón và đỉnh tóc giữ theo trục sọ.
+- Mảnh sau khi uốn được chạy qua dải viền ngoài (`lam_manh`) để mép viền nâu đồng nhất với các hướng chuẩn.
 - Nón giữ alpha mềm của mép khi co về cỡ đầu.
 
 ## Thêm món đồ
@@ -85,7 +91,9 @@ Mỗi NPC một bộ đọc ra nghề ngay từ xa; ảnh duyệt `npc/xem/npc-t
 ## Đồ bán cho người chơi
 
 Giá ở `vat-pham/du-lieu.json` mục `do`; Shop cô Mai (Phố Cầu Son) bán mọi món có giá, Ông Ba (Bến Ông Ba) chỉ bán đồ quê (`chiBan.do` trong `npc/du-lieu.json`).
+Món có `le` (id lễ trong `choi-chung/du-lieu.json`) là đồ lễ: chỉ hiện ở chợ trong dịp đó (`duocBan` của `game/gui-man.js`), mua rồi thì mặc quanh năm.
 Ảnh duyệt `xem/do-ban.png`; NPC mặc được đồ bán (chị Thảo để tóc mái bằng), người câu giả mặc ngẫu nhiên mọi món phát hành.
+Tủ đồ: món chưa có hiện chú thích người bán (`nguoiBanDo` trong `game/gui-man.js`): có người bán ngay map đang đứng thì chỉ ghi người đó ("Mua của Ông Ba ngay ở Bến Ông Ba"), không thì liệt kê người bán kèm tên map; chỉ tính NPC đứng ở map đang mở (đọc từ JSON các map).
 
 | Món | Ô | Bộ | Ông Ba bán |
 | --- | --- | --- | --- |
@@ -102,7 +110,11 @@ Giá ở `vat-pham/du-lieu.json` mục `do`; Shop cô Mai (Phố Cầu Son) bán
 | `toc-mai-bang` | tóc | tóc bob ngang cằm, mái cắt ngang, phủ tai | |
 | `mu-rom` | nón | mũ rơm vàng dải xanh lá sẫm, code đổi dải đỏ của sheet AI và giữ sáng tối, tránh dáng mũ nhân vật có bản quyền | có |
 | `non-bao-hiem` | nón | nón bảo hiểm nửa đầu xanh bạc hà, sọc trắng, kính chắn nâu (sheet AI) | |
-| `khan-ran-co` | nón | khăn rằn đen kem bản lớn, ô ca rô 1,5 ô map, một đầu rủ trước ngực và một đầu vắt qua vai xuống lưng; đeo ở ô nón nên không đội nón cùng lúc | có |
+| `khan-ran-co` | nón | khăn rằn đen kem bản lớn, ô ca rô 1,5 ô map, một đầu rủ trước ngực, đầu kia vắt trùm đầu vai (hướng xuống: vai bên trái ảnh) rồi rủ xuống lưng; đeo ở ô nón nên không đội nón cùng lúc | có |
+| `ao-dai-tet` | áo (che quần) | áo dài Tết đỏ (`ao_dai` với `mai=True`): dáng, viền kim tuyến như áo dài đỏ, in cành mai vàng nhuỵ cam trên tà trước (hướng lên: tà sau, hướng nghiêng thêm một bông ở tà sau) thay chữ thập kim tuyến, một bông trước ngực; vị trí ở `MAI_TA` | có, dịp Tết (`le: "tet"`) |
+| `non-ong-sao` | nón | mũ giấy Trung Thu: chụp đỏ viền vàng, hai tua vàng, ngôi sao giấy bóng đỏ khung vàng dựng trên chụp (sheet AI, sao vẽ nhỏ để cả nón cao không quá bề ngang: khung nới chỉ chừa 110 px trên đỉnh khung gốc) | có, dịp Trung Thu (`le: "trung-thu"`) |
+| `khan-ran-doan-ngo` | nón | khăn rằn ca rô nâu than kem quấn đầu kiểu nông dân, đuôi khăn thắt bên tai (sheet AI 1 hàng, lỗ giữa lấp như khăn đóng) | có, dịp Đoan Ngọ (`le: "doan-ngo"`) |
+| `non-nam-moi` | nón | nón giấy chóp sọc chéo đỏ, vàng, kem, chấm bi, quả bông vàng trên đỉnh, đai vàng dưới vành; nhỏ (0,64 bề rộng đầu) để chóp không vượt khung nới | có, dịp Tết Dương Lịch (`le: "tet-duong-lich"`) |
 
 ## Đồ riêng NPC Đồi Thông
 
@@ -114,6 +126,25 @@ Giá ở `vat-pham/du-lieu.json` mục `do`; Shop cô Mai (Phố Cầu Son) bán
 | Bác Lâm (kiểm lâm) | đồng phục kiểm lâm xanh rêu (cầu vai, hai túi, phù hiệu vàng), quần cùng màu, mũ kiểm lâm có huy hiệu | `ao-kiem-lam`, `quan-kiem-lam`, `mu-kiem-lam` |
 | Chị Thảo (chụp ảnh check-in) | áo khoác hồng khoá kéo, máy ảnh đeo cổ, quần jean, giày thể thao, tóc mái bằng | `ao-khoac-hong-may-anh` |
 | Bác tài xe khách Đồi | áo khoác da nâu ve to lộ áo trong xám, quần dài đen, giày da | `ao-khoac-da-nau` |
+
+## Đồ riêng NPC động
+
+Mỗi NPC động một bộ theo phong cách riêng (`npc/npc-dong.json`); ảnh duyệt `npc/xem/npc-trang-phuc.png` (cùng các NPC tĩnh).
+
+| NPC | Bộ | Món mới |
+| --- | --- | --- |
+| Anh Lê Phú (dân chơi bờ sông) | đầu trọc, ba lỗ đen than, dây chuyền vàng to bản, quần jean, dép lào xanh | `dau-troc`, `ao-ba-lo-den-xich` |
+| Bác Huấn (thầy đạo lý) | tóc ngắn, sơ mi hoa đỏ Hawaii cộc tay, quần tây xám, giày da đen | `ao-so-mi-hoa-do` |
+| Anh Lâm Dẻ (diễn viên hài) | tóc xoăn, sơ mi hoa vàng Hawaii cộc tay, quần jean, giày thể thao | `ao-so-mi-hoa-vang` |
+| Tư Chích (chích điện cá) | tóc ngắn, áo thun kaki rêu đeo bình ắc quy trên lưng, quần đùi xanh, mũ tai bèo | `ao-binh-chich` |
+| Thầy Lộc (thợ hồ dạy câu) | tóc ngắn, áo thun xám thợ hồ cộc tay, quần dài đen, dép tổ ong, mũ bảo hộ | `ao-thun-xam`, `mu-bao-ho` |
+| Công an xã (công an 1 & 2) | đồng phục công an xã xanh ô liu dài tay (cầu vai, hai túi nắp), quần cùng họ màu có ly, giày da đen, mũ công an xã | `ao-cong-an`, `quan-cong-an`, `mu-cong-an` |
+
+- Mọi món đúng 5 hướng vẽ rig và 8 hướng game, mặc được cho cả nam lẫn nữ; chạy theo 7 tư thế của rig.
+- Mũ công an xã và mũ bảo hộ: cắt từ `sheet-mu-cong-an-bao-ho.webp`, hệ số rộng, đáy vành và dời ngang theo hướng (`NON`).
+- Bình ắc quy của Tư Chích: hướng xuống thấy hai quai đen qua vai; hướng lên thấy bình xám đậm, hai cọc đỏ đen và dây điện đỏ cuộn; hướng nghiêng bình nằm sau lưng.
+- Dây chuyền vàng của Anh Lê Phú: vẽ mịn bằng code với các mắt xích vàng to bản, rủ trước ngực ở hướng xuống, cong sau gáy ở hướng lên.
+- Đầu trọc của Anh Lê Phú: da đầu tròn trơn sạch phủ kín các lỗi của đầu nền ở cả 5 hướng, viền nâu đậm dày như viền gốc, có bóng 2-3 tông và vệt sáng nhỏ trên đỉnh.
 
 ## Luật riêng
 
@@ -136,4 +167,10 @@ Giá ở `vat-pham/du-lieu.json` mục `do`; Shop cô Mai (Phố Cầu Son) bán
 - Đồ bán và đồ Đồi Thông: váy hoa, vạt áo khoác, tạp dề vẽ trên mảnh thân nên không đung đưa khi đi; khăn rằn quàng cổ chiếm ô nón (rig chưa có ô phụ kiện) nên không đội nón cùng lúc.
   Tóc xoăn và tóc mái bằng vẽ mịn bằng code (khối tròn, dải bóng, nét sợi), không phải nét AI như tóc gốc; tóc mái bằng là một khối bo tròn, hướng nghiêng không có lọn mái lòa xoà.
   Máy ảnh của chị Thảo vẽ trên mảnh thân, hướng lên chỉ thấy dây vắt sau gáy; phù hiệu áo kiểm lâm chỉ ở hướng xuống và bị râu che nếu NPC để râu.
+- Đồ lễ: `duocBan` chỉ lọc ở chợ; người câu giả chọn đồ từ mọi món phát hành nên có thể đội nón ông sao, mặc áo dài Tết ngoài dịp lễ; chú thích "Mua của Ông Ba" trong Tủ đồ không ghi dịp bán.
+  Nón ông sao, nón giấy năm mới cao nên đụng trần khung nới (`LE_TREN` 110 px): sao phải vẽ nhỏ, nón giấy chỉ 0,64 bề rộng đầu; muốn nón cao hơn phải nới `LE_TREN` (ảnh hưởng mọi mảnh đầu).
+- Đồ uốn ở hai hướng chéo (xuống-trái, lên-trái) được ánh xạ từ hướng chuẩn (xuống, lên) nên các chi tiết phẳng theo góc nhìn chuẩn, chưa có độ xoay 3 chiều thật của hoa văn.
+- Chưa có ảnh gốc nhân vật nữ góc chéo nên tóc đuôi ngựa và tóc búi ở hướng chéo được uốn từ tóc nữ của hướng chuẩn, vị trí đuôi tóc chưa có độ bay riêng theo góc nhìn 3/4.
+- Hướng lên-trái không có nét mặt nên râu của Ông Ba chỉ thấy ở các hướng nhìn từ trước và nhìn nghiêng (xuống, xuống-trái, trái).
+- Họa tiết in trên áo (hoa mai, con cá cam) khi uốn theo thân chéo hơi dẹt ngang theo tỉ lệ dáng thân.
 - Trang thử `xem/` vẽ canvas theo lưới pixel của nền (ít nhất độ phân giải thiết bị) rồi để trình duyệt co về khung, nên nhân vật hơi mềm hơn trong game một chút.

@@ -1,0 +1,39 @@
+{
+  "meo": [
+    "Mẹo: phao nhấp nhấp là cá đang rỉa, chìm hẳn mới giật.",
+    "Mẹo: mỗi loại nước có cá riêng, đứng câu chỗ khác là ra cá khác.",
+    "Mẹo: giữ nút kéo vừa phải, buông ra là cá kéo ngược lại đó.",
+    "Mẹo: hết mồi vẫn câu được, nhưng chỉ ra rác với cá Thường.",
+    "Mẹo: bấm vào NPC để nói chuyện, ai bán hàng thì có nút Xem hàng.",
+    "Mẹo: mỗi ngày xóm có 3 việc nhỏ, mở Việc để coi và nhận thưởng.",
+    "Mẹo: map đã tới thì mở Bản đồ để đi nhanh, khỏi đi bộ.",
+    "Mẹo: thả nút Câu đúng vạch vàng là Quăng đẹp, cá cắn nhanh hơn."
+  ],
+  "manTai": {
+    "nguon": {
+      "map": "ben-ong-ba",
+      "x": 250,
+      "y": 300
+    },
+    "nen": {
+      "file": "gui/anh/man-tai/nen.png",
+      "w": 960,
+      "h": 540
+    },
+    "phao": {
+      "file": "gui/anh/man-tai/phao.png",
+      "w": 11,
+      "h": 13,
+      "x": 745,
+      "y": 381
+    },
+    "gon": {
+      "file": "gui/anh/man-tai/gon.png",
+      "w": 31,
+      "h": 11,
+      "so": 4,
+      "x": 735,
+      "y": 387
+    }
+  }
+}

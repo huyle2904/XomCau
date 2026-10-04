@@ -142,6 +142,7 @@ Chi tiết module, tham số, lưu tiến trình: `game/README.md`.
 - Cảnh pixel vẽ theo lưới ô: camera, vật làm tròn về ô, hệ số phóng nguyên, ảnh cảnh lọc nearest; canvas cảnh ở độ phân giải thiết bị để diễn viên mềm (nhân vật, NPC, xe, cá giơ tay) lọc tuyến tính có mipmap, đi mượt không nhảy ô; cần câu, dây, phao, chữ vẽ mịn ở độ phân giải thiết bị.
 - Dữ liệu đọc từ `du-lieu.json` của từng phần, không chép cứng số liệu vào code.
 - Chơi nhiều người thật (server) làm sau; hiện dùng người câu giả (`?nguoi=N`) để thử độ thoáng.
+- Comment trong code chỉ để AI đọc lại cho nhanh: ngắn, nêu lý do hoặc hợp đồng khó thấy; không viết giải thích dài cho người đọc, người dùng chỉ xem kết quả chạy chứ không đọc code.
 
 ## 10. Kiểm tra trước khi giao
 

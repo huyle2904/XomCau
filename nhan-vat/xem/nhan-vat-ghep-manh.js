@@ -1,6 +1,6 @@
-// Trang thử nhân vật ghép mảnh trên nền ao làng: đi 4 hướng trên lối đá, câu cá, đổi nón, đổi biểu cảm.
+// Trang thử nhân vật ghép mảnh trên nền ao làng: đi 8 hướng trên lối đá, câu cá, đổi nón, đổi biểu cảm.
 import { Application, Assets, Container, Graphics, Sprite, TextureStyle, UPDATE_PRIORITY } from '../../game/vendor/pixi-8.21.0.min.js';
-import { MOC_THA_PHAO, NhanVat, taiRig } from '../../game/rig-nhan-vat.js';
+import { MOC_THA_PHAO, NhanVat, huongTheo8, laLen, laTrai, taiRig } from '../../game/rig-nhan-vat.js';
 import * as RigMod from '../../game/rig-nhan-vat.js'; // TUY_CHON lấy qua namespace để bản rig cũ trong cache trình duyệt không làm hỏng trang
 
 const W = 1672;
@@ -210,11 +210,6 @@ function timDuong(tu, den) {
   }
   diem.push(den);
   return diem;
-}
-
-function huongTheo(dx, dy) {
-  if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? 'trai' : 'phai';
-  return dy < 0 ? 'len' : 'xuong';
 }
 
 // Chỗ đứng câu gần nhất với một điểm trên mặt nước.
@@ -528,7 +523,7 @@ function layCa() {
   gonNuoc(phao.x, phao.y, 1.6);
   ca.texture = rig.anhCa(id);
   const k = c.rong / ca.texture.width; // ảnh cá độ phân giải cao, co về đúng rộng trong cảnh (px thế giới)
-  ca.scale.set(nv.huong === 'trai' ? -k : k, k);
+  ca.scale.set(laTrai(nv.huong) ? -k : k, k);
   ca.visible = true;
   nv.batDau('gioCa');
 }
@@ -543,7 +538,7 @@ function veDay() {
   const chung = cau.buoc === 'keo' ? 0 : cau.buoc === 'can' ? 4 : 16;
   const giua = { x: (dau.x + cuoi.x) / 2, y: (dau.y + cuoi.y) / 2 + chung };
   day.moveTo(dau.x, dau.y).quadraticCurveTo(giua.x, giua.y, cuoi.x, cuoi.y).stroke({ color: 0xfbf6e8, width: HS, alpha: 0.9 });
-  day.zIndex = nv.huong === 'len' ? 4 : 12;
+  day.zIndex = laLen(nv.huong) ? 4 : 12;
 }
 
 function veHinhPhao(g) {
@@ -574,13 +569,18 @@ function veSong(dt) {
 // ---------- vòng lặp ----------
 function diChuyen(dt) {
   if (phimGiu.length) {
-    const h = PHIM[phimGiu[phimGiu.length - 1]];
+    let bx = 0, by = 0;
+    for (const h of new Set(phimGiu.map((c) => PHIM[c]))) {
+      bx += BUOC[h][0];
+      by += BUOC[h][1];
+    }
     huyCau();
     duong = [];
     sauKhiToi = null;
-    nv.datHuong(h);
-    const [bx, by] = BUOC[h];
-    const tiep = { x: nv.x + bx * TOC_DO * dt, y: nv.y + by * TOC_DO * dt };
+    const d = Math.hypot(bx, by);
+    if (!d) return;
+    nv.datHuong(huongTheo8(bx, by));
+    const tiep = { x: nv.x + (bx / d) * TOC_DO * dt, y: nv.y + (by / d) * TOC_DO * dt };
     if (trongBang(tiep)) nv.position.set(tiep.x, tiep.y);
     nv.batDau('di');
     return;
@@ -597,7 +597,7 @@ function diChuyen(dt) {
         conLai -= d;
         duong.shift();
       } else {
-        nv.datHuong(huongTheo(dx, dy));
+        nv.datHuong(huongTheo8(dx, dy));
         nv.position.set(nv.x + (dx / d) * conLai, nv.y + (dy / d) * conLai);
         conLai = 0;
       }
@@ -626,7 +626,7 @@ function capNhatHtml() {
   nut.classList.toggle('gap', cau.buoc === 'can');
   nut.classList.toggle('mo', ['quang', 'cho', 'len', 'khoe'].includes(cau.buoc));
   const viec = duong.length || phimGiu.length ? 'Đi' : { khong: 'Đứng', quang: 'Quăng cần', cho: 'Chờ cá', can: 'Cá cắn!', keo: 'Kéo cá', len: 'Dính cá', khoe: 'Giơ cá' }[cau.buoc];
-  const text = `${viec} · hướng ${{ xuong: 'xuống', len: 'lên', trai: 'trái', phai: 'phải' }[nv.huong]}`;
+  const text = `${viec} · hướng ${nv.huong.replace('xuong', 'xuống').replace('len', 'lên').replace('trai', 'trái').replace('phai', 'phải').replace('-', ' ')}`;
   if (dong.textContent !== text) dong.textContent = text;
 }
 

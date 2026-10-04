@@ -258,94 +258,80 @@ export function taoSuKien(g) {
     return d && vong.id && !vong.chot ? [vong.id, d.g, d.cm, d.t] : null;
   };
 
-  // ---------- cá hồi nhảy trên thác (sự kiện cá hồi vượt thác ở Đồi Thông Thác Bạc) ----------
-  const SO_CA_NHAY = 3;
-  let caNhayDs = []; // danh sách { sp, k, tt, tCho, t, T, x0, y0, x1, h }
-  let mapCaNhay = null;
-
-  function donCaNhay() {
-    for (const c of caNhayDs) c.sp?.destroy();
-    caNhayDs = [];
-    mapCaNhay = null;
+  // ---------- cá nhảy trên thác (sự kiện có `caNhay`: Cá hồi vượt thác ở Đồi Thông Thác Bạc) ----------
+  // Trong giờ sự kiện, `caNhay.so` con `caNhay.loai` (ảnh cá trong cảnh, diễn viên mềm lọc mịn như cá giơ tay) lần lượt bật lên
+  // từ chân vật `vat` của sự kiện (Thác Bạc) theo đường parabol, đầu theo hướng bay, rồi rơi lại; gợn nước lúc lên và lúc rơi.
+  // Mọi cỡ, chỗ tính theo khung và neo của vật nên dựng lại thác không phải sửa code. Ngoài giờ, đang chuyển hay ở map khác thì
+  // ẩn (mỗi khung chỉ một phép so), rời map thì huỷ sprite.
+  let caNhay = { M: null, ds: [] };
+  function boCaNhay() {
+    for (const c of caNhay.ds) c.sp.destroy();
+    caNhay = { M: null, ds: [] };
   }
-
+  function batNhay(c, v) {
+    const [nx] = v.d.neo;
+    const [, , w, h] = v.d.khung[0];
+    const trai = v.x - nx + w * 0.07, phai = v.x - nx + w * 0.93;
+    c.x0 = v.x + (Math.random() - 0.5) * w * 0.66;
+    c.y0 = v.y + h * (0.07 + Math.random() * 0.07);
+    const huong = c.x0 < v.x - w * 0.06 ? 1 : c.x0 > v.x + w * 0.06 ? -1 : Math.random() < 0.5 ? -1 : 1;
+    c.x1 = Math.max(trai, Math.min(phai, c.x0 + huong * w * (0.13 + Math.random() * 0.2)));
+    c.h = h * (0.2 + Math.random() * 0.15); // một hai thân cá, sát chân thác nên dải loa trên cùng màn không che
+    c.T = 0.75 + Math.random() * 0.3;
+    c.t = 0;
+    c.nhay = true;
+    c.sp.visible = true;
+    if (canh.trenNuoc(c.x0, c.y0)) canh.gonNuoc(c.x0, c.y0, 0.5);
+  }
   function capNhatCaNhay(dt) {
     const M = canh.T.M;
-    const dangOThac = M && M.id === 'doi-thong-thac-bac';
-    const sk = dangOThac ? theoId.get('ca-hoi-vuot-thac') : null;
-    const tt = sk ? trangThai(sk) : null;
-    const dangSuKien = tt && tt.dang;
-
-    if (!dangOThac || !dangSuKien) {
-      if (caNhayDs.length) {
-        for (const c of caNhayDs) if (c.sp) c.sp.visible = false;
-      }
-      if (mapCaNhay && mapCaNhay !== M) donCaNhay();
+    if (caNhay.M && caNhay.M !== M) boCaNhay();
+    const sk = M && !canh.T.chuyen && g.daVao() ? suKienMap(M.id) : null;
+    const cn = sk?.caNhay;
+    if (!cn || !trangThai(sk).dang) {
+      for (const c of caNhay.ds) if (c.sp.visible) c.sp.visible = false;
       return;
     }
-
-    if (mapCaNhay !== M) {
-      donCaNhay();
-      mapCaNhay = M;
-    }
-
-    // Khởi tạo sprite nếu chưa có và rig đã sẵn sàng
-    if (!caNhayDs.length && canh.rig?.anhCa) {
-      const tex = canh.rig.anhCa('ca-hoi-van');
-      const rong = canh.rig.ca?.['ca-hoi-van']?.rong || 56;
-      const k = (rong * canh.tl()) / (tex?.width || 224);
-      for (let i = 0; i < SO_CA_NHAY; i++) {
+    const v = M.vats.find((x) => x.id === sk.vat);
+    if (!v || !canh.rig.ca[cn.loai]) return;
+    if (!caNhay.ds.length) {
+      const tex = canh.rig.anhCa(cn.loai);
+      const k = (canh.rig.ca[cn.loai].rong * canh.tl()) / tex.width;
+      caNhay.M = M;
+      for (let i = 0; i < cn.so; i++) {
         const sp = new Sprite(tex);
-        sp.anchor.set(0.5, 0.5);
-        sp.zIndex = 265; // trên mặt thác (235) và bọt thác (260)
+        sp.anchor.set(0.5);
+        sp.zIndex = v.y + 30; // trên mặt thác và dải bọt, dưới sương chân thác
         sp.visible = false;
         canh.lopY.addChild(sp);
-        caNhayDs.push({
-          sp, k, tt: 'cho',
-          tCho: 0.4 + i * 0.9 + Math.random() * 0.6,
-          t: 0, T: 1.1, x0: 609, y0: 255, x1: 609, h: 90,
-        });
+        caNhay.ds.push({ sp, k, nhay: false, cho: 0.4 + i * 0.9 + Math.random() * 0.6, t: 0, T: 1, x0: 0, y0: 0, x1: 0, h: 0 });
       }
     }
-
-    for (const c of caNhayDs) {
-      if (c.tt === 'cho') {
-        c.tCho -= dt;
-        if (c.tCho <= 0) {
-          c.tt = 'nhay';
-          c.t = 0;
-          c.T = 0.95 + Math.random() * 0.35;
-          c.x0 = 560 + Math.random() * 100;
-          c.y0 = 248 + Math.random() * 14;
-          const huong = c.x0 < 600 ? 1 : c.x0 > 620 ? -1 : (Math.random() < 0.5 ? -1 : 1);
-          const lechX = huong * (20 + Math.random() * 30);
-          c.x1 = Math.max(545, Math.min(675, c.x0 + lechX));
-          c.h = 65 + Math.random() * 45;
-          c.sp.visible = true;
-          canh.gonNuoc?.(c.x0, c.y0, 0.5);
-        }
-      } else if (c.tt === 'nhay') {
-        c.t += dt;
-        const p = Math.min(1, c.t / c.T);
-        const curX = c.x0 + (c.x1 - c.x0) * p;
-        const curY = c.y0 - 4 * c.h * p * (1 - p);
-        c.sp.position.set(Math.round(curX), Math.round(curY));
-        const vx = (c.x1 - c.x0) / c.T;
-        const vy = (-4 * c.h * (1 - 2 * p)) / c.T;
-        const sangPhai = vx >= 0;
-        c.sp.scale.set(c.k, sangPhai ? c.k : -c.k);
-        c.sp.rotation = Math.atan2(vy, sangPhai ? Math.max(0.1, vx) : Math.min(-0.1, vx));
-        if (p >= 1) {
-          c.sp.visible = false;
-          canh.gonNuoc?.(c.x1, c.y0, 0.7);
-          c.tt = 'cho';
-          c.tCho = 1.2 + Math.random() * 2.2;
-        }
+    for (const c of caNhay.ds) {
+      if (!c.nhay) {
+        c.cho -= dt;
+        if (c.cho <= 0) batNhay(c, v);
+        continue;
+      }
+      c.t += dt;
+      const p = Math.min(1, c.t / c.T);
+      // diễn viên mềm: không làm tròn về ô
+      c.sp.position.set(c.x0 + (c.x1 - c.x0) * p, c.y0 - 4 * c.h * p * (1 - p));
+      const vx = (c.x1 - c.x0) / c.T;
+      const vy = (-4 * c.h * (1 - 2 * p)) / c.T;
+      const phai = vx >= 0;
+      // ảnh cá quay đầu sang phải: bay sang trái thì xoay nửa vòng và lật dọc để bụng vẫn ở dưới
+      c.sp.scale.set(c.k, phai ? c.k : -c.k);
+      c.sp.rotation = Math.atan2(vy, phai ? Math.max(0.1, vx) : Math.min(-0.1, vx));
+      if (p >= 1) {
+        c.nhay = false;
+        c.sp.visible = false;
+        c.cho = 1.2 + Math.random() * 2.2;
+        if (canh.trenNuoc(c.x1, c.y0)) canh.gonNuoc(c.x1, c.y0, 0.7);
       }
     }
   }
-
-  canh.app?.ticker?.add((tk) => capNhatCaNhay(Math.min(tk.deltaMS / 1000, 0.1)));
+  canh.app.ticker.add((tk) => capNhatCaNhay(Math.min(tk.deltaMS / 1000, 0.1)));
 
   setInterval(nhip, 500);
   return {
@@ -359,6 +345,6 @@ export function taoSuKien(g) {
     tcToi,
     // kiểm tra tự động
     bangThi: () => ({ vong: vong.id, ketQua: vong.ketQua, ds: xep() }),
-    caNhay: () => caNhayDs,
+    caNhay: () => caNhay.ds.map((c) => ({ hien: c.sp.visible, x: c.sp.x, y: c.sp.y, xoay: c.sp.rotation })),
   };
 }

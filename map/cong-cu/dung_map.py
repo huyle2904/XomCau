@@ -38,11 +38,17 @@ def bo_song(x):
     return 630 + round(4.5 * math.sin(x / 34.5) + 3 * math.sin(x / 14.55 + 1))
 
 
+# cổng gỗ Xóm Nhà (lối vào nhà riêng, tai-lieu/thiet-ke/thiet-ke-game.md mục 7.1): chân cổng ở mép trên vùng đi được, giữa
+# đống rơm và cây mít, lối đất 60 ô từ lối chính lên cổng rồi qua cổng vào lũy tre; lối giữa hai cột cổng đi được tới vùng chạm.
+CONG_NHA = (556, 143)          # neo (giữa chân) của vật cong-xom-nha
+LOI_NHA = 26                   # nửa bề rộng lối đi qua giữa hai cột cổng (khe giữa hai cột 59 ô)
+BANG_NHA = (-24, -54, 50, 10)  # mặt bảng trống so với neo (đo trên vật cong-xom-nha 139x95): chữ "Xóm Nhà" do game vẽ
 DUONG = [  # (các điểm, rộng); lối chính chạy qua sân, cách mặt quán một dải 50 ô để ghế, chõng không lấn lối
     ([(1520, 388), (1350, 391), (1200, 402), (1080, 440), (960, 476), (860, 484), (760, 472), (660, 440), (560, 385), (450, 345)], 96),
     ([(804, 480), (804, 612)], 86),    # xuống bến đá
     ([(240, 360), (240, 600)], 84),    # xuống giàn lưới, bờ sông
     ([(1180, 400), (1180, 612)], 84),  # xuống cầu tre
+    ([(CONG_NHA[0], 392), (CONG_NHA[0], 0)], 60),  # lên cổng Xóm Nhà, qua cổng vào lũy tre
 ]
 SAN = [  # sân đất hình elip (tâm x, tâm y, bán kính x, bán kính y)
     (306, 339, 183, 45),   # sân phơi trước nhà Ông Ba
@@ -516,8 +522,11 @@ def bo_tri(vat_lib):
     r = np.random.default_rng(HAT + 41)
     x = -10
     while x < W + 40:
-        dv(f"bui-tre-{int(r.integers(1, 6))}", x, 116 + int(r.integers(-5, 6)), r.random() < 0.5)
+        id_, y_, lat_ = f"bui-tre-{int(r.integers(1, 6))}", 116 + int(r.integers(-5, 6)), r.random() < 0.5
+        if abs(x - CONG_NHA[0]) >= 100:  # chừa chỗ cổng Xóm Nhà và lối vào xóm sau cổng
+            dv(id_, x, y_, lat_)
         x += int(r.integers(96, 126))
+    dv("cong-xom-nha", *CONG_NHA)
     for x in (180, 420, 700, 1010):
         dv(f"bui-tre-{[1, 2, 3, 5][int(r.integers(0, 4))]}", x, 142 + int(r.integers(-3, 4)), r.random() < 0.5)
     for x_neo, ds_y in ((30, (230, 350, 470, 590)), (1474, (220, 300, 500, 600))):
@@ -628,6 +637,7 @@ def du_lieu_va_cham(lab, vat_lib, sau):
     di = np.isin(lab, DI_DUOC)
     g = GIOI_HAN
     di &= (yy >= g["tren"]) & (xx >= g["trai"]) & ((xx <= g["phai"]) | ((yy >= CONG[1]) & (yy <= CONG[3])))
+    di |= (yy >= CONG_NHA[1] - 40) & (yy < g["tren"]) & (abs(xx - CONG_NHA[0]) <= LOI_NHA) & np.isin(lab, DI_DUOC)
     f = vat_lib["xuong"]["khung"][0]
     for x, y in XUONG:  # sàn xuồng
         di[y + 10:y + f[3] - 12, x - f[2] // 2 + 22:x + f[2] // 2 - 22] = True
@@ -663,6 +673,7 @@ def mat_na_di(lab, vat_lib, vat, npc):
     di = np.isin(lab, DI_DUOC)
     g = GIOI_HAN
     di &= (yy >= g["tren"]) & (xx >= g["trai"]) & ((xx <= g["phai"]) | ((yy >= CONG[1]) & (yy <= CONG[3])))
+    di |= (yy >= CONG_NHA[1] - 40) & (yy < g["tren"]) & (abs(xx - CONG_NHA[0]) <= LOI_NHA) & np.isin(lab, DI_DUOC)
     di |= san_xuong(vat_lib)
     for o in vat:
         c = vat_lib[o["id"]]["chan"]
@@ -780,7 +791,13 @@ def main():
         "npc": NPC,
         "conVat": CON_VAT,
         "cong": [{"id": "phai", "vung": [CONG[0] + 16, CONG[1], CONG[2] - CONG[0] - 16, CONG[3] - CONG[1]],
-                  "den": {"map": "pho-cau-son", "cong": "trai"}, "nhan": "Phố Cầu Son", "spawn": {"x": 1400, "y": 390, "huong": "trai"}}],
+                  "den": {"map": "pho-cau-son", "cong": "trai"}, "nhan": "Phố Cầu Son", "spawn": {"x": 1400, "y": 390, "huong": "trai"}},
+                 # cổng Xóm Nhà: đích "nha" là nhà riêng của người chơi (game chọn map nha-cap-<cấp>), `bang` là mặt bảng trống
+                 # của vật cong-xom-nha (toạ độ ô map) để game viết chữ nhãn lên
+                 {"id": "xom-nha", "vung": [CONG_NHA[0] - LOI_NHA, CONG_NHA[1] - 40, 2 * LOI_NHA, 26],
+                  "den": {"map": "nha", "cong": "cua"}, "nhan": "Xóm Nhà",
+                  "spawn": {"x": CONG_NHA[0], "y": CONG_NHA[1] + 36, "huong": "xuong"},
+                  "bang": [CONG_NHA[0] + BANG_NHA[0], CONG_NHA[1] + BANG_NHA[1], BANG_NHA[2], BANG_NHA[3]]}],
     }
     (BEN_ONG_BA / "ben-ong-ba.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     # ảnh duyệt

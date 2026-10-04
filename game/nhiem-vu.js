@@ -4,9 +4,11 @@
 //   'nguoiMoi'  chuỗi người mới, làm lần lượt theo thứ tự trong file;
 //   'ngay'      kho việc ngày: mỗi ngày bốc 3 việc, đổi lúc 5 giờ sáng giờ Việt Nam (UTC+7) như ngày làng, không theo múi giờ
 //               của máy; ai cũng ra cùng 3 việc trong một ngày.
+//   'le'        việc lễ (`le`: id lễ trong choi-chung/du-lieu.json): thêm vào bảng trong ngày lễ, theo ngày lễ (đổi lúc 0 giờ
+//               giờ Việt Nam, le-hoi.js) chứ không theo ngày việc (5 giờ): mỗi ngày lễ làm và nhận một lần.
 // Trạng thái nằm trong S của gui-man.js nên lưu cùng tiến trình:
 //   S.nguoiMoi = { buoc, dem }   buoc: chỉ số bước đang làm (bằng số bước là xong hoặc đã bỏ qua), dem: tiến độ bước đó
-//   S.viecNgay = { ngay, ds }    ngay 'YYYY-MM-DD', ds: [{ id, dem, nhan }] (nhan: đã nhận thưởng)
+//   S.viecNgay = { ngay, ds }    ngay 'YYYY-MM-DD', ds: [{ id, dem, nhan, le? }] (nhan: đã nhận thưởng; le: ngày lễ của việc lễ)
 // Sự kiện game báo bằng su(loai, du) (du là các trường dieuKien lọc được):
 //   'cauDuoc' { id, hiem, nuoc, map, kyLuc, lanDau }   khi câu được (moc.khiDuoc của cau-ca.js)
 //   'buoc'    { buoc }                                 khi đổi bước câu (moc.khiDoiBuoc của cau-ca.js)
@@ -32,12 +34,14 @@ let bao = () => {}; // (kieu, du): 'tien', 'buoc' { v, tom }, 'xongChuoi', 'viec
 let thuong = () => ''; // (thuong) cộng thưởng vào S, trả chữ tóm tắt ("+20 xu · +10 giun")
 let ngayHienTai = () => homNay();
 let dangLe = null;
+let ngayLe = () => null; // ngày lễ 'YYYY-MM-DD' (le-hoi.js lich.ngay, đổi lúc 0 giờ)
 const viecLe = () => dangLe ? KHO_LE.filter((v) => dangLe(v.le, v.dip)) : [];
 
 // Nối lịch sau khi dữ liệu thế giới về, giữ nguyên tiến độ việc cùng ngày và thêm việc lễ còn thiếu.
 export function datLich(o) {
   ngayHienTai = o.ngay;
   dangLe = o.dangLe;
+  ngayLe = o.ngayLe || (() => null);
   return kiemNgay();
 }
 
@@ -90,18 +94,29 @@ function bocViec(ngay) {
 }
 
 // Qua ngày thì bốc bộ việc mới (gọi khi có sự kiện, khi vẽ bảng và định kỳ); chỉ có việc ngày sau chuỗi người mới.
+// Việc lễ gắn ngày lễ: qua 5 giờ sáng vẫn giữ việc lễ của ngày lễ đang có (không làm lại, không nhận hai lần); sang ngày lễ
+// khác lúc 0 giờ thì việc lễ đó làm lại từ đầu.
 export function kiemNgay() {
   if (!S || dangHuongDan()) return false;
   const n = ngayHienTai();
-  if (S.viecNgay.ngay === n) {
-    const them = viecLe().filter((v) => !S.viecNgay.ds.some((x) => x.id === v.id));
-    S.viecNgay.ds.push(...them.map((v) => ({ id: v.id, dem: 0, nhan: false })));
-    return them.length > 0;
+  const nl = ngayLe();
+  let doi = false;
+  if (S.viecNgay.ngay !== n) {
+    const coCu = !!S.viecNgay.ngay;
+    const giuLe = S.viecNgay.ds.filter((x) => x.le && x.le === nl);
+    S.viecNgay = { ngay: n, ds: [...bocViec(n), ...giuLe] };
+    if (coCu) bao('ngayMoi');
+    doi = true;
   }
-  const coCu = !!S.viecNgay.ngay;
-  S.viecNgay = { ngay: n, ds: [...bocViec(n), ...viecLe().map((v) => ({ id: v.id, dem: 0, nhan: false }))] };
-  if (coCu) bao('ngayMoi');
-  return true;
+  for (const v of viecLe()) {
+    const i = S.viecNgay.ds.findIndex((x) => x.id === v.id);
+    if (i >= 0 && S.viecNgay.ds[i].le === nl) continue;
+    const moi = { id: v.id, dem: 0, nhan: false, le: nl };
+    if (i >= 0) S.viecNgay.ds[i] = moi;
+    else S.viecNgay.ds.push(moi);
+    doi = true;
+  }
+  return doi;
 }
 
 // 3 việc hôm nay: [{ id, dem, nhan, v, so, xong }] (việc không còn trong dữ liệu thì bỏ)

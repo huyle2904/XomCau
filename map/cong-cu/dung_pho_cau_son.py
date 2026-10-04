@@ -1,11 +1,8 @@
-"""Đóng gói ảnh Phố Cầu Son đã duyệt vào game, không vẽ lại hay bắt lưới.
+"""Đóng gói ảnh pixel Phố Cầu Son vào game: cắt nền, lớp che, vật thư viện, đa giác tương tác.
 
-Nguồn ảnh và bố cục duy nhất: map/pho-cau-son/nguon/pho-cau-son-duyet.webp
-và map/pho-cau-son/du-lieu.json.
-Một px ảnh gốc = một ô map; các điểm bố cục đo trên ảnh xem 1568x896.
-Đầu ra: nền 512px, atlas lớp che từ chính ảnh gốc, JSON map, 3 ảnh duyệt.
+Nguồn duy nhất: map/pho-cau-son/du-lieu.json (`anh`: nguon/pho-cau-son-pixel.png do ve_pho_pixel.py vẽ); toạ độ đo trên ảnh xem
+1568x896. `vatThuVien`: cây, đèn, ghế lấy từ map/thu-vien (chạy thu_vien.py trước). Không bắt lưới lại.
 Chạy: python map/cong-cu/dung_pho_cau_son.py [thư mục ảnh soi ngoài repo]
-Không phụ thuộc atlas thư viện cũ, không sửa Bến Ông Ba hoặc Đồi Thông.
 """
 import json
 import math
@@ -19,6 +16,7 @@ from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cong-cu-chung"))
 from duong_dan import MAP
 from nen_chung import cat_manh, da_giac
+from thu_vien import lay_thu_vien
 
 THU_MUC = MAP / "pho-cau-son"
 MAU_NUOC = {
@@ -131,35 +129,69 @@ def du_lieu_map(b):
 
 
 def lop_truoc(anh, b):
-    """Chép pixel từ ảnh đã duyệt; lớp Y chỉ che diễn viên, không đổi cảnh.
-
-    Nền giữ nguyên ảnh gốc nên lớp che mờ không làm thủng nền.
-    Hộp chân đã trừ trong diDuoc, không trừ lại qua atlas.
-    """
-    muc, vat, sprites = {}, [], []
-    x, y, hang = 0, 0, 0
+    """Lớp che cắt từ ảnh theo `lopTruoc` (tháp, xe); nền giữ nguyên nên lớp mờ không thủng nền."""
+    ds = []
     for lop in b.d["lopTruoc"]:
         mask = Image.new("L", anh.size)
         ImageDraw.Draw(mask).polygon([tuple(p) for p in b.poly(lop)], fill=255)
         hop = mask.getbbox()
         sp = anh.crop(hop).convert("RGBA")
         sp.putalpha(mask.crop(hop))
-        if x + sp.width > 2048:
-            x, y, hang = 0, y + hang, 0
         nx, ny = b.diem(*lop["neo"])
-        muc[lop["id"]] = {
-            "file": "vat.png", "khung": [[x, y, sp.width, sp.height]], "fps": 0,
-            "neo": [nx - hop[0], ny - hop[1]], "chan": None, "mo": True,
-            "nguon": b.d["anh"],
-        }
-        vat.append({"id": lop["id"], "x": nx, "y": ny, "lat": False})
-        sprites.append((sp, x, y))
-        x += sp.width
-        hang = max(hang, sp.height)
-    at = Image.new("RGBA", (min(2048, max(px + sp.width for sp, px, _ in sprites)), y + hang))
-    for sp, px, py in sprites:
-        at.paste(sp, (px, py))
-    return at, muc, vat
+        ds.append((lop["id"], [np.asarray(sp)], {"fps": 0, "neo": [nx - hop[0], ny - hop[1]], "chan": None, "mo": True,
+                                                  "nguon": b.d["anh"]}, (nx, ny, False)))
+    return ds
+
+
+def vat_thu_vien(b):
+    """`vatThuVien` (cây, đèn, ghế thay vật giống Bến Dừa): hình thư viện; chặn lấy từ `chan` du-lieu.json nên chan None."""
+    hinh = {id_: (k, v) for id_, k, v in lay_thu_vien(sorted({v["id"] for v in b.d["vatThuVien"]}))}
+    ds, da = [], set()
+    for v in b.d["vatThuVien"]:
+        khung, muc = hinh[v["id"]]
+        x, y = b.diem(v["x"], v["y"])
+        ds.append((v["id"], None if v["id"] in da else khung, {**muc, "chan": None, "nguon": "thư viện: " + muc["nguon"]},
+                   (x, y, bool(v.get("lat")))))
+        da.add(v["id"])
+    return ds
+
+
+def dung_atlas(ds):
+    """Atlas một trang 2048 ô: mỗi id một lần; vat theo thứ tự ds."""
+    muc, vat, hinh = {}, [], []
+    x, y, hang = 0, 0, 0
+    for id_, khung, m, (nx, ny, lat) in ds:
+        vat.append({"id": id_, "x": nx, "y": ny, "lat": lat})
+        if khung is None:
+            continue
+        o = []
+        for k in khung:
+            h, w = k.shape[:2]
+            if x + w > 2048:
+                x, y, hang = 0, y + hang, 0
+            o.append([x, y, w, h])
+            hinh.append((k, x, y))
+            x += w
+            hang = max(hang, h)
+        muc[id_] = {"file": "vat.png", "khung": o, **m}
+    at = np.zeros((y + hang, min(2048, max(px + k.shape[1] for k, px, _ in hinh)), 4), np.uint8)
+    for k, px, py in hinh:
+        at[py:py + k.shape[0], px:px + k.shape[1]] = k
+    return Image.fromarray(at), muc, vat
+
+
+def ghep_canh(anh, at, muc, vat):
+    """Ảnh duyệt: nền cộng vật theo y (khung đầu)."""
+    out = anh.convert("RGBA")
+    for v in sorted(vat, key=lambda v: v["y"]):
+        m = muc[v["id"]]
+        x, y, w, h = m["khung"][0]
+        sp = at.crop((x, y, x + w, y + h))
+        nx = m["neo"][0]
+        if v["lat"]:
+            sp, nx = sp.transpose(Image.Transpose.FLIP_LEFT_RIGHT), w - 1 - nx
+        out.paste(sp, (v["x"] - nx, v["y"] - m["neo"][1]), sp)  # alpha cứng: paste theo mặt nạ = chồng hình
+    return out.convert("RGB")
 
 
 def anh_va_cham(anh, data):
@@ -192,7 +224,7 @@ def main(tam=None):
         raise ValueError("Ảnh nguồn không đúng ảnh 1659x948 đã duyệt")
     b = BoCuc(d, anh.size)
     data, di, nuoc_mask = du_lieu_map(b)
-    at, muc, vat = lop_truoc(anh, b)
+    at, muc, vat = dung_atlas(lop_truoc(anh, b) + vat_thu_vien(b))
     data["vat"] = vat
     data["nen"] = cat_manh(np.asarray(anh), THU_MUC / "nen")
     at.save(THU_MUC / "vat.png", optimize=True)
@@ -200,13 +232,13 @@ def main(tam=None):
     (THU_MUC / "pho-cau-son.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     xem = THU_MUC / "xem"
     xem.mkdir(exist_ok=True)
-    anh.save(xem / "map-toan-canh.png", optimize=True)
+    canh = ghep_canh(anh, at, muc, vat)
+    canh.save(xem / "map-toan-canh.png", optimize=True)
     x0, y0 = d["khungDuyet"]
-    # Khung duyệt đúng 960x540 ô thật, không thay đổi tỉ lệ ảnh nguồn.
     kx, ky = b.diem(x0, y0)
-    khung = anh.crop((kx, ky, kx + 960, ky + 540))
+    khung = canh.crop((kx, ky, kx + 960, ky + 540))
     khung.resize((1920, 1080), Image.Resampling.NEAREST).save(xem / "map-goc-x2.png", optimize=True)
-    soi = anh_va_cham(anh, data)
+    soi = anh_va_cham(canh, data)
     soi.save(xem / "map-va-cham.png", optimize=True)
     if tam:
         tam.mkdir(parents=True, exist_ok=True)
@@ -217,7 +249,7 @@ def main(tam=None):
         nuoc &= ~b.mat_na(hinh)
     kc = cv2.distanceTransform((~nuoc).astype(np.uint8), cv2.DIST_L2, 5)
     so_vung, _ = cv2.connectedComponents(di.astype(np.uint8), connectivity=4)
-    print(f"Phố đã duyệt: {b.w}x{b.h}; {len(data['nen'])} mảnh nền; {len(vat)} lớp che; {len(data['npc'])} NPC")
+    print(f"Phố đã duyệt: {b.w}x{b.h}; {len(data['nen'])} mảnh nền; {len(vat)} vật ({len(muc)} hình); {len(data['npc'])} NPC")
     print("nước:", {k: int(m.sum()) for k, m in nuoc_mask.items()})
     print("ô đi được:", int(di.sum()), "; ô gần nước <=30:", int((di & (kc <= 30)).sum()), "; vùng đi liền:", so_vung - 1)
 

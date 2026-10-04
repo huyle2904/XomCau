@@ -3,7 +3,8 @@
 // luật game (bậc độ hiếm, điểm) ở đây và bac-hiem.js; luật nhiệm vụ ở nhiem-vu.js, danh hiệu ở danh-hieu.js; thẻ khoe vẽ ở
 // the-share.js.
 // Game nối vào bằng ket({ rig, nv, goi }); móc trong `goi`: khopPixel, chuHud, vaoGame, apCaiDat, moCho, diMap, choiLai,
-// khiDoi, banDoNho, gocNhin, thongTinChao, loiMoi (link mời lúc mở game), linkMoi (link vào map đang đứng), khiDoiMan,
+// khiDoi, banDoNho, gocNhin, cong (trang đăng nhập, đăng ký trên màn chào: tai-khoan.js veCong), loiMoi (link mời lúc mở game),
+// linkMoi (link vào map đang đứng), khiDoiMan,
 // heSoKn (nhân kinh nghiệm mỗi con câu được: đồ uống rau má, quan-nuoc.js).
 import { amThanh } from './am-thanh.js';
 import { DIEM_HIEM, HIEM, KN_HIEM } from './bac-hiem.js';
@@ -11,6 +12,8 @@ import { KEO } from './luat-cau.js';
 import { DUONG, TEN_MAP, taiDuLieu, taiNpcMap } from './du-lieu.js';
 import { heSoGui } from './gui-co.js';
 import { PX_O } from './hinh-hoc-o.js';
+import { laPhai } from './hinh-hoc.js';
+import { huongVeNv } from './rig-nhan-vat.js';
 import * as NV from './nhiem-vu.js';
 import * as DH from './danh-hieu.js';
 import { dungThe } from './the-share.js';
@@ -26,9 +29,9 @@ const BAC = Object.keys(HIEM);
 export const LOAI = Object.entries(SV).map(([id, s]) => ({ id, ...s, vung: s.map, cm: s.cm?.[1] ? s.cm : undefined }));
 export const loai = (id) => LOAI.find((l) => l.id === id);
 
-// ảnh thẻ nét: sinh vật ở sinh-vat/anh/the, vật phẩm (cần, skin, bạn đồng hành) ở vat-pham/anh/the, bóng mục chưa mở ở the-bong
+// ảnh thẻ nét: sinh vật ở sinh-vat/anh/the, vật phẩm (cần, skin, bạn đồng hành, xe) ở vat-pham/anh/the, bóng mục chưa mở ở the-bong
 // (dựng bằng sinh-vat/cong-cu/xuat_the.py, cạnh dài tới 384 px); vẽ mịn, CSS `.anh-the` thu vừa khung, giữ tỉ lệ, căn giữa
-const ID_VAT_PHAM = new Set([...VP.can, ...VP.skin, ...VP.banDongHanh].map((x) => x.id));
+const ID_VAT_PHAM = new Set([...VP.can, ...VP.skin, ...VP.banDongHanh, ...VP.xe].map((x) => x.id));
 const anhThe = (id, { chuaMo = false, lop = '' } = {}) => {
   const d = ID_VAT_PHAM.has(id) ? DUONG.vatPham : DUONG.sinhVat;
   return `<img class="anh-the ${lop}" src="${chuaMo ? d.theBong : d.the}${id}.webp" alt="" decoding="async">`;
@@ -92,11 +95,19 @@ const BANG_VANG = [
 // Giá theo thang tiền câu cá (cá Thường 10-60 xu, Khá 120-220 xu): vài chuyến câu là mua được một món.
 const giaDo = (id) => VP.do[id]?.gia || 0;
 const phatHanh = (id) => VP.do[id]?.phatHanh !== false;
-// Người bán phải đứng trên map đang mở; chờ danh sách trước khi dựng tooltip để không chỉ nhầm Bà Năm ở Ao Làng đang ẩn.
-const NPC_MAP = await taiNpcMap();
-const nguoiBanDo = (id) => Object.entries(NPC)
-  .filter(([k, n]) => n.cho?.nhom.includes('do') && duocBan(n.cho, 'do', id) && NPC_MAP[k])
-  .map(([k, n]) => `<b>${n.ten}</b> (${TEN_MAP[NPC_MAP[k]]})`).join(' hoặc ');
+// Người bán món đồ (chú thích món chưa có trong Tủ đồ): NPC có thẻ trang phục bán món đó (`chiBan.do` nếu có) và đứng ở một map
+// đang mở. Có người bán ngay map đang đứng thì chỉ ghi người đó, không thì kèm tên map. NPC theo map đọc từ JSON các map trước
+// khi dựng GUI (không chỉ nhầm Bà Năm ở Ao Làng đang ẩn); đọc lỗi thì chú thích chỉ ghi giá.
+const NPC_MAP = await taiNpcMap().catch((e) => {
+  console.error(`NPC theo map: ${e?.message || e}`);
+  return {};
+});
+function nguoiBanDo(id) {
+  const ds = Object.entries(NPC).filter(([k, n]) => n.cho?.nhom.includes('do') && duocBan(n.cho, 'do', id) && NPC_MAP[k]);
+  const day = ds.filter(([k]) => NPC_MAP[k] === S.map);
+  if (day.length) return `Mua của ${day.map(([, n]) => `<b>${n.ten}</b>`).join(' hoặc ')} ngay ở ${TEN_MAP[S.map]}`;
+  return ds.length ? `Mua của ${ds.map(([k, n]) => `<b>${n.ten}</b> (${TEN_MAP[NPC_MAP[k]]})`).join(' hoặc ')}` : 'Mua ở chợ';
+}
 const TEN_O = { toc: 'Tóc', ao: 'Áo', quan: 'Quần', dep: 'Dép', non: 'Nón', mat: 'Mặt' };
 const MAT = [['', 'Tự động'], ['binh-thuong', 'Bình thường'], ['vui', 'Vui'], ['ngac-nhien', 'Ngạc nhiên']];
 
@@ -111,6 +122,7 @@ const TAP_HOP = ['doCo', 'daMo', 'moiMo', 'canCo', 'skinCo', 'mapDaDen', 'danhHi
 // danhHieuCo, demDanhHieu: danh hiệu đã đạt và bộ đếm riêng của danh hiệu (danh-hieu.js); danhHieu: tên danh hiệu đang đeo.
 // soCaNhan: mốc thưởng sổ cá đã nhận { map: ['5', 'het'] }; doUong: đồ uống đang có tác dụng { id: giây chơi còn lại }
 // (quan-nuoc.js); donHang: đơn bà Sáu hôm nay { ngay, ds: [{ id, heSo, giao }], du } (don-hang.js).
+// nha: nhà riêng null | { cap, noiThat: [{ id, x, y, lat }], tv: { video, batDau } | null, quyen }; khoNoiThat: { id: số món } (nha.js).
 const NM = VP.nguoiMoi;
 export function datNguoiMoi(gocNhinMacDinh) {
   Object.assign(S, {
@@ -126,6 +138,8 @@ export function datNguoiMoi(gocNhinMacDinh) {
     danhHieuCo: new Set(), demDanhHieu: { suKien: 0, cungBan: 0 }, beCa: { bac: 0, ca: [] },
     soCaNhan: {}, doUong: {}, donHang: { ngay: '', ds: [], du: false },
     thuCung: { co: [], dang: '', ten: {}, no: {}, demCa: 0, tim: 0, doAn: 0 }, // thú cưng (thu-cung.js): id đã mua, đang dẫn, tên, giây no, đếm cá, đồng hồ nết, phần hạt
+    xe: { co: [], dang: '', cuoi: false }, // xe (xe.js): id đã mua, xe đang dùng, đang cưỡi
+    nha: null, khoNoiThat: {},
   });
 }
 // Lưu và nạp: Set thành mảng; khoá lạ bỏ qua, khoá thiếu giữ giá trị người mới.
@@ -224,8 +238,8 @@ export function anhXem(tp, { huong = 'xuong', mat = 'binh-thuong', cat = 'toan',
   const rig = R.rig;
   const P = rig.tiLeAnh; // px thế giới mỗi px ảnh mảnh
   const f = PX_O / P; // px ảnh mỗi ô map
-  const hg = huong === 'phai' ? 'trai' : huong;
-  const h = rig.huong[hg];
+  const lat = laPhai(huong); // hướng phải: ghép hướng trái tương ứng rồi lật
+  const h = rig.huong[huongVeNv(huong)];
   const [x0, y0, x1, y1] = VUNG_CAT[cat];
   const cv = document.createElement('canvas');
   cv.width = Math.round(100 * f);
@@ -265,11 +279,11 @@ export function anhXem(tp, { huong = 'xuong', mat = 'binh-thuong', cat = 'toan',
   const o2 = ra.getContext('2d');
   o2.imageSmoothingEnabled = true;
   o2.imageSmoothingQuality = 'high';
-  if (huong === 'phai') {
+  if (lat) {
     o2.translate(ra.width, 0);
     o2.scale(-1, 1);
   }
-  const sx = huong === 'phai' ? cv.width - (goc[0] + x1 * f) : goc[0] + x0 * f;
+  const sx = lat ? cv.width - (goc[0] + x1 * f) : goc[0] + x0 * f;
   o2.drawImage(cv, sx, goc[1] + y0 * f, (x1 - x0) * f, (y1 - y0) * f, 0, 0, ra.width, ra.height);
   ra.dataset.min = '1';
   ra.style.width = `${ra.width / pxGui}px`;
@@ -301,6 +315,12 @@ export function ket(r) {
   if (!S.trangPhuc) S.trangPhuc = { ...r.nv.trangPhuc };
   DH.ket({ S, loai: LOAI, vungMo: VUNG_MO, thuong: nhanThuong, bao: baoDanhHieu });
   lop.addEventListener('click', bamTrongHop);
+  // màn chào: Enter trong ô nhập bấm nút chính (Đăng nhập, Đăng ký, Vào xóm câu)
+  lop.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.isComposing || !e.target.matches('.the-chao input')) return;
+    e.preventDefault();
+    lop.querySelector('.the-chao [data-chinh]')?.click();
+  });
   bangBen.addEventListener('click', bamTrongBen);
   bangMoi.addEventListener('click', bamTrongMoi);
   ketHudDienThoai();
@@ -534,9 +554,18 @@ function hienLoa(t, tinMoi = true) {
   }
   capNhatLoa();
 }
+// số tin chưa đọc: trên nút loa và trên dải loa (dải loa hiện thì nút loa ẩn, gui-man.css)
 function capNhatLoa() {
-  const dem = $('#so-loa');
-  dem.textContent = chuaDoc ? String(Math.min(chuaDoc, 9)) : '';
+  const chu = chuaDoc ? String(Math.min(chuaDoc, 9)) : '';
+  $('#so-loa').textContent = chu;
+  const bang = $('#loa-bang');
+  let dem = bang.querySelector('.cham-do');
+  if (!dem) {
+    dem = document.createElement('span');
+    dem.className = 'cham-do';
+    bang.appendChild(dem);
+  }
+  dem.textContent = chu;
 }
 // đọc một tin mới (trên loa và trong màn Loa phường của map `map`, mặc định map đang đứng; 'chung' là mọi map); khoe: tin khoe
 // được thành thẻ ({ ca: id loài } là tin câu được cá, { chip } là chữ trên góc cảnh của thẻ); kieu: xem hienLoa
@@ -577,27 +606,28 @@ function veAnhDaiDien() {
   R.goi.khopPixel(img.parentElement);
 }
 
-// ---------- màn chào ----------
-function veChao() {
-  return `<div class="man-chao">
-    <div class="logo"><span class="tx-logo">Xóm Câu</span></div>
-    <div class="logo-phu">câu cá chill, <b>không đổi thưởng</b></div>
-    <section class="hop-thoai the-chao">
-      ${loiMoiChao()}
-      <label class="nhan-o" for="ten-vao">Tên của bạn</label>
-      <input class="o-nhap" id="ten-vao" maxlength="16" value="${S.ten}" placeholder="vd: thuthu01" autocomplete="off">
+// ---------- màn chào: cổng vào 3 bước ----------
+// t.buoc: 'dang-nhap' | 'dang-ky' (khung từ móc cong, tai-khoan.js) | 'nhan-vat' (chọn Nam/Nữ, tên rồi vào). Không có máy chủ
+// (?mang=0) thì cong trả null và màn chào chỉ còn bước nhân vật.
+function veChao(t = {}) {
+  const cong = R.goi.cong?.(t) || null;
+  const nhanVat = t.buoc === 'nhan-vat' || !cong?.than;
+  const toanMan = document.fullscreenEnabled && !document.fullscreenElement ? '<button class="chip nut-toan-man" data-lam="toan-cuc">Toàn màn hình</button>' : '';
+  const than = nhanVat
+    ? `${ruy('Tạo nhân vật')}${loiMoiChao()}
+      <label class="nhan-o" for="ten-vao">Tên nhân vật</label>
+      <input class="o-nhap" id="ten-vao" maxlength="16" value="${esc(S.ten)}" placeholder="vd: thuthu01" autocomplete="off">
       <div class="hai-nv">
         <button class="nv-chon ${S.gioi === 'nam' ? 'bat' : ''}" data-lam="gioi" data-gioi="nam">${canvasNv(R.rig.macDinh.nam)}<span>Nam</span></button>
         <button class="nv-chon ${S.gioi === 'nu' ? 'bat' : ''}" data-lam="gioi" data-gioi="nu">${canvasNv(R.rig.macDinh.nu)}<span>Nữ</span></button>
       </div>
-      <p class="ghi-chu">Cùng một thân, chỉ khác kiểu tóc. Đồ nào cũng mặc được cho cả hai.</p>
-      <button class="nut-chinh" data-lam="vao">Vào xóm câu</button>
-      <div class="hang-chip">
-        <button class="chip" data-lam="toan-cuc">Toàn màn hình</button>
-        ${R.goi.nutChao?.() || ''}
-        <span class="chip-thong-tin">${R.goi.thongTinChao()}</span>
-      </div>
-    </section>
+      <button class="nut-chinh" data-lam="vao" data-chinh>Vào xóm câu</button>
+      <div class="chan-chao">${cong?.chan || ''}</div>`
+    : `${ruy(cong.tieuDe)}${loiMoiChao()}${cong.than}`;
+  return `<div class="man-chao">${toanMan}
+    <div class="logo"><span class="tx-logo">Xóm Câu</span></div>
+    <div class="logo-phu">câu cá chill, <b>không đổi thưởng</b></div>
+    <section class="hop-thoai the-chao ${nhanVat ? 'nhan-vat' : 'cong'}">${than}</section>
   </div>`;
 }
 
@@ -695,13 +725,16 @@ function dongNangCan(m) {
   if (!b) return `<div class="nang-cap"><b>Đã nâng tối đa +${capCanCua(m.id)}</b><small>Độ bền đã thêm ${dang}%</small></div>`;
   return `<div class="nang-cap"><b>Nâng lên +${b.len}</b><small>${so(b.xu)} xu · ${b.vay} vảy cá · Độ bền thêm ${phanTramCap()}%${dang ? ` (đang +${dang}%)` : ''} · tỉ lệ thành ${Math.round(b.thanh * 100)}%, hỏng thì chỉ mất vảy cá</small><button class="nut-chinh" data-lam="nang-cap">Nâng cấp</button></div>`;
 }
-// chỉ số hiện ở màn Cần câu: Độ bền của cần đã có tính cả phần nâng cấp (cùng công thức chiSoCan của luat-cau.js), thanh tối đa 100%
+// chỉ số hiện ở màn Cần câu: Độ bền của cần đã có tính cả phần nâng cấp (cùng công thức chiSoCan của luat-cau.js), thanh tối đa 100%;
+// chữ "x/100" của dữ liệu chỉ giữ mẫu số khi số chưa vượt 100 (Cần Máy nâng cấp ra 105, 114 thì chỉ ghi số)
 function chiSoHien(m, co) {
   const cap = co ? capCanCua(m.id) : 1;
   const k = 1 + KEO.capThem * Math.max(0, cap - 1);
   return m.chiSo.map(([ten, v, chu]) => {
     if (ten !== 'Độ bền' || k === 1 || !/^\d+/.test(chu)) return [ten, v, chu];
-    return [ten, Math.min(100, Math.round(v * k)), chu.replace(/^\d+/, (x) => String(Math.round(Number(x) * k)))];
+    const vMoi = Math.round(v * k);
+    const chuMoi = chu.replace(/^(\d+)(\/\d+)?/, (x, so, mau) => `${Math.round(Number(so) * k)}${mau && Math.round(Number(so) * k) <= Number(mau.slice(1)) ? mau : ''}`);
+    return [ten, Math.min(100, vMoi), chuMoi];
   });
 }
 function veCan({ tab = 'can', chon = null }) {
@@ -836,7 +869,15 @@ function nhanSoCa(map, khoa) {
 // ---------- NPC: nói chuyện và cửa hàng (npc/du-lieu.json) ----------
 // Cửa hàng của NPC có `cho`: { tieuDe, xung, nhom, chiBan?, loi }. `nhom` là các thẻ NPC bán, theo thứ tự hiện: `ban` (thu
 // mua cá trong giỏ), `moi`, `can` (cần và skin), `do` (trang phục). `chiBan` (tuỳ chọn): trong một nhóm chỉ bán các id này.
+// `nhom` thêm từ module khác (themNhomCho): `nha`, `noiThat` của cô Út (nha-gui.js).
 export const NHOM_CHO = { ban: 'Bán cá', moi: 'Mồi câu', can: 'Cần câu', do: 'Trang phục' };
+// Thẻ hàng của module khác: ve({ npc, ...tham }) trả { than, chan } đặt trong khung chợ (lời NPC theo `loi[nhom]` của NPC);
+// nút trong thẻ dùng data-lam đăng ký qua themMan.
+const NHOM_THEM = {};
+export function themNhomCho(nhom, ten, ve) {
+  NHOM_CHO[nhom] = ten;
+  NHOM_THEM[nhom] = ve;
+}
 const nguoiBan = (id) => {
   const n = NPC[id]?.cho ? NPC[id] : NPC['ba-nam'];
   return { ...n.cho, ten: n.ten, tp: n.tp };
@@ -894,6 +935,10 @@ function veCho({ npc = 'ba-nam', ...t }) {
   const loi = phien && tab === 'ban' ? `${ban.loi[tab]} Chợ phiên: <b>${esc(phien.ten)}</b> được giá x${String(phien.heSo).replace('.', ',')}.` : ban.loi[tab];
   const baNam = ban;
   let than;
+  if (NHOM_THEM[tab]) {
+    const r = NHOM_THEM[tab]({ npc, ...t });
+    return khungCho(tab, loi, baNam, r.than, r.chan, npc);
+  }
   if (tab === 'ban') {
     const tong = S.gio.reduce((s, c) => s + giaBan(c, npc), 0);
     than = `<div class="danh-sach hai-cot">${S.gio.map((c, i) => {
@@ -971,7 +1016,7 @@ function veBanDo() {
   const dangO = VUNG.find((v) => v.id === S.map);
   return hop({
     lop: 'ban-do', rong: 1000, tieuDe: 'Bản đồ Xóm Câu', icon: 'ban-do',
-    phu: `Đang ở <b>${dangO?.ten || S.map}</b> · Cấp của bạn: <b>${S.cap}</b>`,
+    phu: `Đang ở <b>${dangO?.ten || TEN_MAP[S.map] || S.map}</b> · Cấp của bạn: <b>${S.cap}</b>`,
     than: the,
     chan: '<span class="phu">Bến Ông Ba đi xe buýt lên Phố Cầu Son (cổng tre mép phải Bến Ông Ba, trạm xe buýt mép trái phố); Đồi Thông Thác Bạc đi xe khách ở bến xe mép phải phố. Map đã tới thì đi nhanh được. Trên bản đồ nhỏ: ô vàng to là bạn, ô đỏ là NPC, ô nâu là cổng.</span>',
   });
@@ -1037,9 +1082,13 @@ function veHoSo({ tab = 'ho-so' }) {
         <div><small>Bảng vàng tuần</small><b>#${tk.hang} <span>${so(tk.diem)} điểm</span></b></div>
       </div>
       <div class="nhom-tieu-de">Thú cưng</div>
-      ${(S.thuCung?.co || []).map((id) => VP.banDongHanh.find((b) => b.id === id)).filter(Boolean).map((b) => `<div class="hop ban-dong-hanh"><span class="khung-nho">${anhThe(b.id)}</span><span><b>${esc(S.thuCung.ten[b.id] || b.ten)}</b><small>${b.ten} · ${b.moTa}</small></span>${S.thuCung.dang === b.id ? '<span class="chip bat">Đang đi cùng</span>' : ''}</div>`).join('')
+      ${(S.thuCung?.co || []).map((id) => VP.banDongHanh.find((b) => b.id === id)).filter(Boolean).map((b) => `<div class="hop ban-dong-hanh"><span class="khung-nho">${anhThe(b.id)}</span><span><b>${esc(S.thuCung.ten[b.id] || b.ten)}</b><small>${S.thuCung.ten[b.id] ? `${b.ten} · ` : ''}${b.moTa}</small></span>${S.thuCung.dang === b.id ? '<span class="chip bat">Đang đi cùng</span>' : ''}</div>`).join('')
         || `<p class="meme">Chưa có bé nào đi cùng. Tiệm thú cưng của <b>${NPC['be-na']?.ten || 'Bé Na'}</b> ở Phố Cầu Son có mèo, chó, vịt, gà con.</p>`}
       <div class="day-phai"><button class="chip" data-mo="thu-cung">Thú cưng</button></div>
+      <div class="nhom-tieu-de">Xe</div>
+      ${(S.xe?.co || []).map((id) => VP.xe.find((x) => x.id === id)).filter(Boolean).map((x) => `<div class="hop ban-dong-hanh"><span class="khung-nho">${anhThe(x.id)}</span><span><b>${esc(x.ten)}</b><small>${esc(x.moTa)}</small></span>${S.xe.dang === x.id ? '<span class="chip bat">Đang dùng</span>' : ''}</div>`).join('')
+        || `<p class="meme">Chưa có xe. Showroom của <b>${NPC['chi-hai']?.ten || 'Chị Hai'}</b> ở Phố Cầu Son có xe đạp mini, xe máy, xe điện mini.</p>`}
+      <div class="day-phai"><button class="chip" data-mo="xe">Xe</button></div>
     </div>`;
   } else if (tab === 'danh-hieu') {
     phai = `<div class="luoi-danh-hieu">${DH.DS.map(theDanhHieu).join('')}</div>`;
@@ -1092,7 +1141,7 @@ function veCaiDat() {
     than: `
       <div class="dong-cd"><b>Nhạc nền</b>${hangChon('nhac', muc)}</div>
       <div class="dong-cd"><b>Tiếng động<small>tiếng nước, phao, loa</small></b>${hangChon('tiengDong', muc)}</div>
-      <div class="dong-cd"><b>Góc nhìn<small>gần thì thấy rõ hơn, xa thì thấy rộng hơn</small></b>${hangChon('gocNhin', R.goi.gocNhin)}</div>
+      <div class="dong-cd"><b>Góc nhìn<small>vừa thì thấy rõ hơn, xa thì thấy rộng hơn</small></b>${hangChon('gocNhin', R.goi.gocNhin)}</div>
       <div class="dong-cd"><b>Tên người chơi</b>${hangChon('hienTen', bat)}</div>
       <div class="dong-cd"><b>Lời chat trên đầu</b>${hangChon('hienChat', bat)}</div>
       <div class="dong-cd"><b>Chat trong map<small>tắt thì không thấy, không gửi chat</small></b>${hangChon('chatMap', bat)}</div>
@@ -1271,7 +1320,7 @@ function veViec({ tab = null }) {
       }).join('')}</div>`
       : `<p class="meme">Xong phần người mới với ${NPC[NV.CHUOI[0]?.npc]?.ten || 'Ông Ba'} là mỗi ngày có 3 việc nhỏ nha.</p>`;
     phu = `Đổi việc lúc 5 giờ sáng · còn <b>${conLaiNgay()}</b>`;
-    chan = '<span class="phu">Mỗi ngày 3 việc nhỏ trong xóm, làm xong bấm <b>Nhận</b> để lấy thưởng.</span>';
+    chan = `<span class="phu">Mỗi ngày 3 việc nhỏ trong xóm${ds.some((x) => x.v.loai === 'le') ? ', dịp lễ thêm việc lễ tới hết ngày lễ (0 giờ)' : ''}, làm xong bấm <b>Nhận</b> để lấy thưởng.</span>`;
   }
   return hop({
     lop: 'viec', rong: 780, tieuDe: 'Việc trong xóm', icon: 'viec', phu, than, chan,
@@ -1501,7 +1550,7 @@ function lam(viec, el) {
 
 function veLaiChao() {
   const v = $('#ten-vao').value;
-  mo('chao');
+  mo('chao', tham);
   $('#ten-vao').value = v;
 }
 
@@ -1529,7 +1578,7 @@ function veTuDo() {
     luoi = (o === 'non' ? `<button class="o-do khong ${tp.non ? '' : 'bat'}" data-do="">Không đội</button>` : '')
       + ds.map((m) => {
         const co = S.doCo.has(m.id);
-        return `<button class="o-do ${tp[o] === m.id ? 'bat' : ''} ${co ? '' : 'khoa'}" data-do="${m.id}" ${co ? '' : `data-chu-thich="Chưa có. Mua của ${nguoiBanDo(m.id)}: ${so(giaDo(m.id))} xu"`}>
+        return `<button class="o-do ${tp[o] === m.id ? 'bat' : ''} ${co ? '' : 'khoa'}" data-do="${m.id}" ${co ? '' : `data-chu-thich="Chưa có. ${nguoiBanDo(m.id)}: ${so(giaDo(m.id))} xu"`}>
           ${canvasNv({ ...tp, [o]: m.id }, vungDo(o, m.id))}<b>${m.ten}</b></button>`;
       }).join('');
   }
@@ -1539,7 +1588,7 @@ function veTuDo() {
     <div class="dau-bang"><b>${ic('tu-do', 40)}<span class="tx-tieu-de">Tủ đồ</span></b><span class="hang-chip"><button class="chip" data-mo="thu-cung">Thú cưng</button><button class="chip" data-mo="cho" data-tham="${thamSoJson({ tab: 'do' })}">Mua thêm</button><button class="chip vuong dong" data-dong-ben aria-label="Đóng">×</button></span></div>
     <div class="xem-nv">${canvasNv(tp, 'toan', `data-huong="${huong}" data-mat="${S.mat || 'binh-thuong'}"`)}
       <div class="ten-bo">Đang mặc<small>${dangMac}</small></div>
-      <div class="xoay">${[['xuong', '↓'], ['trai', '←'], ['phai', '→'], ['len', '↑']].map(([h, k]) => `<button class="chip vuong ${h === huong ? 'bat' : ''}" data-huong="${h}" data-chu-thich="Xoay xem">${k}</button>`).join('')}</div>
+      <div class="xoay">${[['xuong', '↓'], ['xuong-trai', '↙'], ['trai', '←'], ['len-trai', '↖'], ['len', '↑'], ['len-phai', '↗'], ['phai', '→'], ['xuong-phai', '↘']].map(([h, k]) => `<button class="chip vuong ${h === huong ? 'bat' : ''}" data-huong="${h}" data-chu-thich="Xoay xem">${k}</button>`).join('')}</div>
     </div>
     <div class="hang-o-do">${Object.entries(TEN_O).map(([k, ten]) => `<button class="chip ${k === o ? 'bat' : ''}" data-o="${k}">${ten}</button>`).join('')}</div>
     <div class="danh-sach-do ${boi ? 'bi-che' : ''}" ${boi ? `data-chu-thich="Đang bị <b>${tenMon(boi)}</b> che"` : ''}><div class="luoi-do">${luoi}</div></div>

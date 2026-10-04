@@ -14,6 +14,7 @@
 //   - cấp và kinh nghiệm: lấy bên cấp cao hơn (bằng cấp thì kinh nghiệm cao hơn); người mới: bên đi xa hơn;
 //   - việc hôm nay: ngày mới hơn, cùng ngày thì từng việc lấy tiến độ cao hơn, đã nhận thì giữ đã nhận;
 //   - thi câu: số lần thắng, top 3 cộng như xu;
+//   - nhà riêng: cấp cao hơn, nội thất, TV, quyền vào nhà theo bản mới; kho nội thất hợp (từng món lấy số lớn hơn);
 //   - mọi khoá còn lại (tên, đồ đang mặc, cần đang dùng, cài đặt, map, chỗ đứng...): theo bản đổi sau cùng (giờ đổi trên máy).
 // Gắn tài khoản ở máy khác (tai-khoan.js) mà máy này đã có tiến trình riêng: gộp với gốc là bản người mới (cộng cả hai tiến
 // trình), các khoá "theo bản mới" lấy theo tài khoản; máy chưa có tiến trình thì lấy nguyên bản của tài khoản.
@@ -27,7 +28,7 @@ const CONG = new Set(['xu', 'giayCau']);
 const DEM = new Set(['soMoi', 'vatLieu', 'soCon', 'demDanhHieu']);
 const LON = new Set(['kyLuc', 'capCan', 'daBiet']);
 const LON1 = new Set(['gioToiDa']);
-const RIENG = new Set(['cap', 'kn', 'knMax', 'gio', 'beCa', 'dotBien', 'soCaNhan', 'nguoiMoi', 'viecNgay', 'donHang', 'thiCau']);
+const RIENG = new Set(['cap', 'kn', 'knMax', 'gio', 'beCa', 'dotBien', 'soCaNhan', 'nguoiMoi', 'viecNgay', 'donHang', 'thiCau', 'thuCung', 'nha', 'khoNoiThat']);
 const so = (v) => (Number.isFinite(v) ? v : 0);
 const cong3 = (a, b, g) => Math.max(0, so(a) + so(b) - so(g));
 const obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
@@ -106,6 +107,17 @@ export function gop(a, b, g, { tap, uuTien = 'moi', lucA = 0, lucB = 0 }) {
   }
   const ta = obj(a.thiCau), tb = obj(b.thiCau), tg = obj(g.thiCau);
   r.thiCau = { ...ta, thang: cong3(ta.thang, tb.thang, tg.thang), top3: cong3(ta.top3, tb.top3, tg.top3), daNhan: Math.max(so(ta.daNhan), so(tb.daNhan)) };
+  // thú cưng (thu-cung.js): con đã mua ở bên nào cũng giữ, tên bên mới phủ bên kia, giây no lớn hơn, hạt như đồ đếm; con đang
+  // dẫn, bộ đếm cá, đồng hồ nết theo bản mới
+  const tca = obj(a.thuCung), tcb = obj(b.thuCung), tcm = obj(moi.thuCung);
+  const tenCo = (t) => Object.fromEntries(Object.entries(obj(t)).filter(([, v]) => typeof v === 'string' && v));
+  r.thuCung = { ...tcm, co: hop(tca.co, tcb.co), ten: { ...tenCo((moi === a ? tcb : tca).ten), ...tenCo(tcm.ten) }, no: lonNhat(tca.no, tcb.no), doAn: cong3(tca.doAn, tcb.doAn, obj(g.thuCung).doAn) };
+  // nhà riêng (nha.js): có nhà ở bên nào cũng giữ, cấp cao hơn; nội thất, TV, quyền theo bản mới (bên mới chưa có nhà thì bên kia);
+  // kho nội thất hợp từng món (lấy số lớn hơn: món vừa mua ở một máy không mất)
+  const na = a.nha && typeof a.nha === 'object' ? a.nha : null, nb = b.nha && typeof b.nha === 'object' ? b.nha : null;
+  const nm = (moi === a ? na : nb) || na || nb;
+  r.nha = nm ? { ...nm, cap: Math.max(so(na?.cap), so(nb?.cap)) } : null;
+  r.khoNoiThat = lonNhat(a.khoNoiThat, b.khoNoiThat);
   for (const k of RIENG) if (!(k in a) && !(k in b)) delete r[k];
   return r;
 }
@@ -147,6 +159,7 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
   let uid = null;
   let maTruyCap = null;
   let khoa = false; // tab khác vừa đổi người dùng: tab này thôi lưu, tải lại
+  let khoaTruoc = false; // khoá trước lúc bắt đầu đổi tài khoản, đăng xuất (huỷ giữa chừng thì trả lại)
   let trangThai = tat ? 'tat' : 'chua'; // 'chua' | 'xong' | 'ngoai-tuyen' | 'tat'
   let lucXong = null;
   let baoLucDau = null; // 'lay' (lấy bản trên máy chủ) | 'gop' (gộp) | null
@@ -232,16 +245,17 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
   let dangDay = false;
   async function day(lyDo = '') {
     if (tat || khoa || dangDay) return false;
-    if (!sb && !coPhienLuu()) return false; // chưa có phiên (người mới chưa vào phòng): mang.js tạo phiên khi vào game
-    await ketNoi();
-    const phien = await layPhien(D);
-    if (!phien) return false;
-    if (uid && phien.user.id !== uid) return false;
-    uid = phien.user.id;
-    maTruyCap = phien.access_token;
-    if (meta.nguoi !== uid) meta = { nguoi: uid, phienBan: 0, goc: null, lucMay: meta.lucMay || Date.now() };
+    if (!sb && !coPhienLuu()) return false; // chưa có phiên (người mới chưa vào map): mang.js tạo phiên khi vào game
     dangDay = true;
     try {
+      await ketNoi();
+      // mất mạng, phiên tài khoản hết hạn (may-chu.js phienHetHan): chỉ lưu trên máy, lần sau thử lại
+      const phien = await layPhien(D);
+      if (!phien) return false;
+      if (uid && phien.user.id !== uid) return false;
+      uid = phien.user.id;
+      maTruyCap = phien.access_token;
+      if (meta.nguoi !== uid) meta = { nguoi: uid, phienBan: 0, goc: null, lucMay: meta.lucMay || Date.now() };
       goiLuu();
       let du = chup();
       for (let lan = 0; lan < 3; lan++) {
@@ -276,6 +290,10 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
         ghiMeta();
         await ngu(5200); // máy chủ chặn ghi dồn dưới 5 giây
       }
+      return false;
+    } catch (e) {
+      trangThai = 'ngoai-tuyen';
+      console.info(`[xomCau lưu mây] chưa ghi (${lyDo}):`, e?.message || e);
       return false;
     } finally {
       dangDay = false;
@@ -316,6 +334,7 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
   }
 
   return {
+    duLieu: D, // choi-chung/du-lieu.json đã đọc (tai-khoan.js dùng cho đăng nhập trước khi chơi chung khởi tạo xong)
     lucDau,
     // vào game (choi.js vaoGame): o.luuNgay ghi bản trên máy; o.apDung(du) nạp bản đã gộp khi đang chơi
     batDau(o) {
@@ -326,8 +345,15 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
       document.addEventListener('visibilitychange', () => { if (document.hidden) day('tab-an'); });
       window.addEventListener('pagehide', dayKhiDong);
       window.addEventListener('online', () => day('co-mang'));
-      // tab khác vừa đăng nhập tài khoản khác (tai-khoan.js): tab này thôi lưu (không đè bản đã gộp) rồi tải lại
+      // tab khác vừa đăng nhập tài khoản khác (tai-khoan.js): tab này thôi lưu (không đè bản đã gộp) rồi tải lại; tab khác đăng
+      // xuất, chơi lại từ đầu (xoá bản lưu, meta): thôi ghi ngay, không thì bản cũ trong bộ nhớ ghi lại vào máy, lượt khách mới nhận
+      // tiến trình của tài khoản
       window.addEventListener('storage', (e) => {
+        if ((e.key === khoaLuu || e.key === KHOA_MAY) && e.newValue === null) {
+          khoa = true;
+          setTimeout(() => location.reload(), 300);
+          return;
+        }
         if (e.key !== KHOA_MAY && e.key !== KHOA_PHIEN && e.key !== KHOA_TAI_KHOAN) return;
         const m = docMeta();
         if (uid && m.nguoi && m.nguoi !== uid) {
@@ -381,20 +407,23 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
       }
       return data ? (baoLucDau || 'lay') : 'day';
     },
-    // Khoá ghi trong lúc đổi tài khoản; giữ ảnh chụp khách để sauDangNhap gộp đúng một lần.
+    // Khoá ghi trong lúc đổi tài khoản; giữ ảnh chụp khách để sauDangNhap gộp đúng một lần. Huỷ (đăng nhập sai) thì trả lại khoá
+    // như trước (tab đang khoá vì lý do khác thì vẫn khoá).
     async truocDoiTaiKhoan() {
       while (dangDay) await ngu(100);
       goiLuu();
+      khoaTruoc = khoa;
       khoa = true;
     },
-    huyDoiTaiKhoan() { khoa = false; },
+    huyDoiTaiKhoan() { khoa = khoaTruoc; },
     async truocDangXuat() {
       while (dangDay) await ngu(100);
+      khoaTruoc = khoa;
       // Không bỏ dữ liệu mới khi offline: chỉ cho đăng xuất sau khi lưu được.
       if (JSON.stringify(chup()) !== gocJson || !meta.phienBan) {
         if (!await day('dang-xuat')) {
           await ngu(5200);
-          if (!await day('dang-xuat')) throw new Error('Chưa lưu được tiến trình, có mạng lại rồi đăng xuất nha.');
+          if (!await day('dang-xuat')) throw Object.assign(new Error('chua-luu'), { code: 'chua-luu' });
         }
       }
       khoa = true;

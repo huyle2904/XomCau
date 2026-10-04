@@ -9,7 +9,7 @@
    bóng đặc lệch xuống bằng text-shadow với độ lệch nguyên px thiết bị (biến --tv* do gui-co.js đặt trên #gui, mục chữ ở cuối).
    Ảnh sinh vật, vật phẩm trong GUI là ảnh thẻ nét (.anh-the, giữ của bản mới) đặt trong ô, khung pixel. */
 
-#gui {
+#gui, #noi-tai {
   /* vùng an toàn (tai thỏ, thanh Home) đổi ra px thiết kế: --an-* đặt ở game/ung-dung/khung-chay.css (px CSS), --k do gui-co.js đặt */
   --at: calc(var(--an-trai, 0px) / var(--k, 1));
   --ap: calc(var(--an-phai, 0px) / var(--k, 1));

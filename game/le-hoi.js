@@ -14,6 +14,7 @@ export function taoLeHoi({ D, G, S, NPC, query, bayGio, daVao, khopPixel, luuNga
   };
   const noiNpc = (npc) => NPC[npc]?.noiLe?.[lich.le()?.id] || null;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const ngayChu = (n) => { const [y, m, d] = n.split('-').map(Number); return `${d}/${m}/${y}`; }; // 2026-02-17 -> 17/2/2026
   const chip = document.createElement('button');
   chip.className = 'chip chip-le';
   chip.hidden = true;
@@ -24,15 +25,25 @@ export function taoLeHoi({ D, G, S, NPC, query, bayGio, daVao, khopPixel, luuNga
     const le = lich.le();
     return G.hop({
       lop: 'le-hoi', rong: 680, tieuDe: le?.ten || 'Chợ phiên cuối tuần', icon: 'loa-phuong',
-      phu: `Ngày làng: ${lich.ngay()} · đổi lúc ${D.leHoi.gioDoi} giờ Việt Nam`,
+      phu: `Hôm nay ${ngayChu(lich.ngay())} · ngày lễ đổi lúc ${D.leHoi.gioDoi} giờ (giờ Việt Nam)`,
       than: `${le ? `<div class="hop chi-tiet"><h3>${esc(le.ten)}</h3><p class="meme">${esc(le.moTa)}</p><p>${esc(le.loa)}</p></div>` : ''}
         ${dsPhien().map(({ npc, p }) => `<div class="hop chi-tiet"><h3>${esc(NPC[npc].ten)}: chợ phiên</h3><p>${esc(p.ten)} được giá x${heSoChu(p.heSo)}.</p><p class="meme">${p.loai.map((id) => esc(G.loai(id).ten)).join(' · ')}</p></div>`).join('') || (!le ? '<p class="meme">Hôm nay xóm nghỉ chợ phiên, giá thu mua như ngày thường.</p>' : '')}`,
       chan: '<button class="nut-chinh" data-mo="viec">Xem việc và nhận quà</button><button class="nut-phu" data-mo="cho">Ra chợ</button>',
     });
   });
   const ngayViec = () => query.get('ngay') || NV.homNay(bayGio());
-  if (NV.datLich({ ngay: ngayViec, dangLe: lich.dangLe })) { G.capNhatHud(); luuNgay(); }
+  if (NV.datLich({ ngay: ngayViec, dangLe: lich.dangLe, ngayLe: lich.ngay })) { G.capNhatHud(); luuNgay(); }
   let khoaCu = null;
+  let henLoa = 0;
+  // Tin lễ, chợ phiên đọc sau tin cố định của map (choi.js đọc tin map 1,5 giây sau khi vào game, 3 giây sau khi tới map), để tin
+  // lễ là tin đang hiện trên dải loa chứ không bị tin thường đè ngay.
+  const SAU_TIN_MAP = 4000;
+  function docLoaLe(le, ph) {
+    if (le) G.docLoa(esc(le.loa), { map: 'chung' });
+    for (const { npc, p } of ph) {
+      G.docLoa(`${esc(NPC[npc].ten)} mở chợ phiên: <b>${esc(p.ten)}</b> giá x${heSoChu(p.heSo)}, bà con đem cá tới nha!`, { map: 'chung' });
+    }
+  }
   let ngayCu = lich.ngay();
   function capNhat() {
     if (!daVao()) return;
@@ -53,10 +64,8 @@ export function taoLeHoi({ D, G, S, NPC, query, bayGio, daVao, khopPixel, luuNga
       khiDoiNgay?.(le);
     }
     if (NV.kiemNgay()) { G.capNhatHud(); luuNgay(); }
-    if (le) G.docLoa(esc(le.loa), { map: 'chung' });
-    for (const { npc, p } of ph) {
-      G.docLoa(`${esc(NPC[npc].ten)} mở chợ phiên: <b>${esc(p.ten)}</b> giá x${heSoChu(p.heSo)}, bà con đem cá tới nha!`, { map: 'chung' });
-    }
+    clearTimeout(henLoa);
+    if (le || ph.length) henLoa = setTimeout(() => khoa === khoaCu && docLoaLe(le, ph), SAU_TIN_MAP);
   }
   setInterval(capNhat, 1000);
   return { lich, phien, locLoai, heSoBan, noiNpc, capNhat };

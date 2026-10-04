@@ -5,6 +5,8 @@ export function taoThuCung({ S, VP, loai, loaiRac, bao, doi, locTen, khiTimDuoc,
   const food = VP.doAnThu;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const soDuong = (x) => Number.isFinite(x) && x > 0 ? x : 0;
+  // tên bé: chỉ chữ, số, khoảng trắng và _ . - (như tên trong link mời), rồi qua bộ lọc chat (từ cấm, link, số điện thoại)
+  const sachTen = (s) => String(s ?? '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} _.-]/gu, '').replace(/\s+/g, ' ').trim();
   let cu = null;
   function trangThai() {
     const t = S.thuCung ||= { co: [], dang: '', ten: {}, no: {}, demCa: 0, tim: 0, doAn: 0 };
@@ -19,14 +21,16 @@ export function taoThuCung({ S, VP, loai, loaiRac, bao, doi, locTen, khiTimDuoc,
     t.doAn = Math.floor(soDuong(t.doAn));
     for (const id of ds.keys()) {
       t.no[id] = Math.min(food.giayNo, soDuong(t.no[id]));
-      const r = locTen(String(t.ten[id] || ''), 16);
-      t.ten[id] = !r.chan && !r.che ? r.chu : '';
+      const r = locTen(sachTen(t.ten[id]), 16);
+      t.ten[id] = !r.chan && !r.che ? r.chu.trim() : '';
     }
     return t;
   }
   const co = (id) => trangThai().co.includes(id);
   const hienTai = () => ds.get(trangThai().dang) || null;
-  const ten = (id) => trangThai().ten[id] || ds.get(id)?.ten || '';
+  // tên gọi: tên người chơi đặt, chưa đặt thì hai chữ đầu tên loài ("Mèo Mướp", "Chó Vàng"), vừa 16 ký tự trên nhãn và presence
+  const tenRieng = (id) => trangThai().ten[id] || '';
+  const ten = (id) => tenRieng(id) || (ds.get(id)?.ten || '').split(' ').slice(0, 2).join(' ');
   const no = (id = trangThai().dang) => (trangThai().no[id] || 0) > 0;
   function mua(id) {
     const t = trangThai();
@@ -52,9 +56,13 @@ export function taoThuCung({ S, VP, loai, loaiRac, bao, doi, locTen, khiTimDuoc,
   function datTen(id, input) {
     const t = trangThai();
     if (!co(id)) return false;
-    const r = locTen(String(input).normalize('NFC').trim(), 16);
-    if (r.chan || r.che || !r.chu) { bao('Tên bé chưa hợp lệ, thử tên khác nha!'); return false; }
-    t.ten[id] = r.chu;
+    const sach = sachTen(input);
+    const r = locTen(sach, 16);
+    if (sach !== String(input ?? '').normalize('NFC').replace(/\s+/g, ' ').trim() || r.chan || r.che || !r.chu.trim()) {
+      bao('Tên bé chỉ dùng chữ, số, khoảng trắng; không từ tục, số điện thoại hay link nha!');
+      return false;
+    }
+    t.ten[id] = r.chu.trim();
     doi();
     return true;
   }
@@ -118,7 +126,8 @@ export function taoThuCung({ S, VP, loai, loaiRac, bao, doi, locTen, khiTimDuoc,
       bao(`<b>${esc(ten(pet.id))}</b> nhặt được một vảy cá!`);
     } else {
       if (S.gio.length >= S.gioToiDa) return;
-      const candidates = loaiRac(map, loaiNuoc);
+      // rác hiếm (`hiemHon`: Heo Đất, Điện Thoại Cục Gạch Vàng) chỉ ra khi câu (luat-cau.js RAC_HIEM), vịt không mò ra
+      const candidates = loaiRac(map, loaiNuoc).filter((l) => !l.hiemHon);
       if (!candidates.length) return;
       const ca = candidates[Math.floor(ngauNhien() * candidates.length)];
       S.gio.unshift({ id: ca.id, cm: null, luc: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
@@ -131,5 +140,5 @@ export function taoThuCung({ S, VP, loai, loaiRac, bao, doi, locTen, khiTimDuoc,
     const t = trangThai();
     return t.dang ? { id: t.dang, ten: ten(t.dang) } : null;
   };
-  return { ds: [...ds.values()], co, ten, no, hienTai, mua, chon, datTen, choAn, muaDoAn, capNhat, khiCauDuoc, heSoCho, hoSo };
+  return { ds: [...ds.values()], co, ten, tenRieng, no, hienTai, mua, chon, datTen, choAn, muaDoAn, capNhat, khiCauDuoc, heSoCho, hoSo };
 }

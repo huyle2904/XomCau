@@ -16,7 +16,7 @@
   ],
   "chan": null,
   "mo": true,
-  "nguon": "nguon/pho-cau-son-duyet.webp"
+  "nguon": "nguon/pho-cau-son-pixel.png"
  },
  "xe-banh-mi": {
   "file": "vat.png",
@@ -35,120 +35,158 @@
   ],
   "chan": null,
   "mo": true,
-  "nguon": "nguon/pho-cau-son-duyet.webp"
+  "nguon": "nguon/pho-cau-son-pixel.png"
  },
- "lieu-tren-trai": {
+ "xe-khach": {
   "file": "vat.png",
   "khung": [
    [
     147,
     0,
-    94,
-    95
+    237,
+    77
    ]
   ],
   "fps": 0,
   "neo": [
-   47,
-   90
+   119,
+   76
   ],
   "chan": null,
   "mo": true,
-  "nguon": "nguon/pho-cau-son-duyet.webp"
+  "nguon": "nguon/pho-cau-son-pixel.png"
  },
- "lieu-tren-phai": {
+ "bang-lang": {
   "file": "vat.png",
   "khung": [
    [
-    241,
+    384,
     0,
-    88,
-    95
+    101,
+    86
    ]
   ],
   "fps": 0,
   "neo": [
-   42,
-   92
+   50,
+   85
   ],
   "chan": null,
   "mo": true,
-  "nguon": "nguon/pho-cau-son-duyet.webp"
+  "nguon": "thư viện: nguon/cay-pho-2.webp vật [0], đổi màu Xóm Câu"
  },
- "lieu-duoi-trai": {
+ "cay-sau-2": {
   "file": "vat.png",
   "khung": [
    [
-    329,
+    485,
     0,
-    89,
-    119
+    62,
+    69
    ]
   ],
   "fps": 0,
   "neo": [
-   44,
-   115
+   31,
+   68
   ],
   "chan": null,
   "mo": true,
-  "nguon": "nguon/pho-cau-son-duyet.webp"
+  "nguon": "thư viện: nguon/cay-pho-2.webp vật [5], bỏ màu #B253D6 #AB3C82, đổi màu Xóm Câu"
  },
- "lieu-duoi-giua": {
+ "cay-sau": {
   "file": "vat.png",
   "khung": [
    [
-    418,
+    547,
     0,
-    91,
-    103
+    78,
+    84
    ]
   ],
   "fps": 0,
   "neo": [
-   46,
-   100
+   39,
+   83
   ],
   "chan": null,
   "mo": true,
-  "nguon": "nguon/pho-cau-son-duyet.webp"
+  "nguon": "thư viện: nguon/cay-pho-2.webp vật [1], bỏ màu #B253D6 #AB3C82, đổi màu Xóm Câu"
  },
- "lieu-duoi-phai": {
+ "bang-lang-2": {
   "file": "vat.png",
   "khung": [
    [
-    509,
+    625,
     0,
-    89,
-    98
+    62,
+    69
    ]
   ],
   "fps": 0,
   "neo": [
-   44,
-   94
+   31,
+   68
   ],
   "chan": null,
   "mo": true,
-  "nguon": "nguon/pho-cau-son-duyet.webp"
+  "nguon": "thư viện: nguon/cay-pho-2.webp vật [2], đổi màu Xóm Câu"
  },
- "cay-bon-ben-xe": {
+ "den-pho": {
   "file": "vat.png",
   "khung": [
    [
-    598,
+    687,
     0,
-    126,
-    124
+    15,
+    72
    ]
   ],
   "fps": 0,
   "neo": [
-   71,
-   116
+   7,
+   71
   ],
   "chan": null,
   "mo": true,
-  "nguon": "nguon/pho-cau-son-duyet.webp"
+  "nguon": "thư viện: code"
+ },
+ "ghe-nan": {
+  "file": "vat.png",
+  "khung": [
+   [
+    702,
+    0,
+    52,
+    29
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   26,
+   28
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "thư viện: code"
+ },
+ "den-pho-doi": {
+  "file": "vat.png",
+  "khung": [
+   [
+    754,
+    0,
+    37,
+    96
+   ]
+  ],
+  "fps": 0,
+  "neo": [
+   18,
+   95
+  ],
+  "chan": null,
+  "mo": true,
+  "nguon": "thư viện: code"
  }
 }

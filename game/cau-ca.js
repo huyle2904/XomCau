@@ -13,7 +13,7 @@ import { amThanh } from './am-thanh.js';
 import { Ghi } from './can-cau.js';
 import { CHO, KEO, cuaSoGiat, lucNap, lucRia, taoTranKeo, thaQuang, thoiGianCho } from './luat-cau.js';
 import { MOC_THA_PHAO, THOI_QUANG } from './rig-nhan-vat.js';
-import { HUONG_VEC, TAM_QUANG, diemRoiPhao, huongRaNuoc, huongTheo } from './hinh-hoc.js';
+import { HUONG_VEC, TAM_QUANG, diemRoiPhao, huongRaNuoc, huongTheo8, laLen, laTrai } from './hinh-hoc.js';
 import * as HO from './hinh-hoc-o.js';
 
 const BUOC_CO_PHAO = ['quang', 'cho', 'can', 'keo', 'dut', 'song'];
@@ -79,6 +79,7 @@ class DiemPhao {
 //   canDung() -> chỉ số cần đang dùng (luat-cau.js chiSoCan); moiDung() -> mồi đang dùng hoặc null (hết mồi)
 //   texCa(id) -> { tex, ten, cm, k } (ảnh trong cảnh, cỡ cm); matMoi() (cá đã cắn câu mà đứt dây, sổng)
 //   lyDoKhongCau() -> chuỗi lý do (giỏ đầy...) hoặc null; khiDuoc(id, cm) -> kết quả (để mở màn kết quả)
+//   truocCau(): ngay trước khi bắt đầu một lượt câu (lấy đà, bấm mặt nước) khi đang không câu; choi.js cho xuống xe
 //   moKetQua(kq), baoCa(kq), chuBay(x, y, html, lop) (toạ độ thế giới), thongBao(chu), khiNguoiDuoc(nguoi, id, cm)
 //   khiDoiBuoc(buoc, thongTin): mỗi lần người chơi đổi bước (hợp đồng tai-lieu/quy-trinh-agent/dot-cai-thien-1.md)
 // Câu ở bất kỳ đâu chân cách mép nước không quá GAN_NUOC px thì câu được (canh.ganNuoc), không cần đứng đúng ô chỗ câu.
@@ -196,6 +197,7 @@ export function taoCauCa(canh, moc) {
     // (thẻ cá lần đầu, kỷ lục) vẫn hiện; quăng lại sẽ ghi đè bước câu làm mất thẻ, hoặc mất luôn cá nếu còn đang bay lên.
     // Đang lấy đà, đang kéo, vừa đứt dây hay sổng cũng bỏ qua (không bỏ con cá đang kéo vì một cú chạm nhầm).
     if (['len', 'khoe', 'nap', 'keo', 'dut', 'song'].includes(cau.buoc)) return;
+    if (cau.buoc === 'khong') moc.truocCau?.(); // đang cưỡi xe thì xuống xe rồi câu
     if (cau.buoc === 'can') {
       giat();
       return;
@@ -245,6 +247,7 @@ export function taoCauCa(canh, moc) {
 
   // Bắt đầu lấy đà: quay mặt về phía sẽ quăng, giữ cần ra sau; thước lực chạy tới khi thả nút (thaNut).
   function batDauNap() {
+    moc.truocCau?.();
     const ly = moc.lyDoKhongCau?.();
     if (ly) {
       moc.thongBao(ly);
@@ -260,7 +263,7 @@ export function taoCauCa(canh, moc) {
         moc.thongBao('Không có chỗ nước để quăng');
         return;
       }
-      nv.datHuong(huongTheo(v.vx, v.vy));
+      nv.datHuong(huongTheo8(v.vx, v.vy));
     } else {
       nv.datHuong(huongRaNuoc({ x: nv.x, y: nv.y }, nv.huong, canh.laNuocCua(canh.T.M)));
     }
@@ -283,7 +286,7 @@ export function taoCauCa(canh, moc) {
     } else {
       const laNuoc = canh.laNuocCua(canh.T.M);
       const chan = { x: nv.x, y: nv.y };
-      const huong = ngam ? huongTheo(ngam.x - nv.x, ngam.y - nv.y) : huongRaNuoc(chan, nv.huong, laNuoc);
+      const huong = ngam ? huongTheo8(ngam.x - nv.x, ngam.y - nv.y) : huongRaNuoc(chan, nv.huong, laNuoc);
       const [hx, hy] = HUONG_VEC[huong];
       const xa = TAM_QUANG[0] + luc * (TAM_QUANG[1] * can.xa - TAM_QUANG[0]);
       dich = diemRoiPhao(chan, huong, laNuoc, rng, ngam || { x: chan.x + hx * xa, y: chan.y + hy * xa });
@@ -294,7 +297,7 @@ export function taoCauCa(canh, moc) {
       if (cau.buoc === 'nap') ketThuc();
       return;
     }
-    nv.datHuong(huongTheo(dich.x - nv.x, dich.y - nv.y));
+    nv.datHuong(huongTheo8(dich.x - nv.x, dich.y - nv.y));
     Object.assign(cau, { dich, bay: null, nuoc: dich.nuoc, phaoDich: null, luc, dep, can, loai: null, hiem: null, tran: null });
     phao.chim = 0;
     phao.mo = 1;
@@ -361,16 +364,25 @@ export function taoCauCa(canh, moc) {
     am('keo', { muc: 1 });
   }
 
-  // xong phần đang dở (cá đang bay lên đầu thì vẫn vào giỏ) rồi cất cần; cá đang kéo dở thì mất cá và mất mồi
-  function huyCau() {
+  // xong phần đang dở (cá đang bay lên đầu thì vẫn vào giỏ) rồi cất cần; cá đang kéo dở thì mất cá và mất mồi (giuMoi: không mất
+  // mồi, như bị giật điện ở npc-dong.js: chỉ mất lượt câu đang dở)
+  function huyCau({ giuMoi = false } = {}) {
     if (cau.buoc === 'khong') return;
     if (cau.buoc === 'len') vaoGio();
-    if (cau.buoc === 'keo') moc.matMoi?.();
+    if (cau.buoc === 'keo' && !giuMoi) moc.matMoi?.();
     const kq = cau.buoc === 'khoe' ? cau.kq : null;
     cau.kq = null;
     ca.visible = false;
     ketThuc({ lyDo: 'huy' });
     if (kq?.moKetQua) moc.baoCa?.(kq);
+  }
+  // Nước động (npc-dong.js): phao đang chờ thì cá dưới phao bỏ chạy, chọn con khác và thời gian chờ mới (heSoCho lúc này đã tính
+  // nước động). Trả true khi phao đang chờ.
+  function caChay(chu) {
+    if (cau.buoc !== 'cho') return false;
+    chuTrenDau(chu);
+    if (choCa()) doiBuoc('cho', { lyDo: 'caChay' });
+    return true;
   }
   function ketThuc(thongTin = {}) {
     phao.visible = false;
@@ -405,7 +417,7 @@ export function taoCauCa(canh, moc) {
     nv.dangKeo = false;
     canh.gonNuoc(phao.x, phao.y, 1.6);
     ca.texture = c.tex;
-    ca.scale.set(nv.huong === 'trai' ? -c.k : c.k, c.k);
+    ca.scale.set(laTrai(nv.huong) ? -c.k : c.k, c.k);
     ca.rotation = 0;
     ca.visible = true;
     nv.batDau('gioCa');
@@ -656,6 +668,17 @@ export function taoCauCa(canh, moc) {
       phuKien.delete(n);
     }
   }
+  // Người câu giả đứng câu đang chờ, cắn, kéo thì thu cần, nghỉ `giay` giây rồi quăng lại (npc-dong.js: bị giật điện, nước động
+  // làm cá chạy). Trả true khi có thu cần.
+  function nghiNguoiGia(n, giay) {
+    if (!n.phao || !['cho', 'can', 'keo'].includes(n.buoc)) return false;
+    n.phao.visible = false;
+    n.phao.chim = 0;
+    n.nv.dangKeo = false;
+    Object.assign(n, { buoc: 'gio', t: 1.8 - giay });
+    n.nv.batDau('cho');
+    return true;
+  }
 
   function capNhatNguoi(n, dt, thay) {
     if (!n.gia) return false;
@@ -701,7 +724,7 @@ export function taoCauCa(canh, moc) {
         const c = moc.texCa(id);
         const cm = c.cm ? Math.round(ngauNhien(c.cm[0], c.cm[1])) : null;
         n.ca.texture = c.tex;
-        n.ca.scale.set(n.nv.huong === 'trai' ? -c.k : c.k, c.k);
+        n.ca.scale.set(laTrai(n.nv.huong) ? -c.k : c.k, c.k);
         n.ca.visible = true;
         n.phao.visible = false;
         n.nv.dangKeo = false;
@@ -757,7 +780,7 @@ export function taoCauCa(canh, moc) {
           L.duong.shift();
           continue;
         }
-        ng.datHuong(huongTheo(dx, dy));
+        ng.datHuong(huongTheo8(dx, dy));
         const b = HO.buocTruot(M.vaCham.chanDiDuoc, ng.x, ng.y, (dx / d) * con, (dy / d) * con);
         if (b) ng.position.set(b[0], b[1]);
         else L.duong = []; // kẹt: nghỉ rồi chọn điểm khác
@@ -789,7 +812,7 @@ export function taoCauCa(canh, moc) {
   function datNguoiGiaO(M, x, y, rngMap) {
     const g = M.nuocO.ganNhat(x, y);
     if (!g) return null;
-    const huong = huongTheo(g.x - x, g.y - y);
+    const huong = huongTheo8(g.x - x, g.y - y);
     const [vx, vy] = HUONG_VEC[huong];
     const dich = HO.diemRoiPhao(M.nuocO, { x, y }, vx, vy, rngMap, null, LE_PHAO_O);
     return dich ? { x, y, huong, dich: { x: dich.x, y: dich.y }, nuoc: M.nuocO.loai(dich.x, dich.y) } : null;
@@ -798,7 +821,7 @@ export function taoCauCa(canh, moc) {
   // gọi mỗi khung từ canh (khiCapNhat): cập nhật người chơi rồi rig của người chơi
   function capNhat(dt) {
     if (cau.buoc !== 'khong') capNhatNguoiChoi(dt);
-    nv.capNhat(dt, keoVe(phao));
+    nv.capNhat(nv.trangThai === 'di' ? dt * canh.nhipDi() : dt, keoVe(phao)); // đi chậm bằng cần thì chân bước chậm theo
   }
 
   // Lớp mịn: dây và phao của người chơi và người câu giả, trả về từng việc vẽ { z, hop, ve } để canh.js xếp theo y cùng cần câu và
@@ -813,7 +836,7 @@ export function taoCauCa(canh, moc) {
       const x1 = Math.max(ngon.x, p.visible ? p.x : ngon.x) + 6 * px;
       const y0 = Math.min(ngon.y, p.visible ? p.y + CHOP_PHAO * px : ngon.y) - 4 * px;
       const y1 = Math.max(ngon.y, p.visible ? p.y + 4 * px : ngon.y) + Math.max(20, vong) * tl();
-      ds.push({ z: nguoi.y + (nguoi.huong === 'len' ? -0.5 : 0.5), hop: [x0, y0, x1, y1], ve: () => veDay(MIN, nguoi, p, vong, doDay) });
+      ds.push({ z: nguoi.y + (laLen(nguoi.huong) ? -0.5 : 0.5), hop: [x0, y0, x1, y1], ve: () => veDay(MIN, nguoi, p, vong, doDay) });
     }
     if (p.visible) ds.push({ z: p.y, hop: [p.x - 6 * px, p.y + CHOP_PHAO * px - 1, p.x + 6 * px, p.y + 4 * px], ve: () => vePhao(MIN, p) });
   }
@@ -833,7 +856,7 @@ export function taoCauCa(canh, moc) {
   }
 
   return {
-    cau, phao, nhanNut, thaNut, huyCau, batDauCau, capNhat, dsMin, capNhatNguoi, datNguoiGia, datNguoiGiaO, donMap,
+    cau, phao, nhanNut, thaNut, huyCau, caChay, batDauCau, capNhat, dsMin, capNhatNguoi, nghiNguoiGia, datNguoiGia, datNguoiGiaO, donMap,
     // dây và phao của người chơi khác trong phòng (choi-chung.js): p = { x, y, visible }, vong như trên
     themDayPhao: themMin,
     // trạng thái cho GUI vòng câu (gui-cau.js) và kiểm tra tự động: lực đang nạp, trận kéo đang chạy

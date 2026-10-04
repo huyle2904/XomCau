@@ -340,6 +340,128 @@ def tru_cau():
     return [vien(a)]
 
 
+# đồ phố riêng Xóm Câu (không giống Bến Dừa, tai-lieu/tham-khao/ben-dua/so-sanh-khac-biet.md): cột đèn gang sơn son một hoặc hai bóng
+# cầu trắng sữa, vòng đồng; ghế gỗ nan sơn xanh ngọc khung gang
+SON = ("#F66335", "#D94935", "#AD2E21")       # sơn son: sáng, giữa, tối
+DONG = ("#F0C254", "#E7AC1F", "#C68236")      # đồng thau
+CAU = ("#FFFFFF", "#F6F2E8", "#EADBBD", "#CBB799")  # bóng cầu trắng sữa: điểm sáng, mặt, bóng, mép tối
+XANH_NGOC = ("#86E3D8", "#3FCDC4", "#22AEB0", "#138A93")
+GANG = ("#69675D", "#44473A", "#362824")
+
+
+def _cau(a, cx, cy, r, ton):
+    """Hình cầu tâm (cx, cy) bán kính r: tông theo khoảng cách tới điểm sáng trên trái."""
+    for y in range(math.floor(cy - r) - 1, math.ceil(cy + r) + 2):
+        for x in range(math.floor(cx - r) - 1, math.ceil(cx + r) + 2):
+            if (x - cx) ** 2 + (y - cy) ** 2 <= (r + 0.3) ** 2:
+                d = math.hypot(x - cx + r * 0.35, y - cy + r * 0.35) / r
+                ve(a, x, y, ton[0] if d < 0.4 else ton[1] if d < 1.0 else ton[2] if d < 1.3 else ton[3])
+
+
+def _than_son(a, x0, x1, y0, y1):
+    """Thân trụ sơn son: cột trái sáng, cột phải tối."""
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
+            ve(a, x, y, SON[0] if x == x0 else SON[2] if x == x1 else SON[1])
+
+
+def _vong_dong(a, cx, y, nua):
+    for x in range(cx - nua, cx + nua + 1):
+        ve(a, x, y, DONG[0] if x < cx else DONG[1] if x == cx else DONG[2])
+        ve(a, x, y + 1, DONG[2] if x > cx - nua else DONG[1])
+
+
+def _chan_den(a, cx, y0):
+    """Chân đèn loe 4 bậc có rãnh dọc sẫm."""
+    y = y0
+    for nua, cao in ((2, 3), (3, 5), (4, 5), (5, 3)):
+        for yy in range(y, y + cao):
+            for x in range(cx - nua, cx + nua + 1):
+                h = SON[0] if x == cx - nua else SON[2] if x >= cx + nua - 1 else SON[1]
+                if nua >= 3 and (x - cx) % 2 == 0 and cx - nua < x < cx + nua - 1 and yy < y + cao - 1:
+                    h = SON[2]
+                ve(a, x, yy, h)
+        y += cao
+    hcn(a, cx - 5, y - 1, cx + 5, y - 1, SON[2])
+
+
+def den_pho():
+    """Cột đèn công viên 15x72: một bóng cầu trắng sữa trên cổ đồng, thân gang sơn son 2 vòng đồng, chân loe."""
+    a = anh(13, 70)
+    cx = 6
+    _cau(a, cx, 6, 6, CAU)
+    hcn(a, cx - 2, 13, cx + 2, 13, DONG[0])
+    hcn(a, cx - 3, 14, cx + 3, 15, DONG[1])
+    hcn(a, cx + 2, 15, cx + 3, 15, DONG[2])
+    _than_son(a, cx - 1, cx + 1, 16, 53)
+    _vong_dong(a, cx, 22, 2)
+    _vong_dong(a, cx, 44, 2)
+    _chan_den(a, cx, 54)
+    return [vien(a)]
+
+
+def _tay_cong(a, x0, y0, x1, y1):
+    """Tay đèn cong lên từ thân (x0, y0) tới cổ bóng (x1, y1), dày 2 ô."""
+    n = abs(x1 - x0)
+    for i in range(n + 1):
+        t = i / n
+        x = round(x0 + (x1 - x0) * t)
+        y = round(y0 + (y1 - y0) * (1 - (1 - t) ** 2))
+        ve(a, x, y, SON[1])
+        ve(a, x, y + 1, SON[2])
+
+
+def den_pho_doi():
+    """Cột đèn phố 37x96: hai tay cong mỗi bên một bóng cầu trắng sữa, núm đồng trên đỉnh, thân sơn son 3 vòng đồng."""
+    a = anh(35, 94)
+    cx = 17
+    _cau(a, cx, 2, 2, (DONG[0], DONG[0], DONG[1], DONG[2]))
+    hcn(a, cx - 2, 5, cx + 2, 6, DONG[1])
+    hcn(a, cx - 2, 5, cx - 2, 6, DONG[0])
+    _than_son(a, cx - 1, cx + 1, 7, 75)
+    for gx in (5, 29):
+        _cau(a, gx, 7, 5, CAU)
+        hcn(a, gx - 2, 13, gx + 2, 13, DONG[0])
+        hcn(a, gx - 2, 14, gx + 2, 14, DONG[1])
+        ve(a, gx + 2, 14, DONG[2])
+    _tay_cong(a, cx - 2, 24, 7, 15)
+    _tay_cong(a, cx + 2, 24, 27, 15)
+    for y in (22, 34, 58):
+        _vong_dong(a, cx, y, 2)
+    _chan_den(a, cx, 76)
+    return [vien(a)]
+
+
+def ghe_nan(w):
+    """Ghế gỗ nan nhìn thẳng (rộng w+2, cao 29): tựa 2 nan, mặt ngồi 2 nan sơn xanh ngọc, khung gang hai đầu có tay vịn cuộn."""
+    a = anh(w, 27)
+    xl, xr = 2, w - 3
+    for y0 in (1, 8):
+        hcn(a, xl + 2, y0, xr - 2, y0, XANH_NGOC[0])
+        hcn(a, xl + 2, y0 + 1, xr - 2, y0 + 2, XANH_NGOC[1])
+        hcn(a, xl + 2, y0 + 3, xr - 2, y0 + 3, XANH_NGOC[2])
+    hcn(a, xl, 15, xr, 15, XANH_NGOC[0])
+    hcn(a, xl, 16, xr, 17, XANH_NGOC[1])
+    hcn(a, xl, 18, xr, 18, XANH_NGOC[3])
+    hcn(a, xl, 19, xr, 19, XANH_NGOC[0])
+    hcn(a, xl, 20, xr, 20, XANH_NGOC[1])
+    hcn(a, xl, 21, xr, 21, XANH_NGOC[2])
+    hcn(a, xl, 22, xr, 22, XANH_NGOC[3])
+    for x0, ra in ((xl, -1), (xr - 1, 1)):
+        trong, ngoai = (x0 + 1, x0) if ra < 0 else (x0, x0 + 1)
+        for y in list(range(0, 15)) + list(range(23, 27)):
+            ve(a, ngoai, y, GANG[0] if ra < 0 else GANG[2])
+            ve(a, trong, y, GANG[1])
+        ve(a, ngoai + ra, 0, GANG[1])
+        for k in (1, 2):
+            ve(a, ngoai + ra * k, 11, GANG[0])
+        ve(a, ngoai + 2 * ra, 12, GANG[1])
+        ve(a, ngoai + 2 * ra, 13, GANG[1])
+        ve(a, ngoai + ra, 13, GANG[2])
+        ve(a, ngoai + ra, 26, GANG[1])
+    return [vien(a)]
+
+
 # cao nguyên (Đồi Thông): cột rào gỗ chép theo cột của rao-go (ảnh AI) để rào dọc khớp rào ngang
 BANG_COC = {"a": "#3F2E2B", "b": "#E5A14D", "c": "#C68236", "d": "#F9D78A", "e": "#F1B274", "f": "#A66E3C", "g": "#804F2B",
             "h": "#603820"}
@@ -419,11 +541,13 @@ def buom(canh, sam):
 # neo: "day" là giữa đáy; số nguyên là giữa, cách đỉnh khung chừng ấy ô; chan: hộp chặn tính từ neo; mo: mờ khi người đi sau
 # canh: căn các khung hoạt ảnh theo đáy giữa ("giua") hoặc đáy phải ("phai": con vật quay trái giữ đuôi đứng yên)
 VAT_AI = [
-    # cây phố
-    ("lieu-ru", "cay-pho", [0], 1, 0, "day", [-10, -7, 10, 0], True, "giua"),
-    ("lieu-ru-2", "cay-pho", [2], 1, 0, "day", [-10, -7, 10, 0], True, "giua"),
-    ("cay-sau", "cay-pho", [1], 1, 0, "day", [-14, -9, 14, 0], True, "giua"),
-    ("cay-bang", "quay-pho", [1], 4.4, 0, "day", [-14, -9, 14, 0], True, "giua"),
+    # cây phố (cay-pho-2.webp: dáng riêng Xóm Câu, không liễu rủ, không cây tán tròn như Bến Dừa): bằng lăng tím 2 cỡ,
+    # sấu Hà Nội tán 3 tầng 2 cỡ, bàng tán tầng nhỏ
+    ("bang-lang", "cay-pho-2", [0], 1, 0, "day", [-12, -8, 12, 0], True, "giua"),
+    ("bang-lang-2", "cay-pho-2", [2], 1, 0, "day", [-10, -7, 10, 0], True, "giua"),
+    ("cay-sau", "cay-pho-2", [1], 1, 0, "day", [-10, -7, 10, 0], True, "giua"),
+    ("cay-sau-2", "cay-pho-2", [5], 1, 0, "day", [-9, -6, 9, 0], True, "giua"),
+    ("cay-bang", "cay-pho-2", [3], 1, 0, "day", [-12, -8, 12, 0], True, "giua"),
     # nhà phố: nhà ống mặt tiền sát vách (biển trống, chữ do GUI), chung cư cũ 4 tầng
     ("nha-ong-thoi-trang", "nha-thoi-trang", [0], 1, 0, "day", [-99, -14, 99, 0], True, "giua"),
     ("nha-ong-thu-cung", "nha-thu-cung", [0], 1, 0, "day", [-94, -14, 94, 0], True, "giua"),
@@ -434,9 +558,6 @@ VAT_AI = [
     # đài phun nước (thân giữa, bồn nước vẽ trên nền bằng code)
     ("dai-phun", "cay-pho", [3], 1, 0, "day", [-16, -8, 16, 0], False, "giua"),
     # đồ phố
-    ("den-pho", "do-pho", [0], 1, 0, "day", [-3, -3, 3, 0], True, "giua"),
-    ("den-pho-doi", "do-pho", [1], 1, 0, "day", [-4, -3, 4, 0], True, "giua"),
-    ("ghe-da", "do-pho", [2], 1, 0, "day", [-26, -10, 26, 0], False, "giua"),
     ("bon-hoa-vuong", "do-pho", [3], 2, 0, "day", [-19, -12, 19, 0], False, "giua"),
     ("bon-hoa-tron", "do-pho", [4], 2, 0, "day", [-19, -10, 19, 0], False, "giua"),
     ("thung-rac", "do-pho", [5], 2, 0, "day", [-7, -5, 7, 0], False, "giua"),
@@ -445,7 +566,7 @@ VAT_AI = [
     ("bang-thi-cau", "quay-pho", [2], 6.2, 0, "day", [-38, -8, 38, 0], True, "giua"),
     ("rao-dang-sua", "quay-pho", [3], 5.1, 0, "day", [-60, -10, 60, 0], False, "giua"),
     # xe đậu (cảnh pixel, quay trái; không phải xe mềm của game)
-    ("xe-may-do", "xe-pho", [0], 8.8, 0, "day", [-24, -8, 24, 0], False, "giua"),
+    ("xe-may-vang", "xe-pho", [0], 8.8, 0, "day", [-24, -8, 24, 0], False, "giua"),
     ("xe-may-xanh", "xe-pho", [1], 8.8, 0, "day", [-24, -8, 24, 0], False, "giua"),
     ("xe-dap", "xe-pho", [2], 8.9, 0, "day", [-24, -6, 24, 0], False, "giua"),
     ("xich-lo", "xe-pho", [3], 8.0, 0, "day", [-30, -10, 30, 0], False, "giua"),
@@ -462,8 +583,8 @@ VAT_AI = [
     ("thuyen-vit", "con-pho", [0, 1], 1, 1, "day", None, False, "phai"),
     ("bo-cau", "con-pho", [2, 3], 3, 2, "day", None, False, "phai"),
     ("meo-ngu", "con-pho", [4, 5], 2, 1, "day", None, False, "phai"),
-    # làng (vẽ cho Bến Ông Ba, chuyển vào thư viện giữ nguyên pixel)
-    ("cay-mit", "vuon", [0], 1, 0, "day", [-12, -9, 12, 0], True, "giua"),
+    # làng (vẽ cho Bến Ông Ba, chuyển vào thư viện giữ nguyên pixel; cây mít vẽ lại quả trên thân, cay-pho-2.webp)
+    ("cay-mit", "cay-pho-2", [4], 1, 0, "day", [-12, -9, 12, 0], True, "giua"),
     ("chuoi", "vuon", [1], 1, 0, "day", [-12, -8, 12, 0], True, "giua"),
     ("dong-rom", "vuon", [2], 1, 0, "day", [-27, -15, 27, 0], True, "giua"),
     ("chuong-ga", "vuon", [3], 1, 0, "day", [-40, -20, 40, 0], True, "giua"),
@@ -551,6 +672,9 @@ VAT_AI = [
     ("cau-do-tet", "le-hoi", [2], 1, 0, "day", [-31, -4, 31, 0], False, "giua"),
     ("long-den-ong-sao", "le-hoi", [3], 1, 0, "day", [-10, -5, 10, 0], True, "giua"),
     ("den-keo-quan", "le-hoi", [4], 1, 0, "day", [-10, -5, 10, 0], True, "giua"),
+    # cổng gỗ Xóm Nhà (Bến Ông Ba, lối vào nhà riêng): bảng treo trống, chữ "Xóm Nhà" do game vẽ theo `bang` của cổng xom-nha;
+    # không hộp chặn: chân cột nằm ở mép trên vùng đi được, lối giữa hai cột đi được tới vùng chạm cổng
+    ("cong-xom-nha", "cong-xom-nha", [0], 9.78, 0, "day", None, True, "giua"),
 ]
 # vật AI một khung, thêm khung "thở" bằng code (nâng nửa trên 1 ô): (id, ảnh nguồn, chỉ số, fps, chan)
 VAT_THO = [
@@ -561,7 +685,68 @@ VAT_THO = [
 CAM_MAU = {"nha-ong-ca-phe": ["#B253D6", "#AB3C82"],
            # tím lạc vào tán lá, thân cây khi ánh xạ Lab
            **{id_: ["#B253D6", "#AB3C82"] for id_ in ("thong-lon", "thong-lon-2", "thong-nho", "thong-nho-2", "duong-xi",
-                                                       "da-quy", "co-hoa-dai", "bui-tron-trang", "cay-bang-2", "cay-bang-3")}}
+                                                       "da-quy", "co-hoa-dai", "bui-tron-trang", "cay-bang-2", "cay-bang-3",
+                                                       "cay-sau", "cay-sau-2", "cay-bang", "cay-mit")}}
+# Bỏ nét Bến Dừa ở vật thư viện (nhà vàng mái ngói đỏ, Cub đỏ, xe đạp xanh): id: (bảng đổi màu, ngói âm dương | None, lỗ nền).
+# Ngói: ô màu NGOI_DO ở 40% trên của hình, rãnh dọc 4 ô. Lỗ nền: nền trắng AI kẹt trong tán (bắt lưới ra #F6F2E8) thành trong
+# suốt, viền 1 ô. Pixel gốc giữ trong atlas với nguồn chưa có DOI_GHI.
+DOI_GHI = ", đổi màu Xóm Câu"
+NGOI_DO = {"#F66335": 0, "#E63A22": 1, "#D94935": 1, "#C4623D": 1, "#AD2E21": 2, "#A84F33": 2}
+MAU_NGOI = {"nau": ("#A84F33", "#804F2B", "#603820", "#382517"), "xam": ("#A1A09B", "#878378", "#69675D", "#44473A")}
+_VANG_NGOC = {"#F9D78A": "#86E3D8", "#F0C254": "#3FCDC4", "#F0BE59": "#3FCDC4", "#E7AC1F": "#22AEB0", "#E5A14D": "#22AEB0"}
+_VANG_HONG = {"#F9D78A": "#F1B274", "#F0C254": "#EE9A6A", "#F0BE59": "#EE9A6A", "#E7AC1F": "#D9774E", "#E5A14D": "#D9774E"}
+DOI_MAU_VAT = {
+    "nha-ong-ca-phe": (_VANG_NGOC, "nau", False),
+    "nha-ong-thoi-trang": ({}, "xam", False),
+    "nha-ong-thu-cung": (_VANG_HONG, "nau", False),
+    "nha-ong-cua-cuon": (_VANG_NGOC, "nau", False),
+    "nha-ong-do-cau": ({}, "xam", False),
+    "chung-cu": (_VANG_HONG, None, False),
+    "chung-cu-2": (_VANG_HONG, None, False),
+    "xe-may-vang": ({"#F66335": "#F9D78A", "#E63A22": "#F0BE59", "#D94935": "#F0BE59", "#AD2E21": "#E7AC1F"}, None, False),
+    "xe-dap": ({"#49A836": "#D94935", "#309533": "#AD2E21", "#247920": "#AD2E21", "#17773E": "#A84F33", "#5E8727": "#A84F33",
+                "#0E5A2F": "#603820", "#0D3920": "#382517"}, None, False),
+    **{id_: ({}, None, True) for id_ in ("bang-lang", "bang-lang-2", "cay-sau", "cay-sau-2", "cay-bang", "cay-mit")},
+}
+
+
+def doi_mau_vat(a, bang, ngoi, lo_nen):
+    a = a.copy()
+    rgb = a[..., :3]
+    if lo_nen:
+        nen = (rgb == M("#F6F2E8")).all(-1) & (a[..., 3] > 0)
+        n, cc, tk, _ = cv2.connectedComponentsWithStats(nen.astype(np.uint8), connectivity=4)
+        for i in range(1, n):
+            o = cc == i
+            if tk[i, cv2.CC_STAT_AREA] >= 3:
+                a[o] = 0
+                continue
+            ke = cv2.dilate(o.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & ~nen & (a[..., 3] > 0)
+            mau, dem = np.unique(rgb[ke].reshape(-1, 3), axis=0, return_counts=True)
+            if len(mau):
+                rgb[o] = mau[dem.argmax()]
+        lo = a[..., 3] == 0
+        canh = cv2.dilate(lo.astype(np.uint8), np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], np.uint8)).astype(bool)
+        rgb[canh & ~lo] = M("#3F2E2B")
+    if ngoi:
+        bac = np.full(a.shape[:2], -1)
+        for h, k in NGOI_DO.items():
+            bac[(rgb == M(h)).all(-1)] = k
+        bac[int(a.shape[0] * 0.4):] = -1
+        x = np.arange(a.shape[1])[None, :]
+        la = bac >= 0
+        bac = np.where(la & (x % 4 == 3), np.minimum(bac + 1, 3), bac)
+        bac = np.where(la & (x % 4 == 1) & (bac > 0), bac - 1, bac)
+        for k, h in enumerate(MAU_NGOI[ngoi]):
+            rgb[la & (bac == k)] = M(h)
+    else:
+        la = np.zeros(a.shape[:2], bool)
+    goc = rgb.copy()
+    for cu, moi in bang.items():
+        rgb[(goc == M(cu)).all(-1) & ~la & (a[..., 3] > 0)] = M(moi)
+    return a
+
+
 # id: (các khung, fps, neo, chan, mo)
 VAT_CODE = {
     "gon-nuoc-a": (gon_nuoc(0), 3, "day", None, False),
@@ -573,6 +758,10 @@ VAT_CODE = {
     "lan-can": (lan_can(), 0, "day", [-LAN_CAN_BUOC // 2, -5, LAN_CAN_BUOC // 2, 0], False),
     "cot-lan-can": (cot_lan_can(), 0, "day", [-4, -5, 4, 0], False),
     "tru-cau": (tru_cau(), 0, "day", [-7, -5, 7, 0], False),
+    "den-pho": (den_pho(), 0, "day", [-3, -3, 3, 0], True),
+    "den-pho-doi": (den_pho_doi(), 0, "day", [-4, -3, 4, 0], True),
+    "ghe-nan": (ghe_nan(50), 0, "day", [-25, -8, 25, 0], False),
+    "ghe-nan-2": (ghe_nan(38), 0, "day", [-19, -8, 19, 0], False),
     "chieu-co": (chieu_co(), 0, "day", None, False),
     "co-phuon": (co_phuon(), 3, "day", [-3, -3, 4, 0], False),
     "ga": ([vien(tu_chu(k, BANG_GA)) for k in GA], 2, "day", None, False),
@@ -624,14 +813,21 @@ def dung_atlas(vat_ai, vat_code, vat_tho=(), giu=None, cam_mau=None):
             ghi += f", ô x{k}"
         if cam:
             ghi += ", bỏ màu " + " ".join(cam)
-        ds = cu(id_, ghi)
+        doi = DOI_MAU_VAT.get(id_)
+        ds = cu(id_, ghi + DOI_GHI) if doi else cu(id_, ghi)
         if ds is None:
-            ds = []
-            for i in chi_so:
-                im, hop, dac = nguon(ten)
-                cv2.setRNGSeed(HAT_LUOI)
-                ds.append(mot_vat(im, dac, hop[i], k, cam=cam))
-            ds = dong_khung(ds, canh)
+            ds = cu(id_, ghi)
+            if ds is None:
+                ds = []
+                for i in chi_so:
+                    im, hop, dac = nguon(ten)
+                    cv2.setRNGSeed(HAT_LUOI)
+                    ds.append(mot_vat(im, dac, hop[i], k, cam=cam))
+                ds = dong_khung(ds, canh)
+            if doi:
+                ds = [doi_mau_vat(a, *doi) for a in ds]
+        if doi:
+            ghi += DOI_GHI
         muc.append((id_, ds))
         meta[id_] = (fps, neo, chan, mo, ghi)
     for id_, ten, i, fps, chan in vat_tho:

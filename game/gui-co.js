@@ -54,6 +54,17 @@ function datVienChu(gui, n, d) {
   kieu.setProperty('--tv4b', bong(4 * w, 'var(--vien)'));
 }
 
+// zoom một lớp phủ kín màn theo cỡ GUI: #gui và lớp chữ của màn tải (#noi-tai, game/man-tai.js) dùng chung cỡ
+function datLop(el, { k, n, dpr, w, h, dienThoai, gon }) {
+  el.style.zoom = k;
+  el.style.width = `${w / k}px`;
+  el.style.height = `${h / k}px`;
+  el.style.setProperty('--k', String(k));
+  el.classList.toggle('dien-thoai', dienThoai);
+  el.classList.toggle('gon', gon);
+  datVienChu(el, n, 1 / (k * dpr));
+}
+
 function tinh() {
   const gui = document.getElementById('gui');
   if (!gui) return;
@@ -66,18 +77,15 @@ function tinh() {
   // làm tròn LÊN 6 chữ số: viền khung là floor(px thiết kế x k x DPR) px thiết bị, sai số float xuống dưới số nguyên làm mất 1 px viền
   const k = Math.ceil((n / (2 * dpr)) * 1e6) / 1e6;
   const gon = dienThoai || h / k < 800 || w / k < 1300;
-  gui.style.zoom = k;
-  gui.style.width = `${w / k}px`;
-  gui.style.height = `${h / k}px`;
-  gui.style.setProperty('--k', String(k));
-  gui.classList.toggle('dien-thoai', dienThoai);
-  gui.classList.toggle('gon', gon);
-  datVienChu(gui, n, 1 / (k * dpr));
+  const co = { k, n, dpr, w, h, dienThoai, gon };
+  datLop(gui, co);
+  const tai = document.getElementById('noi-tai');
+  if (tai) datLop(tai, co);
   // chú thích khi rê chuột nằm ngoài #gui nhưng zoom cùng hệ số để khung chú thích cũng đúng bội số nguyên
   const chuThich = document.getElementById('chu-thich');
   if (chuThich) chuThich.style.zoom = k;
   const doi = k !== coGui.k || n !== coGui.n || dienThoai !== coGui.dienThoai || gon !== coGui.gon || w !== coGui.w || h !== coGui.h || dpr !== coGui.dpr;
-  Object.assign(coGui, { k, n, dienThoai, gon, w, h, dpr });
+  Object.assign(coGui, co);
   if (doi) window.dispatchEvent(new CustomEvent('gui-doi-co', { detail: { ...coGui } }));
 }
 

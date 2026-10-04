@@ -8,38 +8,26 @@ Vào (GPT Image 2, nền trong suốt; tham chiếu nhan-vat/nguon/goc/nam-xuong
   từ trên xuống: xuống, xuống trái, trái, lên trái, lên.
 - vat-pham/nguon/xe-may-xuong-mem.webp: hướng xuống của xe máy vẽ lại riêng (bản trên sheet cho thấy yên cao hơn
   tay lái, lệch góc nhìn so với các hướng khác).
+- vat-pham/nguon/xe-cub-mem.webp, xe-dream-mem.webp, xe-air-blade-mem.webp, xe-sh-mem.webp: 5 hướng một hàng nhưng
+  gương, bánh lấn cột của nhau nên tách theo vùng liền (TACH_VAT); sieu-xe-mem.webp: 5 hướng xếp 5 hàng dọc.
+  Hướng lên trái của xe cub, xe dream AI vẽ quay sang phải nên lật lại khi đọc (latNguon).
 - vat-pham/nguon/xe-buyt-mem.webp, nen-duong.webp: xe buýt và cảnh xa của màn chuyển map.
 
-Xe mềm: giữ độ phân giải ảnh AI (khoảng 6-9 px ảnh mỗi ô map), không thu về lưới, không ép bảng màu. Alpha của
-ảnh AI được làm sạch (dưới 10 thành 0, trên 248 thành 255); sau cùng quầng mờ (alpha dưới 16) bỏ đi và pixel mờ sáng
-sát nền lấy màu nét viền nâu (mep_toi), nên không có viền sáng.
-
-Đo, không ước (số đo tay ghi ở XE, theo toạ độ ảnh từng hướng khi vừa tách ra khỏi sheet):
-- cham: hoành độ gần đúng của điểm chạm đất từng bánh nhìn thấy; script tìm đáy bóng thật quanh đó.
-- k (độ nghiêng camera, px dọc trên mỗi px sâu): ở hai hướng chéo, hai điểm chạm cách nhau dx, dy và
-  cos b = dx / chiều dài cơ sở (đo ở hướng trái), k = dy / (chiều dài cơ sở * sin b); lấy trung bình hai hướng chéo.
-- neo (tâm xe trên mặt đất): giữa hai điểm chạm; hướng nhìn thẳng (xuống, lên) thì từ điểm chạm của bánh gần lùi
-  lên nửa chiều dài cơ sở * k; VF 3 lùi thêm nửa vệt bánh (đo ở hướng xuống) về phía bên xa.
-- tay (tâm tay nắm), ngoi (chỗ đặt hông người lái; VF 3: đỉnh lưng ghế lái nhìn qua kính): đo tay trên ảnh phóng có
-  lưới. Yên khuất sau đầu xe ở hướng xuống thì tính từ yên đo ở hướng trái: cao yên + độ lùi của yên * k.
-- Cỡ từng hướng: cao tay lái và cao yên (từ neo, đã trừ độ cao do chiều sâu * k) phải bằng hướng trái; hệ số mỗi
-  hướng là trung bình nhân hai tỉ số, ảnh hướng đó được phóng hoặc thu mịn theo hệ số này, nên cả xe dùng một
-  tiLeAnh. Hướng trái đặt cỡ cả xe: xe máy dài 80 ô, xe đạp cao 56 ô, VF 3 cao 75 ô (giữ cỡ đã duyệt ở bước 1).
-  VF 3 chỉ có một số đo (lưng ghế) nên giữ cỡ sheet (chinhCo False), chỉ in tỉ số.
-- Bánh quay: mỗi bánh nhìn thấy mặt ghi vành (elip của vùng quay) và trục (moay-ơ, AI hay vẽ lệch tâm vành). Điểm
-  trong vùng có toạ độ (rho, t): điểm = trục + rho * (vành(t) - trục), nên nan và lỗ luôn nối trục với vành dù trục
-  lệch. Khung i quay i * chu kỳ / 4 ngược chiều kim đồng hồ (xe đi sang trái); pixel thân xe đè lên bánh (càng, ống
-  xả, bàn đạp, theo màu thân, nét viền tối dính thân và các hình con nhộng che) giữ nguyên.
-  Bánh mâm (xe máy, VF 3): lấy mẫu chính ảnh mâm ở t + góc quay, chỗ khuất lấy ở góc lệch bội số chu kỳ lỗ.
-  Bánh nan (xe đạp): nan AI không đều nên vẽ lại nan bằng code (màu trung vị nan gốc) trong vùng từ moay-ơ tới mép
-  trong vòng lốp kem đo theo từng góc. Hướng xuống, lên: bánh nhìn thẳng, không có khung quay.
+Xe mềm và khớp nối (jointed rig):
+- Giữ độ phân giải ảnh AI (khoảng 6-12 px ảnh mỗi ô map), không thu về lưới, không ép bảng màu.
+- Tách khớp: thân xe rỗng bánh (<h>-than.png), đĩa bánh quay 129x129 px (<h>-banh<n>.png) lăn theo elip lốp
+  thông qua co giãn phi đồng nhất, lớp thân phía trước che người lái (<h>-truoc.png; xe điện mini không có).
+- Kích thước duyệt trong game (SCALE ô map mỗi px ảnh): xe-dap 0.085, xe-may 0.105, vf3 0.36692 / (1672/960),
+  xe-cub 0.088, xe-dream 0.09, xe-air-blade 0.092, xe-sh 0.093, sieu-xe 0.15. tiLeAnh = SCALE * (1672/960).
+- Ảnh thẻ GUI: vat-pham/anh/the/<id>.webp (cạnh dài tối đa 384 px) từ hướng xuống trái.
 
 Ra:
-- vat-pham/anh/xe/<id>/<hướng>.png (ảnh tĩnh = khung 0) và <hướng>-khung.png (4 khung bánh quay cạnh nhau) cho
-  hướng có bánh quay; khoá "xe" ở cuối vat-pham/du-lieu.json (chỉ thay khoá này).
+- vat-pham/anh/xe/<id>/<h>.png (ảnh tĩnh), <h>-than.png, <h>-truoc.png, <h>-banh<n>.png;
+  khoá "xe" ở cuối vat-pham/du-lieu.json (giữ nguyên các trường hand-owned id, ten, gia, tocDo, moTa, hop).
+- vat-pham/anh/the/<id>.webp và the-bong/<id>.webp.
 - gui/anh/chuyen-map/: xe-buyt.png, xe-buyt-banh.png, xe-buyt-khung.png, nen-xa.png, nen-gan.png, chuyen-map.json.
-- Ảnh duyệt: vat-pham/xem/xe-8-huong.png (trên: 3 xe x 8 hướng cạnh người mềm ở s = 2 và 4 khung bánh quay; dưới: bản
-  phóng s = 4 có dấu neo xanh, điểm ngồi đỏ).
+- Ảnh duyệt: vat-pham/xem/xe-8-huong.png (trên: 8 xe x 8 hướng ghép đủ lớp cạnh người mềm ở s = 2;
+  dưới: bảng phóng s = 4 có dấu neo, ngoi, tay và elip bánh xe).
 """
 from __future__ import annotations
 
@@ -47,13 +35,13 @@ import contextlib
 import io
 import json
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 from scipy import ndimage
 from scipy.ndimage import map_coordinates
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cong-cu-chung"))
 from duong_dan import GOC, GUI, MAP, NHAN_VAT, VAT_PHAM  # noqa: E402
 
@@ -70,8 +58,14 @@ O_THE = 1672 / 960  # px thế giới mỗi ô map
 HUONG_AI = ["xuong", "xuong-trai", "trai", "len-trai", "len"]
 LAT = {"xuong-phai": "xuong-trai", "phai": "trai", "len-phai": "len-trai"}
 HUONG_8 = ["xuong", "xuong-trai", "trai", "len-trai", "len", "len-phai", "phai", "xuong-phai"]
-SO_VAT = {"xe-may-mem.webp": 5, "xe-may-xuong-mem.webp": 1, "xe-dap-mem.webp": 5, "vf3-mem.webp": 5}
-SO_KHUNG = 4
+SO_VAT = {"xe-may-mem.webp": 5, "xe-may-xuong-mem.webp": 1, "xe-dap-mem.webp": 5, "vf3-mem.webp": 5,
+          "xe-cub-mem.webp": 5, "xe-dream-mem.webp": 5, "xe-air-blade-mem.webp": 5, "xe-sh-mem.webp": 5,
+          "sieu-xe-mem.webp": 5}
+# Sheet mà các xe lấn cột của nhau: tách theo vùng liền (tach_vat) thay vì dải cột trống; giá trị là chiều xếp.
+TACH_VAT = {"xe-cub-mem.webp": "cot", "xe-dream-mem.webp": "cot", "xe-air-blade-mem.webp": "cot",
+            "xe-sh-mem.webp": "cot", "sieu-xe-mem.webp": "hang"}
+XE_HOI = {"vf3", "sieu-xe"}  # kín, không thấy người lái, không có lớp che trước
+
 BUS_CAO = 100  # ô
 CAT_NEN_XA = (16, 277)  # đoạn lặp nen-xa trên lưới 364 ô của nen-duong.webp (chốt cố định, xem nen_xa)
 
@@ -94,7 +88,7 @@ def mam(cx, cy, R, s=1.0, t=0.0, r=0.55):
 
 XE = {
     "xe-may": {
-        "ten": "Xe máy", "co": ("dai", 80), "chuKy": 30,  # 12 lỗ mâm
+        "ten": "Xe máy", "co": ("dai", 541 * 0.105), "chuKy": 30,  # 12 lỗ mâm
         "nguon": {"xuong": ("xe-may-xuong-mem.webp", 0, 0.3432), "xuong-trai": ("xe-may-mem.webp", 1, 1.0),
                   "trai": ("xe-may-mem.webp", 2, 1.0), "len-trai": ("xe-may-mem.webp", 3, 1.0),
                   "len": ("xe-may-mem.webp", 4, 1.0)},
@@ -109,7 +103,7 @@ XE = {
         },
     },
     "xe-dap": {
-        "ten": "Xe đạp mini", "co": ("cao", 56), "chuKy": 36,  # 20 nan đan chéo: hình lặp sau 2 nan
+        "ten": "Xe đạp mini", "co": ("cao", 433 * 0.085), "chuKy": 36,  # 20 nan đan chéo: hình lặp sau 2 nan
         # nan vẽ lại bằng code: từ vòng moay-ơ (rTruc) ra tới vòng lốp kem, đan chéo lệch 15 độ, lõi dày 2.4 px
         "nan": {"so": 20, "rTruc": 0.2, "lech": 15, "day": 2.4},
         "nguon": {h: ("xe-dap-mem.webp", i, 1.0) for i, h in enumerate(HUONG_AI)},
@@ -127,7 +121,7 @@ XE = {
         },
     },
     "vf3": {
-        "ten": "VinFast VF 3", "co": ("cao", 75), "chuKy": 45,  # 8 lỗ mâm
+        "ten": "Xe điện mini", "co": ("cao", 75), "chuKy": 45,  # 8 lỗ mâm
         # chỉ có một số đo (lưng ghế lái nhìn qua kính, mờ ở hướng lên trái): ghi tỉ số nhưng giữ cỡ của sheet
         "chinhCo": False,
         "nguon": {h: ("vf3-mem.webp", i, 1.0) for i, h in enumerate(HUONG_AI)},
@@ -140,7 +134,290 @@ XE = {
             "len-trai": [mam(156.4, 297.9, 60.9, 0.481, 0.167), mam(24.4, 248.3, 51.7, 0.406, 0.209)],
         },
     },
+    # Năm xe mới (GPT Image 2, tham chiếu ảnh xe thật: khung 360 độ honda.com.vn, ảnh global.honda, ảnh báo; cùng
+    # xe-may-mem.webp hoặc vf3-mem.webp để giữ cỡ, nét). Không vẽ lại khung tĩnh ("banh" rỗng: ảnh tĩnh là ảnh AI);
+    # khớp nối đo bằng JOINTS, CHE, HAND theo toạ độ ảnh nguồn ("toaDoNguon").
+    "xe-cub": {
+        "ten": "Xe Cúp 50", "chuKy": 0, "toaDoNguon": True, "latNguon": ["len-trai"],
+        "nguon": {h: ("xe-cub-mem.webp", i, 1.0) for i, h in enumerate(HUONG_AI)},
+        "cham": {"xuong": [148], "xuong-trai": [90, 370], "trai": [104, 515], "len-trai": [60, 265], "len": [150]},
+        "tay": {"xuong": [(30, 100), (270, 100)], "xuong-trai": [(85, 105), (320, 120)], "trai": [(228, 112)],
+                "len-trai": [(60, 110), (290, 100)], "len": [(50, 105), (245, 105)]},
+        "ngoi": {"xuong": None, "xuong-trai": (310, 200), "trai": (400, 205), "len-trai": (175, 215), "len": (148, 205)},
+        "banh": {},
+    },
+    "xe-dream": {
+        "ten": "Xe số Giấc Mơ", "chuKy": 0, "toaDoNguon": True, "latNguon": ["len-trai"],
+        "nguon": {h: ("xe-dream-mem.webp", i, 1.0) for i, h in enumerate(HUONG_AI)},
+        "cham": {"xuong": [165], "xuong-trai": [85, 352], "trai": [104, 530], "len-trai": [70, 254], "len": [136]},
+        "tay": {"xuong": [(45, 215), (265, 215)], "xuong-trai": [(78, 115), (260, 115)], "trai": [(205, 110)],
+                "len-trai": [(50, 105), (265, 105)], "len": [(45, 110), (235, 110)]},
+        "ngoi": {"xuong": None, "xuong-trai": (300, 210), "trai": (400, 210), "len-trai": (190, 215), "len": (136, 215)},
+        "banh": {},
+    },
+    "xe-air-blade": {
+        "ten": "Xe ga Lưỡi Gió", "chuKy": 0, "toaDoNguon": True,
+        "nguon": {h: ("xe-air-blade-mem.webp", i, 1.0) for i, h in enumerate(HUONG_AI)},
+        "cham": {"xuong": [156], "xuong-trai": [78, 347], "trai": [95, 565], "len-trai": [72, 300], "len": [159]},
+        "tay": {"xuong": [(30, 110), (290, 110)], "xuong-trai": [(65, 110), (310, 130)], "trai": [(215, 115)],
+                "len-trai": [(55, 115), (270, 110)], "len": [(50, 110), (265, 110)]},
+        "ngoi": {"xuong": None, "xuong-trai": (270, 225), "trai": (365, 230), "len-trai": (160, 225), "len": (155, 215)},
+        "banh": {},
+    },
+    "xe-sh": {
+        "ten": "Xe ga Sang", "chuKy": 0, "toaDoNguon": True,
+        "nguon": {h: ("xe-sh-mem.webp", i, 1.0) for i, h in enumerate(HUONG_AI)},
+        "cham": {"xuong": [157], "xuong-trai": [85, 392], "trai": [101, 520], "len-trai": [54, 270], "len": [145]},
+        "tay": {"xuong": [(30, 100), (295, 100)], "xuong-trai": [(111, 120), (316, 120)], "trai": [(261, 110)],
+                "len-trai": [(40, 110), (235, 110)], "len": [(35, 100), (250, 100)]},
+        "ngoi": {"xuong": None, "xuong-trai": (330, 235), "trai": (386, 230), "len-trai": (210, 240), "len": (155, 215)},
+        "banh": {},
+    },
+    "sieu-xe": {
+        "ten": "Siêu xe Bò Tót", "chuKy": 0, "toaDoNguon": True, "chinhCo": False,
+        "nguon": {h: ("sieu-xe-mem.webp", i, 1.0) for i, h in enumerate(HUONG_AI)},
+        "cham": {"xuong": [39, 459], "xuong-trai": [458, 735], "trai": [195, 758], "len-trai": [43, 240], "len": [52, 437]},
+        "tay": {},
+        "ngoi": {"xuong": (250, 70), "xuong-trai": (430, 55), "trai": (470, 70), "len-trai": (250, 55), "len": (245, 50)},
+        "banh": {},
+    },
 }
+
+SCALE = {
+    "xe-dap": 0.085,
+    "xe-may": 0.105,
+    "vf3": 0.36692 / O_THE,
+    "xe-cub": 0.088,
+    "xe-dream": 0.09,
+    "xe-air-blade": 0.092,
+    "xe-sh": 0.093,
+    "sieu-xe": 0.15,
+}
+
+# Elip bánh [cx, cy, rx, ry] (xe cũ: toạ độ ảnh đã đổi cỡ; xe "toaDoNguon": toạ độ ảnh nguồn, script nhân heSo).
+# Tuỳ chọn thêm [a1, a2]: cung (độ, 0 là +x, 90 là xuống) bị thân xe cùng màu lốp che, không lấy vào đĩa bánh.
+JOINTS = {
+    "xe-may": {
+        "xuong": [[154, 395, 28, 72]],
+        "xuong-trai": [[80, 406, 72, 72], [365, 374, 62, 54]],
+        "trai": [[78, 372, 76, 73], [445, 372, 75, 73]],
+        "len-trai": [[88, 368, 56, 73], [300, 450, 62, 70]],
+        "len": [[165, 426, 26, 77]],
+    },
+    "xe-dap": {
+        "xuong": [[122, 330, 18, 83]],
+        "xuong-trai": [[91, 345, 86, 113], [348, 321, 57, 103]],
+        "trai": [[109, 318, 108, 112], [496, 318, 108, 112]],
+        "len-trai": [[80, 320, 68, 106], [294, 350, 58, 105]],
+        "len": [[138, 349, 18, 97]],
+    },
+    "vf3": {
+        "xuong": [[35, 327, 18, 24], [316, 327, 18, 24]],
+        "xuong-trai": [[259, 312, 28, 57], [418, 258, 25, 54]],
+        "trai": [[92, 290, 64, 64], [431, 290, 64, 64]],
+        "len-trai": [[156, 298, 30, 61], [24, 248, 22, 52]],
+        "len": [[36, 325, 18, 25], [278, 325, 18, 25]],
+    },
+    "xe-cub": {
+        "xuong": [[148, 410, 37, 100]],
+        "xuong-trai": [[90, 395, 88, 112], [370, 367, 78, 103]],
+        "trai": [[104, 392, 104, 109], [515, 388, 109, 113]],
+        "len-trai": [[60, 424, 56, 65], [265, 423, 70, 95]],
+        "len": [[150, 413, 39, 95]],
+    },
+    "xe-dream": {
+        "xuong": [[165, 529, 27, 110]],
+        "xuong-trai": [[85, 400, 85, 108], [352, 375, 60, 90]],
+        "trai": [[104, 402, 103, 108], [530, 389, 110, 117]],
+        "len-trai": [[70, 401, 56, 64], [254, 420, 63, 91]],
+        "len": [[136, 420, 32, 95]],
+    },
+    "xe-air-blade": {  # thân đen cùng tông lốp: cung trên (dè, ốp) không lấy vào đĩa
+        "xuong": [[156, 417, 30, 90]],
+        "xuong-trai": [[78, 428, 80, 93, -160, -20], [347, 404, 59, 72, -170, -10]],
+        "trai": [[95, 411, 95, 97, -165, -15], [565, 407, 99, 105, -170, -10]],
+        "len-trai": [[72, 405, 56, 62, -170, -10], [300, 435, 62, 80, -170, -10]],
+        "len": [[159, 419, 45, 95]],
+    },
+    "xe-sh": {  # thân xám đen gần tông lốp: cung trên không lấy vào đĩa
+        "xuong": [[157, 386, 31, 100]],
+        "xuong-trai": [[85, 408, 82, 102, -160, -20], [392, 410, 50, 85, -170, -10]],
+        "trai": [[101, 403, 100, 101, -165, -15], [520, 403, 90, 100, -170, -10]],
+        "len-trai": [[54, 375, 47, 84, -170, -10], [270, 418, 70, 85, -170, -10]],
+        "len": [[145, 399, 33, 90]],
+    },
+    "sieu-xe": {
+        "xuong": [[39, 263, 48, 16], [459, 263, 48, 16]],
+        "xuong-trai": [[458, 203, 50, 83], [735, 170, 42, 82]],
+        "trai": [[195, 180, 81, 78], [758, 182, 92, 87]],
+        "len-trai": [[43, 173, 30, 69], [240, 208, 50, 84]],
+        "len": [[52, 241, 53, 18], [437, 241, 53, 18]],
+    },
+}
+
+CHE = {
+    "xe-may": {
+        "trai": [
+            [((80, 372), (98, 296), 13)],
+            [((350, 364), (412, 364), 33), ((440, 296), (440, 342), 14)],
+        ],
+        "xuong-trai": [
+            [((96, 398), (110, 335), 16)],
+            [((348, 370), (376, 370), 36), ((412, 332), (420, 342), 13)],
+        ],
+        "len-trai": [
+            [((122, 335), (150, 405), 22)],
+            [((205, 450), (212, 450), 50), ((240, 440), (250, 470), 14), ((305, 405), (335, 420), 16)],
+        ],
+    },
+    "xe-dap": {
+        "xuong-trai": [
+            [],
+            [((262, 395), (312, 395), 22)],
+        ],
+    },
+    # Xe mới: phuộc trước, ống xả, giảm xóc (crôm, cùng màu vành) đè lên bánh; toạ độ ảnh nguồn.
+    "xe-cub": {
+        "trai": [[((122, 300), (108, 392), 11)],
+                 [((400, 408), (560, 408), 24), ((492, 275), (486, 345), 11)]],
+        "xuong-trai": [[((108, 300), (95, 395), 12), ((134, 300), (130, 375), 8)],
+                       [((318, 362), (405, 372), 20), ((392, 260), (395, 340), 10)]],
+        "len-trai": [[((88, 320), (78, 400), 10), ((110, 320), (104, 380), 7)],
+                     [((140, 410), (250, 415), 22), ((222, 285), (226, 365), 11)]],
+    },
+    "xe-dream": {
+        "trai": [[((118, 310), (106, 400), 11)],
+                 [((405, 410), (575, 410), 24), ((498, 285), (492, 350), 11)]],
+        "xuong-trai": [[((108, 310), (96, 400), 12), ((136, 310), (130, 380), 8)],
+                       [((300, 370), (390, 380), 20), ((360, 255), (365, 335), 10)]],
+        "len-trai": [[((96, 315), (86, 395), 9), ((118, 320), (112, 380), 7)],
+                     [((135, 395), (245, 405), 22), ((210, 270), (214, 350), 11)]],
+    },
+    "xe-air-blade": {
+        "trai": [[((118, 310), (104, 405), 12)], [((470, 400), (555, 400), 34)]],
+        "xuong-trai": [[((112, 320), (98, 420), 12)], [((315, 395), (365, 405), 34)]],
+        "len-trai": [[((80, 325), (72, 400), 8)], [((205, 410), (260, 420), 34)]],
+        "len": [[((185, 390), (210, 390), 25)]],
+    },
+    "xe-sh": {
+        "trai": [[((118, 300), (104, 400), 12)], [((430, 360), (500, 400), 36)]],
+        "xuong-trai": [[((108, 300), (92, 405), 12)], [((330, 340), (380, 400), 36)]],
+        "len-trai": [[((70, 300), (60, 370), 9)], [((200, 380), (250, 420), 36)]],
+    },
+}
+
+HAND = {
+    "xe-dap": {
+        "xuong": [122, 30], "xuong-trai": [274, 72], "trai": [228, 54],
+        "len-trai": [211, 38], "len": [139, 43],
+    },
+    "xe-may": {
+        "xuong": [155, 140], "xuong-trai": [252, 145], "trai": [184, 122],
+        "len-trai": [250, 111], "len": [165, 153],
+    },
+    "xe-cub": {
+        "xuong": [150, 128], "xuong-trai": [200, 115], "trai": [205, 118],
+        "len-trai": [170, 120], "len": [150, 130],
+    },
+    "xe-dream": {
+        "xuong": [160, 232], "xuong-trai": [170, 120], "trai": [188, 115],
+        "len-trai": [155, 118], "len": [138, 135],
+    },
+    "xe-air-blade": {
+        "xuong": [160, 135], "xuong-trai": [185, 125], "trai": [195, 120],
+        "len-trai": [160, 130], "len": [158, 135],
+    },
+    "xe-sh": {
+        "xuong": [162, 125], "xuong-trai": [205, 125], "trai": [236, 115],
+        "len-trai": [140, 118], "len": [143, 125],
+    },
+}
+
+TIRE_RHO = 0.82
+
+THONG_TIN_TAY = {
+    "xe-dap": {
+        "ten": "Xe đạp mini",
+        "gia": 3000,
+        "tocDo": 1.45,
+        "moTa": "Chiếc xe đạp nhỏ gọn, bon bon quanh bờ ao đón gió chiều.",
+    },
+    "xe-may": {
+        "ten": "Xe máy",
+        "gia": 9000,
+        "tocDo": 1.9,
+        "moTa": "Xe máy tiện lợi, vi vu khắp các ngõ ngách xóm câu.",
+    },
+    "vf3": {
+        "ten": "Xe điện mini",
+        "gia": 36000,
+        "tocDo": 2.2,
+        "moTa": "Xe điện mini xinh xắn, che nắng che mưa lướt phố êm ru.",
+    },
+    "xe-cub": {
+        "ten": "Xe Cúp 50", "gia": 5000, "tocDo": 1.6,
+        "moTa": "Cúp xanh ngọc đời ông nội, nổ giòn tan, chở cả xóm đi câu không biết mệt.",
+        "hop": {"ngang": [24, 5], "cheo": [19, 7], "doc": [8, 10]}, "nguoiLai": {"chom": 5, "dap": False},
+    },
+    "xe-dream": {
+        "ten": "Xe số Giấc Mơ", "gia": 7000, "tocDo": 1.7,
+        "moTa": "Xe số nâu đỏ huyền thoại, chạy bền như lời hứa ba hồi nhỏ.",
+        "hop": {"ngang": [24, 5], "cheo": [19, 7], "doc": [8, 10]}, "nguoiLai": {"chom": 5, "dap": False},
+    },
+    "xe-air-blade": {
+        "ten": "Xe ga Lưỡi Gió", "gia": 14000, "tocDo": 1.95,
+        "moTa": "Xe ga đen đỏ thể thao, lướt qua là cá dưới hồ cũng phải ngoái nhìn.",
+        "hop": {"ngang": [25, 5], "cheo": [20, 7], "doc": [8, 10]}, "nguoiLai": {"chom": 8, "dap": False},
+    },
+    "xe-sh": {
+        "ten": "Xe ga Sang", "gia": 30000, "tocDo": 2.0,
+        "moTa": "Xe ga xám đen bánh to, ra bến là ai cũng tưởng chủ vựa cá.",
+        "hop": {"ngang": [26, 5], "cheo": [21, 7], "doc": [9, 11]}, "nguoiLai": {"chom": 4, "dap": False},
+    },
+    "sieu-xe": {
+        "ten": "Siêu xe Bò Tót", "gia": 120000, "tocDo": 2.5,
+        "moTa": "Siêu xe vàng cam gầm thấp, đi câu mà nổ máy là nửa xóm ra xem.",
+        "hop": {"ngang": [66, 12], "cheo": [52, 18], "doc": [34, 16]},
+    },
+}
+
+
+def get_body_mask(vid: str, arr: np.ndarray) -> np.ndarray:
+    """Điểm ảnh của thân xe cố định theo màu: dè đỏ và yếm kem (xe máy), khung xanh bạc hà (xe đạp), thân vàng (VF 3),
+    mảng bạc hà và yếm kem (xe cúp), đỏ nâu và kem (xe dream), đỏ và ốp xám sáng (xe air blade; vành đen nên xám
+    sáng không lẫn), xám đen mờ (xe sh; xám trung tính sáng hơn lốp), cam (siêu xe)."""
+    h, w = arr.shape[:2]
+    f = arr[..., :3].astype(float)
+    mx = f.max(-1)
+    mn = f.min(-1)
+    s = (mx - mn) / np.maximum(mx, 1e-6)
+    r, g, b = f[..., 0], f[..., 1], f[..., 2]
+    hue = np.degrees(np.arctan2(np.sqrt(3) * (g - b), 2 * r - g - b)) % 360
+    body = np.zeros((h, w), bool)
+    if vid == "xe-may":
+        body |= ((hue < 25) | (hue > 335)) & (s > 0.4) & (mx > 140)
+        body |= (hue > 25) & (hue < 60) & (s > 0.4) & (mx > 150)
+        body |= (mx > 205) & (r - b > 10) & (r - b < 70) & (s < 0.3)
+    elif vid == "xe-dap":
+        body |= (hue > 70) & (hue < 175) & (s > 0.12) & (mx > 75)
+        body |= (hue > 10) & (hue < 50) & (s > 0.45) & (mx > 100)
+        body |= ((hue < 25) | (hue > 335)) & (s > 0.4) & (mx > 140)
+    elif vid == "vf3":
+        body |= (hue > 45) & (hue < 80) & (s > 0.35) & (mx > 100)
+    elif vid == "xe-cub":
+        body |= (hue > 85) & (hue < 140) & (s > 0.12) & (mx > 100)
+        body |= (hue > 25) & (hue < 55) & (mx > 205) & (s > 0.08) & (s < 0.3)
+    elif vid == "xe-dream":
+        body |= ((hue < 25) | (hue > 330)) & (s > 0.45) & (mx > 108)
+        body |= (hue > 25) & (hue < 55) & (mx > 205) & (s > 0.08) & (s < 0.3)
+    elif vid == "xe-air-blade":
+        body |= ((hue < 20) | (hue > 340)) & (s > 0.5) & (mx > 120)
+        body |= (s < 0.15) & (mx > 120) & (0.299 * r + 0.587 * g + 0.114 * b > 100)
+    elif vid == "xe-sh":  # xám đen mờ: xám trung tính sáng hơn lốp, crôm; vành đen nên xám sáng không lẫn
+        body |= (s < 0.3) & (mx > 62) & (0.299 * r + 0.587 * g + 0.114 * b > 58)
+    elif vid == "sieu-xe":
+        body |= (hue > 20) & (hue < 55) & (s > 0.45) & (mx > 140)
+    return body
 
 
 # ---------- ảnh mềm ----------
@@ -219,6 +496,31 @@ def tach_cot(a: np.ndarray, n: int) -> list[np.ndarray]:
         lab2, k2 = ndimage.label(ndimage.binary_dilation(c[..., 3] > 40, iterations=3))
         sz = ndimage.sum(np.ones_like(lab2), lab2, range(1, k2 + 1))
         c[~np.isin(lab2, [i + 1 for i, s in enumerate(sz) if s >= 0.02 * sz.max()])] = 0
+        ra.append(cat_sat(c))
+    return ra
+
+
+def tach_vat(a: np.ndarray, n: int, xep: str = "cot") -> list[np.ndarray]:
+    """n vật xếp một hàng (xep "cot") hoặc một cột ("hang") mà gương, bánh lấn sang dải của nhau: co mặt nạ alpha
+    dần tới khi còn đúng n vùng lớn (cầu mỏng chỗ chạm nhau đứt trước), rồi mỗi pixel đục về vùng gần nhất."""
+    duc = a[..., 3] > 40
+    for it in range(0, 40):
+        lab, k = ndimage.label(ndimage.binary_erosion(duc, iterations=it) if it else duc)
+        sz = ndimage.sum(np.ones_like(lab), lab, range(1, k + 1))
+        lon = [i + 1 for i in np.argsort(sz)[::-1][:n] if sz[i] >= 0.05 * sz.max()]
+        if len(lon) == n:
+            break
+    else:
+        raise ValueError(f"không tách được {n} vật")
+    hat = np.where(np.isin(lab, lon), lab, 0)
+    _, (iy, ix) = ndimage.distance_transform_edt(hat == 0, return_indices=True)
+    lab = np.where(duc, hat[iy, ix], 0)
+    obj = ndimage.find_objects(lab)
+    truc = 1 if xep == "cot" else 0
+    ra = []
+    for i in sorted(lon, key=lambda i: (obj[i - 1][truc].start + obj[i - 1][truc].stop) / 2):
+        c = a.copy()
+        c[lab != i] = 0
         ra.append(cat_sat(c))
     return ra
 
@@ -458,9 +760,9 @@ def khung_quay(id_: str, a: np.ndarray, banhs: list, chu_ky: float, nan: dict | 
             mau_nan = np.median(p[chon, :3], 0)  # màu nan: trung vị pixel xám đục của nan gốc
         chuan_bi.append((b, ys, xs, rho, t, la_banh, quay, np.dstack([pm, w]), mau_nan))
     ra = []
-    for i in range(SO_KHUNG):
+    for i in (0,):
         out = a.copy()
-        phi = np.radians(chu_ky * i / SO_KHUNG)
+        phi = 0.0
         for b, ys, xs, rho, t, la_banh, quay, pmw, mau_nan in chuan_bi:
             cx, cy, u, v, R = b["vong"]
             hx, hy = b["truc"]
@@ -497,8 +799,11 @@ def doc_hinh(x: dict) -> dict:
     cache, hinh = {}, {}
     for h, (ten, i, f) in x["nguon"].items():
         if ten not in cache:
-            cache[ten] = tach_cot(sach_alpha(np.array(Image.open(NGUON / ten).convert("RGBA"))), SO_VAT[ten])
+            a = sach_alpha(np.array(Image.open(NGUON / ten).convert("RGBA")))
+            cache[ten] = tach_vat(a, SO_VAT[ten], TACH_VAT[ten]) if ten in TACH_VAT else tach_cot(a, SO_VAT[ten])
         hinh[h] = cat_sat(doi_co(cache[ten][i], f))
+        if h in x.get("latNguon", ()):
+            hinh[h] = hinh[h][:, ::-1].copy()
     return hinh
 
 
@@ -506,17 +811,46 @@ def nhan(p, f: float) -> list[float]:
     return [round(float(p[0]) * f, 1), round(float(p[1]) * f, 1)]
 
 
+def tao_the(im: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """Ảnh thẻ GUI: cắt sát, cạnh dài tối đa 384 px có lề, WEBP mượt."""
+    arr = np.array(im.convert("RGBA"))
+    ys, xs = np.where(arr[..., 3] > 0)
+    arr = arr[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    anh = Image.fromarray(arr)
+    canh = max(anh.size)
+    ti_le = min(1.0, 384 / (canh * (1 + 2 * 0.03)))
+    le = max(4, round(canh * ti_le * 0.03))
+    if ti_le < 1:
+        anh = anh.resize((max(1, round(anh.width * ti_le)), max(1, round(anh.height * ti_le))), Image.Resampling.LANCZOS)
+    khung = Image.new("RGBA", (anh.width + 2 * le, anh.height + 2 * le), (0, 0, 0, 0))
+    khung.paste(anh, (le, le))
+    the = khung.convert("RGBA")
+    bong = np.array(the)
+    bong[..., :3] = (22, 38, 44)
+    bong[..., 3] = np.rint(bong[..., 3].astype(np.float32) * 235 / 255).astype(np.uint8)
+    return the, Image.fromarray(bong, "RGBA")
+
+
 def dung_xe() -> tuple[dict, dict, dict]:
-    for p in ANH_XE.glob("*/*.png"):
+    # Xoá các file -khung.png cũ nếu còn
+    for p in ANH_XE.glob("*/*-khung.png"):
         p.unlink()
+
+    # Đọc dữ liệu xe hiện tại để giữ các trường hand-owned
+    p_dl = VAT_PHAM / "du-lieu.json"
+    hien_tai = {}
+    if p_dl.exists():
+        try:
+            dl_goc = json.loads(p_dl.read_text(encoding="utf-8"))
+            hien_tai = {x["id"]: x for x in dl_goc.get("xe", [])}
+        except Exception:
+            pass
+
     du, anh, do_dac = {}, {}, {}
     for id_, x in XE.items():
         hinh = doc_hinh(x)
         d = do_xe(id_, x, hinh)
-        kieu, so_o = x["co"]
-        trai = hinh["trai"]
-        ti_le = so_o * O_THE / (trai.shape[1] if kieu == "dai" else trai.shape[0])
-        nhun = round(O_THE / ti_le)  # 1 ô
+        ti_le = round(SCALE[id_] * O_THE, 5)
         huong = {}
         for h in HUONG_AI:
             f = 1.0 if h == "trai" else d["heSo"][h]
@@ -529,24 +863,167 @@ def dung_xe() -> tuple[dict, dict, dict]:
                 ys, xs, _, _ = toa_do_banh(b, a.shape)
                 vung_banh[ys, xs] = True
             khung = [mep_toi(k, vung_banh) for k in khung_quay(id_, a, banhs, x["chuKy"], x.get("nan"))]
-            luu(khung[0], ANH_XE / id_ / f"{h}.png")
+            im_tinh = khung[0]
+            luu(im_tinh, ANH_XE / id_ / f"{h}.png")
+
+            # --- Dựng rig khớp nối ---
+            arr = im_tinh
+            h_dim, w_dim = arr.shape[:2]
+            ys_grid, xs_grid = np.mgrid[:h_dim, :w_dim]
+            lum = 0.299 * arr[..., 0] + 0.587 * arr[..., 1] + 0.114 * arr[..., 2]
+            toi = (arr[..., 3] > 128) & (lum < 85)
+            body_col = get_body_mask(id_, arr)
+
+            # Xe "toaDoNguon": JOINTS, CHE, HAND đo trên ảnh nguồn, nhân hệ số cỡ f của hướng này
+            fj = f if x.get("toaDoNguon") else 1.0
+            wheels = [[round(cx * fj), round(cy * fj), round(rx * fj), round(ry * fj)] + list(cung)
+                      for cx, cy, rx, ry, *cung in JOINTS[id_][h]]
+            che_list = [[((x1 * fj, y1 * fj), (x2 * fj, y2 * fj), cr * fj) for (x1, y1), (x2, y2), cr in ds]
+                        for ds in CHE.get(id_, {}).get(h, [])]
+            tay_h = HAND.get(id_, {}).get(h)
+            if tay_h is not None:
+                tay_h = [round(tay_h[0] * fj), round(tay_h[1] * fj)]
+            wheel_masks = []
+            for n, (cx, cy, rx, ry, *cung) in enumerate(wheels):
+                ellipse = ((xs_grid - cx) / rx) ** 2 + ((ys_grid - cy) / ry) ** 2 <= 1.0
+                che_mask = np.zeros((h_dim, w_dim), bool)
+                if cung:  # cung bị thân cùng màu lốp che: coi như thân
+                    goc = np.degrees(np.arctan2(ys_grid - cy, xs_grid - cx))
+                    che_mask |= ellipse & (goc >= cung[0]) & (goc <= cung[1])
+                if n < len(che_list):
+                    for (x1, y1), (x2, y2), cr in che_list[n]:
+                        dvec = np.array([x2 - x1, y2 - y1], float)
+                        tt = np.clip(((xs_grid - x1) * dvec[0] + (ys_grid - y1) * dvec[1]) / max(dvec @ dvec, 1e-6), 0, 1)
+                        che_mask |= np.hypot(xs_grid - x1 - tt * dvec[0], ys_grid - y1 - tt * dvec[1]) <= cr
+                loi = body_col | che_mask
+                khong_banh = ndimage.binary_dilation(loi, iterations=2) | (toi & ndimage.binary_dilation(loi, iterations=5))
+                la_banh = ellipse & (arr[..., 3] > 0) & ~khong_banh
+                wheel_masks.append(la_banh)
+
+            total_wheel_mask = np.zeros((h_dim, w_dim), bool)
+            for m in wheel_masks:
+                total_wheel_mask |= m
+
+            frame_arr = arr.copy()
+            frame_arr[total_wheel_mask, 3] = 0
+            frame = Image.fromarray(frame_arr)
+            luu(frame_arr, ANH_XE / id_ / f"{h}-than.png")
+
+            wheel_info = []
+            for n, (cx, cy, rx, ry, *_) in enumerate(wheels):
+                full = np.zeros((2 * ry + 1, 2 * rx + 1, 4), np.uint8)
+                src_a = np.zeros((2 * ry + 1, 2 * rx + 1), bool)
+                y0, y1 = max(0, cy - ry), min(h_dim, cy + ry + 1)
+                x0, x1 = max(0, cx - rx), min(w_dim, cx + rx + 1)
+                off_y, off_x = y0 - (cy - ry), x0 - (cx - rx)
+                src = arr[y0:y1, x0:x1]
+                m_src = wheel_masks[n][y0:y1, x0:x1]
+                full[off_y:off_y + src.shape[0], off_x:off_x + src.shape[1]] = src
+                full[off_y:off_y + src.shape[0], off_x:off_x + src.shape[1], 3] *= m_src.astype(np.uint8)
+                src_a[off_y:off_y + src.shape[0], off_x:off_x + src.shape[1]] = src[..., 3] > 0
+                f_ys, f_xs = np.mgrid[:2 * ry + 1, :2 * rx + 1]
+                rho = np.hypot((f_xs - rx) / rx, (f_ys - ry) / ry)
+                inside = rho <= 1.0
+                need = inside & (src_a | (rho > TIRE_RHO))
+                crop = full.copy()
+                filled = full[..., 3] > 0
+                for sym_y, sym_x in ((f_ys, 2 * rx - f_xs), (2 * ry - f_ys, f_xs), (2 * ry - f_ys, 2 * rx - f_xs)) if id_ == "xe-dap" else ():
+                    take = need & ~filled & filled[sym_y, sym_x]
+                    crop[take] = crop[sym_y[take], sym_x[take]]
+                    filled = filled | take
+
+                bins = np.minimum((rho * 48).astype(int), 47)
+                vis = full[..., 3] > 0
+                gap = inside & ~src_a
+                for bi in np.unique(bins[need & ~filled]):
+                    for widen in range(0, 48):
+                        ring = vis & (np.abs(bins - bi) <= widen)
+                        if ring.any():
+                            break
+                    take = need & ~filled & (bins == bi)
+                    so_gap = int((gap & (np.abs(bins - bi) <= widen)).sum())
+                    crop[take, :3] = np.round(full[ring, :3].mean(0)).astype(np.uint8)
+                    crop[take, 3] = max(1, int(round(255 * ring.sum() / (ring.sum() + so_gap))))
+
+                disc_im = Image.fromarray(crop).resize((129, 129), Image.Resampling.LANCZOS)
+                circle = Image.new("L", (129, 129))
+                ImageDraw.Draw(circle).ellipse((0, 0, 128, 128), fill=255)
+                disc_im.putalpha(ImageChops.multiply(disc_im.getchannel("A"), circle))
+                disc_path = ANH_XE / id_ / f"{h}-banh{n}.png"
+                disc_im.save(disc_path)
+                wheel_info.append({
+                    "file": f"vat-pham/anh/xe/{id_}/{h}-banh{n}.png",
+                    "tam": [cx, cy],
+                    "banKinh": [rx, ry]
+                })
+
             neo, ngoi = nhan(d["neo"][h], f), nhan(d["ngoi"][h], f)
-            goi = round(min(b["truc"][1] for b in banhs)) if banhs else round(neo[1] - 0.35 * a.shape[0])
-            v = {"file": f"vat-pham/anh/xe/{id_}/{h}.png", "anh": [a.shape[1], a.shape[0]],
-                 "o": [round(a.shape[1] * ti_le / O_THE), round(a.shape[0] * ti_le / O_THE)],
-                 "neo": neo, "ngoi": ngoi, "goi": goi}
-            if len(khung) > 1:
-                sheet = np.concatenate(khung, axis=1)
-                luu(sheet, ANH_XE / id_ / f"{h}-khung.png")
-                v["khung"] = f"vat-pham/anh/xe/{id_}/{h}-khung.png"
+            front_path_str = None
+            if id_ not in XE_HOI:
+                mask = Image.new("L", (w_dim, h_dim))
+                draw = ImageDraw.Draw(mask)
+                if h == "trai":
+                    draw.rectangle((0, 0, int(w_dim * 0.4), int(h_dim * 0.65)), fill=255)
+                elif h == "xuong-trai":
+                    draw.rectangle((0, 0, int(w_dim * 0.52), int(h_dim * 0.67)), fill=255)
+                elif h == "xuong":
+                    draw.rectangle((0, int(h_dim * 0.14), w_dim, int(h_dim * 0.62)), fill=255)
+                elif h in ["len", "len-trai"]:
+                    draw.rectangle((0, int(ngoi[1] + 45), w_dim, h_dim), fill=255)
+                foreground = frame.copy()
+                foreground.putalpha(ImageChops.multiply(frame.getchannel("A"), mask))
+                foreground.save(ANH_XE / id_ / f"{h}-truoc.png")
+                front_path_str = f"vat-pham/anh/xe/{id_}/{h}-truoc.png"
+
+            # Ảnh thẻ (xuất từ hướng xuống-trai)
+            if h == "xuong-trai":
+                the, the_b = tao_the(Image.fromarray(im_tinh))
+                the_dir = VAT_PHAM / "anh" / "the"
+                the_b_dir = VAT_PHAM / "anh" / "the-bong"
+                the_dir.mkdir(parents=True, exist_ok=True)
+                the_b_dir.mkdir(parents=True, exist_ok=True)
+                the.save(the_dir / f"{id_}.webp", "WEBP", quality=92, alpha_quality=100, method=4)
+                the_b.save(the_b_dir / f"{id_}.webp", "WEBP", quality=92, alpha_quality=100, method=4)
+
+            v = {
+                "file": f"vat-pham/anh/xe/{id_}/{h}.png",
+                "anh": [w_dim, h_dim],
+                "o": [round(w_dim * SCALE[id_]), round(h_dim * SCALE[id_])],
+                "neo": neo,
+                "ngoi": ngoi,
+                "tay": tay_h,
+                "than": f"vat-pham/anh/xe/{id_}/{h}-than.png",
+            }
+            if front_path_str is not None:
+                v["truoc"] = front_path_str
+            v["banh"] = wheel_info
             huong[h] = v
-            anh[(id_, h)] = (khung, ti_le, neo, ngoi)
-        # bánh lăn theo bán kính lốp: từ moay-ơ tới điểm chạm đất ở hướng trái (px ảnh)
-        r_lop = np.mean([d["cham"]["trai"][0][1] - b["truc"][1] for b in x["banh"]["trai"]])
-        buoc = r_lop * ti_le * np.radians(x["chuKy"] / SO_KHUNG)
-        du[id_] = {"id": id_, "ten": x["ten"], "mem": True, "tiLeAnh": round(ti_le, 5), "nhun": nhun,
-                   "soKhung": SO_KHUNG, "buocKhung": round(float(buoc), 2),
-                   "lat": dict(LAT), "huong": huong}
+            anh[(id_, h)] = (im_tinh, ti_le, neo, ngoi)
+
+        cur = hien_tai.get(id_, {})
+        def_val = THONG_TIN_TAY[id_]
+        ten = cur.get("ten") if cur.get("ten") and cur.get("ten") != "VinFast VF 3" else def_val["ten"]
+        gia = cur.get("gia", def_val["gia"])
+        toc_do = cur.get("tocDo", def_val["tocDo"])
+        mo_ta = cur.get("moTa", def_val["moTa"])
+
+        entry = {
+            "id": id_,
+            "ten": ten,
+            "gia": gia,
+            "tocDo": toc_do,
+            "moTa": mo_ta,
+        }
+        for k in ("hop", "nguoiLai"):  # tay sửa trong du-lieu.json; xe mới lấy từ THONG_TIN_TAY lần đầu
+            if k in cur or k in def_val:
+                entry[k] = cur.get(k, def_val.get(k))
+        entry["mem"] = True
+        entry["tiLeAnh"] = ti_le
+        entry["anNguoi"] = id_ in XE_HOI
+        entry["lat"] = dict(LAT)
+        entry["huong"] = huong
+
+        du[id_] = entry
         do_dac[id_] = d
     return du, anh, do_dac
 
@@ -699,29 +1176,70 @@ def nguoi(h: str, s: int) -> Image.Image:
     return im.transpose(Image.FLIP_LEFT_RIGHT) if h.endswith("phai") else im
 
 
-def anh_huong(anh: dict, id_: str, h: str, s: int, khung: int = 0) -> tuple[Image.Image, tuple, tuple]:
-    """Ảnh xe ở cỡ trong game (1 ô = s px) và neo, ngồi theo px của ảnh đó."""
+def ghep_xe(id_: str, h: str, du: dict) -> tuple[Image.Image, list[float], list[float], list[float] | None, list[list[float]]]:
     goc = LAT.get(h, h)
-    k, tl, neo, ngoi = anh[(id_, goc)]
-    f = tl * s / O_THE
-    im = thu(Image.fromarray(k[khung]), f)
-    neo, ngoi = (neo[0] * f, neo[1] * f), (ngoi[0] * f, ngoi[1] * f)
+    v = du[id_]["huong"][goc]
+    w, h_img = v["anh"]
+    neo, ngoi = list(v["neo"]), list(v["ngoi"])
+    tay = list(v["tay"]) if v.get("tay") is not None else None
+
+    # Ghép các lớp: đĩa bánh + thân rỗng + lớp che trước
+    frame = Image.open(GOC / v["than"]).convert("RGBA")
+    comp = Image.new("RGBA", (w, h_img), (0, 0, 0, 0))
+    wheels_data = []
+    for b in v["banh"]:
+        cx, cy = b["tam"]
+        rx, ry = b["banKinh"]
+        disc = Image.open(GOC / b["file"]).convert("RGBA")
+        scaled = disc.resize((2 * rx + 1, 2 * ry + 1), resample=Image.Resampling.BICUBIC)
+        emask = Image.new("L", scaled.size)
+        ImageDraw.Draw(emask).ellipse((0, 0, 2 * rx, 2 * ry), fill=255)
+        scaled.putalpha(ImageChops.multiply(scaled.getchannel("A"), emask))
+        comp.alpha_composite(scaled, (cx - rx, cy - ry))
+        wheels_data.append([cx, cy, rx, ry])
+    comp.alpha_composite(frame)
+    if "truoc" in v:
+        front = Image.open(GOC / v["truoc"]).convert("RGBA")
+        comp.alpha_composite(front)
+
     if h in LAT:
-        im = im.transpose(Image.FLIP_LEFT_RIGHT)
-        neo, ngoi = (im.width - neo[0], neo[1]), (im.width - ngoi[0], ngoi[1])
-    return im, neo, ngoi
+        comp = comp.transpose(Image.FLIP_LEFT_RIGHT)
+        neo = [w - neo[0], neo[1]]
+        ngoi = [w - ngoi[0], ngoi[1]]
+        if tay is not None:
+            tay = [w - tay[0], tay[1]]
+        wheels_data = [[w - cx, cy, rx, ry] for cx, cy, rx, ry in wheels_data]
+    return comp, neo, ngoi, tay, wheels_data
 
 
-def khoi(anh: dict, du: dict, s: int, dau: bool, nen: Image.Image, font) -> Image.Image:
-    """3 hàng xe x 8 cột hướng, mỗi ô: người mềm đứng cạnh xe, chân người và neo xe cùng một hàng."""
+def khoi(du: dict, s: int, dau: bool, nen: Image.Image, font) -> Image.Image:
+    """Mỗi xe một hàng x 8 cột hướng, mỗi ô: người mềm đứng cạnh xe ghép đủ lớp, chân người và neo xe cùng hàng."""
     PAD = 6 * s
-    luoi = {id_: [(h, *anh_huong(anh, id_, h, s), nguoi(h, s)) for h in HUONG_8] for id_ in XE}
-    rong = [max(o[c][4].width + o[c][1].width + 3 * PAD for o in luoi.values()) for c in range(len(HUONG_8))]
-    W = sum(rong) + PAD
     hang = []
-    for id_, o in luoi.items():
-        cao = max(max(neo[1] for _, _, neo, _, _ in o), max(n.height for *_, n in o)) + PAD
-        duoi = max(im.height - neo[1] for _, im, neo, _, _ in o)
+    ids = list(XE.keys())
+    luoi = {}
+    for id_ in ids:
+        f = SCALE[id_] * s
+        hang_xe = []
+        for h in HUONG_8:
+            comp, neo, ngoi, tay, wheels = ghep_xe(id_, h, du)
+            w_scaled, h_scaled = max(1, round(comp.width * f)), max(1, round(comp.height * f))
+            im_scaled = comp.resize((w_scaled, h_scaled), Image.Resampling.LANCZOS)
+            ng = nguoi(h, s)
+            neo_s = [neo[0] * f, neo[1] * f]
+            ngoi_s = [ngoi[0] * f, ngoi[1] * f]
+            tay_s = [tay[0] * f, tay[1] * f] if tay is not None else None
+            wheels_s = [[cx * f, cy * f, rx * f, ry * f] for cx, cy, rx, ry in wheels]
+            hang_xe.append((h, im_scaled, neo_s, ngoi_s, tay_s, wheels_s, ng, comp.width, comp.height))
+        luoi[id_] = hang_xe
+
+    rong = [max(luoi[id_][c][6].width + luoi[id_][c][1].width + 3 * PAD for id_ in ids) for c in range(len(HUONG_8))]
+    W = sum(rong) + PAD
+
+    for id_ in ids:
+        o = luoi[id_]
+        cao = max(max(neo[1] for _, _, neo, _, _, _, _, _, _ in o), max(n.height for *_, n, _, _ in o)) + PAD
+        duoi = max(im.height - neo[1] for _, im, neo, _, _, _, _, _, _ in o)
         Hh = round(cao + duoi) + PAD + 10 * s
         c = Image.new("RGBA", (W, Hh))
         for x in range(0, W, nen.width):
@@ -730,21 +1248,41 @@ def khoi(anh: dict, du: dict, s: int, dau: bool, nen: Image.Image, font) -> Imag
         d = ImageDraw.Draw(c)
         nen_y = 10 * s + cao
         x0 = PAD
-        for (h, im, neo, ngoi, n), rc in zip(o, rong):
+        for (h, im, neo, ngoi, tay, wheels, n, orig_w, orig_h), rc in zip(o, rong):
             c.alpha_composite(n, (x0, round(nen_y - n.height)))
             x = x0 + n.width + PAD
             c.alpha_composite(im, (x, round(nen_y - neo[1])))
+
             v = du[id_]["huong"][LAT.get(h, h)]
             d.text((x0, 2 * s), f"{id_} {h} {v['o'][0]}x{v['o'][1]} ô", font=font, fill=(42, 26, 20))
-            if dau:  # neo xanh, điểm ngồi đỏ
-                for (px, py), mau in ((neo, (30, 90, 230)), (ngoi, (230, 40, 40))):
+
+            if dau:
+                # Đánh dấu neo xanh lá, ngoi đỏ, tay xanh dương
+                for (px, py), mau in [(neo, (40, 160, 50)), (ngoi, (230, 40, 40))]:
                     X, Y = x + px, nen_y - neo[1] + py
                     for mau_ve, day in (((255, 255, 255), s + 2), (mau, s)):
                         d.ellipse([(X - 3 * s, Y - 3 * s), (X + 3 * s, Y + 3 * s)], outline=mau_ve, width=day)
-                        d.line([(X - 6 * s, Y), (X + 6 * s, Y)], fill=mau_ve, width=day)
-                        d.line([(X, Y - 6 * s), (X, Y + 6 * s)], fill=mau_ve, width=day)
+                        d.line([(X - 5 * s, Y), (X + 5 * s, Y)], fill=mau_ve, width=day)
+                        d.line([(X, Y - 5 * s), (X, Y + 5 * s)], fill=mau_ve, width=day)
+
+                if tay is not None:
+                    px, py = tay
+                    X, Y = x + px, nen_y - neo[1] + py
+                    for mau_ve, day in (((255, 255, 255), s + 2), ((30, 90, 230), s)):
+                        d.ellipse([(X - 3 * s, Y - 3 * s), (X + 3 * s, Y + 3 * s)], outline=mau_ve, width=day)
+                        d.line([(X - 5 * s, Y), (X + 5 * s, Y)], fill=mau_ve, width=day)
+                        d.line([(X, Y - 5 * s), (X, Y + 5 * s)], fill=mau_ve, width=day)
+
+                # Vẽ elip bánh xe
+                for (cx, cy, rx, ry) in wheels:
+                    X, Y = x + cx, nen_y - neo[1] + cy
+                    for mau_ve, day in (((255, 255, 255), max(1, s // 2 + 1)), ((220, 150, 20), max(1, s // 2))):
+                        d.ellipse([(X - rx, Y - ry), (X + rx, Y + ry)], outline=mau_ve, width=day)
+                    d.ellipse([(X - 1.5 * s, Y - 1.5 * s), (X + 1.5 * s, Y + 1.5 * s)], fill=(220, 150, 20))
+
             x0 += rc
         hang.append(c)
+
     out = Image.new("RGBA", (W, sum(c.height for c in hang)), (246, 231, 200, 255))
     y = 0
     for c in hang:
@@ -753,44 +1291,32 @@ def khoi(anh: dict, du: dict, s: int, dau: bool, nen: Image.Image, font) -> Imag
     return out
 
 
-def xem(anh: dict, du: dict) -> Path:
-    """Trên: bảng s = 2 (cỡ thật trong game) và 4 khung bánh quay (nửa dưới xe, s = 4); dưới: bảng s = 4 có dấu."""
+def xem(du: dict) -> Path:
+    """Ảnh duyệt xe-8-huong.png:
+    - Trên: bảng s = 2 (cỡ duyệt thật trong game), mỗi xe x 8 hướng cạnh người mềm, ghép đủ lớp (than + banh + truoc).
+    - Dưới: bảng s = 4 (phóng to) có dấu neo (xanh lá), ngoi (đỏ), tay (xanh dương) và các elip bánh xe.
+    """
     map_anh = Image.open(MAP / "ben-ong-ba" / "xem" / "map-toan-canh.png").convert("RGBA")
     o = map_anh.crop((880, 440, 1000, 470))
-    bang = {}
-    for s in (2, 4):
-        nen = o.resize((o.width * s, o.height * s), Image.NEAREST)
-        bang[s] = khoi(anh, du, s, s == 4, nen, ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 6 * s))
-    s = 4
-    font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 6 * s)
-    dong = []
-    for id_ in XE:
-        for h in ("trai", "xuong-trai", "len-trai"):
-            if "khung" not in du[id_]["huong"][h]:
-                continue
-            ims = [anh_huong(anh, id_, h, s, i)[0] for i in range(SO_KHUNG)]
-            ims = [i.crop((0, round(i.height * 0.45), i.width, i.height)) for i in ims]
-            c = Image.new("RGBA", (sum(i.width for i in ims) + 4 * s * (len(ims) + 1), ims[0].height + 14 * s),
-                          (238, 238, 238, 255))
-            ImageDraw.Draw(c).text((4 * s, 2 * s), f"{id_} {h}: khung 0-{SO_KHUNG - 1}, bánh quay", font=font,
-                                   fill=(42, 26, 20))
-            x = 4 * s
-            for i in ims:
-                c.alpha_composite(i, (x, 12 * s))
-                x += i.width + 4 * s
-            dong.append(c)
-    khung = Image.new("RGBA", (max(c.width for c in dong), sum(c.height for c in dong) + 4 * len(dong)), (246, 231, 200, 255))
-    y = 0
-    for c in dong:
-        khung.alpha_composite(c, (0, y))
-        y += c.height + 4
+    try:
+        font2 = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 12)
+        font4 = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 24)
+    except OSError:
+        font2 = ImageFont.load_default()
+        font4 = font2
+
+    nen2 = o.resize((o.width * 2, o.height * 2), Image.NEAREST)
+    nen4 = o.resize((o.width * 4, o.height * 4), Image.NEAREST)
+    b2 = khoi(du, 2, False, nen2, font2)
+    b4 = khoi(du, 4, True, nen4, font4)
+
     GAP = 24
-    tren_h = max(bang[2].height, khung.height)
-    W = max(bang[2].width + GAP + khung.width, bang[4].width)
-    out = Image.new("RGBA", (W, tren_h + GAP + bang[4].height), (246, 231, 200, 255))
-    out.alpha_composite(bang[2], (0, 0))
-    out.alpha_composite(khung, (bang[2].width + GAP, 0))
-    out.alpha_composite(bang[4], (0, tren_h + GAP))
+    W = max(b2.width, b4.width)
+    H = b2.height + GAP + b4.height
+    out = Image.new("RGBA", (W, H), (246, 231, 200, 255))
+    out.alpha_composite(b2, (0, 0))
+    out.alpha_composite(b4, (0, b2.height + GAP))
+
     XEM.mkdir(parents=True, exist_ok=True)
     p = XEM / "xe-8-huong.png"
     out.convert("RGB").save(p, optimize=True)
@@ -798,6 +1324,7 @@ def xem(anh: dict, du: dict) -> Path:
 
 
 def main() -> None:
+    t0 = time.time()
     du, anh, do_dac = dung_xe()
     ghi_du_lieu(du)
     for f in CHUYEN.glob("xe-buyt*.png"):
@@ -811,16 +1338,16 @@ def main() -> None:
                    " = px thế giới), đáy bánh (neo) đặt tại hàng matDuong của lớp gần; bánh quay bằng code từ"
                    " xe-buyt-banh.png tại các tâm, hoặc dùng 4 khung xe-buyt-khung.png.",
          "xeBuyt": bus, "nenXa": xa, "nenGan": gan}, ensure_ascii=False, indent=1), encoding="utf-8")
-    p = xem(anh, du)
+    p = xem(du)
     for id_, x in du.items():
         d = do_dac[id_]
-        print(f"{id_}: tiLeAnh {x['tiLeAnh']}, k {d['k']:.3f}, nhun {x['nhun']} px, buocKhung {x['buocKhung']} px thế giới")
+        print(f"{id_}: ten '{x['ten']}', gia {x['gia']}, tocDo {x['tocDo']}, tiLeAnh {x['tiLeAnh']}, anNguoi {x['anNguoi']}")
         for h, v in x["huong"].items():
             ty = " ".join(f"{t} {r:.3f}" for t, r in d["tiSo"][h].items())
             print(f"  {h:11s} {v['o'][0]:3d}x{v['o'][1]:3d} ô  heSo {d['heSo'][h]:.3f} ({ty})  neo {v['neo']}  ngoi {v['ngoi']}"
-                  f"  khung {'co' if 'khung' in v else 'khong'}")
-    print("xe buýt", bus["o"], "ô; ảnh duyệt", p.relative_to(GOC))
-
+                  f"  tay {v['tay']}  banh {len(v['banh'])}")
+    dt = time.time() - t0
+    print(f"Hoàn thành trong {dt:.2f}s; xe buýt {bus['o']} ô; ảnh duyệt {p.relative_to(GOC)}")
 
 if __name__ == "__main__":
     main()

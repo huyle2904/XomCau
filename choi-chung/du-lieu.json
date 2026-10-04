@@ -162,6 +162,8 @@
       "lechPhut": 3,
       "keoDaiGiay": 120,
       "baoTruocGiay": 60,
+      "vat": "thac-bac",
+      "caNhay": { "loai": "ca-hoi-van", "so": 3 },
       "moTa": "Cá hồi vân ra gấp 3 ở vực thác, Thần Thác Bạc có thể cắn câu",
       "loa": {
         "baoTruoc": "Nước thác đang lên! Còn 1 phút nữa cá hồi vượt thác, ra <b>vực thác</b> đợi nha.",
@@ -178,7 +180,7 @@
         "ten": "Tết Nguyên Đán",
         "lich": [["2026-02-17", "2026-02-19"], ["2027-02-06", "2027-02-08"], ["2028-01-26", "2028-01-28"], ["2029-02-13", "2029-02-15"], ["2030-02-02", "2030-02-04"]],
         "vat": ["mai-tet", "quat-tet", "cau-do-tet"],
-        "loa": "Tết về rồi bà con ơi! Ghé Ông Ba nhận việc đầu năm, câu cá lấy lộc rồi khoe áo Tết nha.",
+        "loa": "Tết về rồi bà con ơi! Ghé Ông Ba nhận việc đầu năm, câu Cá Chép Đỏ Tết lấy lộc nha.",
         "moTa": "Ba ngày đầu năm âm lịch Việt Nam, từ mùng 1 đến hết mùng 3 Tết."
       },
       {

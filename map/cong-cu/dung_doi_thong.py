@@ -1135,7 +1135,9 @@ NPC = [
     {"id": "co-hoa", "x": 915, "y": 600, "huong": "xuong", "viec": "ban-moi-dau"},
     {"id": "anh-kiet", "x": 130, "y": 825, "huong": "phai", "viec": "ban-do-cam-trai"},
     {"id": "chu-ba", "x": 1030, "y": 978, "huong": "xuong", "viec": "cho-thue-ngua"},
-    {"id": "bac-tai-xe-khach-doi", "x": 1210, "y": 612, "huong": "trai", "viec": "dung-cho-xe"},
+    # bác tài lùi khỏi cổng xe khách (vùng x từ 1236): chỗ người chơi đứng chéo trước mặt bác (cách 28 ô sang phải, choi.js
+    # diToiNpc) phải còn ngoài vùng cổng, không thì bấm bác hay phím H (bác thu mua cá) là bị xe chở về phố
+    {"id": "bac-tai-xe-khach-doi", "x": 1180, "y": 612, "huong": "trai", "viec": "dung-cho-xe"},
 ]
 CON_VAT = [
     {"loai": "ngua", "duong": [[1000, 862], [1070, 872], [1050, 912]], "tocDo": 5},

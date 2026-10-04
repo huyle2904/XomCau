@@ -45,6 +45,7 @@ flowchart LR
 | Cá riêng | 11 con cá đồng, cá nhỏ dễ câu | 21 con cá hồ phố và cá sông phố (3 con mới) | 10 con cá nước lạnh, đều mới |
 | Cửa hàng | Ông Ba thu mua cá, chú Tư bán giun | cần, mồi, đồ mặc, bạn đồng hành, xe, đồ uống, thu mua cá | đồ cắm trại, mồi dâu, thuê ngựa, đổi rác lấy quà, chụp ảnh |
 | Sự kiện | Đò cập bến | Thi câu Hồ Son | Cá hồi vượt thác |
+| NPC động (cả 3 map) | Anh Bảnh chạy xe máy, 5 nhân vật mạng chế ghé nói chuyện, Tư Chích chích điện, Ba Chọi nhảy sông | như cột trái | như cột trái |
 | Cần hợp | Cần Tre | Cần Tre, cá Quý cần nâng cần | Cần Máy trở lên |
 
 - Mỗi loài chỉ ở một map (trường `map` trong `sinh-vat/du-lieu.json`), nên muốn đầy sổ cá phải đi đủ map.
@@ -52,6 +53,10 @@ flowchart LR
   Cả ba sự kiện đã có trong game.
 - Thi câu Hồ Son khác phác thảo (`map/phac-thao/pho-cau-son.md` mục 7) ở hai chỗ: bảng tính theo map (mọi người ở Phố Cầu Son cùng một vòng thi); thưởng xu theo hạng 1 tới 3, còn "danh hiệu tuần" thành danh hiệu giữ mãi "Vua Hồ Son" mở khi thắng một vòng (chưa có bảng tuần).
 - Trong một map, mỗi loại nước có nhóm cá riêng (trường `nuoc`), nên đứng câu ở chỗ khác nhau ra cá khác nhau.
+- NPC động (`npc/npc-dong.json`, thiết kế `tai-lieu/thiet-ke/npc-dong.md`, code `game/npc-dong.js`): sự kiện nhỏ chen giữa các sự kiện lớn, cùng giờ chung, một map một NPC động một lúc, khoảng 1 tới 2 phút lại có một người ra.
+  - Nhân vật mạng chế (tên chế, chỉ gợi ngoại hình, câu meme viết lại sang chuyện câu cá): Anh Bảnh chạy xe máy qua lối chính, dừng chào khi người chơi đứng gần; Anh Lê Phú, Chú Trường, Bác Huấn, Anh Lâm Dẻ, Thầy Lộc đi bộ tới đứng cạnh người chơi nói câu cửa miệng (câu được cá hay sổng cá thì có câu riêng).
+  - Tư Chích (nhân vật bịa) chích điện người đang câu: mất lượt câu đang dở, khoá điều khiển 2 giây, rung màn, loa phường; không mất xu, cá, mồi; người mới (dưới cấp 2 hay đang làm hướng dẫn) không bị giật, hắn giật người câu giả để xem.
+  - Ba Chọi (nhân vật bịa) bị hai công an xã dí, nhảy xuống nước gần người chơi: gợn lớn, loa phường, nước động 90 giây trong 120 ô (cá cắn chậm gấp đôi, phao đang chờ thì cá chạy), rồi bình thường lại.
 
 ### 1.2 Cá của Phố Cầu Son
 
@@ -85,6 +90,7 @@ flowchart LR
 - Phố Cầu Son: chú Bảy (cà phê), anh Tuấn (cần, mồi), cô Mai (đồ mặc), bé Na (bạn đồng hành), chị Hai (xe), cô Ba (xe bánh mì, mồi bánh mì), bà Sáu (thu mua cá, đặc sản theo ngày), ông Tư (dưỡng sinh), bác tài xe khách.
 - Đồi Thông Thác Bạc: anh Kiệt (đồ cắm trại), cô Hoa (mồi dâu), chú Ba (thuê ngựa), bác Lâm (đổi rác lấy quà), chị Thảo (chụp ảnh check-in), bác tài xe khách.
 - Dữ liệu NPC ở `npc/du-lieu.json`; nhiệm vụ để chỗ trong dữ liệu, chưa làm cơ chế.
+- NPC động (mục 1.1) không bấm được, dữ liệu ở `npc/npc-dong.json`.
 
 ### 1.5 Luật chung của map
 
@@ -243,3 +249,37 @@ Người câu giả chỉ phục vụ thử độ thoáng, không thay cho kiể
 - Nền mỗi map tối đa khoảng 2,5 MB tải về, thư viện vật tối đa khoảng 3 MB, bộ nhớ ảnh GPU khi ở một map dưới khoảng 64 MB.
 - Vật ngoài khung nhìn bỏ qua khi vẽ; không dùng filter (blur, glow) trên vật mỗi khung hình, mờ vật bằng alpha.
 - Đo FPS với người câu giả trước khi tăng sức chứa (cách đo ở `game/README.md`).
+
+## 7. Nhà riêng: mua, trang trí, nâng cấp, TV YouTube, mời bạn (người dùng chốt ngày 2026-10-04)
+
+Người dùng duyệt làm trước phần nhà; kết hôn và con (NPC kịch bản) làm sau, chừa móc dữ liệu.
+
+### 7.1 Mua và vào nhà
+
+- Mỗi người chơi có tối đa một nhà, mua ở cô Út Nội Thất (NPC mới ở Phố Cầu Son, cạnh dãy cửa hàng); giá cấp 1 là 15.000 xu.
+- Cửa vào nhà là cổng "Xóm Nhà" ở Bến Ông Ba (vật cổng gỗ có bảng tên, đặt cạnh lối chính, không chặn lối 90 ô); bước vào thì về nhà mình bằng màn xe buýt ngắn.
+  Chưa có nhà thì bảng báo "Ghé cô Út ở Phố mua nhà nha".
+- Nhà là map lưới ô riêng `map/nha-cap-1`, `nha-cap-2`, `nha-cap-3` (nhà lá 480x320, nhà gạch 640x400, nhà lầu 800x480 ô), vẽ pixel như map ngoài, có cửa ra (cổng về Bến Ông Ba), sàn gỗ, tường, cửa sổ nhìn ra vườn.
+- Trong nhà không câu cá; thú cưng, xe (đỗ ngoài cửa) và trang phục giữ nguyên.
+
+### 7.2 Nội thất và trang trí
+
+- Dữ liệu `vat-pham/du-lieu.json` `noiThat[]`: `id`, `ten`, `gia`, `capNha` (cấp nhà tối thiểu), `kich` [rộng, cao] ô chân, `chan` (có chặn đi không), `xoay` (có bản lật ngang không), `nhom` (giuong, ban, ghe, tu, dien-tu, trang-tri, tham, tranh), `anh`.
+- Khoảng 36 món lúc đầu: giường tre, giường nệm, bàn trà, bàn ăn, ghế gỗ, ghế sofa, tủ chén, tủ quần áo, kệ sách, bếp củi, bếp ga, tủ lạnh, quạt cây, đèn dầu, đèn ngủ, bình hoa, chậu kiểng, tranh cá, lịch, đồng hồ, thảm, chiếu, bàn thờ nhỏ, bể cá mini, gương, võng, xe đạp treo, giỏ cá, tivi (3 cỡ), loa thùng, bàn DJ, đèn disco, máy hát.
+- Đặt đồ: nút "Trang trí" trong nhà mở chế độ đặt: chọn món trong kho, kéo trên lưới ô, xoay, lật; không đè nhau, không chặn cửa; lưu `S.nha = { cap, noiThat: [{ id, x, y, lat }], tv: { video, batDau } }` trong bản lưu và lưu mây.
+- Nâng cấp: cấp 2 là 60.000 xu, cấp 3 là 200.000 xu, giữ nguyên đồ (đồ không vừa chỗ thì về kho).
+
+### 7.3 TV mở YouTube và mời bạn
+
+- Tivi phát video YouTube qua IFrame Player API chính thức, khung video đặt đúng mặt tivi theo toạ độ màn hình (lớp HTML như nhãn tên), có nút "Chạm để phát" cho iPhone; video bị chặn nhúng thì báo và tắt.
+- Chủ nhà dán link; máy chủ ghi `{ video, batDau }` (giờ chung) vào bảng `nha`; khách vào tính vị trí phát theo giờ chung; chủ đổi video thì gửi qua kênh nhà.
+- Mời bạn: trong Bạn bè có "Tới nhà bạn" (bạn đang ở nhà và cho phép) và "Mời qua nhà"; quyền vào nhà: Bạn bè, Mọi người, Khoá (Cài đặt trong nhà).
+- Kênh mạng riêng mỗi nhà `nha:<uid>`, giống kênh map, tối đa 8 người trong một nhà.
+- Loa thùng, bàn DJ: playlist YouTube; đèn disco và nhảy theo nhịp là hình trong nhà (chưa có nhạc riêng).
+
+### 7.4 Chừa móc cho sau
+
+- Kết hôn: hai người ở chung một nhà (`nha.chu` là mảng 2 uid), nhẫn trong `vat-pham`.
+- Con: NPC rig nhỏ trong nhà, hội thoại kịch bản, việc ngày cho ba mẹ; dữ liệu `nha.con`.
+
+Giới hạn đã biết: YouTube không tự phát trên iPhone và không phát nền; gói Supabase Free 100 sự kiện/giây dùng chung với map ngoài.

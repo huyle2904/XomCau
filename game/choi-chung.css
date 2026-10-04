@@ -134,7 +134,7 @@
 .ban-be .dong-hang.vang { opacity: .8; }
 .ban-be .dong-hang b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ban-be .khung-nho { background: linear-gradient(#ffe2b0 0 70%, #c9954f 70%); overflow: hidden; }
-.ban-be .khung-nho img { position: absolute; left: 50%; top: 50%; translate: -50% -46%; width: 60px; height: 60px; object-fit: contain; }
+.ban-be .khung-nho img { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 56px; height: 56px; object-fit: contain; }
 .ban-be .khung-nho.trong { background: color-mix(in srgb, var(--chu-nhat) 18%, #fffaf0); }
 .ban-be .nut-chinh.nho, .ban-be .nut-chinh.nho:active { font-size: 14px; padding-left: 10px; padding-right: 10px; }
 .ban-be .chip.xac-nhan { color: #b3202c; }

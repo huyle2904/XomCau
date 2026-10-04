@@ -1,192 +1,319 @@
-// Diễn viên thú cưng mềm: dùng chung cho người chơi, người giả và người thật.
-// Chủ cung cấp nv có x/y/huong/trangThai/visible; mọi toạ độ theo cảnh, ảnh theo ô map.
-import { Assets, Container, Sprite, Text } from './vendor/pixi-8.21.0.min.js';
+// Diễn viên thú cưng mềm (vat-pham/README.md mục Thú cưng): dùng chung cho thú của mình, của người câu giả và người chơi thật.
+// Chủ là một NhanVat của cảnh (x, y, huong, trangThai, visible, alpha, destroyed); toạ độ theo đơn vị map (ô trên map lưới ô).
+// Đi theo: thú bước lại đúng vệt chân của chủ (chỗ chủ đã đứng được nên không lội nước, không xuyên vật), cách sau một quãng,
+// tốc độ bám theo phần vệt còn dư nên đi đều, không đi rồi đứng. Chủ dừng: thú ra ngồi cạnh (bên không quay ra nước, không đè
+// người khác, đường thẳng tới đó đi được); chủ câu thì ngồi canh, nghỉ lâu thì nằm, thỉnh thoảng xin ăn, chủ giơ cá thì nhảy.
+// Tên thú là nhãn HTML kiểu tên người (nhỏ hơn một bậc), đặt sau camera mỗi khung.
+import { Assets, Container, Sprite } from './vendor/pixi-8.21.0.min.js';
 import { PX_O } from './hinh-hoc-o.js';
 
 const DANG_CAU = new Set(['nap', 'quang', 'cho', 'can', 'keo']);
-const huongAnh = (h) => h.includes('len') ? 'len' : h.includes('xuong') ? 'xuong' : 'trai';
-const diHuong = (x, y) => Math.abs(x) > Math.abs(y) ? (x < 0 ? 'trai' : 'phai') : (y < 0 ? 'len' : 'xuong');
+const TOC_TOI_DA = 175; // ô/giây khi bám vệt (người đi 126); chủ cưỡi xe thì nhân hệ số tốc độ của xe (tocDo trong khoá xe)
+const TOC_RA_CANH = 80; // ô/giây khi ra chỗ ngồi cạnh
+const CACH = 24; // ô: quãng vệt giữa thú và chân chủ lúc đi
+const BAM = 6; // 1/giây: tốc độ = phần vệt dư x BAM
+const CANH = [[26, 6], [22, -8], [0, 22]]; // ô: chỗ ngồi cạnh (dx theo bên đã chọn), ưu tiên ngang vai
+const XA_NGUOI = 16; // ô: chỗ ngồi không sát chân người khác hay thú khác
+const DICH_CHUYEN = 180; // ô: chủ nhảy xa hơn chừng này một khung (cổng, xe buýt, đặt lại chỗ) thì thú hiện lại cạnh chủ
+const GAN_TEN = 160; // px thế giới cũ (nhân tl): tên thú của người khác chỉ hiện khi gần mình, như tên người câu giả
+const BUOC_CHAN = 7; // ô mỗi nhịp bước: đổi khung đi theo quãng đã đi, không theo giờ
+const huongAnh = (h) => (h.includes('len') ? 'len' : h.includes('xuong') ? 'xuong' : 'trai');
+const huongDi = (x, y) => (Math.abs(x) > Math.abs(y) ? (x < 0 ? 'trai' : 'phai') : y < 0 ? 'len' : 'xuong');
 
-export async function taoThuCungCanh({ canh, VP, hienTen = () => true }) {
+export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }) {
   const dsPet = new Map(VP.banDongHanh.map((p) => [p.id, p]));
-  const paths = [];
+  const tocXe = new Map((VP.xe || []).map((x) => [x.id, x.tocDo])); // chủ đang cưỡi xe (NhanVat.xe của xe-ve.js): thú chạy theo kịp
   const url = (file) => new URL(`../vat-pham/${file}`, import.meta.url).href;
+  const paths = [];
   for (const p of dsPet.values()) {
-    if (!p.anh) throw new Error(`Chưa dựng ảnh thú cưng ${p.id}: chạy dung_thu_cung.py`);
-    for (const pose of Object.values(p.anh)) for (const frame of Object.values(pose)) paths.push(url(frame.file));
+    if (!p.anh) throw new Error(`Chưa dựng ảnh thú cưng ${p.id}: chạy vat-pham/cong-cu/dung_thu_cung.py`);
+    for (const tuThe of Object.values(p.anh)) for (const khung of Object.values(tuThe)) paths.push(url(khung.file));
   }
   const tex = await Assets.load(paths);
-  for (const texture of Object.values(tex)) {
-    texture.source.scaleMode = 'linear';
-    texture.source.autoGenerateMipmaps = true;
+  for (const t of Object.values(tex)) {
+    t.source.scaleMode = 'linear';
+    t.source.autoGenerateMipmaps = true;
   }
   const actors = new Map();
-  const unit = () => PX_O * canh.tl();
+  const u = () => PX_O * canh.tl(); // đơn vị map mỗi ô
+
   function bo(key) {
     const q = actors.get(key);
     if (!q) return;
     q.root.destroy({ children: true });
+    q.nhan.remove();
     actors.delete(key);
   }
   function dat(key, pet, nv) {
-    if (!pet || !dsPet.has(pet.id) || !nv || nv.destroyed) { bo(key); return; }
+    if (!pet || !dsPet.has(pet.id) || !nv || nv.destroyed) return bo(key);
     let q = actors.get(key);
-    if (q && q.id !== pet.id) { bo(key); q = null; }
+    if (q && q.id !== pet.id) {
+      bo(key);
+      q = null;
+    }
     if (!q) {
       const root = new Container();
+      const bong = new Sprite(canh.texBong);
+      bong.anchor.set(0.5);
+      bong.blendMode = 'multiply';
       const sprite = new Sprite();
-      const label = new Text({ text: '', style: { fontFamily: 'Be Vietnam Pro', fontSize: 9, fill: '#F6F2E8', stroke: { color: '#3F2E2B', width: 2 }, fontWeight: '800' } });
-      label.anchor.set(0.5, 1);
-      root.addChild(sprite, label);
+      root.addChild(bong, sprite);
       canh.lopY.addChild(root);
-      q = { id: pet.id, nv, root, sprite, label, x: nv.x, y: nv.y, px: nv.x, py: nv.y,
-        time: 0, idle: 0, nav: 0, path: [], at: 0, happy: 0, work: null, frame: '', trail: [], h: nv.huong || 'xuong', map: null };
+      const nhan = document.createElement('div');
+      nhan.className = 'ten-nv thu';
+      nhan.hidden = true;
+      lopNhan.appendChild(nhan);
+      q = {
+        id: pet.id, key, nv, root, bong, sprite, nhan, x: nv.x, y: nv.y, px: nv.x, py: nv.y, map: null,
+        vet: [], v: 0, buoc: 0, che: 'theo', cho: null, dung: null, idle: 0, time: 0, vui: 0, viec: null, h: nv.huong || 'xuong',
+        truoc: '', khung: '', di: false,
+      };
       actors.set(key, q);
+      // cỡ bóng theo bề ngang lúc ngồi hướng xuống (1 lần mỗi con)
+      const k = dsPet.get(pet.id).anh.ngoi.xuong;
+      q.rongBong = tex[url(k.file)].width * k.oMoiPx * 0.78;
     }
     q.nv = nv;
-    q.label.text = String(pet.ten || '').slice(0, 16);
+    const ten = String(pet.ten || '').slice(0, 16);
+    if (q.nhan.textContent !== ten) q.nhan.textContent = ten;
   }
+
+  // Đường thẳng (ax, ay) -> (bx, by) đi được với hộp chân của người (rộng hơn thú), kiểm mỗi 2 ô. boQua: bỏ đoạn đầu trong chừng
+  // đó (chân người câu giả đứng yên tự chặn ô dưới chân mình, xem canh.js chanThem).
+  function thang(ax, ay, bx, by, boQua = 0) {
+    const l = Math.hypot(bx - ax, by - ay);
+    const n = Math.ceil(l / (2 * u()));
+    for (let i = 1; i <= n; i++) {
+      if ((l * i) / n < boQua) continue;
+      if (!canh.chanDiDuoc(ax + ((bx - ax) * i) / n, ay + ((by - ay) * i) / n)) return false;
+    }
+    return true;
+  }
+  // Chỗ ngồi cạnh chủ: bên không quay ra nước (chủ quay trái thì ngồi bên phải); quay lên, xuống thì giữ bên thú đang ở.
+  function choCanh(q) {
+    const n = q.nv;
+    const M = canh.T.M;
+    const h = n.huong || 'xuong';
+    const ben = h.includes('trai') ? 1 : h.includes('phai') ? -1 : q.x >= n.x ? 1 : -1;
+    const k = u();
+    const thu = [];
+    for (const [dx, dy] of CANH) for (const s of dx ? [ben, -ben] : [1]) thu.push({ x: n.x + dx * s * k, y: n.y + dy * k });
+    const xa = (p) => M.npcs.every((o) => o.an || o.nv === n || Math.hypot(o.nv.x - p.x, o.nv.y - p.y) >= XA_NGUOI * k)
+      && Math.hypot(canh.nv.x - p.x, canh.nv.y - p.y) >= (canh.nv === n ? 0 : XA_NGUOI * k)
+      && [...actors.values()].every((o) => o === q || o.che !== 'canh' || !o.cho || Math.hypot(o.cho.x - p.x, o.cho.y - p.y) >= XA_NGUOI * k * 0.8);
+    return thu.find((p) => canh.chanDiDuoc(p.x, p.y) && thang(n.x, n.y, p.x, p.y, 8 * k) && xa(p)) || null;
+  }
+  // Đặt thú cạnh chủ ngay (mới dẫn, đổi map, qua cổng, chủ hiện lại sau khi khuất), vệt bắt đầu từ chân chủ. Không có chỗ trống
+  // cạnh chủ thì chưa hiện (không đặt đè lên chân chủ), khung sau thử lại.
+  function datLai(q) {
+    const n = q.nv;
+    const p = choCanh(q);
+    if (!p) return false;
+    Object.assign(q, { x: p.x, y: p.y, px: n.x, py: n.y, vet: [], v: 0, viec: null, che: 'canh', cho: p, dung: { x: n.x, y: n.y }, map: canh.T.M });
+    return true;
+  }
+  // Đi quãng d dọc vệt (các điểm q.vet nối tới chân chủ), bỏ điểm đã qua; trả hướng đi.
+  function diDocVet(q, d) {
+    let h = null;
+    while (d > 0 && q.vet.length) {
+      const p = q.vet[0];
+      const dx = p.x - q.x, dy = p.y - q.y;
+      const l = Math.hypot(dx, dy);
+      if (l < 1e-6) {
+        q.vet.shift();
+        continue;
+      }
+      h = huongDi(dx, dy);
+      if (l <= d) {
+        q.x = p.x;
+        q.y = p.y;
+        q.vet.shift();
+        d -= l;
+      } else {
+        q.x += (dx / l) * d;
+        q.y += (dy / l) * d;
+        d = 0;
+      }
+    }
+    return h;
+  }
+  const dai = (q) => {
+    let s = 0, a = q;
+    for (const p of q.vet) {
+      s += Math.hypot(p.x - a.x, p.y - a.y);
+      a = p;
+    }
+    return s + Math.hypot(q.nv.x - a.x, q.nv.y - a.y);
+  };
+
   function lamViec(key) {
     const q = actors.get(key);
     if (!q) return;
-    const u = unit();
-    let water = null;
+    const k = u();
+    let nuoc = null;
     if (dsPet.get(q.id).net.rac) {
-      for (let radius = 4; radius <= 80 && !water; radius += 4) {
-        for (let angle = 0; angle < 16; angle++) {
-          const x = q.x + Math.cos(angle * Math.PI / 8) * radius * u;
-          const y = q.y + Math.sin(angle * Math.PI / 8) * radius * u;
-          if (!canh.trenNuoc(x, y)) continue;
-          let reachable = true;
-          for (let step = 1; step <= radius; step++) {
-            const ax = q.x + (x - q.x) * step / radius, ay = q.y + (y - q.y) * step / radius;
-            if (!canh.chanDiDuoc(ax, ay) && !canh.trenNuoc(ax, ay)) { reachable = false; break; }
-          }
-          if (reachable) { water = { x, y }; break; }
-        }
-      }
-      if (!water) return;
+      // vịt: lạch bạch qua bờ, bơi tới ô nước câu được gần nhất (cách không quá 70 ô), vào sâu thêm 6 ô rồi lặn
+      const g = canh.T.M?.nuocO?.ganNhat(q.x, q.y);
+      const l = g ? Math.hypot(g.x - q.x, g.y - q.y) : Infinity;
+      if (l > 70 * k) return;
+      const sau = l > 0 ? 6 * k / l : 0;
+      nuoc = { x: g.x + (g.x - q.x) * sau, y: g.y + (g.y - q.y) * sau };
+      if (!canh.trenNuoc(nuoc.x, nuoc.y)) nuoc = g;
     }
-    q.work = { left: 2.4, water };
-    q.path.length = 0; q.at = 0;
+    q.viec = { con: 2.4, nuoc };
   }
-  // Cả hộp chân của người đi được thì thú nhỏ cũng đi được; kiểm từng bước, không cắt qua bờ hay tường.
-  function segment(ax, ay, bx, by) {
-    const count = Math.ceil(Math.hypot(bx - ax, by - ay) / (2 * unit()));
-    for (let i = 1; i <= count; i++) if (!canh.chanDiDuoc(ax + (bx - ax) * i / count, ay + (by - ay) * i / count)) return false;
-    return true;
-  }
-  function diemCanh(nv, u) {
-    for (const [dx, dy] of [[26, 8], [-26, 8], [0, 26], [26, -8], [-26, -8], [0, 0]]) {
-      const x = nv.x + dx * u, y = nv.y + dy * u;
-      if (canh.chanDiDuoc(x, y)) return { x, y };
-    }
-    return null;
-  }
-  function datKhung(q, pose, h, u) {
+
+  function datKhung(q, tuThe, h, k) {
     const goc = huongAnh(h);
-    const frame = dsPet.get(q.id).anh[pose][goc];
+    const f = dsPet.get(q.id).anh[tuThe][goc];
     const lat = h.includes('phai');
-    const key = `${pose}-${goc}-${lat}-${u}`;
-    if (q.frame === key) return;
-    q.frame = key;
-    q.sprite.texture = tex[url(frame.file)];
-    q.sprite.anchor.set(frame.neo[0] / q.sprite.texture.width, frame.neo[1] / q.sprite.texture.height);
-    q.sprite.scale.set(frame.oMoiPx * u * (lat ? -1 : 1), frame.oMoiPx * u);
-    q.label.scale.set(u);
-    q.label.y = -q.sprite.texture.height * frame.oMoiPx * u - 3 * u;
+    const khoa = `${tuThe}-${goc}-${lat}-${k}`;
+    if (q.khung === khoa) return;
+    q.khung = khoa;
+    const t = tex[url(f.file)];
+    q.sprite.texture = t;
+    q.sprite.anchor.set(f.neo[0] / t.width, f.neo[1] / t.height);
+    q.sprite.scale.set(f.oMoiPx * k * (lat ? -1 : 1), f.oMoiPx * k);
+    q.cao = t.height * f.oMoiPx * k;
+    q.bong.width = q.rongBong * k;
+    q.bong.height = (q.rongBong * k) / 3;
   }
+
   function capNhat(dt) {
     const M = canh.T.M;
     if (!M || !(dt > 0)) return;
     dt = Math.min(dt, 0.1);
-    const u = unit();
+    const k = u();
     for (const [key, q] of actors) {
       const n = q.nv;
-      if (n.destroyed) { bo(key); continue; }
+      if (n.destroyed) {
+        bo(key);
+        continue;
+      }
       q.root.visible = n.visible !== false && !canh.T.chuyen;
-      q.label.visible = hienTen();
-      if (!q.root.visible) continue;
-      if (q.map !== M || Math.hypot(n.x - q.px, n.y - q.py) > 180 * u) {
-        q.map = M;
-        const point = diemCanh(n, u);
-        if (!point) { q.root.visible = false; continue; }
-        q.x = point.x; q.y = point.y;
-        q.trail.length = 0; q.path.length = 0; q.at = 0; q.nav = 0;
-        q.work = null;
-        q.px = n.x; q.py = n.y;
+      if (!q.root.visible) {
+        q.map = null; // chủ khuất (ngoài màn, đang chuyển map): hiện lại thì đặt cạnh chủ
+        continue;
       }
-      const moving = Math.hypot(n.x - q.px, n.y - q.py) > 0.1 * u;
-      q.px = n.x; q.py = n.y;
-      q.idle = moving ? 0 : q.idle + dt;
+      if ((q.map !== M || Math.hypot(n.x - q.px, n.y - q.py) > DICH_CHUYEN * k) && !datLai(q)) {
+        q.root.visible = false;
+        continue;
+      }
+      const diChuyen = Math.hypot(n.x - q.px, n.y - q.py) > 0.05 * k;
+      q.px = n.x;
+      q.py = n.y;
+      q.idle = diChuyen ? 0 : q.idle + dt;
       q.time += dt;
-      q.happy = Math.max(0, q.happy - dt);
-      if (n.trangThai === 'gioCa' && q.previous !== 'gioCa') q.happy = 1.4;
-      q.previous = n.trangThai;
-      const last = q.trail[q.trail.length - 1];
-      if (!last || Math.hypot(n.x - last.x, n.y - last.y) > 3 * u) {
-        q.trail.push({ x: n.x, y: n.y });
-        if (q.trail.length > 64) q.trail.shift();
+      q.vui = Math.max(0, q.vui - dt);
+      if (n.trangThai === 'gioCa' && q.truoc !== 'gioCa') q.vui = 1.4;
+      q.truoc = n.trangThai;
+
+      // vệt chân: thêm điểm khi chủ đi; rời chỗ ngồi cạnh thì quay về chỗ chủ vừa đứng rồi theo vệt
+      if (diChuyen) {
+        if (q.che === 'canh') {
+          q.che = 'theo';
+          q.vet = q.dung ? [q.dung] : [];
+          q.cho = null;
+        }
+        const cuoi = q.vet[q.vet.length - 1];
+        if (!cuoi || Math.hypot(n.x - cuoi.x, n.y - cuoi.y) > 2 * k) q.vet.push({ x: n.x, y: n.y });
+        if (q.vet.length > 400) q.vet.splice(0, q.vet.length - 400);
       }
-      let target;
-      if (!moving && q.idle > 0.3) target = diemCanh(n, u);
-      else {
-        let length = 0;
-        for (let i = q.trail.length - 1; i > 0; i--) {
-          length += Math.hypot(q.trail[i].x - q.trail[i - 1].x, q.trail[i].y - q.trail[i - 1].y);
-          if (length >= 28 * u) { target = q.trail[i - 1]; break; }
+      let huong = null;
+      const truocX = q.x, truocY = q.y;
+      if (!q.vui && !q.viec) {
+        if (q.che === 'theo') {
+          const L = dai(q);
+          const muon = Math.min(TOC_TOI_DA * k * (tocXe.get(n.xe?.id) ?? 1), Math.max(0, (L - CACH * k) * BAM));
+          q.v += (muon - q.v) * Math.min(1, dt * 10);
+          huong = diDocVet(q, Math.min(q.v * dt, Math.max(0, L - CACH * k)));
+          // chủ đứng yên và thú đã tới gần: ra ngồi cạnh (hoặc ngồi luôn sau lưng chủ nếu không có chỗ)
+          if (!diChuyen && q.idle > 0.35 && L < (CACH + 8) * k) {
+            q.che = 'canh';
+            q.dung = { x: n.x, y: n.y };
+            q.cho = choCanh(q);
+            q.v = 0;
+            q.vet = [];
+          }
+        } else if (q.cho) {
+          // đang ngồi cạnh: chủ xoay mặt ra nước phía thú đang ngồi thì đổi bên
+          if (q.huongChu !== n.huong && Math.hypot(q.x - q.cho.x, q.y - q.cho.y) < k) q.cho = choCanh(q) || q.cho;
+          const dx = q.cho.x - q.x, dy = q.cho.y - q.y;
+          const l = Math.hypot(dx, dy);
+          if (l > 0.5 * k) {
+            const d = Math.min(l, TOC_RA_CANH * k * dt);
+            q.x += (dx / l) * d;
+            q.y += (dy / l) * d;
+            huong = huongDi(dx, dy);
+          }
         }
       }
-      q.nav -= dt;
-      if (target && q.nav <= 0 && !q.happy && !q.work) {
-        q.nav = 0.45;
-        q.path = M.f.timDuong(M.luoi, M.vaCham.chanDiDuoc, q.x, q.y, target.x, target.y) || [];
-        q.at = 0;
-      }
-      let walked = false;
-      const point = q.path[q.at];
-      if (point && !q.happy && !q.work) {
-        const dx = point.x - q.x, dy = point.y - q.y;
-        const distance = Math.hypot(dx, dy);
-        const step = Math.min(distance, dt * 145 * u);
-        if (distance < u) q.at++;
-        else {
-          const x = q.x + dx / distance * step, y = q.y + dy / distance * step;
-          if (segment(q.x, q.y, x, y)) { q.x = x; q.y = y; q.h = diHuong(dx, dy); walked = true; }
-          else { q.path.length = 0; q.at = 0; q.nav = 0; }
-        }
-      }
-      const fishing = DANG_CAU.has(n.trangThai);
-      let pose = q.happy > 0 ? 'vui' : walked ? `di-${Math.floor(q.time * 6) % 2}` : fishing ? 'ngoi' : q.idle > 12 ? 'nam' : q.idle > 5 && Math.floor(q.time) % 18 < 2 ? 'xin' : 'ngoi';
-      if (!walked) q.h = n.huong || q.h;
+      q.huongChu = n.huong;
+      const buoc = Math.hypot(q.x - truocX, q.y - truocY);
+      q.buoc += buoc;
+      const tocDo = buoc / dt;
+      q.di = tocDo > 20 * k ? true : tocDo < 6 * k ? false : q.di; // trễ giữa hai ngưỡng để không chớp giữa đi và ngồi
+      if (huong) q.h = huong;
+      else if (!q.di) q.h = n.huong || q.h;
+
+      const cau = DANG_CAU.has(n.trangThai);
+      let tuThe = q.vui > 0 ? 'vui' : q.di ? `di-${Math.floor(q.buoc / (BUOC_CHAN * k)) % 2}` : cau ? 'ngoi' : q.idle > 12 ? 'nam'
+        : q.idle > 5 && Math.floor(q.time) % 18 < 2 ? 'xin' : 'ngoi';
       let x = q.x, y = q.y, alpha = 1;
-      let lift = q.happy > 0 ? -Math.abs(Math.sin(q.happy * Math.PI * 2)) * 6 * u : 0;
-      if (q.work) {
-        q.work.left -= dt;
-        const t = Math.max(0, Math.min(1, 1 - q.work.left / 2.4));
-        if (q.work.water) {
-          const travel = Math.min(1, t * 4, (1 - t) * 4);
-          x += (q.work.water.x - q.x) * travel;
-          y += (q.work.water.y - q.y) * travel;
-          q.h = diHuong(q.work.water.x - q.x, q.work.water.y - q.y);
-          pose = 'nam';
+      let nhac = q.vui > 0 ? -Math.abs(Math.sin(q.vui * Math.PI * 2)) * 6 * k : 0;
+      if (q.viec) {
+        q.viec.con -= dt;
+        const t = Math.max(0, Math.min(1, 1 - q.viec.con / 2.4));
+        if (q.viec.nuoc) {
+          // vịt: bơi ra, lặn (gần như mất hẳn), bơi về
+          const ra = Math.min(1, t * 4, (1 - t) * 4);
+          x += (q.viec.nuoc.x - q.x) * ra;
+          y += (q.viec.nuoc.y - q.y) * ra;
+          q.h = huongDi(q.viec.nuoc.x - q.x, q.viec.nuoc.y - q.y);
+          tuThe = 'nam';
           alpha = t > 0.35 && t < 0.65 ? 0.12 : 1;
-          lift = travel * 4 * u;
+          nhac = ra * 4 * k;
         } else {
-          pose = dsPet.get(q.id).net.moi ? `di-${Math.floor(q.time * 10) % 2}` : Math.floor(q.time * 5) % 2 ? 'nam' : 'xin';
-          lift = Math.sin(q.time * 20) * u;
+          // chó cào đất (hai khung đi nhanh tại chỗ), gà cúi mổ (nằm, xin xen nhau)
+          tuThe = dsPet.get(q.id).net.moi ? `di-${Math.floor(q.time * 10) % 2}` : Math.floor(q.time * 5) % 2 ? 'nam' : 'xin';
+          nhac = Math.sin(q.time * 20) * k;
         }
-        if (q.work.left <= 0) q.work = null;
+        if (q.viec.con <= 0) q.viec = null;
       }
-      datKhung(q, pose, q.h, u);
-      q.sprite.y = lift;
+      datKhung(q, tuThe, q.h, k);
+      q.sprite.y = nhac;
       q.sprite.alpha = alpha;
-      q.label.visible = hienTen() && alpha > 0.5;
+      q.bong.visible = alpha > 0.5 && !(q.viec?.nuoc);
+      q.root.alpha = n.alpha ?? 1;
       q.root.position.set(x, y);
       q.root.zIndex = y;
+      q.ve = { x, y: y + Math.min(0, nhac) - q.cao - 2 * k, an: alpha <= 0.5 };
     }
   }
-  const vui = (key) => { const q = actors.get(key); if (q) q.happy = 1.4; };
-  const huy = () => { for (const key of actors.keys()) bo(key); };
+
+  // Nhãn tên: sau khi cảnh đặt camera (ticker ưu tiên -50 của canh, thêm sau nên chạy sau). Chủ đã bị gỡ (người câu giả của map
+  // cũ lúc đổi map) thì gỡ luôn thú: lỗi trong ticker làm đứng cả game.
+  function veTen() {
+    const k = canh.tl();
+    for (const q of actors.values()) {
+      if (q.nv.destroyed) {
+        bo(q.key);
+        continue;
+      }
+      const gan = q.key === 'toi' || Math.hypot(q.nv.x - canh.nv.x, q.nv.y - canh.nv.y) < GAN_TEN * k;
+      const hien = !!q.ve && q.root.visible && !q.ve.an && hienTen() && gan && !!q.nhan.textContent && (q.nv.alpha ?? 1) > 0.5;
+      if (q.nhan.hidden === hien) q.nhan.hidden = !hien;
+      if (hien) canh.datNhan(q.nhan, q.ve.x, q.ve.y);
+    }
+  }
+  canh.app.ticker.add(veTen, undefined, -50);
+
+  const vui = (key) => {
+    const q = actors.get(key);
+    if (q) q.vui = 1.4;
+  };
+  const huy = () => {
+    for (const key of [...actors.keys()]) bo(key);
+  };
   return { dat, bo, capNhat, vui, lamViec, huy };
 }

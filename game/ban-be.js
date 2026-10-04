@@ -1,6 +1,8 @@
 // Bạn bè và an toàn theo UID: khách đăng ký giữ nguyên UID, đổi máy đăng nhập vẫn giữ quan hệ.
 // Kết bạn hai chiều, lời mời, chặn, báo cáo; người trong map gửi phiên lên để máy chủ tra UID.
 // Tới chỗ bạn theo map chung (xe nếu khác map), không phòng hay sức chứa.
+// Nhà riêng (nha.js): bạn đang ở nhà mình ('nha-<uid bạn>') thì "Tới nhà bạn" (quyền nhà cho phép), đang ở nhà mình thì "Mời qua
+// nhà" (máy chủ moi_qua_nha gửi tin kb 'moi-nha' tới mọi tab của bạn, bên kia hiện hộp "Qua nhà").
 import { DUONG } from './du-lieu.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -24,13 +26,15 @@ const LOI_BAO_CAO = [
   [/khong thay/, 'Không tìm thấy người này nữa (đã rời map lâu), chưa báo cáo được.'],
 ];
 
-export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel }) {
+export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel, nha }) {
   const mang = choiChung.mang; // null khi tắt chơi chung (?mang=0)
   const D = choiChung.duLieu;
   const CF = D.banBe;
   const LY_DO = D.baoCao.lyDo;
   const $ = (s) => document.querySelector(s);
-  const tenMap = (id) => G.VUNG.find((v) => v.id === id)?.ten || id;
+  const tenMap = (id) => (id?.startsWith('nha-') ? 'nhà riêng' : G.VUNG.find((v) => v.id === id)?.ten || id);
+  const oNhaMinh = (f) => f.dangChoi && f.map === `nha-${f.ma}`; // bạn đang ở trong nhà của chính bạn ấy
+  const quyenNha = new Map(); // uid bạn đang ở nhà -> quyền vào nhà (bảng nha)
 
   let ban = []; // { ma, ten, tp, cap, dangChoi, map, so, phien, luc }
   let loiMoi = []; // { ma, ten, tp, cap, luc, den }
@@ -75,6 +79,13 @@ export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel }) 
       const dangChoiTruoc = new Set(ban.filter((f) => f.dangChoi).map((f) => f.ma));
       const banTruoc = new Set(ban.map((f) => f.ma));
       ban = a.data.map((r) => ({ ma: r.ma, ten: r.ten, tp: locTp(r.tp), cap: r.cap, dangChoi: r.dang_choi, map: r.map, phien: r.phien, luc: r.luc }));
+      // quyền vào nhà của bạn đang ở nhà (Tới nhà bạn chỉ hiện khi cho phép)
+      const oNha = ban.filter(oNhaMinh).map((f) => f.ma);
+      quyenNha.clear();
+      if (oNha.length) {
+        const q = await mang.doc('nha', 'uid,quyen', { uid: oNha });
+        for (const r of q.data || []) quyenNha.set(r.uid, r.quyen);
+      }
       loiMoi = b.data.map((r) => ({ ma: r.ma, ten: r.ten, tp: locTp(r.tp), cap: r.cap, luc: r.luc, den: r.den }));
       chan = c.data.map((r) => ({ ma: r.ma, ten: r.ten, luc: r.luc }));
       if (daTai) {
@@ -82,6 +93,8 @@ export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel }) 
           if (!banTruoc.has(f.ma)) thongBao(`<b>${esc(f.ten)}</b> và bạn đã thành bạn bè!`);
           else if (f.dangChoi && !dangChoiTruoc.has(f.ma)) G.themTin('heThong', `Bạn <b>${esc(f.ten)}</b> vừa vào câu ở <b>${tenMap(f.map)}</b>.`);
         }
+        // bạn mới hoặc vừa mất bạn (bị huỷ, bị chặn ở máy kia): hỏi lại quan hệ để thẻ người hiện đúng nút Kết bạn
+        if (ban.length !== banTruoc.size || ban.some((f) => !banTruoc.has(f.ma))) taiQuanHe();
       }
       daTai = true;
       datChip();
@@ -158,6 +171,7 @@ export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel }) 
 
   // ---------- tin máy chủ cho phiên này ----------
   async function nhanTin(m) {
+    if (m.loai === 'moi-nha') return moiQuaNha(m);
     await taiDs();
     taiQuanHe();
     if (m.loai === 'moi') {
@@ -165,14 +179,31 @@ export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel }) 
       if (f) hoi(f);
     }
   }
+  // bạn mời qua nhà: hộp hỏi "Qua nhà" / "Để sau" (cài đặt "Ai được rủ câu chung" là Không ai, hoặc đang chặn người mời, thì bỏ qua)
+  function moiQuaNha(m) {
+    if (!hoiEl || typeof m.chu !== 'string' || S.caiDat.loiMoi === 'khong' || chan.some((c) => c.ma === m.chu)) return;
+    if (canh.T.M?.idMang === `nha-${m.chu}`) return; // đang ở nhà người mời rồi
+    const f = ban.find((x) => x.ma === m.chu);
+    const ten = f?.ten || (typeof m.ten === 'string' ? m.ten.slice(0, 24) : 'Bạn câu');
+    hoiMa = null;
+    hoiNha = { chu: m.chu, ten };
+    hoiEl.innerHTML = `<span class="o-anh">${f ? anh(f.tp) : ''}</span><span class="tt"><b>${esc(ten)}</b><small>mời bạn qua nhà chơi</small></span>
+      <button class="chip bat" data-hoi="qua-nha">Qua nhà</button><button class="chip" data-hoi="de-sau">Để sau</button>`;
+    hoiEl.hidden = false;
+    khopPixel(hoiEl);
+    clearTimeout(henHoi);
+    henHoi = setTimeout(() => { hoiEl.hidden = true; }, CF.hoiGiay * 1000);
+  }
 
   // hộp hỏi khi có lời mời mới: Đồng ý, Để sau (lời mời vẫn chờ trong bảng Bạn bè)
   const hoiEl = $('#hoi-ket-ban');
   let hoiMa = null;
+  let hoiNha = null; // { chu, ten }: lời mời qua nhà đang hỏi
   let henHoi = 0;
   function hoi(f) {
     if (!hoiEl) return;
     hoiMa = f.ma;
+    hoiNha = null;
     hoiEl.innerHTML = `<span class="o-anh">${anh(f.tp)}</span><span class="tt"><b>${esc(f.ten)}</b><small>muốn kết bạn với bạn</small></span>
       <button class="chip bat" data-hoi="dong-y">Đồng ý</button><button class="chip" data-hoi="de-sau">Để sau</button>`;
     hoiEl.hidden = false;
@@ -185,6 +216,10 @@ export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel }) 
     if (!b) return;
     hoiEl.hidden = true;
     if (b.dataset.hoi === 'dong-y' && hoiMa) traLoi(hoiMa, true);
+    if (b.dataset.hoi === 'qua-nha' && hoiNha) {
+      G.dong();
+      nha?.denNhaBan(hoiNha);
+    }
   });
 
   async function traLoi(ma, dongY) {
@@ -294,14 +329,18 @@ export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel }) 
   let daVe = '';
   const cungMap = (f) => f.dangChoi && f.map === mang?.map;
   function dongBan(f, huy) {
-    const noi = f.dangChoi ? `Đang câu ở ${tenMap(f.map)}` : `Vắng · ${luc(f.luc)}`;
+    const noi = !f.dangChoi ? `Vắng · ${luc(f.luc)}` : oNhaMinh(f) ? 'Đang ở nhà' : f.map?.startsWith('nha-') ? 'Đang chơi ở nhà bạn bè' : `Đang câu ở ${tenMap(f.map)}`;
     // đi nhanh (cả "Tới chỗ bạn") chỉ tới map đã tới, để giữ khám phá (thiết kế mục 2.3, mục 5)
-    const chuaToi = f.dangChoi && !S.mapDaDen.has(f.map);
-    const nut = !f.dangChoi ? '' : cungMap(f) ? '<span class="chip-thong-tin">Cùng map</span>'
-      : chuaToi ? `<span class="chip-thong-tin" data-chu-thich="Tự đi tới ${tenMap(f.map)} một lần (xe buýt ở bến) rồi mới đi nhanh được">Chưa tới map này</span>`
-        : `<button class="nut-chinh nho" data-lam="bb-toi" data-ma="${f.ma}">Tới chỗ bạn</button>`;
+    const chuaToi = f.dangChoi && !f.map?.startsWith('nha-') && !S.mapDaDen.has(f.map);
+    let nut = !f.dangChoi ? '' : cungMap(f) ? '<span class="chip-thong-tin">Cùng chỗ</span>'
+      : oNhaMinh(f) ? (quyenNha.get(f.ma) === 'khoa' ? '<span class="chip-thong-tin">Nhà khoá cửa</span>' : `<button class="nut-chinh nho" data-lam="bb-toi-nha" data-ma="${f.ma}">Tới nhà bạn</button>`)
+        : f.map?.startsWith('nha-') ? ''
+          : chuaToi ? `<span class="chip-thong-tin" data-chu-thich="Tự đi tới ${tenMap(f.map)} một lần (xe buýt ở bến) rồi mới đi nhanh được">Chưa tới map này</span>`
+            : `<button class="nut-chinh nho" data-lam="bb-toi" data-ma="${f.ma}">Tới chỗ bạn</button>`;
+    // đang ở nhà mình: mời bạn đang chơi (không cùng nhà) qua nhà
+    if (f.dangChoi && !cungMap(f) && nha?.dangO()?.laChu) nut += `<button class="nut-chinh nho" data-lam="bb-moi-nha" data-ma="${f.ma}">Mời qua nhà</button>`;
     return `<div class="dong-hang ${f.dangChoi ? 'bat' : 'vang'}"><span class="khung-nho">${anh(f.tp)}</span>
-      <span><b>${esc(f.ten)}</b><small>Cấp ${f.cap} · ${noi}</small></span>${nut}
+      <span><b>${esc(f.ten)}</b><small>Cấp ${f.cap} · ${noi}</small></span><span class="hang-nut-bb">${nut}</span>
       <button class="chip ${huy ? 'xac-nhan' : ''}" data-lam="bb-huy" data-ma="${f.ma}">${huy ? 'Bấm lần nữa để huỷ' : 'Huỷ kết bạn'}</button></div>`;
   }
   function veBanBe(t) {
@@ -336,13 +375,13 @@ export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel }) 
       phu: mang && daTai ? `Đang chơi <b>${dangChoi}</b> · tổng <b>${ban.length}</b> bạn` : '',
       tab: tabs,
       than,
-      chan: '<span class="phu">Bạn bè, người đã chặn lưu theo trình duyệt này: xoá dữ liệu trình duyệt hay đổi máy là mất.</span>',
+      chan: '<span class="phu">Bạn bè, người đã chặn lưu trên máy chủ theo người chơi. Chơi khách thì đăng ký trong <b>Cài đặt</b> để giữ khi đổi máy.</span>',
     });
   }
   // vẽ lại khi dữ liệu đổi (đang mở màn Bạn bè)
   function veLaiMan() {
     if (G.dangMo() !== 'ban-be') return;
-    const khoa = JSON.stringify([ban, loiMoi, chan, mang?.map]);
+    const khoa = JSON.stringify([ban, loiMoi, chan, mang?.map, [...quyenNha], !!nha?.dangO()?.laChu]);
     if (khoa === daVe) return;
     daVe = khoa;
     G.mo('ban-be', thamBan);
@@ -362,6 +401,24 @@ export function taoBanBe({ choiChung, G, S, canh, diMap, thongBao, khopPixel }) 
   }
   G.themMan('ban-be', 'Bạn bè', veBanBe, {
     'bb-toi': (el) => toiChoBan(ban.find((f) => f.ma === el.dataset.ma)),
+    'bb-toi-nha': (el) => {
+      const f = ban.find((x) => x.ma === el.dataset.ma);
+      if (!f) return;
+      G.dong();
+      nha?.denNhaBan({ chu: f.ma, ten: f.ten });
+    },
+    'bb-moi-nha': async (el) => {
+      const f = ban.find((x) => x.ma === el.dataset.ma);
+      const { data, error } = await mang.rpc('moi_qua_nha', { p_ban: el.dataset.ma });
+      if (error) return thongBao('Chưa mời được, thử lại sau nha.');
+      const ten = esc(f?.ten || 'bạn ấy');
+      thongBao({
+        'da-moi': `Đã mời <b>${ten}</b> qua nhà, chờ bạn ấy tới nha.`,
+        vang: `<b>${ten}</b> vừa nghỉ chơi mất rồi.`,
+        'chua-o-nha': 'Về nhà mình rồi mới mời bạn qua được.',
+        cham: `Vừa mời <b>${ten}</b> rồi, chờ chút nha.`,
+      }[data] || 'Chưa mời được, thử lại sau nha.');
+    },
     'bb-huy': async (el, t) => {
       if (t.huy !== el.dataset.ma) return G.mo('ban-be', { ...t, huy: el.dataset.ma });
       const f = ban.find((x) => x.ma === el.dataset.ma);

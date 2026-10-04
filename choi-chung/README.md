@@ -12,7 +12,7 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 | --- | --- |
 | `du-lieu.json` | Máy chủ publishable, thế giới, ngân sách tin, chat, bạn bè, biểu cảm, lịch sự kiện, con nước, lưu và giới hạn tên/mật khẩu. |
 | `game/may-chu.js` | Một client dữ liệu/Realtime với JWT hiện tại; client GoTrue riêng chỉ quản lý khách; đăng ký, đăng nhập, làm mới và đăng xuất. |
-| `game/tai-khoan.js` | Màn Tài khoản trong Cài đặt: đăng ký tên/mật khẩu, nhập lại mật khẩu, đăng nhập và đăng xuất; chip Đăng nhập ở màn chào không chặn chơi khách. |
+| `game/tai-khoan.js` | Trang Đăng nhập, Đăng ký, Chơi ngay của cổng vào (người mới, trước bước tạo nhân vật; `game/README.md` mục Màn tải và cổng vào) và màn Tài khoản trong Cài đặt: đăng ký tên/mật khẩu, nhập lại mật khẩu, đăng nhập và đăng xuất. |
 | `game/luu-may.js` | Bản lưu máy chủ, gộp ba chiều, đồng bộ thưa, khoá ghi trong lúc đổi tài khoản. |
 | `game/mang.js` | Presence/Broadcast private theo map, chat máy chủ, loa toàn xóm, nhịp gửi, nối lại. |
 | `game/choi-chung.js` | Người chơi thật trên cảnh, bước câu, cá giơ tay, chat, thẻ người, biểu cảm, trạng thái mạng, link đến map chung. |
@@ -39,8 +39,9 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 - Đăng nhập sai tên hoặc mật khẩu cùng trả `dang-nhap-sai`, cùng chạy bcrypt (tên không tồn tại dùng băm giả cost 12).
   Không tiết lộ tên tồn tại qua lỗi đăng nhập.
   Đăng ký trùng tên hoặc UID cùng trả `khong-dang-ky-duoc` và không sửa tài khoản cũ.
-- Giới hạn trong CSDL, cập nhật nguyên tử: 30 lần đăng ký/đăng nhập mỗi 15 phút mỗi IP gateway và 10 lần mỗi tên trong cùng cửa sổ.
-  Làm mới/đăng xuất tối đa 200 lần mỗi 15 phút mỗi IP.
+- Giới hạn trong CSDL, cập nhật nguyên tử (`insert ... on conflict do update ... returning`): 30 lần đăng ký/đăng nhập mỗi 15 phút mỗi IP gateway (khoá `ip:`) và 10 lần mỗi tên trong cùng cửa sổ (khoá `ten:`).
+  Làm mới/đăng xuất đếm riêng (khoá `ipr:`, tối đa 200 lần mỗi 15 phút mỗi IP), không ăn vào hạn mức đăng nhập (migration `20261004100000_tach_nhip_lam_moi.sql`; trước đó dùng chung khoá nên nhiều người chung một IP bị báo "thử quá nhiều lần").
+  Đã thử: gửi `X-Forwarded-For` giả không đổi được khoá IP (Cloudflare đặt IP thật, `CF-Connecting-IP` giả bị chặn 403).
   IP lấy từ gateway, không từ JSON của người chơi.
 - Phiên đăng ký dùng JWT ES256 sống 10 phút, `sub` là UID cũ, `role=authenticated`, `session_id` là phiên máy chủ.
   Một khoá ES256 riêng được nhập vào project ở trạng thái standby, không đổi khoá GoTrue đang dùng.
@@ -49,8 +50,13 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 - Refresh token ngẫu nhiên 256 bit, CSDL chỉ giữ SHA-256, sống 30 ngày, thu hồi khi đăng xuất.
   JWT đã cấp có thể còn hiệu lực tối đa 10 phút sau đăng xuất; đây là hạn của access token, không phải phiên mới.
   Phiên máy ở `localStorage` khoá `xom-cau:tai-khoan`, tự làm mới trước khi JWT hết hạn.
+- Phiên hết hạn hoặc bị thu hồi (quá 30 ngày, hoặc bị xoá ở máy chủ; đăng xuất ở máy khác chỉ thu hồi phiên của máy đó): `may-chu.js` nhớ trạng thái `phienHetHan`, không hỏi máy chủ lại, KHÔNG tạo khách mới.
+  Game vẫn vào được (không treo màn tải), chơi và lưu trên máy; báo một lần "Phiên đăng nhập đã hết hạn..."; Cài đặt ghi "<tên>: phiên đã hết hạn", nút **Đăng nhập lại** mở màn chỉ có ô đăng nhập (điền sẵn tên); đăng nhập lại thì bản trên máy gộp lên máy chủ như cùng người.
+  Lý do không rơi về khách: khách mới sẽ nhận bản lưu của tài khoản rồi lúc đăng nhập lại bị gộp như hai người khác nhau (xu, cá cộng hai lần).
 - Đăng xuất chỉ thực hiện sau khi bản mới đã lưu máy chủ; offline thì báo, không bỏ bản chưa lưu.
   Bản trên máy và meta bị xoá trước đổi phiên: lần khách mới không nhân bản xu/cá từ tài khoản đã đăng xuất.
+  Tab khác cùng trình duyệt thấy bản lưu, meta bị xoá (sự kiện `storage`) thì thôi ghi ngay rồi tải lại, không ghi bản cũ trong bộ nhớ trở lại.
+  Phiên đã hết hạn hay bị thu hồi thì máy chủ trả `phien-het-han` cho đăng xuất: vẫn đăng xuất trên máy.
   Đăng nhập ở máy khác lấy lại UID và bản lưu cũ; tiến trình khách trên máy đó gộp một lần vào tài khoản.
 - Chưa có lấy lại mật khẩu hay đổi mật khẩu: GUI nói rõ người chơi phải giữ mật khẩu.
   Không cần SMTP hay hạn mức email của Supabase.
@@ -80,13 +86,25 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 | `bc` | `i`, `e` biểu cảm, `toi` người được vẫy nếu có. |
 | `sk` | `i`, `k='tc'`, `v` mốc vòng, `g` gam, `cm`, `t` giờ câu. |
 | `chat` | Máy chủ đặt `i` theo chỗ đang đứng và `t` tối đa 80 ký tự. |
-| `kb` | `toi` phiên nhận và `loai` lời mời/thành bạn. |
+| `kb` | `toi` phiên nhận và `loai`: lời mời/thành bạn, `moi-nha` (mời qua nhà, kèm `chu`, `ten`). |
 | `loa` | `i`, `ten`, `loai`, `cm`, `map`, không số phòng. |
+| `nha` | Chỉ trên kênh nhà: `i`, `k='doi'` (chủ vừa ghi bảng nhà: khách đọc lại). |
 
 Nhận dùng A* của map, tốc độ nhân vật thật, phao và rig có sẵn; mỗi trạng thái mới sửa trạng thái cũ nếu tin trễ/mất.
 Mỗi người thật thay một người câu giả (ẩn người giả xa mình nhất), người thật rời thì hiện người giả lại.
 Bể cá, cần, đồ của người khác chỉ chấp nhận id hợp lệ có ảnh trong dữ liệu game.
 Câu cùng bạn đo khoảng cách người thật tại máy, không gửi thêm tin.
+
+### Nhà riêng (`game/nha.js`)
+
+- Nhà là một "map" chung id `nha-<uid chủ>`: chỗ ngồi `cho_ngoi.map = 'nha-<uid>'`, kênh người chơi `nha:<khu>:<uid>` (presence, `tt`, `bc` như kênh map, thêm tin `nha`), kênh máy chủ vẫn `mc:<khu>:nha-<uid>` nên chat, kết bạn, báo cáo trong nhà chạy như ngoài map.
+- Chỉ `vao_nha(p_phien,p_khu,p_chu)` xếp được chỗ trong nhà (`vao_map` từ chối mọi map `nha-...`): chủ luôn vào; khách vào khi có lời mời còn hạn, hoặc quyền `moi-nguoi`, hoặc quyền `ban-be` và là bạn của chủ; chủ chặn thì không; tối đa 8 chỗ (chủ không tính giới hạn). Từ chối thì lỗi `nha khoa` hoặc `nha day`, `mang.js` không thử lại mà báo `nhaTuChoi`, game đưa người đó ra Bến Ông Ba.
+- Bảng `nha` (uid, cap, noi_that jsonb, tv jsonb, quyen, cap_nhat): mọi người đã đăng nhập đọc, chỉ chủ thêm, sửa, xoá; trigger `kiem_nha` kiểm món `{ id, x, y, lat }` (tối đa 200 món, 32 KB) và TV `{ video: id 11 ký tự, batDau: ms giờ chung }` (batDau lệch giờ máy chủ quá 10 phút thì lấy giờ máy chủ).
+  Game ghi lại dòng của mình 1,2 giây sau mỗi lần đổi (mua, nâng cấp, trang trí, TV, quyền) và lúc vào game; chưa có nhà thì xoá dòng.
+- Đổi quyền (hoặc xoá nhà): trigger `duoi_khach_nha` xoá chỗ của khách không còn được vào; chủ gửi tin `nha` `{ k: 'doi' }` sau mỗi lần ghi, khách đọc lại bảng (không tin nội dung tin), dựng lại nội thất, TV; quyền đổi thì gọi `giu_cho`, mất chỗ là ra Bến Ông Ba.
+- Mời qua nhà: `moi_qua_nha(p_ban)` (phải là bạn, mình đang trong nhà mình, bạn đang chơi; 30 giây một lần mỗi bạn) ghi lời mời 10 phút và gửi `kb` `{ loai: 'moi-nha', chu, ten }` tới mọi tab của bạn; bên kia hiện hộp "Qua nhà".
+  Bảng Bạn bè: bạn đang ở nhà mình (`map = 'nha-<uid bạn>'`) có "Tới nhà bạn" (quyền đọc từ bảng `nha`; khoá thì chip "Nhà khoá cửa"); mình đang ở nhà mình thì bạn đang chơi có "Mời qua nhà".
+- TV: mọi máy phát cùng chỗ theo `batDau` và giờ chung (`su-kien.js` `bayGio`), lệch quá 3 giây thì tua; đo thử hai tab cùng video lệch dưới 0,1 giây.
 
 ## Ngân sách tin và gói Free
 
@@ -143,12 +161,17 @@ Bạn bè/chặn của UID khách khác không chuyển khi đăng nhập tài k
 | `nguoiMoi` | Bước/tiến độ xa hơn. |
 | `viecNgay`, `donHang` | Ngày mới hơn; cùng ngày thì tiến độ cao hơn, đã nhận/giao giữ. |
 | `thiCau` | `thang`, `top3` cộng phần đổi; `daNhan` lớn hơn. |
+| `thuCung` | `co` (con đã mua) hợp; `ten` bên mới phủ bên kia; `no` lớn hơn từng con; `doAn` (phần hạt) như xu; `dang`, `demCa`, `tim` theo bản mới. |
+| `nha`, `khoNoiThat` | Nhà ở bên nào cũng giữ, `cap` lớn hơn; `noiThat`, `tv`, `quyen` theo bản mới (bên mới chưa có nhà thì bên kia); kho nội thất lấy số lớn hơn từng món. Vào lại nhà thì món không vừa chỗ về kho. |
 | Còn lại | Bản đổi sau cùng theo `luc_may`. |
+
+Hai máy cùng tiêu một số xu thì xu sau gộp kẹp về 0 (không âm), cả hai món đã mua đều giữ.
 
 ## Sự kiện, cá to, con nước và loa
 
 - `suKien`: lịch lặp theo `lechPhut + k*chuKyPhut`, giờ máy chủ `gio_may_chu`, chip đếm ngược và loa.
-  Bến Ông Ba có Đò cập bến tăng cá lòng tong trong vùng; Hồ Son có thi cá lớn.
+  Bến Ông Ba có Đò cập bến tăng cá lòng tong trong vùng; Hồ Son có thi cá lớn; Đồi Thông có Cá hồi vượt thác (cá hồi vân gấp 3 ở vực, Thần Thác Bạc chỉ ra trong giờ).
+  `caNhay` (tuỳ chọn, `{ loai, so }`) cùng `vat`: trong giờ sự kiện `so` con `loai` nhảy lên ở chân vật đó (cá hồi trên Thác Bạc, `game/su-kien.js`), chỉ là hình, không gửi qua mạng.
   Thi theo vòng chung map, cân nặng `a*cm^b`, điểm trong presence/Broadcast; dùng cá giả khi không có người thật khác, chốt sau `chotGiay`, thưởng theo hạng.
 - Cá to hôm nay dùng `ngay_vn`, `loai_ca`, `ghi_ca_to`, `ca_to_hom_nay`; trigger kiểm đúng loài/map/cỡ, RLS chỉ ghi kỷ lục của mình, pg_cron dọn ngày cũ.
 - `conNuoc` sông Bến Ông Ba/Phố Cầu Son: chu kỳ 30 phút, lớn 15 phút, lệch 7; nước lớn ưu tiên cá hiếm/cỡ lớn, nước ròng nhiều rác; hồ/ao không đổi.
@@ -157,14 +180,14 @@ Bạn bè/chặn của UID khách khác không chuyển khi đăng nhập tài k
 - `leHoi`: lịch lễ Việt Nam đã quy đổi sang ngày dương cho 2026 tới 2030 (`ds[].lich` là các khoảng `[đầu, cuối]`), game không tính âm lịch trên máy.
   Ngày lễ đổi lúc 0 giờ Việt Nam (`muiGio` 7, `gioDoi` 0): Tết Nguyên Đán là mùng 1 tới hết mùng 3, Tết Đoan Ngọ mùng 5 tháng 5, Trung Thu rằm tháng 8, Tết Dương Lịch 1 tháng 1.
   Mỗi lễ có `loa` (tin loa phường đọc một lần mỗi ngày mỗi map), `moTa` và `vat` (id vật trang trí trong thư viện `map/thu-vien/`, game đặt lên map khi tới dịp).
-  Loài lễ (`sinh-vat/du-lieu.json`, `map: "le-hoi"`, trường `le`) ra ở mọi vùng nước trong dịp đó; việc ngày `loai: "le"` của Ông Ba (`npc/du-lieu.json`) và đồ mặc có `le` (`vat-pham/du-lieu.json`) chỉ hiện đúng dịp.
+  Loài lễ (`sinh-vat/du-lieu.json`, `map: "le-hoi"`, trường `le`) ra ở mọi vùng nước trong dịp đó; việc ngày `loai: "le"` của Ông Ba (`npc/du-lieu.json`) và đồ mặc có `le` (`vat-pham/du-lieu.json`, chưa có món nào) chỉ hiện đúng dịp.
   Chợ phiên cuối tuần của Ông Ba (`choPhien` trong `npc/du-lieu.json`) chọn nhóm cá theo tuần, cùng giá cho mọi người.
   Đọc lịch ở `game/lich-le.js` (hàm thuần, thử bằng `?ngay=YYYY-MM-DD`), nối vào game ở `game/le-hoi.js`.
 
 ## Máy chủ và vận hành
 
 Project `xom-cau`, ref `ydsochspzftcoofghezz`, Singapore; khoá publishable trong JSON là công khai, service/JWK/token quản trị không vào repo.
-Migration `20261003140000_tai_khoan_ten.sql` thêm credentials/sessions/rate limit, `20261003141000_the_gioi_chung.sql` cắt phòng; migration cũ là lịch sử triển khai, không sửa lại.
+Migration `20261003140000_tai_khoan_ten.sql` thêm credentials/sessions/rate limit, `20261003141000_the_gioi_chung.sql` cắt phòng, `20261004100000_tach_nhip_lam_moi.sql` tách khoá đếm làm mới/đăng xuất; migration cũ là lịch sử triển khai, không sửa lại.
 Đẩy: `npx supabase@latest db push --linked`, migration mới phải xếp sau mốc remote mới nhất.
 Function: `npx supabase@latest functions deploy tai-khoan --project-ref ydsochspzftcoofghezz --no-verify-jwt --use-api`.
 Gateway verification tắt chỉ cho function này vì login/refresh chưa có JWT; đăng ký tự kiểm token khách và mọi thao tác kiểm credentials/refresh trong máy chủ.
@@ -190,4 +213,6 @@ RLS Realtime kiểm lúc vào kênh/token đổi, không giới hạn mỗi Broa
 Chưa có CAPTCHA, lấy lại mật khẩu, đổi mật khẩu, xoá tài khoản hoặc trang kiểm duyệt.
 Refresh token trong localStorage cần giữ XSS-free; không có cookie HttpOnly vì game tĩnh dùng trực tiếp JWT cho Supabase.
 Gộp khoá mới mặc định theo thời điểm: thêm luật nếu là bộ đếm, giỏ sau gộp có thể vượt sức chứa.
-20 người dùng chung mạng NAT có thể chạm hạn mức đăng nhập IP; không dùng cách chia phòng để né.
+Nhiều người chung một IP (NAT) dùng chung hạn mức 30 lần đăng ký/đăng nhập mỗi 15 phút; làm mới phiên không còn tính vào đó, nhưng một lớp học cùng đăng nhập một lúc vẫn có thể chạm trần.
+Hạn mức 10 lần mỗi tên cho phép người khác cố tình nhập sai để khoá đăng nhập một tên trong 15 phút (đổi lại chống dò mật khẩu).
+Người đã gắn email ở bản thử C4 (chỉ tài khoản thử) không đăng ký tên được: Edge Function chỉ nhận phiên khách ẩn danh.

@@ -5,32 +5,47 @@
 // Một món có thể phủ nhiều xương (áo dài có tay áo, ống quần; đồ liền có cả giày), có mảnh "thanSau" vẽ
 // sau hai chân (tà sau áo dài), che ô khác (`che`: đồ liền che quần và dép, mũ trùm che tóc và mặt) và ẩn
 // ảnh nền của xương (`anNen`: mũ trùm thay luôn cái đầu).
-// Toạ độ: gốc tại neo chân, đơn vị px trên nền 1672px, y hướng xuống. Hướng phải = lật hướng trái.
+// Toạ độ: gốc tại neo chân, đơn vị px trên nền 1672px, y hướng xuống.
+// 8 hướng (HUONG_8): xuong, xuong-trai, trai, len-trai, len có mảnh riêng trong rig.json; xuong-phai, phai, len-phai là lật
+// ngang hướng trái tương ứng. Hướng nghiêng (trai) có xương tayGan/tayXa, chanGan/chanXa; các hướng còn lại tayA/tayB,
+// chanA/chanB (tay cầm cần theo `tayCam` của rig.json).
 // Diễn viên mềm: mảnh ở độ phân giải ảnh gốc, rig.json có "tiLeAnh" (px thế giới cho mỗi px ảnh, khoảng 0,26) nên sprite
 // mảnh co đúng chừng đó lần; texture mảnh và ảnh cá trong cảnh lọc tuyến tính có mipmap (thu nhỏ vài lần không lấp lánh).
 import { Assets, Container, Graphics, Point, Sprite } from './vendor/pixi-8.21.0.min.js';
 import { DAI_CAN, DUOI_CAN, layBanVeCan, layContextCan } from './can-cau.js';
+import { HUONG_8, huongTheo8, huongVe, laLen, laPhai, laTrai } from './hinh-hoc.js';
+
+export { HUONG_8, huongTheo8, laLen, laTrai };
+
+// Tạm thời: mảnh hướng chéo đang uốn từ xuong/len nên vỡ hình (tóc nữ, nón, mặt); vẽ hướng chéo bằng mảnh hướng ngang
+// cho tới khi có rig pixel vẽ thật 5 hướng. Hướng logic vẫn 8 (đi, mạng, xe giữ nguyên).
+export const huongVeNv = (h) => huongVe(h).replace(/^(xuong|len)-trai$/, 'trai');
 
 // Tuỳ chọn: độ dài 1 px màn hình theo đơn vị rig, để nét viền cần câu (vẽ mịn bằng code, can-cau.js) dày khoảng 1 px. Mặc định 1.
 export const TUY_CHON = { netVe: 1 };
 
 // Tốc độ đi của mọi nhân vật (px thế giới mỗi giây), dùng chung cho game và các trang xem.
 export const TOC_DO = 220;
-// Nhịp bước tỉ lệ với tốc độ để chân không trượt: mỗi chu kỳ hai bước đi được DAI_CHU_KY px (đo ở bản 135 px/giây, 1,7 chu kỳ/giây).
+// Nhịp bước: mỗi chu kỳ hai bước ứng với DAI_CHU_KY px đường đi (đo ở bản 135 px/giây, 1,7 chu kỳ/giây), nhân NHIP_CHAM: người
+// dùng duyệt dáng đi 8 hướng với nhịp chậm 0,75 lần (bước dài, đỡ líu ríu) mà tốc độ đi giữ nguyên.
 const DAI_CHU_KY = 135 / 1.7;
-const NHIP_DI = TOC_DO / DAI_CHU_KY; // chu kỳ mỗi giây
+const NHIP_CHAM = 0.75;
+const NHIP_DI = (TOC_DO / DAI_CHU_KY) * NHIP_CHAM; // chu kỳ mỗi giây
+const CHU_KY_DAP = 190; // px thế giới xe đi được mỗi vòng đạp (xe đạp) và mỗi nhịp nhún của xe
+const XE_NHAY = 60; // px thế giới: một khung đi xa hơn thế là dịch chuyển (đổi map, tới chỗ bạn), không lăn bánh
 
 const DO = Math.PI / 180;
-const HUONG_GOC = { xuong: 'xuong', len: 'len', trai: 'trai', phai: 'trai' };
 export const O_DO = ['toc', 'ao', 'quan', 'dep', 'non']; // các ô trang phục
 const THU_TU_LOP = ['quan', 'ao', 'dep', 'mat', 'toc', 'non']; // thứ tự vẽ các lớp trên cùng một xương
 
-// Góc tay cầm cần và góc cần (độ, trong khung của hướng gốc; 0 = sang phải, 90 = xuống).
-// nghi: cầm chờ; vung: vung ra sau lúc quăng; tha: điểm cuối cú quăng.
+// Góc tay cầm cần và góc cần (độ, trong khung của hướng vẽ; 0 = sang phải, 90 = xuống).
+// nghi: cầm chờ; vung: vung ra sau lúc quăng; tha: điểm cuối cú quăng; keo: cần nhấc thêm khi kéo cá.
 const TU_THE_CAN = {
-  xuong: { tay: { nghi: -18, vung: -150, tha: -34 }, can: { nghi: 62, vung: -78, tha: 74 } },
-  trai: { tay: { nghi: 38, vung: -140, tha: 62 }, can: { nghi: -148, vung: -48, tha: -168 } },
-  len: { tay: { nghi: -14, vung: -32, tha: -22 }, can: { nghi: -76, vung: 58, tha: -86 } },
+  xuong: { tay: { nghi: -18, vung: -150, tha: -34 }, can: { nghi: 62, vung: -78, tha: 74 }, keo: -10 },
+  'xuong-trai': { tay: { nghi: 8, vung: -150, tha: -18 }, can: { nghi: 104, vung: -66, tha: 114 }, keo: 10 },
+  trai: { tay: { nghi: 38, vung: -140, tha: 62 }, can: { nghi: -148, vung: -48, tha: -168 }, keo: 12 },
+  'len-trai': { tay: { nghi: 14, vung: -40, tha: 22 }, can: { nghi: -112, vung: 72, tha: -122 }, keo: 10 },
+  len: { tay: { nghi: -14, vung: -32, tha: -22 }, can: { nghi: -76, vung: 58, tha: -86 }, keo: 8 },
 };
 export const THOI_QUANG = { vung: 0.3, tha: 0.14, ve: 0.3 }; // giây từng đoạn cú quăng; tư thế `nap` (lấy đà) giữ ở cuối đoạn vung
 
@@ -98,8 +113,11 @@ export class NhanVat extends Container {
     this.lat = new Container();
     this.addChild(bong, this.lat);
     this.bo = {};
-    for (const hg of ['xuong', 'trai', 'len']) this.bo[hg] = this.#dung(hg);
+    for (const hg of Object.keys(rig.huong)) this.bo[hg] = this.#dung(hg);
     this.huong = 'xuong';
+    this.xe = null; // xe đang cưỡi (xe-ve.js), null khi đi bộ
+    this.viTruoc = null; // vị trí khung trước, để tính quãng đường lăn bánh
+    this.tXe = 0; // pha đạp, nhún khi cưỡi (theo quãng đường)
     this.trangPhuc = Object.fromEntries(O_DO.map((o) => [o, null]));
     this.matChon = null; // biểu cảm chọn tay; null = tự theo hành động
     this.matTuDong = 'binh-thuong';
@@ -175,20 +193,29 @@ export class NhanVat extends Container {
     tay.addChild(diemTay);
     const can = new Graphics();
     diemTay.addChild(can);
-    const ten = hg === 'trai'
-      ? { tayCam: 'tayGan', tayKia: 'tayXa', chan1: 'chanGan', chan2: 'chanXa' }
-      : { tayCam: 'tayB', tayKia: 'tayA', chan1: 'chanA', chan2: 'chanB' };
-    return { h, goc, nhom, sauChan, hong, xuong, kd: xuong.dau.khopGoc, catToc, can, ten, che: new Map() };
+    const nghieng = hg === 'trai';
+    const ten = nghieng
+      ? { tayCam: h.tayCam, tayKia: 'tayXa', chan1: 'chanGan', chan2: 'chanXa' }
+      : { tayCam: h.tayCam, tayKia: h.tayCam === 'tayB' ? 'tayA' : 'tayB', chan1: 'chanA', chan2: 'chanB' };
+    // bàn tay (khung của xương tay) của hai tay: tay cầm cần lấy banTay; tay kia lấy đối xứng qua giữa thân (để vươn tới tay lái)
+    const banTay = { [ten.tayCam]: { x: h.banTay[0] - tay.khopGoc.x, y: h.banTay[1] - tay.khopGoc.y } };
+    banTay[ten.tayKia] = nghieng ? banTay[ten.tayCam] : { x: -banTay[ten.tayCam].x, y: banTay[ten.tayCam].y };
+    return { h, goc, nhom, sauChan, hong, xuong, kd: xuong.dau.khopGoc, catToc, can, ten, banTay, che: new Map() };
   }
 
   get #b() {
-    return this.bo[HUONG_GOC[this.huong]];
+    return this.bo[huongVeNv(this.huong)];
   }
 
   #hienHuong() {
     this.lat.removeChildren();
     this.lat.addChild(this.#b.goc);
-    this.lat.scale.x = this.huong === 'phai' ? -1 : 1;
+    this.lat.scale.x = laPhai(this.huong) ? -1 : 1;
+    if (this.xe) {
+      this.xe.datHuong(this.huong);
+      this.children[0].width = 2 * this.xe.bong.rx;
+      this.children[0].height = 2 * this.xe.bong.ry;
+    }
     this.matDangHien = null;
     this.#doiMat();
   }
@@ -197,6 +224,29 @@ export class NhanVat extends Container {
     if (huong === this.huong) return;
     this.huong = huong;
     this.#hienHuong();
+  }
+
+  // Cưỡi xe: `xe` là diễn viên xe của xe-ve.js (lớp `sau`: bánh, khung; lớp `truoc`: phần xe vẽ đè lên người lái), null là xuống
+  // xe. Người lái ngồi với hông (khớp thân) ở điểm `ngoi` của xe, hai tay vươn tới tay lái; xe ẩn người (anNguoi) thì không vẽ
+  // người lái. Bóng dưới chân (con đầu tiên, canh.js thay bằng bóng mềm) giãn theo cỡ xe từng hướng rồi trả lại khi xuống.
+  datXe(xe) {
+    if (xe === this.xe) return;
+    const bong = this.children[0];
+    if (this.xe) this.removeChild(this.xe.sau, this.xe.truoc);
+    else if (xe) this.bongGoc = { w: bong.width, h: bong.height };
+    this.xe = xe;
+    this.viTruoc = null;
+    this.tXe = 0;
+    this.lat.visible = !xe?.anNguoi;
+    this.lat.position.set(0, 0);
+    if (xe) {
+      this.addChildAt(xe.sau, this.getChildIndex(this.lat));
+      this.addChildAt(xe.truoc, this.getChildIndex(this.lat) + 1);
+      this.#hienHuong();
+    } else {
+      bong.width = this.bongGoc.w;
+      bong.height = this.bongGoc.h;
+    }
   }
 
   datMat(kieu) {
@@ -292,8 +342,9 @@ export class NhanVat extends Container {
     return trong.toLocal(can.toGlobal(can.ngon));
   }
 
-  // Đỉnh đầu (đỉnh nón hoặc đỉnh tóc nếu có) trong hệ toạ độ của `trong`, để đặt bong bóng thoại.
+  // Đỉnh đầu (đỉnh nón hoặc đỉnh tóc nếu có) trong hệ toạ độ của `trong`, để đặt bong bóng thoại; xe ẩn người lái thì lấy nóc xe.
   dinhDau(trong) {
+    if (this.xe?.anNguoi) return trong.toLocal(this.toGlobal(this.xe.dinh));
     const b = this.#b;
     const non = this.trangPhuc.non && b.h.do.non[this.trangPhuc.non];
     const toc = !b.che.has('toc') && this.trangPhuc.toc && b.h.do.toc[this.trangPhuc.toc];
@@ -304,11 +355,15 @@ export class NhanVat extends Container {
   capNhat(dt, keoVe) {
     this.tTrangThai += dt;
     const t = this.tTrangThai;
-    const hg = HUONG_GOC[this.huong];
+    const hg = huongVeNv(this.huong);
     const tt = tuTheRong();
     const tho = Math.sin((performance.now() / 1000) * Math.PI * 0.9);
     const tc = TU_THE_CAN[hg];
-    if (this.trangThai === 'di') {
+    // tay cầm cần ở bên trái ảnh (hướng len-trai): động tác giang tay hai bên đổi dấu
+    const giang = this.#b.ten.tayCam === 'tayA' ? -1 : 1;
+    if (this.xe) {
+      this.#tuTheXe(tt, hg);
+    } else if (this.trangThai === 'di') {
       this.tDi += dt;
       const ph = this.tDi * Math.PI * 2 * NHIP_DI;
       const s = Math.sin(ph);
@@ -335,7 +390,9 @@ export class NhanVat extends Container {
       tt.tayCam = 1.2 * tho;
       tt.tayKia = -1.2 * tho;
     }
-    if (this.trangThai === 'quang' || this.trangThai === 'nap') {
+    if (this.xe) {
+      // cưỡi xe: không câu, không giơ cá (game cho xuống xe trước khi câu)
+    } else if (this.trangThai === 'quang' || this.trangThai === 'nap') {
       const { vung, tha, ve } = THOI_QUANG;
       // nap: vung cần ra sau rồi giữ ở đó (run nhẹ) tới khi người chơi thả nút; quang chạy tiếp từ cuối đoạn vung
       const tq = this.trangThai === 'nap' ? Math.min(t, vung) : t;
@@ -361,7 +418,7 @@ export class NhanVat extends Container {
       const run = 1 + 2.2 * Math.max(0, cang - 0.7);
       const giat = this.dangKeo ? Math.sin(t * 30) * 3.5 * run : Math.sin(t * 8) * 1.5 * run;
       tt.tayCam = tc.tay.nghi - (this.dangKeo ? 10 : 4) + giat;
-      tt.can = tc.can.nghi + (hg === 'xuong' ? -10 : hg === 'len' ? 8 : 12) + giat;
+      tt.can = tc.can.nghi + tc.keo + giat;
       tt.cong = Math.min(1.2, 0.3 + cang);
       if (hg === 'trai') tt.than.xoay = this.dangKeo ? 6 : 3;
     } else if (this.trangThai === 'gioCa') {
@@ -372,9 +429,21 @@ export class NhanVat extends Container {
         tt.tayCam = 62;
         tt.tayKia = 48;
       } else {
-        tt.tayCam = -118;
-        tt.tayKia = 118;
+        tt.tayCam = -118 * giang;
+        tt.tayKia = 118 * giang;
       }
+    }
+    // bị giật điện (npc-dong.js đặt giatDien = số giây còn run): chồng lên mọi tư thế, cả người run ngang, nảy lên, hai tay giật,
+    // đầu lắc, mặt ngạc nhiên
+    if (this.giatDien > 0) {
+      this.giatDien = Math.max(0, this.giatDien - dt);
+      const g = (performance.now() / 1000) * 70;
+      tt.than.dx += 2.2 * Math.sin(g);
+      tt.than.dy -= 1.6 * Math.abs(Math.sin(g * 0.71));
+      tt.dau.dx += 1.2 * Math.sin(g * 1.3 + 1);
+      tt.dau.xoay += 5 * Math.sin(g * 0.9);
+      tt.tayCam += 18 * Math.sin(g * 1.1);
+      tt.tayKia -= 18 * Math.sin(g * 0.8 + 2);
     }
     // chớp mắt khi mặt đang bình thường
     this.tChop -= dt;
@@ -384,8 +453,54 @@ export class NhanVat extends Container {
       if (this.tChop < -0.12) this.tChop = 2.2 + Math.random() * 2.8;
     }
     if (this.matChon || this.matTuDong !== 'binh-thuong') tam = null;
+    if (this.giatDien > 0) tam = 'ngac-nhien';
     this.#doiMat(tam);
     this.#apDung(tt, hg, keoVe);
+  }
+
+  // Tư thế ngồi xe: hông ở điểm ngồi của xe (nhún theo xe), thân chồm theo hướng đi (hướng nghiêng và chéo), chân co lên yên
+  // (xe đạp đạp theo quãng đường), hai tay vươn tới tay lái. Đặt luôn vị trí lớp người lái `lat`.
+  #tuTheXe(tt, hg) {
+    const xe = this.xe;
+    const b = this.#b;
+    const s = Math.abs(this.scale.x) || 1;
+    let quang = 0;
+    if (this.viTruoc) quang = Math.hypot(this.x - this.viTruoc.x, this.y - this.viTruoc.y) / s;
+    else this.viTruoc = { x: 0, y: 0 };
+    if (quang > XE_NHAY) quang = 0; // dịch chuyển (đổi map, tới chỗ bạn) thì không lăn bánh
+    this.viTruoc.x = this.x;
+    this.viTruoc.y = this.y;
+    this.tXe = (this.tXe + quang / CHU_KY_DAP) % 1;
+    xe.capNhat(quang, this.tXe);
+    if (xe.anNguoi) return;
+    const sx = this.lat.scale.x;
+    this.lat.position.set(xe.ngoi.x - b.hong.x * sx, xe.ngoi.y - b.hong.y);
+    const thang = hg === 'xuong' || hg === 'len';
+    const dap = xe.dap && this.trangThai === 'di' ? Math.sin(this.tXe * Math.PI * 2) : 0;
+    tt.than.xoay = thang ? 0 : -xe.chom;
+    if (thang) {
+      tt.chan1.xoay = 9;
+      tt.chan2.xoay = -9;
+      tt.chan1.dy = -2 - 2 * Math.max(0, dap);
+      tt.chan2.dy = -2 - 2 * Math.max(0, -dap);
+    } else {
+      tt.chan1.xoay = 46 + 9 * dap;
+      tt.chan2.xoay = 46 - 9 * dap;
+    }
+    if (!xe.tay) return;
+    // tay lái sang hệ toạ độ của nhóm thân (đã chồm), rồi xoay mỗi tay cho bàn tay hướng về đó
+    const tx = (xe.tay.x - this.lat.x) * sx - (b.hong.x + tt.than.dx);
+    const ty = xe.tay.y - this.lat.y - (b.hong.y + tt.than.dy);
+    const a = -tt.than.xoay * DO;
+    const px = b.hong.x + tx * Math.cos(a) - ty * Math.sin(a);
+    const py = b.hong.y + tx * Math.sin(a) + ty * Math.cos(a);
+    for (const k of ['tayCam', 'tayKia']) {
+      const ten = b.ten[k];
+      const k0 = b.xuong[ten].khopGoc;
+      const v = b.banTay[ten];
+      const goc = Math.atan2(py - k0.y, px - k0.x) - Math.atan2(v.y, v.x);
+      tt[k] = Math.max(-100, Math.min(100, (Math.atan2(Math.sin(goc), Math.cos(goc)) / DO)));
+    }
   }
 
   #apDung(tt, hg, keoVe) {
@@ -406,7 +521,7 @@ export class NhanVat extends Container {
     c2.rotation = tt.chan2.xoay * DO;
     c2.y = c2.khopGoc.y + tt.chan2.dy;
     // hướng nghiêng: chân xa lệch lên trước một chút khi đứng, giống sprite gốc
-    if (hg === 'trai') c2.x = c2.khopGoc.x - (this.trangThai === 'di' ? 0 : 2.6);
+    if (hg === 'trai') c2.x = c2.khopGoc.x - (this.trangThai === 'di' || this.xe ? 0 : 2.6);
     const can = b.can;
     can.visible = tt.can !== null;
     if (can.visible) {

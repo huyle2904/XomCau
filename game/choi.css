@@ -31,7 +31,35 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .xe-chu .tx-lon { text-align: center; }
 .meo-xe { max-width: 600px; padding: 4px 10px; font: 600 15px/22px var(--font-chu); text-align: center; }
 .meo-xe b { color: #ffe08a; }
-#dang-tai { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: #77c947; font: 800 20px/1 var(--font-tieu-de); color: var(--go-dam); }
+/* màn tải (game/man-tai.js): cảnh pixel phóng nguyên lần dưới lớp tối nhẹ; #noi-tai zoom như #gui (gui-co.js) nên khung, chữ
+   đúng kiểu GUI pixel; chưa có zoom (module chưa chạy) thì ẩn chữ cho khỏi nhảy cỡ. Nền vẽ ngay bằng CSS (cover) rồi man-tai.js
+   đặt lại đúng n px thiết bị mỗi ô theo manTai của gui/du-lieu.json */
+#dang-tai { position: fixed; inset: 0; z-index: 60; overflow: hidden; background: #24402e; transition: opacity .3s; }
+#dang-tai.tat { opacity: 0; pointer-events: none; }
+.canh-tai { position: absolute; inset: 0; background: url(../gui/anh/man-tai/nen.png) 50% 50% / cover no-repeat; image-rendering: pixelated; }
+.canh-tai::after { content: ""; position: absolute; inset: 0; background: rgba(21, 32, 26, .3); }
+.canh-tai > i { position: absolute; background-repeat: no-repeat; image-rendering: pixelated; }
+/* phao chìm 1 ô lúc vòng gợn mới nở, gợn 3 vòng rồi lặng một nhịp */
+.phao-tai { animation: phao-tai 1.6s steps(1) infinite; }
+@keyframes phao-tai { 0% { transform: translateY(var(--s)); } 25% { transform: none; } }
+.gon-tai { animation: gon-tai 1.6s steps(4) infinite; }
+@keyframes gon-tai { to { background-position-x: calc(-1 * var(--dai)); } }
+#noi-tai { position: absolute; left: 0; top: 0; display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center;
+  padding: calc(var(--atr) + 16px) calc(var(--ap) + 24px) calc(var(--ad) + 22px) calc(var(--at) + 24px); }
+#noi-tai:not([style]) { visibility: hidden; }
+.logo-tai { grid-row: 2; display: grid; justify-items: center; gap: 8px; }
+.logo-tai .tx-logo { font-size: 112px; }
+.dien-thoai .logo-tai .tx-logo { font-size: 64px; }
+.tai-duoi { grid-row: 3; align-self: end; display: grid; justify-items: center; gap: 10px; width: min(560px, 100%); }
+.dong-tai { display: flex; justify-content: space-between; width: 100%; padding: 0 2px; font: 800 16px/1 var(--font-tieu-de); color: #fff; text-shadow: var(--tv1b); }
+.so-tai { font-family: 'Nunito', var(--font-tieu-de); font-weight: 900; color: #ffe08a; }
+.tai-duoi .thanh { width: 100%; filter: var(--bong-cung); }
+.meo-tai { max-width: 100%; padding: 2px 10px; font: 600 15px/22px var(--font-chu); text-align: center; }
+.meo-tai.moi { animation: hien .25s ease-out; }
+.dien-thoai .tai-duoi { width: min(460px, 100%); gap: 6px; }
+.dien-thoai .dong-tai { font-size: 14px; }
+.dien-thoai .meo-tai { font-size: 13px; line-height: 18px; }
+@media (prefers-reduced-motion: reduce) { .phao-tai, .gon-tai, .meo-tai.moi { animation: none; } }
 
 /* ---------- lớp trên cảnh: tên, bóng nói, chấm than (đặt bằng transform theo toạ độ cảnh; thước lực, bảng kéo ở gui-cau.css) ---------- */
 #the-gioi { overflow: hidden; pointer-events: none; }
@@ -40,6 +68,10 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .nhan-bang { white-space: nowrap; padding: 0 4px; font: 700 12px/1.35 var(--font-chu); color: var(--chu-sang);
   border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-toi.png) 4 fill / 8px stretch; image-rendering: pixelated; }
 .ten-nv .chu-ten { display: inline; }
+/* cần đi nổi màn chạm (can-di.js đặt transform, nguyên px thiết kế): đế gỗ 116x120, núm sơn mài 48x52, ảnh gấp đôi số pixel nên x1 */
+.can-di { position: absolute; left: 0; top: 0; width: 116px; height: 120px; pointer-events: none; image-rendering: pixelated;
+  background: url(../gui/anh/khung/de-can.png) 0 0 / 116px 120px no-repeat; }
+.can-di i { position: absolute; left: 0; top: 0; width: 48px; height: 52px; background: url(../gui/anh/khung/num-can.png) 0 0 / 48px 52px no-repeat; }
 
 /* ---------- thông báo ngắn giữa trên ---------- */
 .thong-bao { position: absolute; left: 50%; top: calc(var(--atr) + 150px); transform: translateX(-50%); max-width: 640px; width: max-content; padding: 2px 8px; text-align: center; pointer-events: none;
@@ -60,19 +92,19 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .bang-ben { height: min(760px, calc(100% - var(--atr) - var(--ad) - 20px)); max-height: calc(100% - var(--atr) - var(--ad) - 20px); overflow: hidden; grid-template-rows: auto auto auto minmax(0, 1fr) auto; }
 .bang-ben .danh-sach-do { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
 
-/* màn chào khung thấp: bỏ dòng phụ cho vừa */
+/* màn chào khung thấp: bỏ dòng phụ; bước nhân vật hai cột (ô tên, nút bên trái, hai nhân vật bên phải) */
 .gon .man-chao { gap: 2px; }
-.gon .the-chao { width: 780px; margin-top: 0; padding-top: 10px; display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; text-align: left;
-  grid-template-areas: "moi nv" "nhan nv" "o nv" "nut nv" "chip nv"; }
+.gon .logo-phu { display: none; }
+.gon .the-chao { margin-top: 24px; padding-top: 16px; }
+.gon .the-chao.nhan-vat { width: 780px; display: grid; grid-template-columns: 1fr auto; column-gap: 20px; align-items: center; text-align: left;
+  grid-template-areas: "moi nv" "nhan nv" "o nv" "nut nv" "chan nv"; }
 .gon .the-chao .loi-moi { grid-area: moi; justify-content: start; margin-bottom: 6px; font-size: 13px; }
 .gon .the-chao .loi-moi img { display: none; }
-.gon .the-chao:has(.loi-moi) .hang-chip .chip-thong-tin { display: none; } /* lời mời đã nói map: bỏ chip map cho vừa cao */
-.gon .the-chao .ghi-chu, .gon .logo-phu { display: none; }
-.gon .the-chao .nhan-o { grid-area: nhan; }
-.gon .the-chao .o-nhap { grid-area: o; }
+.gon .the-chao.nhan-vat .nhan-o { grid-area: nhan; }
+.gon .the-chao.nhan-vat .o-nhap { grid-area: o; }
 .gon .hai-nv { grid-area: nv; margin-top: 0; }
-.gon .the-chao .nut-chinh { grid-area: nut; justify-self: start; margin-top: 10px; }
-.gon .the-chao .hang-chip { grid-area: chip; margin-top: 10px; justify-content: start; }
+.gon .the-chao.nhan-vat .nut-chinh { grid-area: nut; justify-self: start; margin-top: 10px; }
+.gon .chan-chao { grid-area: chan; justify-items: start; }
 
 /* kết quả câu khung thấp: thẻ cá bên trái, tiêu đề và nút bên phải */
 .gon .ket-qua { grid-template-columns: auto auto; grid-template-areas: "the tieu" "the ruy" "the nut"; align-items: center; column-gap: 24px; row-gap: 10px; }
@@ -165,7 +197,8 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .nut-loa { top: calc(var(--atr) + 4px); width: 52px; height: 56px; }
 .dien-thoai .loa-bang { top: calc(var(--atr) + 4px); width: min(420px, calc(100% - var(--at) - var(--ap) - 460px)); max-width: none; gap: 6px; }
 .dien-thoai .loa-bang img { margin: -12px 0 -12px -4px; }
-.dien-thoai .loa-bang > span:not(.choang) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dien-thoai .loa-bang > span:not(.choang, .cham-do) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dien-thoai .loa-bang .cham-do { right: -40px; top: -6px; } /* ngoài viền 12 px của dải, giữa chiều cao, không đè chữ */
 .dien-thoai .loa-bang :is(.ten, br, .choang) { display: none; }
 .dien-thoai .loa-bang .tin { display: block; font-size: 13px; white-space: nowrap; text-overflow: ellipsis; }
 
@@ -187,9 +220,10 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .goi-y.tat { opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
 .dien-thoai .o-chat { width: min(380px, 100%); }
 
-/* dưới phải: nút câu (giữ cỡ ảnh pixel), nút mồi cạnh bên */
+/* dưới phải: nút câu (giữ cỡ ảnh pixel), nút mồi cạnh bên, nút xe bên trái nút mồi */
 .dien-thoai #nut { right: calc(var(--ap) + 8px); bottom: calc(var(--ad) + 4px); }
 .dien-thoai .nut-tron-phu { right: calc(var(--ap) + 102px); bottom: calc(var(--ad) + 8px); }
+.dien-thoai .nut-xe { right: calc(var(--ap) + 166px); }
 /* bảng chọn mồi nằm bên trái nút mồi, cao hết phần dưới khung, không đè HUD trên */
 .dien-thoai .bang-moi { right: calc(var(--ap) + 168px); bottom: calc(var(--ad) + 4px); width: 250px; max-height: calc(100% - var(--atr) - var(--ad) - 74px); overflow: auto; gap: 4px; }
 
@@ -197,6 +231,8 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .bang-ben { right: calc(var(--ap) + 6px); top: calc(var(--atr) + 4px); width: 340px; max-height: calc(100% - var(--atr) - var(--ad) - 8px); gap: 6px; }
 .dien-thoai .xem-nv { height: 196px; }
 .dien-thoai .luoi-do { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* bảng bên hẹp không đủ chỗ cho chip Thú cưng trên đầu bảng (chữ "Tủ đồ" xuống dòng, nút đóng rớt dòng): điện thoại mở thú cưng ở Hồ sơ */
+.dien-thoai .bang-ben .dau-bang [data-mo="thu-cung"] { display: none; }
 
 /* hộp thoại: sát mép (ruy băng nằm đè thanh tre trên, nút đóng nằm trong khung tre), thân cuộn bên trong */
 .dien-thoai .lop-hop-thoai { padding: calc(var(--atr) + 22px) calc(var(--ap) + 4px) calc(var(--ad) + 4px) calc(var(--at) + 4px); }
@@ -258,6 +294,14 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .the-chao { width: min(700px, 100%); }
 .dien-thoai .the-chao .nut-chinh { font-size: 17px; }
 .dien-thoai .nv-chon { min-width: 116px; }
+.dien-thoai .the-chao.cong { width: min(640px, 100%); grid-template-columns: minmax(0, 1fr) 190px; column-gap: 12px; }
+.dien-thoai .cot-form { gap: 6px; }
+.dien-thoai .cot-form label { font-size: 11px; }
+.dien-thoai .cot-phu { padding-left: 12px; }
+.dien-thoai .cot-phu p { font-size: 12px; }
+/* đăng ký trên điện thoại: mật khẩu và nhập lại một hàng cho vừa cao 390 */
+.dien-thoai .cot-form:has(#tk-nhap-lai) { grid-template-columns: 1fr 1fr; column-gap: 8px; }
+.dien-thoai .cot-form:has(#tk-nhap-lai) > :is(label:first-child, .loi, .nut-chinh) { grid-column: 1 / -1; }
 .dien-thoai .tx-lon { font-size: 34px; }
 .dien-thoai .the-ca { width: 288px; height: 360px; border-width: 4px; }
 .dien-thoai .the-ca .tia { top: 126px; }

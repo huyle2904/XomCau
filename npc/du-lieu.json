@@ -277,9 +277,9 @@
       "Mặc đồ đẹp đi thi câu, thua cá thì cũng thắng ảnh."
     ],
     "noiLe": {
-      "tet": "Tết phải mặc đẹp chứ con! Đồ lễ cô chỉ bán đúng dịp, mua rồi thì mặc quanh năm.",
+      "tet": "Tết phải mặc đẹp chứ con! Lựa bộ ưng ý mặc đi chúc Tết, câu cá đầu năm cho may.",
       "doan-ngo": "Mùng 5 tháng 5, lựa chiếc khăn đội đầu cho mát rồi ra sông nha con.",
-      "trung-thu": "Trung Thu có nón đèn ông sao, đội lên chụp ảnh dưới trăng là đẹp lắm!",
+      "trung-thu": "Trung Thu rồi, mặc đẹp ra Cầu Son ngắm trăng, câu được cá thì chụp ảnh khoe bạn nha!",
       "tet-duong-lich": "Năm mới, nón mới! Cô chúc con câu may mắn cả năm nha."
     },
     "cho": {
@@ -308,11 +308,12 @@
     "tp": {"toc":"toc-duoi-ngua","ao":"ao-so-mi-trang","quan":"quan-tay-xam","dep":"giay-da-den","non":null},
     "vai": "Showroom xe",
     "noi": [
-      "Xe sắp về rồi em! Xe đạp, xe máy đủ màu, chạy đi câu khắp xóm.",
-      "Chị lau xe từ sáng, bóng loáng luôn. Mà xe chưa về đủ nên chưa bán được.",
+      "Xe về rồi em! Xe đạp mini, xe máy, xe điện mini, chạy đi câu khắp xóm.",
+      "Chị lau xe từ sáng, bóng loáng luôn. Thích chiếc nào thì bấm Xem xe nha.",
       "Có xe rồi thì từ phố về Bến Ông Ba nhanh như gió.",
-      "Xe về chị nhắn liền, nhớ ghé coi nha."
-    ]
+      "Lên xe, xuống xe bấm phím X nha em. Ra tới bờ cầm cần lên là tự xuống xe."
+    ],
+    "xe": {"nut": "Xem xe"}
   },
   "co-ba": {
     "ten": "Cô Ba",
@@ -498,6 +499,27 @@
       "nhom": ["ban"],
       "loi": {
         "ban": "Đưa cá đây Bác gom chở về chợ dưới phố cho, trả tiền liền tay. Đỡ mắc công con xách giỏ nặng lên xe."
+      }
+    }
+  },
+  "co-ut": {
+    "ten": "Cô Út",
+    "tp": {"toc":"toc-mai-bang","ao":"ao-so-mi-caro","quan":"quan-jean","dep":"giay-the-thao","non":null},
+    "vai": "Nội thất và nhà",
+    "noi": [
+      "Muốn có nhà riêng hả con? Nhà lá 15.000 xu thôi, kê giường tre, treo tranh cá chép, tối về nằm nghe ếch kêu.",
+      "Giường, tủ, tivi, loa thùng, bàn DJ... cô có đủ hết. Lựa món nào cô chở tới tận nhà.",
+      "Tivi trong nhà mở YouTube được đó, rủ bạn bè qua coi chung cho vui.",
+      "Nhà lên cấp là rộng ra, đồ đạc cũ cô dọn qua giùm, không mất món nào.",
+      "Cổng <b>Xóm Nhà</b> ở Bến Ông Ba, mua nhà rồi cứ bước qua cổng là về tới nhà mình."
+    ],
+    "cho": {
+      "tieuDe": "Nội thất cô Út",
+      "xung": "Cô",
+      "nhom": ["nha", "noiThat"],
+      "loi": {
+        "nha": "Mua nhà, lên đời nhà là ở đây nè con. Nhà lá, nhà gạch, nhà lầu, tuỳ túi tiền.",
+        "noiThat": "Đồ đạc trong nhà đó con, mua về bấm Trang trí là kê được liền."
       }
     }
   }

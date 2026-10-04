@@ -1,0 +1,54 @@
+/* Nhà riêng (nha-gui.js, tv.js): chỉ dùng khung, nút, chip pixel bản cũ sẵn có (gui-pixel.css, gui-man.css), không kiểu khung mới. */
+
+/* ---------- trong nhà: nút Trang trí thay nút câu, nút Nhà thay nút mồi; không câu, xe đỗ ngoài cửa ---------- */
+#gui.trong-nha :is(#nut, #nut-moi, #nut-xe, #bang-moi) { display: none; }
+.nut-trang-tri { position: absolute; right: calc(var(--ap) + 18px); bottom: calc(var(--ad) + 12px); font-size: 13px;
+  background: url(../gui/anh/icon-px/trang-tri-40.png) center 10px / 40px 40px no-repeat, url(../gui/anh/khung/nut-cau.png) 0 0 / 88px 94px no-repeat; }
+.nut-trang-tri.bat { background-image: url(../gui/anh/icon-px/trang-tri-40.png), url(../gui/anh/khung/nut-cau-cho.png); transform: translateY(2px); }
+.dien-thoai .nut-trang-tri { right: calc(var(--ap) + 8px); bottom: calc(var(--ad) + 4px); }
+
+/* ---------- bảng trang trí (bảng bên khung gỗ như tủ đồ): món đang chọn, kho nội thất cuộn bên trong ---------- */
+.bang-trang-tri { grid-template-rows: auto auto auto minmax(0, 1fr); width: 360px; }
+.bang-trang-tri .chon-tt { display: grid; gap: 6px; }
+.bang-trang-tri .chon-tt .meme { margin: 0; font: 600 12.5px/1.4 var(--font-chu); color: var(--chu-nhat); }
+.bang-trang-tri .dong-chon { grid-template-columns: 64px minmax(0, 1fr); }
+.bang-trang-tri .dong-chon small.loi { color: #b3202c; font-weight: 700; }
+.bang-trang-tri .luoi-o { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bang-trang-tri .o-vat .anh { height: 58px; }
+.bang-trang-tri .o-vat { cursor: pointer; }
+.bang-trang-tri .danh-sach-do .meme { font: 600 12.5px/1.4 var(--font-chu); color: var(--chu-nhat); }
+.dien-thoai .bang-trang-tri { width: 300px; }
+.dien-thoai .bang-trang-tri .o-vat .anh { height: 48px; }
+/* đang cầm một món: thu bảng thành thanh gọn giữa dưới (không che phần nhà bên phải), bỏ kho; Thôi là mở lại kho */
+.bang-trang-tri.gon { top: auto; right: auto; left: 50%; bottom: calc(var(--ad) + 10px); translate: -50% 0; width: 460px; height: auto; max-height: none; grid-template-rows: auto auto; animation: none; }
+.bang-trang-tri.gon :is(.nhom-tieu-de, .danh-sach-do) { display: none; }
+.bang-trang-tri.gon .chon-tt { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+/* điện thoại: thanh gọn bỏ hàng tiêu đề để che ít sàn (Thôi là mở lại kho có nút đóng) */
+.dien-thoai .bang-trang-tri.gon { width: 420px; bottom: calc(var(--ad) + 4px); }
+.dien-thoai .bang-trang-tri.gon .dau-bang { display: none; }
+/* điện thoại đang cầm món: nhà cao gần hết màn nên HUD trên che tường treo đồ; ẩn tạm tới khi đặt xong hoặc Thôi */
+#gui.dien-thoai.dang-cam-mon :is(.the-nguoi-choi, .dong-cho-o, .bang-viec, .hang-do-uong, .bang-menu, .nut-loa, .loa-bang, .thong-bao, .bao-ca, .mui-ten) { visibility: hidden; }
+
+/* ---------- màn Nhà của bạn: quyền vào nhà, TV ---------- */
+.nha .than-hop { display: grid; gap: 14px; }
+.nha .muc-nha { display: grid; gap: 6px; }
+.nha .muc-nha .nhom-tieu-de { justify-content: flex-start; gap: 6px; align-items: center; margin-bottom: 2px; }
+.nha .meme { margin: 0; font: 600 12.5px/1.4 var(--font-chu); color: var(--chu-nhat); }
+.nha .o-link { display: flex; gap: 6px; align-items: center; }
+.nha .o-link input { flex: 1; min-width: 0; padding: 2px 6px; background: none; outline: none; font: 600 13px/1.2 var(--font-chu); color: var(--chu);
+  border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; user-select: text; -webkit-user-select: text; }
+.nha .loi-tv { margin: 0; font: 700 12.5px/1.3 var(--font-chu); color: #b3202c; }
+
+/* ---------- cửa hàng cô Út: dòng nhà theo cấp ---------- */
+.cho .dong-hang .khung-nho:has(> img.px) { background: color-mix(in srgb, var(--cam) 25%, #fffaf0); }
+
+/* ---------- bạn bè: hai nút (Tới nhà bạn, Mời qua nhà) trong một cột ---------- */
+.ban-be .hang-nut-bb { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+
+/* ---------- TV YouTube: khung trên canvas cảnh, dưới GUI; chỉ nhận chạm khi trình duyệt chặn tự phát ---------- */
+.tv-nha { position: fixed; left: 0; top: 0; overflow: hidden; background: #120a06; pointer-events: none; will-change: transform; }
+.tv-nha .tv-khung { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tv-nha .tv-khung iframe { display: block; border: 0; }
+.tv-nha.can-cham { pointer-events: auto; }
+.tv-nha .tv-cham { position: absolute; inset: 0; display: grid; place-items: center; padding: 2px; text-align: center; pointer-events: none;
+  font: 900 12px/1.1 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: var(--tv1b, 0 1px 0 #2a1a14); background: rgba(18, 10, 6, .55); }

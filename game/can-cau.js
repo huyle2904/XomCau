@@ -90,6 +90,7 @@ export const KIEU_CAN = {
   'can-khuong-tu-nha': {},
   'skin-can-neon': {},
   'skin-can-xuong-kraken': {},
+  'chich-dien': {}, // cần chích điện của NPC động Tư Chích (npc-dong.js), không bán
 };
 export const kieuCanHopLe = (id) => (id && KIEU_CAN[id] ? id : 'can-tre');
 // skin đang mặc thì thay hình cần; không thì theo cần đang cầm
@@ -360,6 +361,27 @@ const DAC_TA = {
     },
     khoen: { mau: '#efe3c8', cac: [0.4, 0.56, 0.72, 0.88], dau: '#efe3c8' },
   },
+  'chich-dien': {
+    chinh: '#9aa2ab', toi: '#5e656e', sang: '#d3d8de', cuoi: '#a7aeb6',
+    veTrang(ctx, T, px) {
+      // sào nhôm: tay cầm cao su đen, hai dây điện đỏ đen chạy dọc thân buộc bằng băng keo, vòng đồng ở ngọn
+      for (let i = 0; i < 5; i++) {
+        const s = 0.04 + i * 0.035;
+        const a = diemTrenThan(T, s, banKinh(s) + 0.1);
+        const b = diemTrenThan(T, s, -banKinh(s) - 0.1);
+        ctx.moveTo(a.x, a.y).lineTo(b.x, b.y).stroke({ color: '#3a3536', width: px * 0.9, cap: 'round' });
+      }
+      lamDuong(ctx, duongDoc(T, 0.2, 0.93, 0.95), '#c92a2a', 0.9);
+      lamDuong(ctx, duongDoc(T, 0.2, 0.93, -0.95), '#2b2426', 0.9);
+      for (const s of [0.36, 0.56, 0.76]) vongNgang(ctx, T, s, 1.6, '#3a3536', px);
+      const t = T.diem(1);
+      const h = T.huong(1);
+      const c = { x: t.x + h.tx * 2.6, y: t.y + h.ty * 2.6 };
+      ctx.circle(c.x, c.y, 2.6).stroke({ color: '#5a3510', width: 1.5 + px * 0.6 });
+      ctx.circle(c.x, c.y, 2.6).stroke({ color: '#e0a040', width: 1.0 });
+    },
+    khoen: { mau: '#5e656e', cac: [], dau: '#5e656e' },
+  },
 };
 
 // cán: màu riêng cho từng loại (đoạn đầu thân)
@@ -370,6 +392,7 @@ const CAN_CAN = {
   'can-khuong-tu-nha': '#2a190f',
   'skin-can-neon': '#0d0b12',
   'skin-can-xuong-kraken': '#efe3c8',
+  'chich-dien': '#2b2426',
 };
 
 export function veCanLen(ctx, kieu, { cong = 0, chieu = 1, mat = 1, px = 1 } = {}) {

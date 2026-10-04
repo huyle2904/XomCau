@@ -6,7 +6,7 @@
 //   như sự kiện, luat-cau.js chonLoai), nhân chung với hệ số sự kiện.
 // - Cỡ cá (cau-ca.js layCa): cm = min + (max - min) x u^muCm (ngoài sông có con nước thì null, cau-ca.js dùng 1,8; nước lớn
 //   nhỏ hơn nên cá to hơn, nước ròng lớn hơn nên cá nhỏ hơn).
-// - Mặt nước (map lưới ô, canh.js datVeNuocThem): gạch gợn trắng ngắn 1 ô trên sông, nhiều khi nước lớn, thưa khi nước ròng;
+// - Mặt nước (map lưới ô, canh.js themVeNuoc): gạch gợn trắng ngắn 1 ô trên sông, nhiều khi nước lớn, thưa khi nước ròng;
 //   mỗi gạch dài ra rồi ngắn lại theo bước 1 ô, màu đặc (không mờ), đúng lưới map.
 // - Chip "Nước lớn · 12:30" cạnh chip sự kiện (map có sông), bảng tin báo khi đổi con nước.
 // ?conNuoc=<giây> (thử): mỗi con nước dài `giây`, nước lớn trước, mọi tab cùng tham số cùng lịch.
@@ -90,7 +90,7 @@ export function taoConNuoc({ D, G, canh, query, bayGio, daVao }) {
   let tiLe = 0;
   let mapGon = null;
   const trenSong = (M, x, y, loai) => M.nuocO.cau(x, y) && loai.includes(M.nuocO.loai(x, y));
-  canh.datVeNuocThem((g, dt) => {
+  canh.themVeNuoc((g, dt) => {
     const M = canh.T.M;
     const loai = M && C.song[M.id];
     if (M !== mapGon) {

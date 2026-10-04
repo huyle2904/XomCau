@@ -2,6 +2,7 @@
 //   npc/du-lieu.json       NPC: tên, bộ đồ, vai, chợ, lời thoại (npc/README.md)
 //   vat-pham/du-lieu.json  cần, skin, mồi, vật liệu, giá và phát hành đồ mặc, bạn đồng hành (vat-pham/README.md)
 //   sinh-vat/du-lieu.json  mọi sinh vật: tên, độ hiếm, map, nước, cm, giá, hành vi, câu meme (sinh-vat/README.md)
+//   gui/du-lieu.json       mẹo (màn tải, màn xe buýt), số đo ảnh màn tải (gui/README.md)
 // Đường tính từ file này (game/) nên trang ở thư mục nào cũng đúng.
 const url = (tuGame) => new URL(tuGame, import.meta.url).href;
 
@@ -9,13 +10,16 @@ const url = (tuGame) => new URL(tuGame, import.meta.url).href;
 // Sông là map cũ tạm gác (không có trong `DUONG.maps`, dữ liệu giữ trong map/ để làm lại).
 export const TEN_MAP = {
   'ben-ong-ba': 'Bến Ông Ba', 'pho-cau-son': 'Phố Cầu Son', 'doi-thong-thac-bac': 'Đồi Thông Thác Bạc', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông',
+  nha: 'Nhà riêng', // nhà riêng (nha.js): S.map trong nhà, cổng Xóm Nhà ở Bến Ông Ba
 };
 
 export const DUONG = {
   icon: url('../gui/anh/icon-px/'), // icon GUI pixel <tên>-24|40|64.png (gui/cong-cu/lam_icon_px.py)
   goc: url('../'), // gốc repo: đường ảnh trong JSON ghi từ gốc repo (như gui/anh/chuyen-map/chuyen-map.json) tính từ đây
   chuyenMap: url('../gui/anh/chuyen-map/chuyen-map.json'), // màn xe buýt khi chuyển map (choi.js xeBuyt)
+  gui: url('../gui/du-lieu.json'), // mẹo và ảnh màn tải (man-tai.js)
   choiChung: url('../choi-chung/du-lieu.json'), // chơi nhiều người: phòng, ngân sách tin, chat, biểu cảm (choi-chung/README.md)
+  npcDong: url('../npc/npc-dong.json'), // NPC động: nhân vật mạng chế, chích điện, bị công an dí (npc/README.md mục NPC động)
   rig: url('../nhan-vat/anh/rig.json'), // nhân vật diễn viên mềm (nhan-vat/README.md)
   anhCa: url('../sinh-vat/anh/canh/'), // sinh vật giơ trên tay, diễn viên mềm (rig.json trường ca)
   // sinh vật trong GUI: ảnh thẻ nét `the` và bóng mục chưa mở `theBong` (sinh-vat/cong-cu/xuat_the.py)
@@ -28,6 +32,9 @@ export const DUONG = {
     'pho-cau-son': { json: url('../map/pho-cau-son/pho-cau-son.json'), vat: url('../map/pho-cau-son/vat.json') },
     'doi-thong-thac-bac': { json: url('../map/doi-thong-thac-bac/doi-thong-thac-bac.json'), vat: url('../map/doi-thong-thac-bac/vat.json') },
   },
+  // map nhà riêng theo cấp (`nha[].map` của vat-pham/du-lieu.json, map lưới ô ở map/<id>/): không nằm trong `maps` (không ở Bản đồ,
+  // không link mời, không đọc NPC); choi.js ghép vào map của cảnh
+  mapNha: (id) => ({ json: url(`../map/${id}/${id}.json`), vat: url(`../map/${id}/vat.json`) }),
   vatCu: url('../map/vat-cu/atlas.json'), // thư viện vật của map cũ
   thuVien: url('../map/thu-vien/vat.json'), // thư viện vật chung (map/README.md mục 14.1): game lấy vật trang trí lễ từ đây
 };

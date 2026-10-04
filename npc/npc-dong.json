@@ -1,0 +1,114 @@
+{
+  "lechMapPhut": { "ben-ong-ba": 0, "pho-cau-son": 2, "doi-thong-thac-bac": 4 },
+  "nhanVat": {
+    "anh-banh": {
+      "ten": "Anh Bảnh",
+      "vai": "Dân chơi xe",
+      "tp": { "toc": "toc-ngan", "ao": "ao-ba-lo-trang", "quan": "quan-jean", "dep": "giay-the-thao", "non": "non-bao-hiem" },
+      "kieu": "chayXe",
+      "xe": "xe-may",
+      "lich": { "chuKyPhut": 7, "lechPhut": 1, "keoDaiGiay": 45 },
+      "noi": ["Bảnh chào cả xóm nhá!", "Chào 500 anh em cần thủ nhá!", "Anh em mình là cái gì nào? Hội ghiền câu!"],
+      "noiKhi": { "song": ["Đứt cước rồi, tầm này còn gì nữa đâu mà khóc với sầu!"] }
+    },
+    "anh-le-phu": {
+      "ten": "Anh Lê Phú",
+      "vai": "Dân chơi bờ sông",
+      "tp": { "toc": "dau-troc", "ao": "ao-ba-lo-den-xich", "quan": "quan-jean", "dep": "dep-lao-xanh", "non": null },
+      "kieu": "diBo",
+      "tocDo": 0.45,
+      "lich": { "chuKyPhut": 17, "lechPhut": 0, "keoDaiGiay": 60 },
+      "noi": ["Móm trước cá sau, thế mới giàu em ơi!", "Cá to cá nhỏ đều là phù du, anh em rủ nhau đi câu mới là trường tồn!", "Đứng mép bờ thì đứng cho vững, kẻo lộn cổ xuống sông!"]
+    },
+    "chu-truong": {
+      "ten": "Chú Trường",
+      "vai": "Hàng xóm",
+      "tp": { "toc": "toc-ngan", "ao": "ao-so-mi-caro", "quan": "quan-short-kaki", "dep": "dep-lao-do", "non": "mu-luoi-trai-reu" },
+      "kieu": "diBo",
+      "tocDo": 0.55,
+      "lich": { "chuKyPhut": 17, "lechPhut": 3, "keoDaiGiay": 60 },
+      "noi": ["Các cháu đi câu nhớ giữ sạch bờ sông nghen!"],
+      "noiKhi": {
+        "duoc": ["Câu được cá to thì nhớ phần chú một con nướng trui nghen!"],
+        "song": ["Thôi cá sẩy rồi thì ok đi em, lát thả cần mẻ khác!"]
+      }
+    },
+    "bac-huan": {
+      "ten": "Bác Huấn",
+      "vai": "Thầy đạo lý",
+      "tp": { "toc": "toc-ngan", "ao": "ao-so-mi-hoa-do", "quan": "quan-tay-xam", "dep": "giay-da-den", "non": null },
+      "kieu": "diBo",
+      "tocDo": 0.45,
+      "lich": { "chuKyPhut": 17, "lechPhut": 6, "keoDaiGiay": 60 },
+      "noi": ["Có làm thì mới có ăn, có buông cần thì mới có cá!", "Không chịu đào giun mà đòi cá to thì chỉ có hóng gió!", "Câu bến chung phải kính trên nhường dưới nghen các em!"]
+    },
+    "anh-lam-de": {
+      "ten": "Anh Lâm Dẻ",
+      "vai": "Diễn viên hài",
+      "tp": { "toc": "toc-xoan", "ao": "ao-so-mi-hoa-vang", "quan": "quan-jean", "dep": "giay-the-thao", "non": null },
+      "kieu": "diBo",
+      "tocDo": 0.6,
+      "lich": { "chuKyPhut": 17, "lechPhut": 9, "keoDaiGiay": 60 },
+      "noi": ["Ra bến câu là phải vui vẻ, đừng để cái mặt như cái tô!"],
+      "noiKhi": {
+        "duoc": ["Mới câu con lòng tong mà khoe cả xóm, sao hay ra dẻ quá à!"],
+        "song": ["Mũi tên uất hận, giật hụt con cá cụ!"]
+      }
+    },
+    "thay-loc": {
+      "ten": "Thầy Lộc",
+      "vai": "Thợ hồ dạy câu",
+      "tp": { "toc": "toc-ngan", "ao": "ao-thun-xam", "quan": "quan-dai-den", "dep": "dep-to-ong", "non": "mu-bao-ho" },
+      "kieu": "diBo",
+      "tocDo": 0.5,
+      "lich": { "chuKyPhut": 17, "lechPhut": 12, "keoDaiGiay": 60 },
+      "noi": ["Các em chuẩn bị cần câu chưa, hôm nay thầy dạy móc giun nè!", "Tay cầm cần vai vác giỏ, thầy vẫn đẹp trai nhất xóm!", "Làm nghề gì cũng được, miễn lương thiện các em ơi!"]
+    },
+    "tu-chich": {
+      "ten": "Tư Chích",
+      "vai": "Chích điện cá",
+      "tp": { "toc": "toc-ngan", "ao": "ao-binh-chich", "quan": "quan-dui-xanh", "dep": "dep-lao-xanh", "non": "mu-tai-beo" },
+      "kieu": "chichDien",
+      "kieuCan": "chich-dien",
+      "tocDo": 0.6,
+      "tocDoChay": 1.25,
+      "lich": { "chuKyPhut": 13, "lechPhut": 7, "keoDaiGiay": 90 },
+      "chich": { "tam": 40, "khoaGiay": 2, "rungGiay": 0.5, "rungPx": 2, "capToiThieu": 2 },
+      "noi": ["Chích một phát là cả đàn nổi lên!", "Bà con né ra, điện cao thế đó!"],
+      "loa": "Alo alo! Có người chích điện cá ở {map}, <b>{ten}</b> bị giật tê cả người. Chích điện là phạm luật, hại cá con, bà con thấy thì tránh xa nha!"
+    },
+    "ba-choi": {
+      "ten": "Ba Chọi",
+      "vai": "Dân nuôi gà",
+      "tp": { "toc": "toc-ngan", "ao": "ao-ba-ba-nau", "quan": "quan-short-kaki", "dep": "dep-lao-do", "non": "khan-ran-co" },
+      "kieu": "biDi",
+      "tocDo": 1.15,
+      "theo": ["cong-an-1", "cong-an-2"],
+      "lich": { "chuKyPhut": 11, "lechPhut": 9, "keoDaiGiay": 40 },
+      "nuocDong": { "giay": 90, "banKinh": 120, "heSoCho": 2 },
+      "noi": ["Con gà nhà tui chỉ tập thể dục thôi mà!", "Né ra né ra, tui nhảy đây!"],
+      "loa": "Alo alo! <b>Ba Chọi</b> bị công an xã dí vì tụ tập đá gà, nhảy luôn xuống nước ở {map}. Bà con câu gần đó chịu khó chờ cá về nha!"
+    },
+    "cong-an-1": {
+      "ten": "Công an xã",
+      "vai": "",
+      "tp": { "toc": "toc-ngan", "ao": "ao-cong-an", "quan": "quan-cong-an", "dep": "giay-da-den", "non": "mu-cong-an" },
+      "kieu": "duoi",
+      "tocDo": 1.05,
+      "noi": ["Đứng lại! Tụ tập đá gà gây mất trật tự!"]
+    },
+    "cong-an-2": {
+      "ten": "Công an xã",
+      "vai": "",
+      "tp": { "toc": "toc-ngan", "ao": "ao-cong-an", "quan": "quan-cong-an", "dep": "giay-da-den", "non": "mu-cong-an" },
+      "kieu": "duoi",
+      "tocDo": 1.0,
+      "noi": ["Lại nhảy xuống nước nữa rồi!"]
+    }
+  },
+  "tuyenXe": {
+    "ben-ong-ba": [[1480, 392], [1150, 405], [820, 470], [300, 440], [260, 580], [700, 605], [1180, 560], [1250, 420], [1480, 392]],
+    "pho-cau-son": [[24, 292], [420, 322], [1000, 322], [1350, 335], [1360, 560], [1250, 780], [700, 785], [1360, 760], [1630, 530]],
+    "doi-thong-thac-bac": [[1262, 650], [900, 665], [560, 705], [300, 705], [240, 560], [330, 400], [240, 560], [560, 705], [900, 665], [1262, 650]]
+  }
+}

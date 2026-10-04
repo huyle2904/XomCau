@@ -11,7 +11,7 @@ Icon không ở đây: icon pixel gấp đôi số pixel do gui/cong-cu/lam_icon
 
 Ra (gui/anh/khung/ xoá và xuất lại mỗi lần chạy; không đụng gui/anh/icon/, gui/anh/icon-px/):
 - gui/anh/khung/<tên>.png: khung, nút, ô, thanh, ruy băng, bóng nói (cỡ 1x, cắt 9 mảnh theo SLICE trong file này),
-  nút tròn nut-cau*.png, nut-tron.png và mũi tên chỉ đích mui-ten-<hướng>.png (cỡ x2).
+  nút tròn nut-cau*.png, nut-tron.png, đế và núm cần đi de-can.png, num-can.png, mũi tên chỉ đích mui-ten-<hướng>.png (cỡ x2).
 - gui/xem/xem-bo-gui.png: bảng xem nhanh mọi mảnh (mảnh x1 phóng x4, nút tròn x2 phóng x2 để cùng cỡ).
 
 Chạy: python gui/cong-cu/gui_kit.py
@@ -355,10 +355,10 @@ def ruy_bang() -> np.ndarray:
     return a
 
 
-def nut_tron(mat: list, r: int = 21, go: int = 3, t: int = 1) -> np.ndarray:
+def nut_tron(mat: list, r: int = 21, go: int = 3, t: int = 1, vanh: int = 3) -> np.ndarray:
     """Nút tròn lớn: viền vàng nổi, mặt sáng góc trên trái, gờ dày phía dưới.
-    r, go tính bằng pixel nghệ thuật của bản gốc; t: số px ảnh cho mỗi pixel đó (t = 2: cùng cỡ, gấp đôi số pixel,
-    viền và vành dày t lần nên dáng như bản gốc, còn mép tròn và các dải màu mịn hơn)."""
+    r, go, vanh (bề dày vành vàng) tính bằng pixel nghệ thuật của bản gốc; t: số px ảnh cho mỗi pixel đó (t = 2: cùng cỡ,
+    gấp đôi số pixel, viền và vành dày t lần nên dáng như bản gốc, còn mép tròn và các dải màu mịn hơn)."""
     d = t * (2 * r + 2)
     rr = (d - 2) / 2
     go = go * t
@@ -377,7 +377,7 @@ def nut_tron(mat: list, r: int = 21, go: int = 3, t: int = 1) -> np.ndarray:
     vien_go = hinh_go & ~ndimage.binary_erosion(hinh_go, structure=k3, iterations=t)
     vien = hinh & ~ndimage.binary_erosion(hinh, structure=k3, iterations=t)
     ruot = ndimage.binary_erosion(hinh, structure=k3, iterations=t)
-    vanh = ruot & ~ndimage.binary_erosion(ruot, structure=k3, iterations=3 * t)
+    vanh = ruot & ~ndimage.binary_erosion(ruot, structure=k3, iterations=vanh * t)
     mat_trong = ruot & ~vanh
     goc = np.arctan2(yy - cy, xx - cx)
     for y, x in zip(*np.nonzero(vanh)):
@@ -388,6 +388,50 @@ def nut_tron(mat: list, r: int = 21, go: int = 3, t: int = 1) -> np.ndarray:
         a[y, x] = (*(mat[4] if dd < 0.25 else mat[3] if dd < 0.62 else mat[2] if dd < 1.05 else mat[1]), 255)
     for y, x in zip(*np.nonzero(vien | (vien_go & ~hinh))):
         a[y, x] = (*VIEN, 255)
+    return a
+
+
+def de_can(r: int = 28, go: int = 2, t: int = 2) -> np.ndarray:
+    """Đế cần đi (cần nổi trên điện thoại): đĩa gỗ nhạt viền nâu than, vành gỗ sáng trên trái, lòng lõm (tối trên trái),
+    4 khấc tam giác chỉ lên, xuống, trái, phải; gờ gỗ tối phía dưới. r, go, t như nut_tron."""
+    d = t * (2 * r + 2)
+    rr = (d - 2) / 2
+    go = go * t
+    h = d + go
+    a = np.zeros((h, d, 4), np.uint8)
+    yy, xx = np.mgrid[0:h, 0:d]
+    cx = cy = rr + 0.5
+    hinh = np.hypot(xx - cx, yy - cy) <= rr + 0.5
+    hinh_go = np.hypot(xx - cx, yy - cy - go) <= rr + 0.5
+    k3 = np.ones((3, 3))
+    a[hinh_go & ~hinh] = (*GO[0], 255)
+    vien = hinh & ~ndimage.binary_erosion(hinh, structure=k3, iterations=t)
+    vien |= hinh_go & ~hinh & ~ndimage.binary_erosion(hinh_go, structure=k3, iterations=t)
+    ruot = ndimage.binary_erosion(hinh, structure=k3, iterations=t)
+    vanh = ruot & ~ndimage.binary_erosion(ruot, structure=k3, iterations=3 * t)
+    ranh = ndimage.binary_erosion(ruot, structure=k3, iterations=3 * t)
+    long = ndimage.binary_erosion(ranh, structure=k3, iterations=t)
+    ranh &= ~long
+    goc = np.arctan2(yy - cy, xx - cx)
+    s = -np.sin(goc + np.pi / 4)  # 1 ở trên trái
+    for y, x in zip(*np.nonzero(vanh)):
+        v = s[y, x]
+        a[y, x] = (*(GO[5] if v > 0.55 else GO[4] if v > 0 else GO[3] if v > -0.6 else GO[2]), 255)
+    rl = rr - 4 * t  # bán kính lòng; lòng lõm: vành tối hình lưỡi liềm phía trên trái
+    for y, x in zip(*np.nonzero(long)):
+        dd = np.hypot(x - cx - rl * 0.18, y - cy - rl * 0.18) / rl
+        a[y, x] = (*(GO[5] if dd < 0.8 else GO[4] if dd < 1.02 else GO[3]), 255)
+    a[ranh] = (*GO[1], 255)
+    # khấc: tam giác mũi ra ngoài, cách vành 2 pixel nghệ thuật
+    trong = rr - 5 * t
+    for hx, hy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        for k in range(3 * t):  # hàng thứ k tính từ mũi, rộng 2k+1 px ảnh
+            dd = trong - 2 * t - k
+            for j in range(-k, k + 1):
+                x = int(round(cx - 0.5 + hx * dd - hy * j)) if hx else int(round(cx - 0.5 + j))
+                y = int(round(cy - 0.5 + hy * dd + hx * j)) if hy else int(round(cy - 0.5 + j))
+                a[y, x] = (*GO[2], 255)
+    a[vien] = (*VIEN, 255)
     return a
 
 
@@ -434,7 +478,8 @@ def mui_ten(t: int = 2) -> dict[str, np.ndarray]:
 
 
 # nút tròn, mũi tên vẽ ở X_TRON (gấp đôi số pixel); mọi mảnh khác ở x1
-TRON = {"nut-cau", "nut-cau-cho", "nut-cau-gap", "nut-cau-keo", "nut-tron", *(f"mui-ten-{h}" for h in HUONG_MUI.values())}
+TRON = {"nut-cau", "nut-cau-cho", "nut-cau-gap", "nut-cau-keo", "nut-tron", "de-can", "num-can",
+        *(f"mui-ten-{h}" for h in HUONG_MUI.values())}
 
 
 def xu_ly() -> None:
@@ -450,6 +495,7 @@ def xu_ly() -> None:
         "bong-noi": bong_noi(), "duoi-bong": duoi_bong(), "duoi-bong-trai": duoi_bong_trai(), "ruy-bang": ruy_bang(),
         "nut-cau": nut_tron(CAM, t=X_TRON), "nut-cau-cho": nut_tron(GO, t=X_TRON), "nut-cau-gap": nut_tron(DO, t=X_TRON),
         "nut-cau-keo": nut_tron(XANH, t=X_TRON), "nut-tron": nut_tron(GIAY[1:], r=14, go=2, t=X_TRON),
+        "de-can": de_can(t=X_TRON), "num-can": nut_tron(DO, r=11, go=2, t=X_TRON, vanh=2),
     }
     for m, mau in NUT.items():
         bo[f"nut-{m}"] = nut(mau)
@@ -467,7 +513,9 @@ def xu_ly() -> None:
 def bang_xem(bo: dict, k: int = 4) -> Image.Image:
     """Bảng xem nhanh: mảnh x1 phóng x4, nút tròn (x2) phóng x2 cho cùng cỡ, trên nền cỏ, tên ghi ngay trên mảnh."""
     o = [(t, anh(a), k // X_TRON if t in TRON else k) for t, a in bo.items()]
-    cot, rong, cao = 10, 46 * k, 52 * k
+    # ô vừa mảnh to nhất (đế cần đi rộng hơn nút câu)
+    rong = max(46 * k, max(im.width * kk for _, im, kk in o) + 8)
+    cot, cao = 10, max(52 * k, max(im.height * kk for _, im, kk in o) + 22)
     cv = Image.new("RGB", (cot * rong, ((len(o) + cot - 1) // cot) * cao), (119, 201, 71))
     d = ImageDraw.Draw(cv)
     for i, (t, im, kk) in enumerate(o):

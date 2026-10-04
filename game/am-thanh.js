@@ -423,6 +423,28 @@ const SFX = {
     tiengLoa(nh, dich, 880, t0, 0.22, 0.3 * v);
     return tiengLoa(nh, dich, 1174.66, t0 + 0.17, 0.45, 0.3 * v);
   },
+  // Chích điện (NPC động Tư Chích, npc-dong.js): rè điện ù ù rồi tách tách
+  chichDien(nh, dich, t0, tc) {
+    const v = vAm(tc);
+    const o = nh.dao('sawtooth', 110, t0, t0 + 0.8);
+    nh.lfo(31, 40, o.frequency, t0, t0 + 0.8);
+    nh.noi(o, nh.loc('bandpass', 1400, 2), nh.bao(t0, 0.01, 0.7, 0.9 * v), dich);
+    for (let i = 0; i < 6; i++) {
+      const t = t0 + 0.05 + i * 0.12 + (i % 2) * 0.03;
+      const n = nh.on(t, t + 0.03);
+      nh.noi(n, nh.loc('highpass', 3200, 0.7), nh.bao(t, 0.001, 0.025, 0.8 * v), dich);
+    }
+    return t0 + 0.85;
+  },
+  // Nhảy xuống nước (NPC động Ba Chọi, npc-dong.js): "ùm" trầm rồi toé lớn
+  nhayNuoc(nh, dich, t0, tc) {
+    const v = vAm(tc);
+    const o = nh.dao('sine', 180, t0, t0 + 0.5);
+    o.frequency.exponentialRampToValueAtTime(55, t0 + 0.4);
+    nh.noi(o, nh.bao(t0, 0.01, 0.42, 0.9 * v), dich);
+    tiengToe(nh, dich, t0 + 0.02, 1.6 * v, 0.7);
+    return tiengToe(nh, dich, t0 + 0.25, 0.8 * v, 0.5);
+  },
 };
 function vAm(tc) { return kep(tc.am ?? 1, 0, 1); }
 

@@ -8,6 +8,8 @@
 // Giao thức: presence giữ hồ sơ/chỗ đứng, tt giữ ý định đi/câu mới nhất, bc biểu cảm, sk điểm thi.
 // Chat đi qua tin_chat và trigger máy chủ phát vào mc:, không tin phiên do máy gửi tự nhận.
 // Loa toàn xóm gửi loài/cỡ/map qua loa:<khu>, không có số phòng.
+// Nhà riêng (nha.js) là một "map" chung id 'nha-<uid chủ>': kênh người chơi 'nha:<khu>:<uid chủ>', vào bằng vao_nha (máy chủ kiểm
+// quyền vào nhà, tối đa 8 người), tin `nha` (TV, quyền) trên kênh đó; chat, tin bạn bè vẫn qua 'mc:<khu>:nha-<uid>'.
 // Mỗi tin trong map N người tốn N sự kiện: suKienMoiPhutMotMap / N² tin/phút/người.
 // Token bucket gộp trạng thái chờ, chat/biểu cảm/cá mới được nợ tối đa donToiDa.
 
@@ -54,7 +56,8 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     ketNoi = moi;
     phat('doiKetNoi', moi, lyDo);
   };
-  const tenKenh = (p) => `map:${khu}:${p.map}`;
+  const laNha = (id) => id.startsWith('nha-');
+  const tenKenh = (p) => (laNha(p.map) ? `nha:${khu}:${p.map.slice(4)}` : `map:${khu}:${p.map}`);
   const soNguoi = () => (kenh && ketNoi === 'truc-tuyen' ? nguoi.size + 1 : 0);
   const tocDo = () => {
     const n = Math.max(1, nguoi.size + 1);
@@ -63,12 +66,18 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
 
   // ---------- đăng nhập ẩn danh (một lần mỗi trình duyệt; phiên tự làm mới; client dùng chung ở may-chu.js) ----------
   let maTruyCap = null; // access token hiện tại (nhả chỗ bằng fetch keepalive khi đóng tab)
+  let nguoiId = null; // uid của người chơi (khách hoặc tài khoản): nhà của mình là 'nha-<uid>'
   async function dangNhap() {
     if (!sb) {
       sb = await layMayChu(D);
-      nghePhien((s) => { maTruyCap = s?.access_token || null; });
+      nghePhien((s) => {
+        maTruyCap = s?.access_token || null;
+        nguoiId = s?.user?.id || nguoiId;
+      });
     }
-    maTruyCap = (await dangNhapAnDanh(D))?.access_token || null;
+    const s = await dangNhapAnDanh(D);
+    maTruyCap = s?.access_token || null;
+    nguoiId = s?.user?.id || null;
   }
 
   // ---------- presence: danh sách người trong map ----------
@@ -174,6 +183,12 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
         thongKe.nhan.sk = (thongKe.nhan.sk || 0) + 1;
         phat('suKien', m.i, m);
       });
+      // nhà riêng (nha.js): { k: 'tv', video, batDau } chủ đổi video; { k: 'quyen', q } chủ đổi quyền vào nhà
+      k.on('broadcast', { event: 'nha' }, ({ payload: m }) => {
+        if (k !== kenh || !m?.i || m.i === phien || typeof m.k !== 'string') return;
+        thongKe.nhan.nha = (thongKe.nhan.nha || 0) + 1;
+        phat('nha', m.i, m);
+      });
       kenh = k;
       moKenhMc(p);
       let daVao = false;
@@ -209,7 +224,9 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
   }
 
   async function datCho(p) {
-    const { data, error } = await sb.rpc('vao_map', { p_phien: phien, p_khu: khu, p_map: p.map });
+    const { data, error } = laNha(p.map)
+      ? await sb.rpc('vao_nha', { p_phien: phien, p_khu: khu, p_chu: p.map.slice(4) })
+      : await sb.rpc('vao_map', { p_phien: phien, p_khu: khu, p_map: p.map });
     if (error) throw error;
     return data;
   }
@@ -243,9 +260,17 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
       } catch (e) {
         if (ma !== maVao) return null;
         ghi(`mạng: chưa vào được map (${e?.message || e})`);
-        datKetNoi('ngoai-tuyen', 'loi');
         map = null;
         await dongKenh();
+        // nhà không cho vào (khoá, không phải bạn, đủ 8 người): không thử lại, nha.js đưa người chơi ra
+        const nha = /nha (khoa|day|khong hop le)/.exec(e?.message || '');
+        if (nha) {
+          muon = null;
+          datKetNoi('ngoai-tuyen', 'nha');
+          phat('nhaTuChoi', p.map, nha[1] === 'day' ? 'day' : 'khoa');
+          return null;
+        }
+        datKetNoi('ngoai-tuyen', 'loi');
         henNoiLai();
         return null;
       }
@@ -383,6 +408,47 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
         return { error: { message: e?.message || String(e) } };
       }
     },
+    // uid người chơi sau khi đăng nhập (khách hoặc tài khoản); null nếu chưa nối được máy chủ
+    async layUid() {
+      try {
+        await Promise.race([dangNhap(), hetGio(10000, 'đăng nhập quá 10 giây')]);
+        return nguoiId;
+      } catch {
+        return null;
+      }
+    },
+    get uid() { return nguoiId; },
+    // đọc bảng công khai (nhà riêng): loc { cột: giá trị | [giá trị] }; { data, error }
+    async doc(bang, cot, loc = {}) {
+      try {
+        await Promise.race([dangNhap(), hetGio(10000, 'đăng nhập quá 10 giây')]);
+        let q = sb.from(bang).select(cot);
+        for (const [c, v] of Object.entries(loc)) q = Array.isArray(v) ? q.in(c, v) : q.eq(c, v);
+        return await q;
+      } catch (e) {
+        return { data: null, error: { message: e?.message || String(e) } };
+      }
+    },
+    // ghi đè dòng của mình (upsert theo khoá chính, RLS chỉ chủ ghi); { error }
+    async ghiDe(bang, dong) {
+      try {
+        await Promise.race([dangNhap(), hetGio(10000, 'đăng nhập quá 10 giây')]);
+        return await sb.from(bang).upsert(dong);
+      } catch (e) {
+        return { error: { message: e?.message || String(e) } };
+      }
+    },
+    // xoá dòng của mình theo loc { cột: giá trị }; { error }
+    async xoaDong(bang, loc) {
+      try {
+        await Promise.race([dangNhap(), hetGio(10000, 'đăng nhập quá 10 giây')]);
+        let q = sb.from(bang).delete();
+        for (const [c, v] of Object.entries(loc)) q = q.eq(c, v);
+        return await q;
+      } catch (e) {
+        return { error: { message: e?.message || String(e) } };
+      }
+    },
     // Tin sự kiện trong map (gấp: được nợ ngân sách); { ok, mang }
     guiSuKien(m) {
       if (ketNoi === 'truc-tuyen' && token <= -NS.donToiDa) return { ok: false, ly: 'dong' };
@@ -392,6 +458,22 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
         return { ok: true, mang: true };
       }
       return { ok: true, mang: false };
+    },
+    // Tin nhà riêng trên kênh nhà (TV, quyền: nha.js), gấp như tin sự kiện; { ok, mang }
+    guiNha(m) {
+      if (ketNoi === 'truc-tuyen' && token <= -NS.donToiDa) return { ok: false, ly: 'dong' };
+      if (gui('nha', m)) {
+        token -= 1;
+        thongKe.gui.nha = (thongKe.gui.nha || 0) + 1;
+        return { ok: true, mang: true };
+      }
+      return { ok: true, mang: false };
+    },
+    // giữ chỗ ngay (khách trong nhà nhận tin chủ đổi quyền): false là đã mất chỗ
+    async conCho() {
+      if (!map || !sb) return false;
+      const { data, error } = await sb.rpc('giu_cho', { p_phien: phien });
+      return !!error || data !== false;
     },
     // hồ sơ của mình (presence); đổi thì track lại khi tới lượt
     datHoSo(hs) { hoSo = hs; },
