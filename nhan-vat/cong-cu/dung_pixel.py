@@ -1014,9 +1014,10 @@ def tach_non_khac(Fn, R, ndx, ndy, cut, le=24, day=None, giu_toc=True):
     return out, 0, -le
 
 
-def cat_toc_non(toc, tgx, tgy, non, ngx, ngy, le=3):
+def cat_toc_non(toc, tgx, tgy, non, ngx, ngy, dau=None, le=3, ria=2, duoi=4):
     """Tóc khi đội nón: bỏ ô tóc cao hơn mép trên của nón ở cùng cột (tóc lòi qua chóp, vành); `le` cột ngay ngoài hai mép nón
-    cắt theo mép nón gần nhất (gai tóc cạnh vành), rồi bỏ khối tóc rời nhỏ còn sót."""
+    cắt theo mép nón gần nhất (gai tóc cạnh vành); từ đáy nón trở lên tới `duoi` hàng dưới đáy, tóc chỉ được ra ngoài viền đầu trọc
+    `dau` = (ảnh, gx, gy) tối đa `ria` cột (gai tóc lòi hai bên nón); dưới đó giữ nguyên (tóc dài buông); rồi bỏ khối tóc rời nhỏ."""
     out = toc.copy()
     tren = {}
     for x in range(toc.shape[1]):
@@ -1032,6 +1033,19 @@ def cat_toc_non(toc, tgx, tgy, non, ngx, ngy, le=3):
         t = tren.get(x, tren[x0] if x < x0 else tren[x1] if x > x1 else None)
         if t is not None:
             out[:max(0, t + 2), x] = -1
+    if dau is not None:
+        d, dgx, dgy = dau
+        day = int(np.where((non >= 0).any(1))[0].max()) + ngy - tgy + duoi  # hàng cuối được kẹp, toạ độ ảnh tóc
+        for y in range(0, min(toc.shape[0], day + 1)):
+            yd = y + tgy - dgy
+            if not 0 <= yd < d.shape[0]:
+                continue
+            xs = np.where(d[yd] >= 0)[0]
+            if not len(xs):
+                continue
+            a, b = xs.min() + dgx - tgx - ria, xs.max() + dgx - tgx + ria
+            out[y, :max(0, a)] = -1
+            out[y, max(0, b + 1):] = -1
     n, lab, st, _ = cv2.connectedComponentsWithStats((out >= 0).astype(np.uint8), connectivity=8)
     if n > 2:
         out[np.isin(lab, [i for i in range(1, n) if st[i, 4] < 10])] = -1
@@ -1235,7 +1249,7 @@ def dung(meowa=None):
             t, tx, ty = LD[h][f"toc/{toc}"]
             for mon in nons:
                 n_, nx, ny = LD[h][f"non/{mon}"]
-                LD[h][f"toc/{toc}@{mon}"] = (cat_toc_non(t, tx, ty, n_, nx, ny), tx, ty)
+                LD[h][f"toc/{toc}@{mon}"] = (cat_toc_non(t, tx, ty, n_, nx, ny, LD[h]["dau-troc"]), tx, ty)
     return D
 
 
