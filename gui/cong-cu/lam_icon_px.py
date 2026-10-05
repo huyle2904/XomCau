@@ -434,7 +434,19 @@ def noi_nhanh(chat: Image.Image) -> Image.Image:
     return Image.fromarray(a)
 
 
-PHAI_SINH = {"noi-nhanh": ("chat", noi_nhanh)}
+def noi_npc(chat: Image.Image) -> Image.Image:
+    """Bóng nói ba chấm như noi-nhanh nhưng ruột vàng (nút Nói cạnh NPC): sáng nhất thành vàng, tông ruột kế tiếp thành vàng sẫm."""
+    a = np.array(noi_nhanh(chat))
+    bang = tai_bang_mau()
+    gan = lambda c: tuple(int(v) for v in bang[np.abs(bang - np.array(c)).sum(1).argmin()])
+    mau = Counter(tuple(int(v) for v in p[:3]) for p in a.reshape(-1, 4) if p[3] and int(p[:3].astype(int).sum()) > 600)
+    doi = dict(zip(sorted(mau, key=sum, reverse=True)[:2], (gan((248, 194, 74)), gan((220, 160, 60)))))
+    for c, m in doi.items():
+        a[(a[..., :3] == c).all(2) & (a[..., 3] > 0), :3] = m
+    return Image.fromarray(a)
+
+
+PHAI_SINH = {"noi-nhanh": ("chat", noi_nhanh), "noi-npc": ("chat", noi_npc)}
 
 
 def icon_cu(ten: str) -> Image.Image | None:

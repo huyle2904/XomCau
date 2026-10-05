@@ -1,63 +1,51 @@
-"""Dựng icon ứng dụng của Xóm Câu (game/ung-dung/icon-*.png) từ ảnh thẻ nét của cá chép và nền cỏ nước của game.
+"""Dựng icon trang và icon ứng dụng của Khe Nứt Thủy Cung (game/ung-dung/icon-*.png) từ vòng nước nứt + phao của logo.
+
+Nguồn: gui/nguon/icon-ung-dung.webp (GPT Image 2, tham chiếu logo, nền trắng, pixel khoảng ICON_K px). Tách nền trắng theo vùng
+liên thông từ mép, bắt lưới như logo (dung_man_tai.bat_hinh_trong), đặt giữa nền kem vuông, phóng nearest rồi thu về cỡ icon.
 
 Chạy: python gui/cong-cu/dung_icon_ung_dung.py
-Đầu ra: icon-180.png (apple-touch-icon), icon-192.png, icon-512.png, icon-512-maskable.png (vùng an toàn 80% ở giữa).
+Đầu ra: icon-32.png (favicon), icon-180.png (apple-touch-icon), icon-192.png, icon-512.png, icon-512-maskable.png (vùng an toàn
+80% ở giữa).
 """
 
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+import numpy as np
+from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cong-cu-chung"))
-from duong_dan import GAME, SINH_VAT  # noqa: E402
+from duong_dan import GAME, GUI  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dung_man_tai import bat_hinh_trong, tach_nen_trang  # noqa: E402
+
+NGUON = GUI / "nguon" / "icon-ung-dung.webp"
 RA = GAME / "ung-dung"
-CA = SINH_VAT / "anh" / "the" / "ca-chep.webp"
-TROI = (191, 230, 255)
-CO = (119, 201, 71)
-CO_TOI = (86, 168, 58)
-NUOC = (58, 170, 232)
-NUOC_SANG = (120, 205, 245)
-VIEN = (42, 26, 20)
+ICON_K = 10.2
+NEN = (0xFF, 0xF6, 0xE0)  # kem giấy dó của GUI
 
 
-def nen(co: int) -> Image.Image:
-    """Nền vuông: trời, bãi cỏ, mặt nước có vài gợn; vẽ ở cỡ lớn rồi thu nhỏ cho mịn."""
-    k = 4
-    n = co * k
-    im = Image.new("RGB", (n, n), TROI)
-    d = ImageDraw.Draw(im)
-    d.rectangle([0, int(n * 0.50), n, n], fill=CO)
-    d.rectangle([0, int(n * 0.50), n, int(n * 0.53)], fill=CO_TOI)
-    d.rectangle([0, int(n * 0.62), n, n], fill=NUOC)
-    d.rectangle([0, int(n * 0.62), n, int(n * 0.64)], fill=NUOC_SANG)
-    for fx, fy, fw in [(0.12, 0.72, 0.16), (0.60, 0.80, 0.22), (0.30, 0.90, 0.14), (0.78, 0.69, 0.12)]:
-        d.rounded_rectangle([n * fx, n * fy, n * (fx + fw), n * fy + n * 0.018], radius=n * 0.009, fill=NUOC_SANG)
-    return im.resize((co, co), Image.LANCZOS)
-
-
-def dung(co: int, ti_le_ca: float) -> Image.Image:
-    im = nen(co).convert("RGBA")
-    ca = Image.open(CA).convert("RGBA")
-    ca = ca.crop(ca.getbbox())
-    rong = int(co * ti_le_ca)
-    ca = ca.resize((rong, round(ca.height * rong / ca.width)), Image.LANCZOS)
-    bong = Image.new("RGBA", ca.size, (0, 0, 0, 0))
-    bong.paste((20, 60, 70, 90), mask=ca.split()[3])
-    x = (co - ca.width) // 2
-    y = int(co * 0.60) - ca.height // 2
-    im.alpha_composite(bong, (x, y + max(2, co // 64)))
-    im.alpha_composite(ca, (x, y))
-    return im.convert("RGB")
+def dung(idx: np.ndarray, rgb: np.ndarray, co: int, phu: float) -> Image.Image:
+    """Hình chiếm `phu` cạnh icon, nền kem; ghép trên lưới ô rồi phóng nearest, thu về `co` px."""
+    h, w = idx.shape
+    canh = int(np.ceil(max(w, h) / phu))
+    o = np.zeros((canh, canh, 3), np.uint8)
+    o[:] = NEN
+    y0, x0 = (canh - h) // 2, (canh - w) // 2
+    m = idx >= 0
+    o[y0:y0 + h, x0:x0 + w][m] = rgb[idx[m]]
+    n = max(1, -(-co // canh))
+    return Image.fromarray(o).resize((canh * n, canh * n), Image.NEAREST).resize((co, co), Image.LANCZOS)
 
 
 def main() -> None:
     RA.mkdir(parents=True, exist_ok=True)
-    dung(512, 0.62).save(RA / "icon-512.png", optimize=True)
-    dung(192, 0.62).save(RA / "icon-192.png", optimize=True)
-    dung(180, 0.62).save(RA / "icon-180.png", optimize=True)
-    dung(512, 0.46).save(RA / "icon-512-maskable.png", optimize=True)
+    idx, bang = bat_hinh_trong(tach_nen_trang(NGUON), ICON_K, 48)
+    for ten, co, phu in [("icon-32", 32, 0.96), ("icon-180", 180, 0.88), ("icon-192", 192, 0.88), ("icon-512", 512, 0.88),
+                         ("icon-512-maskable", 512, 0.72)]:
+        dung(idx, bang.rgb, co, phu).save(RA / f"{ten}.png", optimize=True)
+    print("lưới", idx.shape[::-1])
     for f in sorted(RA.glob("icon-*.png")):
         print(f.name, Image.open(f).size)
 

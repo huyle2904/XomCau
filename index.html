@@ -9,12 +9,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Xóm Câu">
+<meta name="apple-mobile-web-app-title" content="Khe Nứt Thủy Cung">
 <link rel="manifest" href="game/ung-dung/xom-cau.webmanifest">
 <link rel="apple-touch-icon" href="game/ung-dung/icon-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="game/ung-dung/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="game/ung-dung/icon-192.png">
-<title>Xóm Câu</title>
-<!-- GAME XÓM CÂU (bản MVP): 3 map, HUD, câu cá, chợ, sổ cá, tủ đồ, lưu tiến trình. Bến Cây Gạo chạy map v2 (map/ben-ong-ba/)
+<title>Khe Nứt Thủy Cung</title>
+<!-- GAME KHE NỨT THỦY CUNG (bản MVP, repo xom-cau): 3 map, HUD, câu cá, chợ, sổ cá, tủ đồ, lưu tiến trình. Bến Cây Gạo chạy map v2 (map/ben-ong-ba/)
      trên một lưới pixel phóng nguyên lần; Ao Làng, Bờ Sông vẫn map cũ. Code ở game/ (mô tả: game/README.md).
      ?dev=1: công cụ gỡ lỗi; ?nguoi=N: N người câu giả để thử độ thoáng. -->
 <link rel="stylesheet" href="game/tokens.css">
@@ -28,6 +29,7 @@
 <link rel="stylesheet" href="game/mo-dau.css">
 <link rel="stylesheet" href="game/ung-dung/khung-chay.css">
 <link rel="preload" href="gui/anh/man-tai/nen.png" as="image">
+<link rel="preload" href="gui/anh/man-tai/logo.png" as="image">
 </head>
 <body>
 <div id="san"></div>
@@ -136,11 +138,11 @@
 </div>
 <div class="chu-thich" id="chu-thich" hidden></div>
 <div id="phu"></div>
-<!-- màn tải (game/man-tai.js): cảnh Bến Cây Gạo pixel, phao nhấp nhô, logo, thanh tải theo tiến độ thật, mẹo đổi vài giây -->
+<!-- màn tải (game/man-tai.js): cảnh làng ven sông có khe nứt thủy cung (cũng là nền màn chào), logo, thanh tải theo tiến độ thật, mẹo đổi vài giây -->
 <div id="dang-tai">
-  <div class="canh-tai"><i class="gon-tai"></i><i class="phao-tai"></i></div>
+  <div class="canh-tai"></div>
   <div id="noi-tai">
-    <div class="logo-tai"><div class="logo"><span class="tx-logo">Xóm Câu</span></div><div class="logo-phu">câu cá chill, <b>không đổi thưởng</b></div></div>
+    <div class="logo-tai"><div class="logo"><img class="logo-anh" src="gui/anh/man-tai/logo.png" alt="Khe Nứt Thủy Cung"></div><div class="logo-phu">câu cá chill, đôi khi dính... <b>Thủy Cung</b></div></div>
     <div class="tai-duoi">
       <p class="dong-tai"><span>Đang vào xóm câu...</span><span class="so-tai">0%</span></p>
       <span class="thanh"><i></i></span>
@@ -165,7 +167,7 @@
     </g>
   </svg>
   <p class="tieu-de">Xoay ngang điện thoại để chơi</p>
-  <p class="phu">Xóm Câu chơi ngang mới đã mắt nè</p>
+  <p class="phu">Khe Nứt Thủy Cung chơi ngang mới đã mắt nè</p>
 </div>
 <script type="module" src="game/man-tai.js"></script>
 <script type="module" src="game/choi.js"></script>

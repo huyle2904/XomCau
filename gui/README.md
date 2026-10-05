@@ -45,9 +45,10 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 | Đường | Nội dung |
 | --- | --- |
 | `anh/khung/<tên>.png` | 50 mảnh khung, nút, ô, thanh, huy hiệu, ruy băng, bóng nói (cỡ 1x, cắt 9 mảnh), nút tròn `nut-cau*.png`, `nut-tron.png`, đế và núm cần đi `de-can.png`, `num-can.png` và 8 mũi tên chỉ đích `mui-ten-<hướng>.png` (cỡ x2). |
-| `anh/man-tai/` | Ảnh màn tải: `nen.png` (cảnh cắt từ ảnh map Bến Cây Gạo), `phao.png`, `gon.png` (dải vòng gợn) (`cong-cu/dung_man_tai.py`). |
-| `du-lieu.json` | `meo`: mẹo vui hiện ở màn tải và màn xe buýt; `manTai`: số đo ảnh màn tải (cỡ nền, chỗ phao, khung gợn; script ghi). |
-| `anh/icon-px/<tên>-24.png`, `-40.png`, `-64.png` | 43 icon pixel, mỗi icon 3 cỡ hiện x1: 24 đi kèm chữ (chip, dòng), 40 nút HUD, dòng, tiêu đề, 64 ô lớn; 6 icon `bc-*` là biểu cảm khi chơi chung (`choi-chung/README.md`); `noi-nhanh` (nút câu nói nhanh) là icon chat vẽ thêm ba chấm bằng code; `moi-dau` là mồi dâu tây của cô Hoa (Đồi Thông Thác Bạc); 5 icon `uong-*` là đồ uống quán nước chú Bảy (trà đá, cà phê sữa đá, nước mía, sinh tố bơ, rau má), vẽ hẳn bằng code; `xe` (nút lên xuống xe, màn xe) từ ảnh xe máy nhìn ngang `nguon/icon-xe-may.webp` (chép từ ảnh xe mềm cũ trước khi xe chuyển sang pixel B); `nha` (nhà lá), `trang-tri` (bình sen), `tv` (tivi râu ăng-ten) của nhà riêng vẽ hẳn bằng code (`VE_NHA`). |
+| `anh/man-tai/` | Ảnh màn tải và màn chào: `nen.png` (512x288 ô, làng ven sông có khe nứt thủy cung), `logo.png` (logo "Khe Nứt Thủy Cung" 215x113 ô) (`cong-cu/dung_man_tai.py`). |
+| `nguon/logo-khe-nut-thuy-cung.png`, `nguon/nen-man-vao.png`, `nguon/icon-ung-dung.webp` | Ảnh gốc GPT Image 2 của logo, nền màn vào game, icon ứng dụng (vòng nước nứt của logo, không chữ). |
+| `du-lieu.json` | `meo`: mẹo vui hiện ở màn tải và màn xe buýt; `manTai`: đường và cỡ ô của nền, logo màn tải (script ghi). |
+| `anh/icon-px/<tên>-24.png`, `-40.png`, `-64.png` | 57 icon pixel, mỗi icon 3 cỡ hiện x1: 24 đi kèm chữ (chip, dòng), 40 nút HUD, dòng, tiêu đề, 64 ô lớn; 6 icon `bc-*` là biểu cảm khi chơi chung (`choi-chung/README.md`); `noi-nhanh` (nút câu nói nhanh) là icon chat vẽ thêm ba chấm bằng code; `noi-npc` (nút Nói khi đứng gần NPC, thay icon cần câu trên nút câu) là `noi-nhanh` đổi ruột sang vàng bằng code; `moi-dau` là mồi dâu tây của cô Hoa (Đồi Thông Thác Bạc); 5 icon `uong-*` là đồ uống quán nước chú Bảy (trà đá, cà phê sữa đá, nước mía, sinh tố bơ, rau má), vẽ hẳn bằng code; `xe` (nút lên xuống xe, màn xe) từ ảnh xe máy nhìn ngang `nguon/icon-xe-may.webp` (chép từ ảnh xe mềm cũ trước khi xe chuyển sang pixel B); `nha` (nhà lá), `trang-tri` (bình sen), `tv` (tivi râu ăng-ten) của nhà riêng vẽ hẳn bằng code (`VE_NHA`). |
 | `anh/icon/<tên>.webp` | 25 icon mịn của bản GUI mịn; game không dùng nữa, còn dùng cho thẻ share tin loa và bảng so icon. |
 | `nguon/sheet-icon.webp`, `nguon/sheet-icon-2.webp` | Sheet AI icon, 4 cột x 3 hàng mỗi tấm. |
 | `nguon/sheet-bieu-cam.webp` | Sheet 6 biểu cảm (3 cột x 2 hàng: vẫy tay, cười, tim, wow, buồn, khoe cá), sinh bằng GPT Image với `sheet-icon.webp` và ảnh nhân vật chuẩn làm ảnh mẫu; ô vẫy tay ghép từ một ảnh AI riêng (bàn tay). |
@@ -55,8 +56,8 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 | `cong-cu/gui_kit.py` | Lệnh dựng khung, nút, nút tròn (vẽ bằng code). |
 | `cong-cu/lam_icon_px.py` | Lệnh dựng icon pixel từ ảnh nguồn. |
 | `cong-cu/lam_icon.py` | Lệnh dựng icon mịn `anh/icon/*.webp`. |
-| `cong-cu/dung_icon_ung_dung.py` | Lệnh dựng icon ứng dụng `game/ung-dung/icon-*.png`. |
-| `cong-cu/dung_man_tai.py` | Lệnh dựng ảnh màn tải và ghi `manTai` vào `du-lieu.json`. |
+| `cong-cu/dung_icon_ung_dung.py` | Lệnh dựng favicon và icon ứng dụng `game/ung-dung/icon-*.png` từ `nguon/icon-ung-dung.webp`. |
+| `cong-cu/dung_man_tai.py` | Lệnh dựng nền, logo màn tải và ghi `manTai` vào `du-lieu.json`; hàm tách nền trắng theo vùng liên thông từ mép, bắt lưới ảnh GPT dùng chung với `dung_icon_ung_dung.py`. |
 | `xem/xem-bo-gui.png` | Bảng xem nhanh mọi mảnh khung, nút (`gui_kit.py` ghi ra). |
 | `xem/bo-gui.html` | Trang xem bộ GUI ghép bằng đúng CSS của game (hộp thoại, nút, chip, nhãn, HUD, chữ, icon). |
 | `xem/xem-icon-px.png` | Bảng so icon cũ 20 px x2, icon pixel mới 40 px x1, icon mịn (`lam_icon_px.py` ghi ra). |
@@ -79,13 +80,13 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
   Game hiện mỗi pixel ảnh bằng round(k x DPR) px thiết bị, vị trí làm tròn về px thiết bị (`game/choi.js` `veMuiTen`); nhấp nhô theo nguyên pixel ảnh.
 - Nút, thẻ cần bấm theo bước người mới (`.goi-bam`): viền vàng `#ffe08a` 3 px nhấp nháy theo nhịp (đổi màu cứng, không mờ, không phát sáng lan).
 - Màn Tài khoản (`game/tai-khoan.js`, kiểu ở `game/choi-chung.css` `.tai-khoan`): ba ô nhập khung giấy dó như ô tên ở màn chào (nhãn in hoa nhỏ màu gỗ đậm phía trên: Tên đăng nhập, Mật khẩu, Nhập lại mật khẩu), nút chính vàng "Đăng ký và giữ tiến trình" hoặc "Đăng nhập", chip đổi chế độ, chip "Đăng xuất" khi đã đăng nhập, dòng lỗi đỏ dưới ô nhập; không email, không link thư.
-- Cổng vào (màn chào, `game/gui-man.js` `veChao`, kiểu ở `game/gui-man.css` mục màn chào và `game/choi.css` cho `gon`, `dien-thoai`): logo "Xóm Câu" (`tx-logo`) trên hộp tre có ruy băng tiêu đề "Đăng nhập", "Đăng ký" hoặc "Tạo nhân vật", cảnh map tối 50% phía sau.
+- Cổng vào (màn chào, `game/gui-man.js` `veChao`, kiểu ở `game/gui-man.css` mục màn chào và `game/choi.css` cho `gon`, `dien-thoai`): logo ảnh pixel "Khe Nứt Thủy Cung" (`anh/man-tai/logo.png`, `data-k` 1,6, khung thấp 0,7) và dòng phụ "câu cá chill, đôi khi dính... Thủy Cung" trên hộp tre có ruy băng tiêu đề "Đăng nhập", "Đăng ký" hoặc "Tạo nhân vật"; nền là ảnh màn tải giữ lại (tối 20%), mở lại sau khi vào game thì cảnh map tối 50%.
   Đăng nhập, đăng ký hai cột: ô nhập giấy dó, dòng lỗi đỏ, nút cam bên trái; gờ giấy rồi cột lối khác bên phải (nút giấy "Đăng ký" hoặc "Quay lại", nút xanh "Chơi ngay").
   Tạo nhân vật như màn chào cũ (ô tên, hai ô gỗ Nam/Nữ, nút cam "Vào xóm câu"), chân hộp một dòng ghi chú và chip "Quay lại đăng nhập" khi là khách.
   Nút chip "Toàn màn hình" nhỏ ở góc trên phải, không nằm trong hộp; bỏ chip map, số người, ghi chú tóc của màn chào cũ.
   Dưới hộp một dòng chữ sáng dịu viền cứng 14 px thiết kế (`.ban-thu`): "Bản thử nghiệm: tiến trình có thể bị đặt lại khi game cập nhật."; khung thấp (`gon`, điện thoại ngang) hết chỗ dưới hộp nên dòng này lên góc trên trái, đối xứng nút "Toàn màn hình".
-- Màn tải (`#dang-tai`, `game/man-tai.js`, kiểu ở `game/choi.css`): ảnh `anh/man-tai/nen.png` (960x540 ô cắt từ ảnh map Bến Cây Gạo, giữ nguyên pixel và bảng màu, khoảng 80 KB) phóng nguyên lần phủ kín màn dưới lớp tối 30%; phao `anh/man-tai/phao.png` (11x13, que đỏ vàng, thân đỏ trên trắng dưới, viền `#3F2E2B`, màu lấy từ bảng màu map) nhấp nhô 1 ô, vòng gợn `anh/man-tai/gon.png` (dải 4 khung 31x11: ba vòng gạch ngắn màu nước sáng `#B2E7F7` nở dần, khung cuối trống).
-  Logo `tx-logo` 112 px (điện thoại 64), dòng phụ khung tối, chữ "Đang vào xóm câu..." và phần trăm viền cứng, thanh `.thanh` vàng rộng 560 (điện thoại 460) px thiết kế, bề rộng phần vàng theo bội 4 px thiết kế; mẹo khung tối đổi mỗi 4,5 giây (`meo` của `du-lieu.json`, cũng là mẹo màn xe buýt).
+- Màn tải (`#dang-tai`, `game/man-tai.js`, kiểu ở `game/choi.css`): ảnh `anh/man-tai/nen.png` (ảnh GPT Image 2 `nguon/nen-man-vao.png`, khối khoảng 3,27 px, bắt về lưới 512x288 ô bằng `pixel_luoi.py` của `nhan-vat/cong-cu`, bảng màu riêng 256 màu, khoảng 105 KB) phóng nguyên lần phủ kín màn dưới lớp tối 20%; khe nứt nằm giữa dưới nên màn điện thoại (cắt hai mép trên dưới) vẫn thấy.
+  Logo ảnh `anh/man-tai/logo.png` (ảnh GPT `nguon/logo-khe-nut-thuy-cung.png`, tách nền theo vùng trắng liên thông từ mép, khối 6,6 px, bảng 64 màu, 215x113 ô) mỗi ô 2,5 px thiết kế làm tròn về nguyên px thiết bị (khung thấp 1), dòng phụ khung tối, chữ "Đang vào xóm câu..." và phần trăm viền cứng, thanh `.thanh` vàng rộng 560 (điện thoại 460) px thiết kế, bề rộng phần vàng theo bội 4 px thiết kế; mẹo khung tối đổi mỗi 4,5 giây (`meo` của `du-lieu.json`, cũng là mẹo màn xe buýt).
 - Chip HUD "Chơi chung · N người" (`#chip-mang`, cạnh chip map) thay chip phòng cũ: xám khi "Ngoại tuyến", không có số phòng.
 
 ## Icon
@@ -114,7 +115,7 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 
 - Chữ vector vẽ đúng độ phân giải màn, không bitmap: Baloo 2 800 cho tiêu đề, nhãn nút, chip; Nunito 900 cho tên và số; Be Vietnam Pro cho chữ dài (mô tả, lời thoại).
 - "Chút pixel" ở viền cứng và bóng đặc lệch xuống bằng `text-shadow` blur 0 với độ lệch nguyên px thiết bị: chữ nhỏ viền 1 px thiết bị (một nửa pixel GUI khi pixel GUI từ 4 px thiết bị trở lên), tiêu đề gấp đôi, logo gấp bốn.
-- Biến `--tv1`, `--tv1b`, `--tv2b`, `--tv2r`, `--tv4b` do `game/gui-co.js` đặt trên `#gui` theo zoom và DPR; lớp chữ `tx-ruy`, `tx-tieu-de`, `tx-ten`, `tx-so`, `tx-vang`, `tx-lon`, `tx-logo` ở `game/gui-pixel.css`; `.vien-chu` cho nhãn nút HUD, nhãn NPC.
+- Biến `--tv1`, `--tv1b`, `--tv2b`, `--tv2r`, `--tv4b` do `game/gui-co.js` đặt trên `#gui` theo zoom và DPR; lớp chữ `tx-ruy`, `tx-tieu-de`, `tx-ten`, `tx-so`, `tx-vang`, `tx-lon` ở `game/gui-pixel.css`; `.vien-chu` cho nhãn nút HUD, nhãn NPC.
 - Font khai báo ở `game/tokens.css`: trong game `--font-chu` là Be Vietnam Pro (gán trên `#gui`, `#chu-thich`, `#dang-tai`); thẻ share và trang xem giữ Nunito như bản mới.
 - Font nằm tại chỗ ở `gui/font/` (`font.css` cùng 21 file woff2 subset latin, latin-ext, vietnamese, khoảng 390 KB), `game/tokens.css` `@import` file này; dựng lại bằng `python gui/cong-cu/tai_font.py` (tải từ Google Fonts) khi đổi họ font hay độ đậm. Trước đây `@import` thẳng Google Fonts chặn cả script game khi mạng tới Google chậm.
 - Lý do không dùng font pixel: font pixel có sẵn gần như đều thiếu dấu tiếng Việt; VT323 và Handjet có dấu nhưng đọc kém ở cỡ nhỏ.
@@ -152,7 +153,8 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 - `python gui/cong-cu/gui_kit.py`: xoá rồi tạo lại `gui/anh/khung/` và ghi `gui/xem/xem-bo-gui.png` (không đụng icon).
 - `python gui/cong-cu/lam_icon_px.py`: dựng lại `gui/anh/icon-px/` và `gui/xem/xem-icon-px.png`.
 - `python gui/cong-cu/lam_icon.py`: dựng lại icon mịn `gui/anh/icon/*.webp`.
-- `python gui/cong-cu/dung_man_tai.py`: dựng lại `gui/anh/man-tai/` (cắt lại từ `map/ben-ong-ba/xem/map-toan-canh.png`, nên dựng lại sau khi map đổi) và mục `manTai` của `gui/du-lieu.json` (giữ `meo`).
+- `python gui/cong-cu/dung_man_tai.py`: dựng lại `gui/anh/man-tai/` từ `gui/nguon/` (khoảng 1 phút) và mục `manTai` của `gui/du-lieu.json` (giữ `meo`).
+- `python gui/cong-cu/dung_icon_ung_dung.py`: dựng lại favicon và icon ứng dụng.
 
 ## Chỗ còn yếu
 

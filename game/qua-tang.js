@@ -1,6 +1,7 @@
 // Quà, công tắc sự kiện và thông báo khoá từ trang quản trị (quan-tri/README.md): lúc vào game và mỗi `vanHanh.quaPhut` phút đọc
 // bảng cau_hinh (nuoc_xoay, nhan_xu_ban, bao_tri) và gọi nhan_qua() (máy chủ ghi qua_da_nhan nên mỗi quà chỉ nhận một lần dù
 // nhiều máy). Quà cộng vào S rồi lưu ngay; tiến trình vẫn do máy giữ như mọi thưởng khác.
+import { TEN_GAME } from './du-lieu.js';
 import { layMayChu, layPhien } from './may-chu.js';
 import { datXoayQt } from './troi-doi.js';
 
@@ -35,8 +36,8 @@ export function taoQuaTang({ D, G, S, VP, luuNgay, thongBao }) {
       chu.push(`tên hiển thị mới: <b>${esc(S.ten)}</b>`);
     }
     const loi = q.loi_nhan ? ` "${esc(q.loi_nhan)}"` : '';
-    thongBao(`<b>Quà từ Xóm Câu</b>:${loi} ${chu.join(' · ')}`);
-    G.themTin('heThong', `<b>Quà từ Xóm Câu</b>:${loi} ${chu.join(' · ')}`);
+    thongBao(`<b>Quà từ ${TEN_GAME}</b>:${loi} ${chu.join(' · ')}`);
+    G.themTin('heThong', `<b>Quà từ ${TEN_GAME}</b>:${loi} ${chu.join(' · ')}`);
   }
 
   function apCauHinh(ds) {

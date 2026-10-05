@@ -9,7 +9,7 @@
 import { amThanh } from './am-thanh.js';
 import { DIEM_HIEM, HIEM, KN_HIEM } from './bac-hiem.js';
 import { KEO } from './luat-cau.js';
-import { DUONG, TEN_MAP, taiDuLieu, taiNpcMap } from './du-lieu.js';
+import { DUONG, TEN_GAME, TEN_MAP, taiDuLieu, taiNpcMap } from './du-lieu.js';
 import { heSoGui } from './gui-co.js';
 import { anhPixel } from './rig-nhan-vat.js';
 import * as NV from './nhiem-vu.js';
@@ -261,7 +261,7 @@ export function theCa(id, cm, nguoi = S.ten) {
   const l = loai(id);
   return `<div class="the-ca" style="${mau(l.hiem)}">
     <div class="tia"></div>
-    <div class="dau"><div class="logo-nho">Xóm Câu</div><div class="nhan">THẺ CÁ · ${HIEM[l.hiem].toUpperCase()}</div></div>
+    <div class="dau"><div class="logo-nho">${TEN_GAME}</div><div class="nhan">THẺ CÁ · ${HIEM[l.hiem].toUpperCase()}</div></div>
     <img class="ca" src="${DUONG.sinhVat.the}${id}.webp" alt="">
     ${SAO.map(([x, y]) => `<i class="sao" style="left:${x}px;top:${y}px"></i>`).join('')}
     <div class="khoi">
@@ -647,8 +647,10 @@ function veChao(t = {}) {
   const cong = R.goi.cong?.(t) || null;
   const nhanVat = t.buoc === 'nhan-vat' || !cong?.than;
   const toanMan = document.fullscreenEnabled && !document.fullscreenElement ? '<button class="chip nut-toan-man" data-lam="toan-cuc">Toàn màn hình</button>' : '';
+  const logo = `<img class="logo-anh" src="${DUONG.goc}gui/anh/man-tai/logo.png" data-k="1.6" data-k-gon="0.7" alt="${TEN_GAME}">`;
+  // khung thấp: hộp tạo nhân vật cao gần kín màn nên logo vào cột trái của hộp (choi.css .logo-trong)
   const than = nhanVat
-    ? `${ruy('Tạo nhân vật')}${loiMoiChao()}
+    ? `${ruy('Tạo nhân vật')}${loiMoiChao()}<div class="logo logo-trong">${logo}</div>
       <label class="nhan-o" for="ten-vao">Tên nhân vật</label>
       <input class="o-nhap" id="ten-vao" maxlength="16" value="${esc(S.ten)}" placeholder="vd: thuthu01" autocomplete="off">
       <div class="chon-nv">
@@ -661,8 +663,8 @@ function veChao(t = {}) {
       <div class="chan-chao">${cong?.chan || ''}</div>`
     : `${ruy(cong.tieuDe)}${loiMoiChao()}${cong.than}`;
   return `<div class="man-chao">${toanMan}
-    <div class="logo"><span class="tx-logo">Xóm Câu</span></div>
-    <div class="logo-phu">câu cá chill, <b>không đổi thưởng</b></div>
+    <div class="logo">${logo}</div>
+    <div class="logo-phu">câu cá chill, đôi khi dính... <b>Thủy Cung</b></div>
     <section class="hop-thoai the-chao ${nhanVat ? 'nhan-vat' : 'cong'}">${than}</section>
     <p class="ban-thu vien-chu">Bản thử nghiệm: tiến trình có thể bị đặt lại khi game cập nhật.</p>
   </div>`;
@@ -1062,7 +1064,7 @@ function veBanDo() {
   }).join('');
   const dangO = VUNG.find((v) => v.id === S.map);
   return hop({
-    lop: 'ban-do', rong: 1000, tieuDe: 'Bản đồ Xóm Câu', icon: 'ban-do',
+    lop: 'ban-do', rong: 1000, tieuDe: 'Bản đồ xóm', icon: 'ban-do',
     phu: `Đang ở <b>${dangO?.ten || TEN_MAP[S.map] || S.map}</b> · Cấp của bạn: <b>${S.cap}</b>`,
     than: the,
     chan: '<span class="phu">Bến Cây Gạo đi xe buýt lên Phố Cầu Son (cổng tre mép phải Bến Cây Gạo, trạm xe buýt mép trái phố); Đồi Thông Thác Bạc đi xe khách ở bến xe mép phải phố. Map đã tới thì đi nhanh được. Trên bản đồ nhỏ: ô vàng to là bạn, ô đỏ là NPC, ô nâu là cổng.</span>',
@@ -1148,7 +1150,7 @@ function veHoSo({ tab = 'ho-so' }) {
   }
   return hop({
     lop: 'ho-so', rong: 960, tieuDe: 'Hồ sơ', icon: 'ho-so',
-    phu: tab === 'bang-vang' ? `${ic('cup')} Bảng vàng Xóm Câu · tuần này` : tab === 'ca-to' ? `${ic('cup')} Con to nhất của mỗi người hôm nay, theo map` : tab === 'danh-hieu' ? `Đã có <b>${DH.DS.filter(DH.daCo).length}</b>/${DH.DS.length} danh hiệu · bấm danh hiệu đã có để đeo dưới tên` : '',
+    phu: tab === 'bang-vang' ? `${ic('cup')} Bảng vàng cả xóm · tuần này` : tab === 'ca-to' ? `${ic('cup')} Con to nhất của mỗi người hôm nay, theo map` : tab === 'danh-hieu' ? `Đã có <b>${DH.DS.filter(DH.daCo).length}</b>/${DH.DS.length} danh hiệu · bấm danh hiệu đã có để đeo dưới tên` : '',
     tab: tabs([['ho-so', 'Hồ sơ'], ['danh-hieu', 'Danh hiệu'], ['bang-vang', 'Bảng vàng'], ['ca-to', 'Cá to hôm nay']], tab),
     than: `${trai}${phai}`,
   });
@@ -1212,7 +1214,7 @@ function moiKhoe() {
     link: m.link,
     dong: `<b>${esc(S.ten)}</b> rủ bạn câu ở ${tenMap.replace(/ /g, '&nbsp;')}`, // tên map không ngắt dòng
     phu: 'Quét mã là vào câu cùng, không cần tải app',
-    chu: `${S.ten} rủ bạn câu cá ở ${tenMap} trên Xóm Câu: ${m.link}`,
+    chu: `${S.ten} rủ bạn câu cá ở ${tenMap} trên ${TEN_GAME}: ${m.link}`,
   };
 }
 // cá của thẻ: cá vừa bấm Khoe, không có thì con mới câu trong giỏ, rồi con kỷ lục to nhất
@@ -1290,7 +1292,7 @@ async function guiThe() {
   const tep = new File([t.blob], t.tep, { type: 'image/png' });
   if (coGuiThe() && navigator.canShare({ files: [tep] })) {
     try {
-      await navigator.share({ files: [tep], title: 'Xóm Câu', text: t.chu });
+      await navigator.share({ files: [tep], title: TEN_GAME, text: t.chu });
       return;
     } catch (e) {
       if (e.name === 'AbortError') return; // người chơi đóng bảng chia sẻ

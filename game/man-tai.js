@@ -1,17 +1,20 @@
 // Màn tải (#dang-tai trong index.html): hiện từ lúc trang mở tới khi choi.js gọi xongManTai() (vào màn chào hoặc màn xe buýt).
 // Nạp trước choi.js (module chạy theo thứ tự trong trang) nên bắt được mọi fetch của game.
-// - Nền: cảnh pixel cắt từ Bến Cây Gạo (manTai của gui/du-lieu.json, gui/cong-cu/dung_man_tai.py), mỗi ô là n px thiết bị
-//   nguyên, phủ kín màn, canh giữa (CSS vẽ trước bằng cover cho khỏi trống); phao nhấp nhô và vòng gợn bằng CSS steps.
+// - Nền: ảnh pixel làng ven sông có khe nứt thủy cung (manTai của gui/du-lieu.json, gui/cong-cu/dung_man_tai.py), mỗi ô là
+//   n px thiết bị nguyên, phủ kín màn, canh giữa (CSS vẽ trước bằng cover cho khỏi trống). xongManTai({ giuNen }) giữ lớp nền
+//   này làm nền màn chào (đặt ngay dưới #gui), boNenChao() gỡ khi vào game.
+// - Logo ảnh pixel: mỗi ô logo là số nguyên px thiết bị (khung thấp nhỏ hơn).
 // - Chữ, thanh tải trong #noi-tai: zoom như #gui (gui-co.js), khung và chữ đúng kiểu GUI pixel.
 // - Tiến độ thật: request fetch (JSON, ảnh Pixi, rig) đã xong, cộng tài nguyên khác (script, css, ảnh) khi xong
 //   (PerformanceObserver), chia cho tổng: lớn hơn của số đã bắt đầu và tổng lần mở trước (localStorage KHOA_TONG; lần đầu
 //   TONG_DAU) vì game tìm thêm việc dần nên số đã bắt đầu lúc đầu còn nhỏ; thanh chỉ tiến; 100% khi xongManTai().
 import { DUONG } from './du-lieu.js';
-import { datCoGui } from './gui-co.js';
+import { datCoGui, trangThaiCoGui } from './gui-co.js';
 
 const $ = (s) => document.querySelector(s);
 const tai = $('#dang-tai');
 const canh = $('#dang-tai .canh-tai');
+const logo = $('#dang-tai .logo-anh');
 const thanh = $('#dang-tai .thanh > i');
 const soTai = $('#dang-tai .so-tai');
 const meoEl = $('#dang-tai .meo-tai');
@@ -52,8 +55,22 @@ const duLieu = fetchGoc(DUONG.gui, { cache: 'no-cache' }).then((r) => (r.ok ? r.
 export const meoGui = duLieu.then((d) => d.meo || [], () => []);
 
 let MT = null;
+// px thiết kế mỗi ô logo (logo 215x113 ô): khung thấp (điện thoại) nhỏ lại cho còn thấy cảnh
+const LOGO_K = { thuong: 2.5, gon: 1 };
+function datLogo() {
+  const { k, dpr, gon } = trangThaiCoGui();
+  const m = Math.max(1, Math.round(LOGO_K[gon ? 'gon' : 'thuong'] * k * dpr));
+  logo.style.width = `${(MT.logo.w * m) / (k * dpr)}px`;
+  logo.style.height = `${(MT.logo.h * m) / (k * dpr)}px`;
+  // canh giữa có thể lệch nửa px thiết bị: dời cho góc logo trùng lưới px thiết bị
+  logo.style.translate = '';
+  const b = logo.getBoundingClientRect();
+  const lech = (v) => (Math.round(v * dpr) - v * dpr) / (k * dpr);
+  logo.style.translate = `${lech(b.left)}px ${lech(b.top)}px`;
+}
 function datCanh() {
-  if (!MT || !tai.isConnected) return;
+  if (!MT || !canh.isConnected) return;
+  if (logo.isConnected) datLogo();
   const dpr = window.devicePixelRatio || 1;
   const W = window.innerWidth * dpr;
   const H = window.innerHeight * dpr;
@@ -64,11 +81,6 @@ function datCanh() {
     left: px(Math.round((W - MT.nen.w * n) / 2)), top: px(Math.round((H - MT.nen.h * n) / 2)),
     width: o(MT.nen.w), height: o(MT.nen.h), backgroundSize: `${o(MT.nen.w)} ${o(MT.nen.h)}`,
   });
-  canh.style.setProperty('--s', o(1));
-  for (const [el, d, so] of [[canh.querySelector('.gon-tai'), MT.gon, MT.gon.so], [canh.querySelector('.phao-tai'), MT.phao, 1]]) {
-    Object.assign(el.style, { left: o(d.x), top: o(d.y), width: o(d.w), height: o(d.h), backgroundSize: `${o(d.w * so)} ${o(d.h)}` });
-    el.style.setProperty('--dai', o(d.w * so));
-  }
 }
 let henMeo = 0;
 duLieu.then((d) => {
@@ -76,8 +88,6 @@ duLieu.then((d) => {
   MT = d.manTai;
   const anh = (f) => `url(${new URL(f, DUONG.goc).href})`;
   canh.style.backgroundImage = anh(MT.nen.file);
-  canh.querySelector('.phao-tai').style.backgroundImage = anh(MT.phao.file);
-  canh.querySelector('.gon-tai').style.backgroundImage = anh(MT.gon.file);
   datCanh();
   const meo = d.meo || [];
   if (!meo.length) return;
@@ -95,8 +105,9 @@ duLieu.then((d) => {
 window.addEventListener('resize', datCanh);
 window.addEventListener('gui-doi-co', datCanh);
 
-// Gọi một lần khi game sẵn sàng hiện màn đầu: thanh đầy, mờ dần rồi gỡ khỏi trang, trả lại fetch gốc.
-export function xongManTai() {
+// Gọi một lần khi game sẵn sàng hiện màn đầu: thanh đầy, mờ dần rồi gỡ khỏi trang, trả lại fetch gốc. giuNen: giữ cảnh nền
+// làm nền màn chào (chuyển ra ngay trước #gui: trên canvas cảnh, dưới GUI) tới khi boNenChao().
+export function xongManTai({ giuNen = false } = {}) {
   if (daXong) return;
   try { localStorage.setItem(KHOA_TONG, String(tong)); } catch { /* không lưu được thì lần sau dùng TONG_DAU */ }
   daXong = true;
@@ -105,8 +116,18 @@ export function xongManTai() {
   clearInterval(henMeo);
   po.disconnect();
   if (window.fetch === fetchDem) window.fetch = fetchGoc;
-  window.removeEventListener('resize', datCanh);
-  window.removeEventListener('gui-doi-co', datCanh);
+  if (giuNen) {
+    canh.classList.add('nen-chao');
+    document.getElementById('gui').before(canh);
+  } else boNenChao();
   tai.classList.add('tat');
   setTimeout(() => tai.remove(), 320);
+}
+
+export function boNenChao() {
+  window.removeEventListener('resize', datCanh);
+  window.removeEventListener('gui-doi-co', datCanh);
+  if (!canh.classList.contains('nen-chao')) return;
+  canh.classList.add('tat');
+  setTimeout(() => canh.remove(), 320);
 }

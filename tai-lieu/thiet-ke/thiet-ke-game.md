@@ -1,4 +1,4 @@
-# Thiết kế game Xóm Câu
+# Thiết kế game Khe Nứt Thủy Cung
 
 Tài liệu này gộp phần còn đúng hướng của kế hoạch 3 map và cơ chế chuyển map (bản cũ của hai tài liệu đó còn trong mốc git `truoc-chuan-hoa`).
 Ở đây chỉ có thiết kế và luật chơi; cách dựng, định dạng dữ liệu và code nằm ở README của từng phần.
@@ -220,7 +220,7 @@ Việc mỗi ngày (kiểu Nook Miles+ của Animal Crossing, `tai-lieu/tham-kha
 
 ### 5.1 Yêu cầu người dùng chốt ngày 2026-10-03 (đã làm, bản chạy mô tả ở `choi-chung/README.md`)
 
-- Xóm Câu là game online: ai cũng chơi khách được ngay, không bắt đăng ký trước khi vào game.
+- Khe Nứt Thủy Cung là game online: ai cũng chơi khách được ngay, không bắt đăng ký trước khi vào game.
 - Đăng ký trong Cài đặt bằng tên đăng nhập và mật khẩu, không email, không OTP, không OAuth; đăng ký giữ nguyên tiến trình khách (cùng UID) và cho chơi tiếp trên máy khác bằng đăng nhập.
   Tiến trình, bạn bè, bể cá theo tài khoản; khách chưa đăng ký vẫn được lưu trên máy chủ theo trình duyệt.
 - Tất cả người chơi vào cùng một server/thế giới chung, không chia phòng hay tạo nhiều bản chạy của cùng map.

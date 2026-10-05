@@ -47,9 +47,13 @@ canvas[data-tp], #anh-dai-dien { image-rendering: auto; }
 .ten-nv { position: absolute; transform: translate(-50%, -100%); text-align: center; white-space: nowrap; pointer-events: none; font: 900 14px/1.1 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: var(--tv1); word-spacing: .12em; }
 .ten-nv small { display: block; margin-top: 1px; font: 900 12px/1.15 'Nunito', var(--font-tieu-de); color: var(--vang); }
 .ten-nv.toi { color: var(--vang); }
-.ten-nv.toi::after { content: ""; display: block; width: 18px; height: 12px; margin: 2px auto 0;
+.ten-nv.toi::after, .ten-nv.nham::after { content: ""; display: block; width: 18px; height: 12px; margin: 2px auto 0;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 6' shape-rendering='crispEdges'%3E%3Cpath fill='%232a1a14' d='M0 0h9v2h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3Cpath fill='%23f8c24a' d='M1 1h7v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1z'/%3E%3Cpath fill='%23d9952e' d='M3 3h3v1h-1v1h-1v-1h-1z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
 .ten-nv.npc { color: #ffe7c2; }
+/* NPC Space, nút Nói đang nhắm (choi.js timNpcNoi): tên vàng, mũi nhọn như tên mình nhấp nhô dưới nhãn, không đẩy nhãn lên */
+.ten-nv.nham .chu-ten { color: var(--vang); }
+.ten-nv.nham::after { position: absolute; left: 50%; top: 100%; margin: 0 0 0 -9px; animation: nhap-nham .7s steps(1) infinite; }
+@keyframes nhap-nham { 50% { translate: 0 3px; } }
 .ten-nv.gia { color: #ffe7c2; opacity: .72; font-size: 13px; }
 /* tên thú cưng (thu-cung-canh.js): nhỏ hơn tên người một bậc */
 .ten-nv.thu { color: #ffe7c2; font-size: 12px; }
@@ -170,6 +174,7 @@ button.tien:hover { filter: brightness(1.15); }
 #nut.mo { background-image: url(../gui/anh/icon-px/can-cau-40.png), url(../gui/anh/khung/nut-cau-cho.png); }
 #nut.gap { background-image: url(../gui/anh/icon-px/can-cau-40.png), url(../gui/anh/khung/nut-cau-gap.png); animation: giuc .32s ease-in-out infinite alternate; }
 #nut.keo { background-image: url(../gui/anh/icon-px/can-cau-40.png), url(../gui/anh/khung/nut-cau-keo.png); }
+#nut.noi { background-image: url(../gui/anh/icon-px/noi-npc-40.png), url(../gui/anh/khung/nut-cau.png); }
 @keyframes giuc { to { transform: scale(1.08); } }
 .nut-tron-phu { position: absolute; right: calc(var(--ap) + 122px); bottom: calc(var(--ad) + 16px); width: 60px; height: 64px; display: grid; place-items: center; padding-bottom: 4px; border: 0; border-radius: 0; box-shadow: none;
   background: url(../gui/anh/khung/nut-tron.png) 0 0 / 60px 64px no-repeat; image-rendering: pixelated; }
@@ -245,6 +250,9 @@ button.tien:hover { filter: brightness(1.15); }
 
 /* ---------- màn chào: cổng vào (đăng nhập, đăng ký) rồi tạo nhân vật; ruy băng tiêu đề trên thanh tre ---------- */
 .lop-hop-thoai.chao { background: rgba(21, 32, 26, .5); }
+/* màn chào đầu phiên trên nền ảnh màn tải (.nen-chao, man-tai.js): nền đã có lớp tối riêng */
+body:has(.nen-chao) .lop-hop-thoai.chao { background: none; }
+body:has(.nen-chao) #the-gioi { visibility: hidden; } /* tên NPC của cảnh sau nền */
 .man-chao { display: grid; justify-items: center; gap: 8px; }
 .logo { filter: drop-shadow(0 6px 0 rgba(42, 26, 20, .45)); }
 .logo-phu { margin-top: -6px; padding: 0 8px; font: 800 14px/1.2 var(--font-tieu-de); }

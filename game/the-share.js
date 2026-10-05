@@ -4,7 +4,7 @@
 // Một nguồn vẽ cho cả game (ảnh 1080 x 1350 khi bấm Khoe) và hai trang mẫu gui/the-share/share-the-ca.html,
 // share-loa-phuong.html. Toạ độ thiết kế 360 x 450 (như thẻ CSS cũ), vẽ ở hệ số k: k = 3 là ảnh 1080 x 1350.
 // Mã QR (qr.js) vẽ theo px thật của canvas, mỗi ô QR là số nguyên px nên mép ô sắc, camera đọc được.
-import { DUONG } from './du-lieu.js';
+import { DUONG, TEN_GAME } from './du-lieu.js';
 import { taoQR } from './qr.js';
 
 const THE = { rong: 360, cao: 450 };
@@ -223,7 +223,7 @@ function veTheCa(cv, k, d) {
   g.shadowColor = 'rgba(42, 26, 20, .9)';
   g.shadowBlur = 3;
   g.shadowOffsetY = 1;
-  chu(g, 'Xóm Câu', 14, 12 + 17, `800 19px ${FONT_TD}`, '#fff6e0');
+  chu(g, TEN_GAME, 14, 12 + 16, `800 15px ${FONT_TD}`, '#fff6e0');
   g.restore();
   const nhan = `THẺ CÁ · ${d.nhanHiem.toUpperCase()}`;
   const wNhan = doRong(g, nhan, `800 12px ${FONT_TD}`, 1) + 20;
@@ -371,7 +371,7 @@ function veTheLoa(cv, k, d) {
   oTron(g, X, yMoi, RONG, caoMoi, 10);
   g.fill();
   const xChu = X + 12, rongChu = RONG - 24 - QR - 10;
-  chu(g, 'Xóm Câu', xChu, yMoi + 26, `800 20px ${FONT_TD}`, '#fff6e0');
+  chu(g, TEN_GAME, xChu, yMoi + 26, `800 17px ${FONT_TD}`, '#fff6e0');
   const fMoi = (dam) => `${dam ? 900 : 700} 12.5px ${FONT_CHU}`;
   const dong = xepDong(g, doanChu(d.moi?.dong || 'Chơi ngay trên trình duyệt'), rongChu, fMoi, 2);
   veDong(g, dong, xChu, yMoi + 46, 16, fMoi, '#f8c24a', '#fff6e0');
@@ -488,7 +488,7 @@ function veTheCheckIn(cv, k, d) {
     g.fill();
   }
   // đầu thẻ: logo và nhãn CHECK-IN
-  chu(g, 'Xóm Câu', 16, 34, `800 20px ${FONT_TD}`, VIEN);
+  chu(g, TEN_GAME, 16, 33, `800 16px ${FONT_TD}`, VIEN);
   const nhan = 'CHECK-IN';
   const wNhan = doRong(g, nhan, `800 12px ${FONT_TD}`, 1) + 20;
   g.fillStyle = VIEN;

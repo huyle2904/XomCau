@@ -8,6 +8,9 @@ const url = (tuGame) => new URL(tuGame, import.meta.url).href;
 
 // tên map (id trùng thư mục trong map/); dùng cho Bản đồ, Sổ cá, màn xe buýt, thông báo cổng và trang xem sinh vật. Ao Làng, Bờ
 // Sông là map cũ tạm gác (không có trong `DUONG.maps`, dữ liệu giữ trong map/ để làm lại).
+// tên game người chơi thấy (thẻ share, lời mời, quà); id, khoá lưu, tên miền vẫn là xom-cau
+export const TEN_GAME = 'Khe Nứt Thủy Cung';
+
 export const TEN_MAP = {
   'ben-ong-ba': 'Bến Cây Gạo', 'pho-cau-son': 'Phố Cầu Son', 'doi-thong-thac-bac': 'Đồi Thông Thác Bạc', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông',
   nha: 'Nhà riêng', // nhà riêng (nha.js): S.map trong nhà, cổng Xóm Nhà ở Bến Cây Gạo

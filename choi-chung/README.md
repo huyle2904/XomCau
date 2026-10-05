@@ -217,7 +217,7 @@ Mọi thứ dưới đây tắt lúc `?mang=0` (`choi.js` chỉ gọi `batVanHan
   `cau_hinh`: `nuoc_xoay { map, tu, den }` (`datXoayQt` trong `troi-doi.js` ép lượt kiểu xoáy), `nhan_xu_ban { he_so, den }` (`ketHeSoBanQt` trong `gui-man.js`, chỉ khi bán cho NPC), `bao_tri { tin, den }` (thông báo và bảng tin).
 - Khoá (`rieng.khoa`): `tai_khoan_xu_ly` trả `bi-khoa` kèm lý do, hạn sau khi đúng mật khẩu (đăng nhập) hoặc đúng phiên (làm mới), Edge Function trả 403 `{ loi: 'bi-khoa', lyDo, denLuc }`; `kiem_tin_chat`, `kiem_loa_xom` từ chối `bi khoa`.
   Game: đăng nhập báo lý do; làm mới bị khoá thì `may-chu.js` coi như phiên hết hạn (`phienHetHan().khoa`) và báo khoá, vẫn chơi trên máy; chat báo "Tài khoản đang bị khoá chat"; `nhan_qua` trả `khoa` để báo cả khách bị khoá.
-- Loa admin: `loa_xom` thêm cột `qt`, `tin` (client không có quyền ghi); `qt_loa` chèn dòng `qt`, trigger bỏ giới hạn nhịp, phát `{ qt: true, t }` vào `loa:<khu>`; `loa-xom.js` đọc "Xóm Câu: ..." viền vàng mọi map.
+- Loa admin: `loa_xom` thêm cột `qt`, `tin` (client không có quyền ghi); `qt_loa` chèn dòng `qt`, trigger bỏ giới hạn nhịp, phát `{ qt: true, t }` vào `loa:<khu>`; `loa-xom.js` đọc "Loa xóm: ..." viền vàng mọi map.
 - Trang quản trị và các RPC `qt_*`, `tk_*`: `quan-tri/README.md`.
 
 ## Sao lưu và khôi phục

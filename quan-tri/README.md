@@ -47,7 +47,7 @@ Cách game nhận quà, công tắc, khoá: `choi-chung/README.md` mục Vận h
 
 Tài khoản thử `thu_qt_5141` (người chơi) và `thu_qt_5141a` (admin, cấp bằng `them_quan_tri.py`), đã xoá sau khi thử:
 thấy người chơi và bản lưu; khoá thì đăng nhập, làm mới trả `bi-khoa` kèm lý do, chat bị từ chối ("Tài khoản đang bị khoá chat"), game báo khoá; mở khoá; đổi tên (game đổi `S.ten` qua quà `doiTen`); xoá tin theo id;
-quà 500 xu + 3 giun + 1 áo vào game một lần, gọi lại và đăng nhập máy khác nhận rỗng; loa admin hiện "Xóm Câu: ..." viền vàng;
+quà 500 xu + 3 giun + 1 áo vào game một lần, gọi lại và đăng nhập máy khác nhận rỗng; loa admin hiện "Loa xóm: ..." viền vàng;
 Nước xoáy hiện chip "Nước xoáy" và `troiDoi.trangThai()` có lượt xoáy đang chạy ở Bến Cây Gạo (chưa soi hình vòng xoáy trên nước), giá bán cho NPC x2, thông báo bảo trì; lỗi `?thuLoi=1` có trong thẻ Lỗi; thống kê đủ 8 thẻ.
 RLS: tài khoản thường gọi `qt_*`, `tk_*` bị `khong-co-quyen`; `anon` không đọc được `loi_js`, `su_kien_choi`, không thấy `rieng.quan_tri`.
 

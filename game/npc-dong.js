@@ -785,6 +785,12 @@ export async function taoNpcDong({ canh, nv, G, S, NV, VP, cauCa, xe, amThanh, q
       return k;
     },
     khoa: () => performance.now() < khoaDen, // đang bị giật: bỏ qua phím, chạm, nút câu
+    // Space, nút Nói cạnh NPC động (choi.js): chỉ người đi bộ, chạy xe còn trong map; chích điện, bị đuổi, công an thì không
+    noiDuoc: (q) => !!q?.idDong && !q.roi && ['diBo', 'chayXe'].includes(D.nhanVat[q.idDong]?.kieu) && !!D.nhanVat[q.idDong].noi?.length,
+    noiVoi(q) {
+      const k = D.nhanVat[q.idDong].noi;
+      noi(q, k[Math.floor(Math.random() * k.length)]);
+    },
     // kiểm tra tự động: lượt đang diễn, vùng nước động
     trangThai: () => ({
       luot: luot && { id: luot.id, pha: luot.pha, dv: luot.dv.map((q) => ({ id: q.idDong, x: Math.round(q.nv.x), y: Math.round(q.nv.y), mo: q.mo })) },

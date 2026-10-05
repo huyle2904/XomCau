@@ -10,30 +10,15 @@
     "Mẹo: thả nút Câu đúng vạch vàng là Quăng đẹp, cá cắn nhanh hơn."
   ],
   "manTai": {
-    "nguon": {
-      "map": "ben-ong-ba",
-      "x": 250,
-      "y": 300
-    },
     "nen": {
       "file": "gui/anh/man-tai/nen.png",
-      "w": 960,
-      "h": 540
+      "w": 512,
+      "h": 288
     },
-    "phao": {
-      "file": "gui/anh/man-tai/phao.png",
-      "w": 11,
-      "h": 13,
-      "x": 745,
-      "y": 381
-    },
-    "gon": {
-      "file": "gui/anh/man-tai/gon.png",
-      "w": 31,
-      "h": 11,
-      "so": 4,
-      "x": 735,
-      "y": 387
+    "logo": {
+      "file": "gui/anh/man-tai/logo.png",
+      "w": 215,
+      "h": 113
     }
   }
 }
