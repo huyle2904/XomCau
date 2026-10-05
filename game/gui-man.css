@@ -300,6 +300,12 @@ body:has(.nen-chao) #the-gioi { visibility: hidden; } /* tên NPC của cảnh s
 .cot-phu p { font: 600 13px/1.35 var(--font-chu); color: var(--chu-nhat); }
 .cot-phu p b { color: var(--chu); }
 .cot-phu button + p { margin-top: 8px; }
+.cot-phu.choi-ngay [data-lam="cong-choi-ngay"] { min-height: 58px; font-size: 23px; }
+.cot-form [data-lam="cong-gui"].nut-phu { justify-self: start; font-size: 15px; }
+/* cổng đăng nhập: cột Chơi ngay đứng trước (đọc trước), ô đăng nhập là lựa chọn phụ bên phải */
+.the-chao.cong:has(.choi-ngay) { grid-template-columns: 236px minmax(0, 1fr); }
+.the-chao.cong:has(.choi-ngay) .loi-moi { order: -2; }
+.cot-phu.choi-ngay { order: -1; padding: 0 18px 0 0; border-left: 0; border-right: 2px solid #d9bd8a; box-shadow: inset -2px 0 0 #fff6e0; }
 
 /* ---------- kết quả câu + thẻ cá (như share-the-ca.html) ---------- */
 .ket-qua { display: grid; justify-items: center; gap: 12px; }

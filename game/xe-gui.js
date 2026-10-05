@@ -25,7 +25,7 @@ export function taoXeGui({ G, S, NPC, xe, ganChiHai, diChiHai }) {
     return G.hop({
       lop: 'xe', rong: 860, tieuDe: shop ? `${tenChu}: Showroom xe` : 'Xe của bạn', icon: 'xe',
       than: `<div class="danh-sach">${hang || `<p class="meme">Chưa có xe nào. Ghé ${tenChu} ở showroom xe Phố Cầu Son chọn một chiếc nha!</p>`}</div>`,
-      chan: `<span class="phu">${so(S.xu)} xu · lên, xuống xe: phím X</span><div class="day-phai">${dang ? `<button class="nut-chinh" data-lam="xe-cuoi">${cuoi ? 'Xuống xe' : 'Lên xe'}</button>` : ''}${shop ? '' : `<button class="nut-phu" data-lam="xe-cho">Ghé ${tenChu}</button>`}<button class="nut-phu" data-dong>Đóng</button></div>`,
+      chan: `<span class="phu">${so(S.xu)} xu · lên, xuống xe: ${window.matchMedia('(pointer: coarse)').matches ? 'nút xe trên màn hình' : 'phím X'}</span><div class="day-phai">${dang ? `<button class="nut-chinh" data-lam="xe-cuoi">${cuoi ? 'Xuống xe' : 'Lên xe'}</button>` : ''}${shop ? '' : `<button class="nut-phu" data-lam="xe-cho">Ghé ${tenChu}</button>`}<button class="nut-phu" data-dong>Đóng</button></div>`,
     });
   }
   const veLai = () => G.mo('xe', { taiCho: dangCho && ganChiHai() });

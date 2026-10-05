@@ -1,48 +1,40 @@
 # Trạng thái dự án (bàn giao giữa các phiên)
 
-Cập nhật lần cuối: 2026-10-05, người dùng dừng mọi việc để mai làm tiếp ở máy khác.
+Cập nhật lần cuối: 2026-10-05 22:35, người dùng dừng mọi việc để mai làm tiếp ở máy khác.
 Main cập nhật file này cuối mỗi phiên và ở mỗi mốc.
 
-## 0. Bàn giao 2026-10-05: việc đang dở (nhánh `dang-lam`)
+## 0. Bàn giao 2026-10-05 tối: việc đang dở (nhánh `dang-lam-2026-10-05`)
 
-Mọi việc dưới đây bị dừng giữa chừng và đẩy nguyên trạng lên nhánh `dang-lam` (chưa gộp vào `main`, chưa deploy).
-Bản online https://xom-cau.vercel.app/ vẫn là mốc 5 (`855d91f`).
-Lúc dừng: game vào được, đổi map được, không lỗi JS (kiểm 1536x776), mọi file `game/*.js` qua `node --check`, mọi JSON đọc được.
-Đề bài của từng việc dở nằm ở `tai-lieu/quy-trinh-agent/viec-dang-do/` (giao lại cho terminal con bằng đúng file đó, nói rõ "làm tiếp, đọc file đã sửa trước").
+Ba việc dưới đây bị dừng giữa chừng và đẩy nguyên trạng lên nhánh `dang-lam-2026-10-05` (tách từ `main` `715333e`, chưa gộp, chưa deploy).
+Nhánh cũ `dang-lam` trên remote là của đợt trước, đã gộp vào `main`, không dùng nữa.
+Bản online https://xom-cau.vercel.app/ là `main` `715333e`: góc nhìn cố định mọi thiết bị, thử thân Meowa (`?than=meowa`), tóc và vành nón không hở.
+Lúc dừng: mọi file JS sửa đổi qua `node --check`; game chưa được nghiệm thu lại sau khi ghép ba việc.
+Đề bài đầy đủ của từng việc (kèm trạng thái lúc dừng) ở `tai-lieu/quy-trinh-agent/viec-dang-do/SV.md`, `FX1.md`, `FX2.md`: mở terminal con bằng Claude Opus 5.5 (`omp --model=anthropic/claude-opus-5-5:high`), giao đúng file đó; GPT chỉ để sinh ảnh.
 
-### Đã xong trong nhánh
+### Việc dở
 
-- Pixel B (người dùng duyệt phase 1): nhân vật pixel 2 px mỗi ô, 5 hướng vẽ thật + 3 hướng lật, mọi tư thế; mọi người (người chơi, NPC, NPC động, người câu giả) vẽ pixel (PB4).
-  Phase 2: 26 món đồ người chơi còn lại (`python nhan-vat/cong-cu/dung_pixel.py`, ảnh duyệt `nhan-vat/xem/pixel-b*.png`).
-  Phase 3: 8 xe (góc 3/4 từ trên, thấy nóc) và 4 thú cưng (`vat-pham/cong-cu/dung_xe.py`, `dung_thu_cung.py`, ảnh duyệt `vat-pham/xem/xe-pixel-b.png`, `thu-cung-pixel-b.png`).
-  Thân người che cần, dây, phao khi quay lưng (lỗi người dùng báo).
-- Bộ Luffy (mũ rơm dải đỏ, áo, quần, dép rơm) và đồ người nhện vẽ lại pixel, bán ở cô Mai (người dùng cho phép đồ có bản quyền: dự án cá nhân).
-- Thiết kế đã duyệt: `tai-lieu/thiet-ke/khe-nut.md` (câu chuyện khe nứt, Trời đổi, sinh vật khe nứt, kỷ vật, màn mở đầu, đổi tên Bến Ông Ba thành Bến Cây Gạo).
-
-### Dở dang (làm tiếp theo thứ tự)
-
-1. PB4 xong (`viec-dang-do/PB4-pixel-b-npc.md`): mọi NPC, NPC động, người câu giả vẽ pixel B đúng bộ (22 áo, 5 quần, 8 nón, 3 dép NPC, 5 tóc NPC); gương mặt Tươi, Xinh, Cụ ông, Cụ bà, Giang hồ (3 mặt sau GPT Image 2, `nhan-vat/xem/pixel-b-mat.png`), chọn ở Tạo nhân vật và Tủ đồ, lưu trong `trangPhuc.mat`, gửi qua presence; rig mềm của người đã bỏ (`rig.json` chỉ còn `ca`, `nhan-vat/cong-cu/xuat_ca.py`); danh mục đồ ở `nhan-vat/du-lieu.json`; ảnh duyệt NPC `npc/xem/npc-trang-phuc.png`. `sinh-vat/README.md` còn nhắc `nhan_vat_manh.py` (KN2 sửa: lệnh ghi `ca` nay là `python nhan-vat/cong-cu/xuat_ca.py`).
-2. KN1-KN3 xong phần chạy thử (BETA1, 2026-10-05): Trời đổi chỉ bật Nước xoáy (4 kiểu kia `tiLe` 0, code giữ, `?troiDoi=<kiểu>:<giây>` vẫn ép được); gọi bống, bản lưu `kraken-con`, 2 con mới, màn mở đầu 7 bước (máy tính, điện thoại, Bỏ qua, nghe lại), việc "câu lúc trời đổi", ăn mừng, cột ngọc người khác thấy (2 máy thật), bảng kéo khung ngọc, bán cộng kỷ vật đều đã thử.
-   Kỷ vật đang ẩn khỏi GUI (`HIEN_KY_VAT = false` ở `game/gui-man.js`; cách bật lại: `game/README.md` mục Khe nứt và Trời đổi).
-   BETA1 cũng: tải lại nhanh hơn (trường khoảng cách Felzenszwalb, bỏ giữ màn xe buýt lần nạp đầu, font tại chỗ `gui/font/`), HUD điện thoại gọn theo ảnh người dùng (`game/hud-dt.js`: nút gom giao tiếp, 3 nút Bản đồ, Nhiệm vụ, Thông tin; che 12,3% ở 844x390), góc nhìn Xa, Vừa luôn khác nhau (mặc định Xa). Số đo ở `game/README.md`, `gui/README.md`.
-3. Còn của khe nứt: thước lực, ăn mừng đã có; chưa có ảnh soi trên điện thoại thật; FPS chỉ đo bằng Chromium headless.
-5. KN5 Dùng kỷ vật (`KN5-ky-vat.md`): vừa giao, gần như chưa làm.
-6. KN4 Đổi tên hiện Bến Ông Ba thành Bến Cây Gạo (`khe-nut.md` mục 6.5): làm sau cùng, khi các việc trên xong.
-7. Nghiệm thu toàn bộ (máy tính 1536x776 DPR1.25, điện thoại 844x390 DPR3), gộp `dang-lam` vào `main`, deploy.
+1. SV, mở rộng sinh vật và rác (`tai-lieu/thiet-ke/sinh-vat-mo-rong.md`): mỗi map đang mở khoảng 30 sinh vật, đủ 6 bậc ở cả loài thật và khe nứt; 13 con Tếu thành khe nứt bậc thấp; 25 rác mới (ủng, Nokia 1280, ống chích thú y, quần xì hoa...); con săn theo giờ, con nước, Nước xoáy; 42 `goiY`.
+   Ảnh, dữ liệu, atlas, `rig.json` mục `ca` đã xong (ảnh duyệt `sinh-vat/xem/mo-rong.png`, `mo-rong-dot-2.png`); còn soi trong game máy tính và điện thoại, ảnh duyệt cuối, README.
+   Biển (cá mập, cá mập sát thủ, Cá Ông chỉ chụp rồi thả) mới thiết kế, chưa vẽ.
+2. FX1, GUI điện thoại theo báo cáo chơi thử (`viec-dang-do/bao-cao-choi-thu.md`; ảnh của báo cáo không đẩy lên, nằm ở máy cũ `%TEMP%/xomcau-ct/`): Tủ đồ màn thấp, nút hành động shop và Bản đồ, chữ cảm ứng thay phím, bớt chữ lúc học câu, Thi câu chốt danh sách dự thi đầu vòng, Chơi ngay nổi bật, đặt đồ trong nhà.
+   Còn kiểm màn đầu, đặt đồ trong nhà, máy tính, README.
+3. FX2, lối chơi điện thoại: cá tập trong hướng dẫn, Dẫn tới nhà, joystick trượt qua góc vật, Bật TV, phóng phòng trong nhà, Mục tiêu tiếp, việc ngày tính từ lúc tạo nhân vật.
+   Đang kẹt: trên điện thoại giả lập trang tự tải lại khoảng 3 giây một lần, chưa rõ do sửa của FX2 hay có sẵn; tìm nguyên nhân trước (thử cùng cảnh trên `main`).
+4. Main: nghiệm thu chung (máy tính 1536x776, 1920x970; điện thoại 844x390, 740x360 DPR 3, thao tác chạm), gộp vào `main`, deploy theo quy trình cũ.
 
 ### Luật người dùng đặt trong phiên này
 
-- Quota Claude 7 ngày chạm 70% thì dừng mọi task, chừa 30% cho người dùng (bộ canh: `viec-dang-do/canh-quota.py 69`, chạy nền; nó gửi Esc cho mọi terminal con, chắc nhất là đóng terminal con).
-- Quota GPT (Codex 7 ngày, gói Plus) lúc dừng khoảng 60%; mỗi terminal dừng sinh ảnh ở 80%.
-- Chỉ dùng model Claude và GPT; vẽ bằng GPT Image 2 kèm ảnh chuẩn làm tham chiếu.
-- Xe, thú: luôn góc 3/4 từ trên (thấy nóc, yên, lưng), không vẽ như nhìn ngang.
-- Tên NPC giữ như hiện tại; 13 con Tếu tạm gác; sức khoẻ nước chưa làm.
+- Terminal con chạy Claude Opus 5.5; GPT chỉ để sinh ảnh; không dùng Fable. Hết hạn mức thật thì dừng, không đổi model.
+- Bộ canh quota 70% đã tắt theo lời người dùng; nếu bật lại thì đóng terminal con thay vì gửi Esc (Esc làm omp nhảy model sang Fable).
+- Góc nhìn cố định mọi thiết bị như màn 1960x888 thấy 980x445 ô (`AGENTS.md` mục 3, `game/README.md`).
+- Ông Năm Chèo là cá sấu khổng lồ sống lâu thành tinh (sinh vật khe nứt Thần Thoại), không phải rắn.
 
 ### Chờ người dùng
 
-- Duyệt phác thảo bãi biển (`map/phac-thao/bai-bien.png`).
+- Thân Meowa: muốn dùng thật thì cần mua thêm credit Meowa (còn 30) để sửa 2 hướng chéo to hơn 7% và làm dáng đi các hướng còn lại.
+- Duyệt phác thảo bãi biển (`map/phac-thao/bai-bien.png`), rồi mới vẽ sinh vật biển.
 - Supabase Free (100 sự kiện/giây) hay nâng gói/Cloudflare.
-- Vịt con và gà con pixel khá giống nhau (cùng vàng), có thể cần đổi màu gà con.
+- Đổi mật khẩu `admin2904`, xoay key Meowa đã lộ trong chat; chạy một lần lịch sao lưu bằng PowerShell quyền admin.
 
 ## 1. Hướng đã chốt
 

@@ -18,6 +18,7 @@ const DOT = {
   5: 'Đợt 5: 10 con Đồi Thông Thác Bạc',
   6: 'Đợt 6: 6 con lễ hội',
   7: 'Đợt 7: 2 con khe nứt mới',
+  8: 'Đợt 8: 19 sinh vật và 25 rác mới',
 };
 const { sinhVat } = await taiDuLieu();
 const SINH_VAT = Object.entries(sinhVat).map(([id, s]) => ({ id, ...s })); // dot 0 = con cũ có sẵn, chỉ để xếp cạnh mà so

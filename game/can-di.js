@@ -63,7 +63,8 @@ export function taoCanDi({ canvas, el, duoc, khoa, khiDi }) {
     datNum(ox, oy);
     const m = Math.min(d, R_KEO) / R_KEO;
     const g = (Math.round(Math.atan2(oy, ox) / (Math.PI / 4)) * Math.PI) / 4; // bắt về 8 hướng như WASD (huongTheo8)
-    vec = m < CHET ? null : { x: Math.cos(g), y: Math.sin(g), manh: Math.min(1, m / 0.5) };
+    // Hướng trục phải là 0 thật: cos(pi/2) rất nhỏ nhưng truthy làm va chạm trả bước đứng yên.
+    vec = m < CHET ? null : { x: Math.round(Math.cos(g)), y: Math.round(Math.sin(g)), manh: Math.min(1, m / 0.5) };
   });
   const len = (e) => {
     if (e.pointerId !== id) return;
@@ -79,7 +80,7 @@ export function taoCanDi({ canvas, el, duoc, khoa, khiDi }) {
   }, true);
   window.addEventListener('blur', tha);
 
-  // nguồn cho canh.datCan: { x, y } vectơ đơn vị, manh 0..1 hệ số tốc độ; null là không đi
+  // nguồn cho canh.datCan: { x, y } hướng 8 phía (canh chuẩn hoá), manh 0..1 hệ số tốc độ; null là không đi
   function nguon() {
     if (id === null) return null;
     if (!duoc()) {

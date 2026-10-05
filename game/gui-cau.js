@@ -31,10 +31,12 @@ function datMau(i, mau) {
 
 export function taoGuiCau(lop) {
   const thuoc = taoEl('thuoc-luc', '<span class="ranh"><b class="vung-dep"></b><i></i></span>');
-  const bang = taoEl('bang-keo', `<b class="loi"></b><span class="khung k-go-mong">
+  const bang = taoEl('bang-keo', `<b class="loi"></b><small class="ly-do"></small><span class="khung k-go-mong">
     <span class="dong"><small>Dây</small><span class="ranh cang"><b class="vung-chung"></b><b class="vung-nguy"></b><i></i></span></span>
     <span class="dong"><small>Cá</small><span class="ranh tien"><i></i></span></span></span>`);
   lop.append(thuoc, bang);
+  const tin = taoEl('tin-cau khung k-go-mong', '<b></b><small></small>');
+  document.getElementById('hud').append(tin);
   const rThuoc = thuoc.querySelector('.ranh');
   ranh(rThuoc, O_THUOC);
   const dep = oCua(QUANG.dep, O_THUOC);
@@ -47,11 +49,20 @@ export function taoGuiCau(lop) {
   const iCang = bang.querySelector('.cang i');
   const iTien = bang.querySelector('.tien i');
   const loi = bang.querySelector('.loi');
+  const lyDo = bang.querySelector('.ly-do');
   iTien.className = 'vang';
 
   return {
     thuoc,
     bang,
+    veTin(buoc, tap) {
+      const ds = { nap: ['Thả ở vạch vàng', 'Lấy đà'], quang: ['Chờ phao', 'Đang quăng'], cho: ['Chờ phao chìm', tap ? 'Cá tập hiền' : 'Phao nhấp: chưa giật'], can: ['Giật ngay!', tap ? 'Cá tập cắn rồi' : 'Phao chìm rồi'] };
+      const t = ds[buoc];
+      tin.hidden = !t;
+      if (!t) return;
+      tin.querySelector('b').textContent = t[0];
+      tin.querySelector('small').textContent = t[1];
+    },
     // luc: 0..1 khi đang lấy đà, null thì ẩn
     veThuoc(luc) {
       thuoc.hidden = luc == null;
@@ -65,16 +76,16 @@ export function taoGuiCau(lop) {
       if (!T) return;
       if (bang.classList.contains('ngoc') !== !!ngoc) bang.classList.toggle('ngoc', !!ngoc);
       iCang.style.width = px(oCua(T.cang, O_THANH));
-      datMau(iCang, T.nguy ? 'do' : T.cang < KEO.chung ? 'vang' : 'xanh');
+      datMau(iCang, T.cang >= 0.7 ? 'do' : T.cang < KEO.chung ? 'vang' : 'xanh');
       iTien.style.width = px(oCua(T.tien, O_THANH));
-      // ưu tiên: sắp đứt, dây chùng (sắp sổng), cá giãy (căng cao thì nhả, căng thấp thì giữ chắc), báo trước, bình thường
-      let chu, pha;
-      if (T.nguy && giu) [chu, pha] = ['Sắp đứt dây! Nhả tay!', 'nguy'];
-      else if (T.chung > 0.15) [chu, pha] = ['Dây chùng! Giữ để cuộn!', 'chung'];
-      else if (T.pha === 'giay') [chu, pha] = [!giu ? 'Cá đang giãy, chờ chút...' : T.cang >= 0.7 ? 'Cá giãy! Nhả tay!' : 'Cá giãy! Giữ chắc!', 'giay'];
-      else if (T.pha === 'bao') [chu, pha] = ['Cá sắp giãy...', 'bao'];
-      else [chu, pha] = [giu ? 'Đang cuộn...' : 'Giữ để cuộn', ''];
+      // Một luật theo lực dây, không đổi lời chỉ vì cá giãy.
+      const nha = T.cang >= 0.7 && T.chung <= 0.15;
+      const chu = nha ? 'Nhả tay' : 'Giữ chắc';
+      const pha = nha ? 'nguy' : T.chung > 0.15 ? 'chung' : '';
+      const ly = nha ? 'Dây căng' : T.chung > 0.15 ? 'Dây chùng' : T.pha === 'giay' ? 'Cá giãy · dây còn xanh' : 'Cuộn cá vào';
       if (loi.textContent !== chu) loi.textContent = chu;
+      if (lyDo.textContent !== ly) lyDo.textContent = ly;
+      bang.dataset.nha = String(nha);
       if (bang.dataset.pha !== pha) bang.dataset.pha = pha;
     },
   };

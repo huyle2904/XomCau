@@ -49,8 +49,8 @@
    "anh": "cua-cang-may-xuc.png",
    "ten": "Cua Càng Máy Xúc",
    "cm": [
-    10,
-    25
+    6,
+    18
    ],
    "rong": 62
   },
@@ -346,8 +346,8 @@
    "anh": "ca-sau-hoa-ca.png",
    "ten": "Cá Sấu Hoa Cà",
    "cm": [
-    60,
-    150
+    25,
+    65
    ],
    "rong": 80
   },
@@ -656,6 +656,591 @@
     14
    ],
    "rong": 46
+  },
+  "ca-sau-xiem": {
+   "anh": "ca-sau-xiem.png",
+   "ten": "Cá Sấu Xiêm",
+   "cm": [
+    120,
+    400
+   ],
+   "rong": 86
+  },
+  "ca-duoi-nuoc-ngot": {
+   "anh": "ca-duoi-nuoc-ngot.png",
+   "ten": "Cá Đuối Nước Ngọt Khổng Lồ",
+   "cm": [
+    150,
+    450
+   ],
+   "rong": 100
+  },
+  "ca-tra-dau": {
+   "anh": "ca-tra-dau.png",
+   "ten": "Cá Tra Dầu",
+   "cm": [
+    150,
+    300
+   ],
+   "rong": 96
+  },
+  "ca-chay-vay-vang": {
+   "anh": "ca-chay-vay-vang.png",
+   "ten": "Cá Chày Vảy Vàng",
+   "cm": [
+    40,
+    140
+   ],
+   "rong": 74
+  },
+  "ca-ro-ba-mat": {
+   "anh": "ca-ro-ba-mat.png",
+   "ten": "Cá Rô Ba Mắt",
+   "cm": [
+    12,
+    30
+   ],
+   "rong": 48
+  },
+  "tep-phat-sang": {
+   "anh": "tep-phat-sang.png",
+   "ten": "Tép Phát Sáng",
+   "cm": [
+    3,
+    12
+   ],
+   "rong": 42
+  },
+  "oc-mat-ngoc": {
+   "anh": "oc-mat-ngoc.png",
+   "ten": "Ốc Mắt Ngọc",
+   "cm": [
+    4,
+    16
+   ],
+   "rong": 40
+  },
+  "cua-hai-mai": {
+   "anh": "cua-hai-mai.png",
+   "ten": "Cua Hai Mai",
+   "cm": [
+    5,
+    18
+   ],
+   "rong": 42
+  },
+  "ca-ro-phi-song": {
+   "anh": "ca-ro-phi-song.png",
+   "ten": "Cá Rô Phi Sông",
+   "cm": [
+    15,
+    45
+   ],
+   "rong": 50
+  },
+  "ca-tram-co-song": {
+   "anh": "ca-tram-co-song.png",
+   "ten": "Cá Trắm Cỏ Sông",
+   "cm": [
+    60,
+    150
+   ],
+   "rong": 76
+  },
+  "ca-mang": {
+   "anh": "ca-mang.png",
+   "ten": "Cá Măng",
+   "cm": [
+    60,
+    160
+   ],
+   "rong": 78
+  },
+  "ca-bong-lau": {
+   "anh": "ca-bong-lau.png",
+   "ten": "Cá Bông Lau",
+   "cm": [
+    60,
+    140
+   ],
+   "rong": 78
+  },
+  "ca-diec": {
+   "anh": "ca-diec.png",
+   "ten": "Cá Diếc",
+   "cm": [
+    10,
+    35
+   ],
+   "rong": 46
+  },
+  "ca-anh-vu": {
+   "anh": "ca-anh-vu.png",
+   "ten": "Cá Anh Vũ",
+   "cm": [
+    20,
+    65
+   ],
+   "rong": 55
+  },
+  "ca-chien": {
+   "anh": "ca-chien.png",
+   "ten": "Cá Chiên",
+   "cm": [
+    60,
+    180
+   ],
+   "rong": 82
+  },
+  "ca-tam-beluga": {
+   "anh": "ca-tam-beluga.png",
+   "ten": "Cá Tầm Beluga",
+   "cm": [
+    150,
+    500
+   ],
+   "rong": 105
+  },
+  "ca-bong-duoi-den": {
+   "anh": "ca-bong-duoi-den.png",
+   "ten": "Cá Bống Đuôi Đèn",
+   "cm": [
+    8,
+    24
+   ],
+   "rong": 44
+  },
+  "ong-nam-cheo": {
+   "anh": "ong-nam-cheo.png",
+   "ten": "Ông Năm Chèo",
+   "cm": [
+    200,
+    600
+   ],
+   "rong": 110
+  },
+  "rong-may-suoi": {
+   "anh": "rong-may-suoi.png",
+   "ten": "Rồng Mây Suối",
+   "cm": [
+    150,
+    400
+   ],
+   "rong": 98
+  },
+  "ung-cao-su": {
+   "anh": "ung-cao-su.png",
+   "ten": "Ủng Cao Su Lạc Đôi",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "nokia-1280": {
+   "anh": "nokia-1280.png",
+   "ten": "Nokia 1280 Còn Pin",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "ong-chich-thu-y": {
+   "anh": "ong-chich-thu-y.png",
+   "ten": "Ống Chích Thú Y To",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "quan-xi-hoa": {
+   "anh": "quan-xi-hoa.png",
+   "ten": "Quần Xì Hoa Lạc Sào",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "ghe-nhua-do": {
+   "anh": "ghe-nhua-do.png",
+   "ten": "Ghế Nhựa Đỏ",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "goi-mi-tom": {
+   "anh": "goi-mi-tom.png",
+   "ten": "Gói Mì Tôm Ướt",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "chai-nuoc-mam": {
+   "anh": "chai-nuoc-mam.png",
+   "ten": "Chai Nước Mắm Rỗng",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "khau-trang": {
+   "anh": "khau-trang.png",
+   "ten": "Khẩu Trang Trôi",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "bim-sach": {
+   "anh": "bim-sach.png",
+   "ten": "Bỉm Chưa Dùng Ướt",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "remote-tv": {
+   "anh": "remote-tv.png",
+   "ten": "Remote TV Mất Nắp",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "the-cao": {
+   "anh": "the-cao.png",
+   "ten": "Thẻ Cào Hết Tiền",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "sim-rac": {
+   "anh": "sim-rac.png",
+   "ten": "SIM Rác",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "pin-con-tho": {
+   "anh": "pin-con-tho.png",
+   "ten": "Cục Pin Con Thỏ",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "bang-cat-xet": {
+   "anh": "bang-cat-xet.png",
+   "ten": "Băng Cát-Xét Lạc Giọng",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "vot-muoi": {
+   "anh": "vot-muoi.png",
+   "ten": "Vợt Muỗi Hết Điện",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "chau-nhua": {
+   "anh": "chau-nhua.png",
+   "ten": "Chậu Nhựa Mẻ",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "dep-nhua-hoa": {
+   "anh": "dep-nhua-hoa.png",
+   "ten": "Dép Nhựa Hoa Một Chiếc",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "ca-nhua": {
+   "anh": "ca-nhua.png",
+   "ten": "Ca Nhựa Sứt Quai",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "ao-mua": {
+   "anh": "ao-mua.png",
+   "ten": "Áo Mưa Gấp Dở",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "den-pin": {
+   "anh": "den-pin.png",
+   "ten": "Đèn Pin Ngấm Nước",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "hop-xop": {
+   "anh": "hop-xop.png",
+   "ten": "Hộp Xốp Quên Cơm",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "mu-luoi-trai": {
+   "anh": "mu-luoi-trai.png",
+   "ten": "Mũ Lưỡi Trai Lạc Trại",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "day-sac": {
+   "anh": "day-sac.png",
+   "ten": "Dây Sạc Rối",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "luoi-vot-rach": {
+   "anh": "luoi-vot-rach.png",
+   "ten": "Vợt Cá Rách",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "xo-nhua": {
+   "anh": "xo-nhua.png",
+   "ten": "Xô Nhựa Mất Quai",
+   "cm": [
+    0,
+    0
+   ],
+   "rong": 32
+  },
+  "cua-dong": {
+   "anh": "cua-dong.png",
+   "ten": "Cua Đồng",
+   "cm": [
+    3,
+    11
+   ],
+   "rong": 28
+  },
+  "ca-he-vang": {
+   "anh": "ca-he-vang.png",
+   "ten": "Cá He Vàng",
+   "cm": [
+    12,
+    40
+   ],
+   "rong": 38
+  },
+  "ca-chot": {
+   "anh": "ca-chot.png",
+   "ten": "Cá Chốt",
+   "cm": [
+    10,
+    28
+   ],
+   "rong": 30
+  },
+  "luon-dong": {
+   "anh": "luon-dong.png",
+   "ten": "Lươn Đồng",
+   "cm": [
+    25,
+    90
+   ],
+   "rong": 42
+  },
+  "ca-bong-cat": {
+   "anh": "ca-bong-cat.png",
+   "ten": "Cá Bống Cát",
+   "cm": [
+    8,
+    30
+   ],
+   "rong": 28
+  },
+  "ca-tai-tuong": {
+   "anh": "ca-tai-tuong.png",
+   "ten": "Cá Tai Tượng",
+   "cm": [
+    12,
+    60
+   ],
+   "rong": 42
+  },
+  "ca-sac-diep": {
+   "anh": "ca-sac-diep.png",
+   "ten": "Cá Sặc Điệp",
+   "cm": [
+    8,
+    22
+   ],
+   "rong": 28
+  },
+  "ca-me-trang": {
+   "anh": "ca-me-trang.png",
+   "ten": "Cá Mè Trắng",
+   "cm": [
+    12,
+    70
+   ],
+   "rong": 40
+  },
+  "ca-mai-soc": {
+   "anh": "ca-mai-soc.png",
+   "ten": "Cá Mại Sọc",
+   "cm": [
+    3,
+    9
+   ],
+   "rong": 18
+  },
+  "ca-troi-viet": {
+   "anh": "ca-troi-viet.png",
+   "ten": "Cá Trôi Việt",
+   "cm": [
+    12,
+    55
+   ],
+   "rong": 36
+  },
+  "ca-lang-cham": {
+   "anh": "ca-lang-cham.png",
+   "ten": "Cá Lăng Chấm",
+   "cm": [
+    15,
+    65
+   ],
+   "rong": 38
+  },
+  "ca-ty-ba-buom": {
+   "anh": "ca-ty-ba-buom.png",
+   "ten": "Cá Tỳ Bà Bướm",
+   "cm": [
+    4,
+    8
+   ],
+   "rong": 18
+  },
+  "ca-ro-vay-la": {
+   "anh": "ca-ro-vay-la.png",
+   "ten": "Cá Rô Vây Lá",
+   "cm": [
+    10,
+    25
+   ],
+   "rong": 30
+  },
+  "ca-chot-hai-rau": {
+   "anh": "ca-chot-hai-rau.png",
+   "ten": "Cá Chốt Hai Râu",
+   "cm": [
+    10,
+    30
+   ],
+   "rong": 30
+  },
+  "oc-tai-lua": {
+   "anh": "oc-tai-lua.png",
+   "ten": "Ốc Tai Lúa",
+   "cm": [
+    4,
+    14
+   ],
+   "rong": 30
+  },
+  "ca-chep-reu": {
+   "anh": "ca-chep-reu.png",
+   "ten": "Cá Chép Rêu",
+   "cm": [
+    12,
+    35
+   ],
+   "rong": 34
+  },
+  "ca-bong-dong-xu": {
+   "anh": "ca-bong-dong-xu.png",
+   "ten": "Cá Bống Đồng Xu",
+   "cm": [
+    8,
+    22
+   ],
+   "rong": 28
+  },
+  "ca-sac-vay-quat": {
+   "anh": "ca-sac-vay-quat.png",
+   "ten": "Cá Sặc Vây Quạt",
+   "cm": [
+    10,
+    28
+   ],
+   "rong": 34
+  },
+  "ca-muong-hai-duoi": {
+   "anh": "ca-muong-hai-duoi.png",
+   "ten": "Cá Mương Hai Đuôi",
+   "cm": [
+    8,
+    22
+   ],
+   "rong": 28
+  },
+  "tep-rau-thong": {
+   "anh": "tep-rau-thong.png",
+   "ten": "Tép Râu Thông",
+   "cm": [
+    3,
+    10
+   ],
+   "rong": 22
+  },
+  "cua-da-mat-sao": {
+   "anh": "cua-da-mat-sao.png",
+   "ten": "Cua Đá Mắt Sao",
+   "cm": [
+    6,
+    18
+   ],
+   "rong": 30
   }
  }
 }

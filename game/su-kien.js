@@ -158,37 +158,54 @@ export function taoSuKien(g) {
   }
 
   // ---------- Thi câu (sự kiện có `thi`) ----------
-  // Điểm là cân nặng (g = a x cm^b) con cá thi to nhất mỗi người câu được trong vòng. Điểm của mình phát qua kênh phòng ngay khi
-  // tăng (tin `sk`, choi-chung.js) và nằm trong presence (người vào sau vẫn thấy); người câu giả chỉ thi khi phòng không có người
-  // thật khác (ngoại tuyến hoặc một mình). Hết vòng chotGiay giây thì mỗi máy tự chốt bảng giống nhau và tự nhận thưởng của mình.
+  // Người câu giả chốt lúc mở vòng (chỉ khi đang ở map thi); người thật vào giữa vòng vẫn được tính. Không xoá hạng đã hiện.
+  // Điểm presence vẫn nhận trong chotGiay; thưởng chỉ cộng cho người chơi theo hạng trên cùng bảng.
   const bang = $('#bang-thi-cau');
-  const vong = { sk: null, id: null, diem: new Map(), ketQua: null, hetHien: 0, chot: false };
+  const vong = { sk: null, id: null, duThi: new Set(), diem: new Map(), ketQua: null, hetHien: 0, chot: false };
+  let moBangThi = false;
+  bang?.setAttribute('role', 'button');
+  if (bang) bang.tabIndex = 0;
+  const doiBangThi = () => { moBangThi = !moBangThi; };
+  bang?.addEventListener('click', doiBangThi);
+  bang?.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doiBangThi(); } });
   const canNang = (sk, cm) => Math.round(sk.thi.canNang.a * cm ** sk.thi.canNang.b);
   const tenCaThi = (sk) => sk.thi.loai.map((id) => (G.loai(id)?.ten || id).toLowerCase()).join(', ');
   const toiDa = (sk) => Math.max(...sk.thi.loai.map((id) => canNang(sk, G.loai(id)?.cm?.[1] || 0)));
   function ghiDiem(khoa, ten, gr, cm, t, la) {
+    if (vong.chot || !(khoa.startsWith('that:') || vong.duThi.has(khoa))) return false;
     const cu = vong.diem.get(khoa);
     if (cu && cu.g >= gr) return false;
     vong.diem.set(khoa, { ten, g: gr, cm, t, ...la });
     return true;
   }
   function xep() {
-    const coNguoiThat = [...vong.diem.values()].some((d) => d.that) || g.soNguoiThat() > 0;
-    return [...vong.diem.values()].filter((d) => !(d.gia && coNguoiThat)).sort((a, b) => b.g - a.g || a.t - b.t);
+    return [...vong.diem.values()].sort((a, b) => b.g - a.g || a.t - b.t);
   }
   function thiNhip(sk, tt) {
     if (!bang) return;
     const now = bayGio();
-    if (sk && tt.dang && vong.id !== tt.batDau) Object.assign(vong, { sk, id: tt.batDau, diem: new Map(), ketQua: null, chot: false });
+    if (sk && tt.dang && (vong.sk !== sk || vong.id !== tt.batDau)) {
+      const M = canh.T.M;
+      const duThi = new Set(['toi', ...(M?.id === sk.map ? M.npcs.filter((n) => n.gia).map((n) => `gia:${n.id}`) : [])]);
+      Object.assign(vong, { sk, id: tt.batDau, duThi, diem: new Map(), ketQua: null, chot: false });
+      moBangThi = false;
+    }
     if (vong.sk && !vong.chot && vong.id !== null && now >= vong.id + lich(vong.sk).keoDai + vong.sk.thi.chotGiay * 1000) chot();
-    const hien = sk && vong.sk === sk && (tt.dang || (vong.ketQua && now < vong.hetHien));
+    // Giữ bảng trong mấy giây chốt điểm (hết giờ tới lúc có Kết quả) để bảng không chớp tắt.
+    const choChot = !!sk && !tt.dang && !vong.chot && vong.id !== null;
+    const hien = sk && vong.sk === sk && (tt.dang || choChot || (vong.ketQua && now < vong.hetHien));
     bang.hidden = !hien;
     if (!hien) return;
     const ds = vong.ketQua || xep();
     const toi = ds.findIndex((d) => d.toi);
+    const tapTrung = $('#gui')?.classList.contains('tap-trung');
+    const gon = !!tapTrung || (toi < 0 && !moBangThi);
+    bang.classList.toggle('thu-gon', gon);
+    bang.setAttribute('aria-expanded', String(!gon));
+    bang.setAttribute('aria-label', `${sk.ten}: ${gon ? 'mở' : 'thu'} bảng xếp hạng`);
     const dong = ds.slice(0, 3).map((d, i) => `<li class="h${i + 1} ${d.toi ? 'toi' : ''}"><span class="hang">${i + 1}</span><span class="ten">${esc(d.ten)}</span><span class="kg">${kg(d.g)}</span></li>`).join('');
     const [lopDuoi, duoi] = toi >= 3 ? ['toi', `Bạn: hạng ${toi + 1} · ${kg(ds[toi].g)}`] : toi < 0 ? ['goi-y', vong.ketQua ? 'Vòng này bạn chưa có cá thi' : sk.thi.goiY] : [];
-    const html = `<div class="dau"><img class="px" src="${DUONG.icon}cup-24.png" data-icon="cup" data-co="24" alt=""><b>${sk.ten}</b><span class="gio">${vong.ketQua ? 'Kết quả' : mmss(tt.ketThuc - now)}</span></div>
+    const html = `<div class="dau"><img class="px" src="${DUONG.icon}cup-24.png" data-icon="cup" data-co="24" alt=""><b>${sk.ten}</b><span class="gio">${vong.ketQua ? 'Kết quả' : choChot ? 'Đang chốt' : mmss(tt.ketThuc - now)}</span></div>
       ${dong ? `<ol>${dong}</ol>` : `<p class="trong">Chưa ai câu được ${tenCaThi(sk)}</p>`}${duoi ? `<p class="${lopDuoi}">${duoi}</p>` : ''}`;
     if (bang._html !== html) {
       bang._html = html;
