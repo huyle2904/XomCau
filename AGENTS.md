@@ -37,7 +37,7 @@ Khi sinh ảnh bằng AI (GPT Image), luôn đưa ảnh chuẩn liên quan vào 
 ## 3. Phong cách chung (mọi asset)
 
 - Thế giới nhìn chéo từ trên xuống (góc 3/4) như phòng câu của Avatar (TeaMobi), chibi, chia hai lớp:
-  - Cảnh là pixel 2D: map, vật map, con vật trên map; lưới map 960x540 ô cho một màn, 1 ô = 1672/960 px thế giới, phóng nguyên lần lên màn hình.
+  - Cảnh là pixel 2D: map, vật map, con vật trên map; lưới map 960x540 ô cho một màn, 1 ô = 1672/960 px thế giới. Góc nhìn cố định mọi thiết bị (người dùng chốt): khung 960x540 ô phủ kín màn; vẽ phóng nguyên lần trên canvas, màn không khớp số nguyên thì co cả canvas về màn bằng lọc mịn (không phóng lẻ kiểu nearest).
   - Nhân vật (người chơi, NPC, người câu giả), xe, thú cưng là pixel B: 2 px sprite mỗi ô map, người cao khoảng 114 px sprite (57 ô), viền `#3F2E2B`, bảng màu map cộng màu nối thêm (`nhan-vat/cong-cu/mau-them-pixel.json`, xe và thú nối tiếp `vat-pham/cong-cu/mau-them-xe.json`), alpha cứng, lọc nearest, 5 hướng vẽ thật.
   - Diễn viên mềm: chỉ sinh vật giơ trên tay; hiện ở độ phân giải thật của màn, không thu về lưới pixel, không ép bảng màu.
 - Người dùng chốt nhân vật pixel B sau bản thử A (1 px mỗi ô) và B (2 px mỗi ô): B giữ gần đủ nét mặt, hoa văn; nhân vật mềm trước đó trông như dán lên map pixel (rig mềm đã bỏ ở PB4).

@@ -44,19 +44,25 @@ export const MOC_THA_PHAO = THOI_QUANG.vung + THOI_QUANG.tha * 0.7; // lúc phao
 // url: nhan-vat/anh/rig.json; gocCa: thư mục ảnh cá trong cảnh (sinh-vat/anh/canh/), lấy tên file cuối của `rig.ca[id].anh` (không
 // truyền thì theo đường `anh` tính từ thư mục rig.json). Trả về rig: ca, anhCa(id) (texture, rộng rig.ca[id].rong px thế giới),
 // pixel (rig-pixel.json đã nạp texture), tuDo, guongMat, macDinh (danh mục của nhan-vat/du-lieu.json), coMon(ô, id).
-export async function taiRig(url, gocCa = null) {
+// thanThu: tên bộ thân thử (`meowa`: pixel/meowa/, chỉ người chơi, ?than=meowa) -> rig.pixelThu; null là không nạp.
+export async function taiRig(url, gocCa = null, thanThu = null) {
   // rig.json, rig-pixel.json đổi mỗi lần dựng lại: luôn hỏi lại máy chủ
   const rig = await (await fetch(url, { cache: 'no-cache' })).json();
   const goc = new URL('.', new URL(url, location.href));
   const gocCaUrl = gocCa ? new URL(gocCa.replace(/\/?$/, '/'), location.href) : null;
   const urlCa = (c) => (gocCaUrl ? new URL(c.anh.split('/').pop(), gocCaUrl) : new URL(c.anh, goc)).href;
-  const [tex, px] = await Promise.all([Assets.load(Object.values(rig.ca).map(urlCa)), taiPixel(goc)]);
+  const [tex, px, pxThu] = await Promise.all([
+    Assets.load(Object.values(rig.ca).map(urlCa)),
+    taiPixel(goc),
+    thanThu === 'meowa' ? taiPixel(goc, 'pixel/meowa/') : null,
+  ]);
   rig.anhCa = (id) => tex[urlCa(rig.ca[id])];
   for (const t of Object.values(tex)) {
     t.source.scaleMode = 'linear';
     t.source.autoGenerateMipmaps = true; // mipmap tạo khi đưa lên GPU lần đầu
   }
   rig.pixel = px;
+  rig.pixelThu = pxThu;
   rig.tuDo = px.tuDo;
   rig.guongMat = px.guongMat;
   rig.macDinh = px.macDinh;
@@ -64,15 +70,16 @@ export async function taiRig(url, gocCa = null) {
   return rig;
 }
 
-// Mọi mục có atlas của rig pixel (thân, đầu trọc, mặt, đồ).
-const mucPixel = (px) => [px.than, px['dau-troc'], ...Object.values(px.mat), ...O_DO.flatMap((o) => Object.values(px.do[o]))];
+// Mọi mục có atlas của rig pixel (thân, đầu trọc, mặt, đồ), cả bộ thân thử nếu có.
+const mucPixel1 = (px) => [px.than, px['dau-troc'], ...Object.values(px.mat), ...O_DO.flatMap((o) => Object.values(px.do[o]))];
+const mucPixel = (rig) => [rig.pixel, rig.pixelThu].filter(Boolean).flatMap(mucPixel1);
 
-// rig-pixel.json và atlas từng món (thư mục pixel/ cạnh rig.json).
+// rig-pixel.json và atlas từng món (thư mục `thuMuc` cạnh rig.json).
 // Mỗi món: khung[khoá] = [x, y, w, h, ox, oy] (ô trong atlas, góc so với neo chân hoặc góc đầu) -> tex[khoá] = { t, x, y }.
-async function taiPixel(goc) {
-  const px = await (await fetch(new URL('pixel/rig-pixel.json', goc), { cache: 'no-cache' })).json();
-  const g = new URL('pixel/', goc);
-  const muc = mucPixel(px);
+async function taiPixel(goc, thuMuc = 'pixel/') {
+  const px = await (await fetch(new URL(`${thuMuc}rig-pixel.json`, goc), { cache: 'no-cache' })).json();
+  const g = new URL(thuMuc, goc);
+  const muc = mucPixel1(px);
   const nguon = await Assets.load([...new Set(muc.map((m) => new URL(m.anh, g).href))]);
   for (const m of muc) {
     const s = nguon[new URL(m.anh, g).href].source;
@@ -147,14 +154,14 @@ export function anhPixel(rig, tp, huong = 'xuong', mat = 'binh-thuong') {
 // tuyến tính để co đều thay vì rụng mất nửa số pixel. canh.js gọi khi đổi hệ số s.
 export function locPixel(rig, pxThietBiMoiPx) {
   const kieu = pxThietBiMoiPx >= 1 - 1e-6 ? 'nearest' : 'linear';
-  for (const m of mucPixel(rig.pixel)) {
+  for (const m of mucPixel(rig)) {
     const s = Object.values(m.tex)[0]?.t.source;
     if (s && s.scaleMode !== kieu) s.scaleMode = kieu;
   }
 }
 
 // Texture nguồn của mọi atlas pixel (canh.js tính bộ nhớ GPU).
-export const nguonPixel = (rig) => mucPixel(rig.pixel).map((m) => Object.values(m.tex)[0].t.source);
+export const nguonPixel = (rig) => mucPixel(rig).map((m) => Object.values(m.tex)[0].t.source);
 
 const DIEM_0 = new Point(0, 0);
 const DIEM_X = new Point(1, 0);
@@ -165,10 +172,11 @@ const em = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const tron = (a, b, t) => a + (b - a) * t;
 
 export class NhanVat extends Container {
-  constructor(rig, trangPhuc) {
+  // px: bộ khung pixel (mặc định rig.pixel; người chơi ?than=meowa dùng rig.pixelThu)
+  constructor(rig, trangPhuc, px = rig.pixel) {
     super();
     this.rig = rig;
-    const px = rig.pixel;
+    this.px = px;
     const bong = new Graphics().ellipse(0, -1, 15, 4.5).fill({ color: 0x28341e, alpha: 0.28 });
     this.lat = new Container();
     this.addChild(bong, this.lat);
@@ -261,7 +269,7 @@ export class NhanVat extends Container {
   // Mặc cả bộ hoặc một phần bộ ({ô: id}, ô gồm cả `mat`: gương mặt); id null = bỏ (nón: không đội; mặt: theo tóc).
   datTrangPhuc(tp) {
     for (const o of O_TP) if (o in tp) this.trangPhuc[o] = tp[o] || null;
-    const px = this.rig.pixel;
+    const px = this.px;
     this.tpVe = boVe(px, this.trangPhuc);
     this.pxChe = oChe(px, this.tpVe);
     this.matDangHien = null;
@@ -302,7 +310,7 @@ export class NhanVat extends Container {
   // Đỉnh đầu (đỉnh nón hoặc đỉnh tóc nếu có) trong hệ toạ độ của `trong`, để đặt bong bóng thoại; xe ẩn người lái thì lấy nóc xe.
   dinhDau(trong) {
     if (this.xe?.anNguoi) return trong.toLocal(this.toGlobal(this.xe.dinh));
-    const px = this.rig.pixel;
+    const px = this.px;
     const hg = huongVe(this.huong);
     const tp = this.tpVe;
     const non = tp.non && px.do.non[tp.non];
@@ -378,7 +386,7 @@ export class NhanVat extends Container {
   // cá (nảy) và bị giật điện (run), cần ở điểm nắm tay của khung. Neo chân làm tròn về nửa ô (1 px sprite) để pixel người trùng
   // lưới màn ở s chẵn.
   #apDungPx(gocCan, cong, hg, keoVe) {
-    const px = this.rig.pixel;
+    const px = this.px;
     const t = this.tTrangThai;
     const tt_ = this.trangThai;
     let khung = 'dung';
@@ -427,7 +435,7 @@ export class NhanVat extends Container {
   #vePx() {
     let i = 0;
     const [lx, ly] = this.pxLech;
-    lopPixel(this.rig.pixel, this.tpVe, this.pxChe, huongVe(this.huong), this.pxKhung, this.matDangHien || 'binh-thuong', (e, gx, gy) => {
+    lopPixel(this.px, this.tpVe, this.pxChe, huongVe(this.huong), this.pxKhung, this.matDangHien || 'binh-thuong', (e, gx, gy) => {
       const s = this.pxSp[i++];
       s.texture = e.t;
       s.position.set(lx + gx + e.x, ly + gy + e.y);

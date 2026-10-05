@@ -1190,7 +1190,6 @@ function veCaiDat() {
     than: `
       <div class="dong-cd"><b>Nhạc nền</b>${hangChon('nhac', muc)}</div>
       <div class="dong-cd"><b>Tiếng động<small>tiếng nước, phao, loa</small></b>${hangChon('tiengDong', muc)}</div>
-      <div class="dong-cd"><b>Góc nhìn<small>vừa thì thấy rõ hơn, xa thì thấy rộng hơn</small></b>${hangChon('gocNhin', R.goi.gocNhin)}</div>
       <div class="dong-cd"><b>Tên người chơi</b>${hangChon('hienTen', bat)}</div>
       <div class="dong-cd"><b>Lời chat trên đầu</b>${hangChon('hienChat', bat)}</div>
       <div class="dong-cd"><b>Chat trong map<small>tắt thì không thấy, không gửi chat</small></b>${hangChon('chatMap', bat)}</div>

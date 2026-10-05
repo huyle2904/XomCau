@@ -210,6 +210,61 @@ def k_theo_than(ten, R):
     return (y1 - y0 - tren_ai) / (R.shape[0] - tren_r)
 
 
+# biến thể thử thân Meowa (game ?than=meowa, chỉ người chơi; ghi anh/pixel/meowa/): khung đứng 5 hướng, đi trai, xuong-trai từ
+# nguon/pixel/meowa/; khung khác giữ khung cũ; đầu (tóc, mặt, nón) vẫn là đầu nam tham chiếu, đặt theo mốc áo ba lỗ của khung Meowa
+MEOWA = NGUON / "meowa"
+
+
+def nap_meowa():
+    """meowa/dung-<hướng>.png, di-<hướng>-<1..4>.png (1 px ảnh = 1 px sprite, nền đã xoá) -> {(h, k): lưới chỉ số cắt sát}."""
+    out = {}
+    for p in sorted(MEOWA.glob("*.png")):
+        loai, _, h = p.stem.partition("-")
+        k = "dung"
+        if loai == "di":
+            h, _, n = h.rpartition("-")
+            k = f"di{n}"
+        a = PL.nap_sheet(p)
+        m = a[..., 3] > 0
+        ys, xs = np.where(m)
+        idx = np.where(m, B.chi_so(a[..., :3]), -1)[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+        out[(h, k)] = loc_nhom(khu_dom(ep_bang(idx, BANG_NGUOI)), IDA)
+    return out
+
+
+def moc_ao(F):
+    """Mốc áo ba lỗ (khối trắng lớn nhất): hàng trên cùng, x giữa 6 hàng đầu."""
+    _, lab, st, _ = cv2.connectedComponentsWithStats(np.isin(F, ITRANG).astype(np.uint8), connectivity=8)
+    ys, xs = np.where(lab == 1 + st[1:, 4].argmax())
+    return ys.min(), xs[ys < ys.min() + 6].mean()
+
+
+def than_meowa(F, R, cut):
+    """Khung Meowa: đầu tham chiếu R[:cut] đặt sao cho mốc áo trùng (dx, dy); thân = khung bỏ các hàng trên cằm đầu đặt vào,
+    khối tóc Meowa chạm mép cắt và mảnh rời không nối xuống thân; cổ (cằm tới đỉnh áo) lấy của R để nét cằm, gáy liền đầu."""
+    (yF, xF), (yR, xR) = moc_ao(F), moc_ao(R)
+    dx, dy = int(round(xF - xR)), int(yF - yR)
+    c = max(cut + dy, 0)
+    body = F.copy()
+    body[:c] = -1
+    toc = np.isin(body, ITOC)
+    _, lab = cv2.connectedComponents(toc.astype(np.uint8), connectivity=8)
+    cham = set(np.unique(lab[c:c + 2]).tolist()) - {0}
+    body[np.isin(lab, list(cham))] = -1
+    co_ = dich(np.where(np.arange(R.shape[0])[:, None] >= cut, R, -1)[:yR], dx, dy, F.shape)
+    body[co_ >= 0] = co_[co_ >= 0]
+    a = (body >= 0).astype(np.uint8)
+    _, lab = cv2.connectedComponents(a, connectivity=4)
+    duoi = set(np.unique(lab[c + 4:][a[c + 4:] > 0]).tolist()) - {0}
+    return np.where(np.isin(lab, list(duoi)), body, -1), dx, dy
+
+
+def chan_meowa(F):
+    """x giữa vùng dép (khung bước chân: giữa hai bàn chân)."""
+    xs = np.where(phan_vung(F)["dep"].any(0))[0]
+    return (xs.min() + xs.max() + 1) / 2
+
+
 # ---------------------------------------------------------------- tiện ích mặt nạ
 def gian(m, r=1):
     return cv2.dilate(m.astype(np.uint8), np.ones((2 * r + 1, 2 * r + 1), np.uint8)).astype(bool)
@@ -1019,7 +1074,9 @@ class Atlas:
 
 
 # ---------------------------------------------------------------- dựng
-def dung():
+def dung(meowa=None):
+    """meowa: khung thay thế {(h, k): lưới} của biến thể Meowa (nap_meowa), None là bộ chuẩn."""
+    meowa = meowa or {}
     fr, nu, non_ref = nap_tat_ca()
     # neo: x giữa bàn chân khung đứng + độ dời đầu, y đáy khung
     REF = {h: fr[(h, "dung")] for h in HUONG}
@@ -1029,17 +1086,33 @@ def dung():
         return (xs.min() + xs.max() + 1) / 2
 
     rx = {h: int(round(chan_x(REF[h]))) for h in HUONG}
+    # Meowa: neo x theo giữa dép khung đứng Meowa, dời theo mốc áo như độ dời đầu của khung cũ
+    mx = {h: int(round(chan_meowa(meowa[(h, "dung")]) - than_meowa(meowa[(h, "dung")], REF[h], CAT[h])[1]))
+          for h in HUONG if (h, "dung") in meowa}
     dau_lech = {}  # (h, k) -> (gx, gy): góc trái trên của đầu so với neo
     than = {}  # (h, k) -> dict(body, truoc, vung, goc)
-    for h in HUONG:
+
+    def tach(h, k, moi):
         R = REF[h]
-        for k in KHUNG:
+        if moi:
+            F = meowa[(h, k)]
+            body, dx, dy = than_meowa(F, R, CAT[h])
+            truoc = np.zeros(F.shape, bool)
+            ax = mx[h] + dx
+        else:
             F = fr[(h, k)]
             dx, dy = (0, 0) if k == "dung" else khop_dau(R, F, CAT[h])
             body, truoc = tach_than(F, R, CAT[h], dx, dy, TAY_TRUOC.get((h, k), []))
-            ax, ay = rx[h] + dx, F.shape[0]
-            than[(h, k)] = dict(body=body, truoc=truoc, v=phan_vung(body), goc=(-ax, -ay), dx=dx, dy=dy)
-            dau_lech[(h, k)] = (dx - ax, dy - ay)
+            ax = rx[h] + dx
+        ay = F.shape[0]
+        dau_lech[(h, k)] = (dx - ax, dy - ay)
+        return dict(body=body, truoc=truoc, v=phan_vung(body), goc=(-ax, -ay), dx=dx, dy=dy)
+
+    # than_ref[h]: thân khung đứng nam (khung của REF); mẫu đồ AI khớp theo nó, cả ở biến thể Meowa
+    than_ref = {h: tach(h, "dung", False) for h in HUONG}
+    for h in HUONG:
+        for k in KHUNG:
+            than[(h, k)] = tach(h, k, True) if (h, k) in meowa else than_ref[h] if k == "dung" else tach(h, k, False)
 
     # đầu theo hướng
     dau = {}
@@ -1151,7 +1224,7 @@ def dung():
             "dep/giay-the-thao": giay(body, v, h, "the-thao"),
             "non/khan-ran-co": khan_ran_co(body, v, h, cx, g),
         })
-    D = dict(fr=fr, than=than, dau=dau, dau_lech=dau_lech, LD=LD, LK=LK, non_ref=non_ref, REF=REF)
+    D = dict(fr=fr, than=than, than_ref=than_ref, dau=dau, dau_lech=dau_lech, LD=LD, LK=LK, non_ref=non_ref, REF=REF)
     ctx = Ctx(D)
     for m in PLUGIN:
         m.them(ctx)
@@ -1174,7 +1247,8 @@ class Ctx:
         giay, quan_dai_jean, quan_short_kaki, gian, co, ke4, bien_ngoai, dich, gan_nhat, dia_ly, tach_non, tach_non_khac,
         khop_non, khop_than, toc_ngoai, k_theo_than, K_NAM, K_NU, ...). B: bảng màu (B.hex, B.rgb).
     ctx.than[(h, k)]: dict(body, v (vùng: co, vien, da, ao, quan, dep, chan, tay), truoc, goc, dx, dy); ctx.co_x(h, k): cột cổ.
-    ctx.dau[h]: dict(H0 đầu đứng, toc, troc, mat, hop hộp mặt); ctx.REF[h]: khung đứng nam; ctx.LD[h], ctx.LK[(h, k)]: lớp đã có.
+    ctx.dau[h]: dict(H0 đầu đứng, toc, troc, mat, hop hộp mặt); ctx.REF[h]: khung đứng nam; ctx.than_ref[h]: thân của khung đó (bằng
+        ctx.than[(h, "dung")] trừ ở biến thể Meowa); ctx.LD[h], ctx.LK[(h, k)]: lớp đã có.
     ctx.sheet(ten, k, bang=None, ncot=5): bắt lưới nhan-vat/nguon/pixel/<ten>.webp (có đệm) -> [hàng][cột] lưới chỉ số màu.
     ctx.khung("ao/id", ham): ham(body, v, h, k, co_x, goc) -> ảnh khung (cỡ body, -1 trống) cho mọi (h, k).
     ctx.dau_lop("non/id", ham): ham(h) -> (ảnh, gx, gy) so góc trái trên đầu tham chiếu, cho mọi hướng (nón, tóc: dịch như LD).
@@ -1186,6 +1260,7 @@ class Ctx:
         self.B = B
         self.D = D
         self.than, self.dau, self.LD, self.LK, self.REF = D["than"], D["dau"], D["LD"], D["LK"], D["REF"]
+        self.than_ref = D["than_ref"]
 
     def co_x(self, h, k):
         dx = self.than[(h, k)]["dx"]
@@ -1258,10 +1333,10 @@ MAT_TOC = {"toc-ngan": "nam", "toc-duoi-ngua": "nu", "toc-xoan": "nam", "toc-mai
 GUONG_MAT = {m["id"]: m["ten"] for m in DL["guongMat"]}
 
 
-def xuat(D):
-    if RA.exists():
-        shutil.rmtree(RA)
-    RA.mkdir(parents=True)
+def xuat(D, ra=RA):
+    if ra.exists():
+        shutil.rmtree(ra)
+    ra.mkdir(parents=True)
     LD, LK, dau_lech = D["LD"], D["LK"], D["dau_lech"]
     rig = {"tiLe": 0.5, "tuThe": TU_THE, "huong": HUONG, "dau": {}, "tay": {}, "ngoi": {}, "mat": {},
            "do": {o: {} for o in ("toc", "ao", "quan", "dep", "non")}}
@@ -1291,9 +1366,9 @@ def xuat(D):
         for khoa, img, goc in ds:
             at.them(img, khoa, goc)
         tep = ten.replace("/", "-") + ".png"
-        khung = at.ghi(RA / tep)
+        khung = at.ghi(ra / tep)
         # ?v=băm nội dung: dựng lại đổi chỗ khung trong atlas, trình duyệt không được dùng ảnh cũ trong đệm với toạ độ mới
-        ban = hashlib.sha1((RA / tep).read_bytes()).hexdigest()[:10]
+        ban = hashlib.sha1((ra / tep).read_bytes()).hexdigest()[:10]
         muc = {"anh": f"{tep}?v={ban}", "khung": {k: list(map(int, v)) for k, v in khung.items()}}
         if ten in AN_DAU:
             muc["anDau"] = True
@@ -1320,7 +1395,7 @@ def xuat(D):
     thieu += [f"mat/{m['id']}" for m in DL["guongMat"] if m["id"] not in rig["mat"]]
     if thieu:
         print("chưa có bản pixel (không vào tủ đồ, game vẽ món mặc định của ô):", ", ".join(thieu))
-    (RA / "rig-pixel.json").write_text(json.dumps(rig, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (ra / "rig-pixel.json").write_text(json.dumps(rig, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return rig
 
 
@@ -1466,4 +1541,5 @@ if __name__ == "__main__":
     xuat(D)
     anh_duyet(D)
     anh_npc(D)
+    xuat(dung(nap_meowa()), RA / "meowa")  # biến thể thử thân Meowa (game ?than=meowa)
     print("xong:", RA, XEM)

@@ -137,6 +137,19 @@ Nón `mu-bao-ho`, `mu-cao-boi`, `mu-cong-an`, `mu-kiem-lam`, `mu-len`, `mu-luoi-
 - Đồ lễ: người câu giả chọn đồ từ mọi món phát hành nên có thể đội nón ông sao, mặc áo dài Tết ngoài dịp lễ.
 - Ảnh GUI của bộ đồ pixel phóng nearest khi mỗi px sprite ra từ 2 px thiết bị hoặc số nguyên, còn lại co mịn.
 
+### Biến thể thử thân Meowa
+
+Bản thử (chưa chốt), game bật bằng `?than=meowa`: chỉ người chơi dùng, người khác, ảnh GUI, bản lưu giữ bộ chuẩn.
+
+- Nguồn `nguon/pixel/meowa/` (Meowa, 1 px ảnh = 1 px sprite, nền đã xoá): `dung-<hướng>.png` 5 hướng, `di-trai-1..4.png`, `di-xuong-trai-1..4.png`.
+  Đứng: `character-multi-view-run` (pixel, 纵版, ràng buộc đứng nghiêm cùng cỡ) từ thân nam vẽ lại theo nhân vật game; `xuong` = front, `trai` = right (quay trái), `len` = back, `len-trai` = iso_back_left, `xuong-trai` = khung 5 của dáng đi xuống-trái (chân gần khép nhất).
+  Đi: `animate-run` (pixel-engine-v1.1, standard, 8 khung, walk, không xoá nền, nền xám xoá bằng code) từ khung đứng trai và iso_front_left; lấy khung 2, 4, 6, 0 làm di1-4 (bước, qua, bước, qua như khung cũ).
+- `dung_pixel.py` dựng bộ chuẩn rồi `dung(nap_meowa())` ghi `anh/pixel/meowa/` (cùng định dạng `rig-pixel.json`): khung Meowa thay khung cùng khoá, khung khác (đi 3 hướng kia, quăng, chờ, cắn, kéo, giơ cá, ngồi) giữ khung cũ.
+- Khung Meowa (`than_meowa`): đầu nam tham chiếu (tóc, mặt, nón, đầu trọc như bộ chuẩn) đặt theo mốc áo ba lỗ (hàng trên cùng, giữa 6 hàng đầu của khối trắng lớn nhất); bỏ đầu Meowa trên hàng cằm của đầu đặt vào và khối tóc Meowa chạm mép cắt; cổ (cằm tới đỉnh áo) lấy của khung đứng nam để nét cằm, gáy liền đầu. Neo x theo giữa vùng dép khung đứng Meowa.
+- Áo, quần, dép vẽ code (cả plugin) chạy trên mặt nạ vùng của khung Meowa nên bám dáng mới; mẫu đồ AI (`pixel_them_mau_ai.py`) khớp theo `ctx.than_ref` (thân khung đứng nam) rồi dán theo mốc.
+- Chỗ lệch: hai hướng chéo Meowa vẽ thân to hơn (vai tới chân 57-59 px so với 48-51 px ở trước, sau, nghiêng), người đứng chéo cao 120-121 px so với 111-113 px; `len-trai` đứng là dáng bước chân (multi-view vẽ chéo luôn bước, hai lần chạy đều vậy).
+  Ba hướng đi cũ (xuong, len-trai, len) đổi dáng giữa đứng (Meowa) và đi (cũ). Đầu cũ trên thân Meowa: chưa vẽ lại tóc, nón theo đầu Meowa.
+
 ## Bộ đồ NPC và đồ bán
 
 Mỗi NPC một bộ đọc ra nghề ngay từ xa; ảnh duyệt mọi NPC, NPC động: `npc/xem/npc-trang-phuc.png` (dựng cùng `dung_pixel.py`).

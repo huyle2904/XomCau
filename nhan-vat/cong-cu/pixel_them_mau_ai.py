@@ -234,9 +234,9 @@ def lam_min(g, mau, nho=3):
 
 def mau_mon(ctx, G, h, c):
     """Mẫu đã khớp (lề P) -> (ảnh ép bảng món, ô dán được trên thân, ô phần cứng, đỉnh ba lỗ, giữa ngực) theo khung đứng."""
-    t = ctx.than[(h, "dung")]
+    t = ctx.than_ref[h]
     body, v = t["body"], aq._sach(t["v"])
-    co_x = ctx.co_x(h, "dung")
+    co_x = dp.CO[h]
     _, vung, _, than, tay, eo = _co_ban(body, v, h, co_x, c)
     bang = [dp.V] + list(c["mau"]) + c["bang"] + c.get("cung", [])
     g = np.where(np.isin(G, [_I(x) for x in V3]), dp.IV, G)
@@ -401,7 +401,7 @@ def ao_mau(ctx, id_, M):
             if not c.get("sau"):  # phần dưới eo (tà) neo theo mép dưới ba lỗ
                 dy = aq._hang(v["ao"])[1] - mm["eo"]
             if c.get("nghieng") and h != "trai":
-                c0, c1 = _chan_giua(aq._sach(ctx.than[(h, "dung")]["v"])), _chan_giua(v)
+                c0, c1 = _chan_giua(aq._sach(ctx.than_ref[h]["v"])), _chan_giua(v)
                 lech = 0 if c0 is None or c1 is None else c1 - c0 - dx
             cung = np.zeros(body.shape, bool)
             gc = np.full(body.shape, -1, np.int32)

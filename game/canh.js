@@ -35,7 +35,8 @@ const PT_GOC = [100, 120]; // cấp góc nhìn (Xa, Vừa) -> % của góc nhìn
 //   maps: { <id map>: { json, vat?, moTa? } }: url JSON của từng map (đường ảnh trong JSON tính từ thư mục chứa JSON);
 //     có `vat` (url vat.json, ảnh vật cùng thư mục) là map lưới ô, không có là map cũ
 //   vatCu: url map/vat-cu/atlas.json (thư viện vật của map cũ, ảnh cùng thư mục)
-//   rig: url nhan-vat/anh/rig.json; gocCa: url thư mục ảnh cá trong cảnh (sinh-vat/anh/canh/)
+//   rig: url nhan-vat/anh/rig.json; gocCa: url thư mục ảnh cá trong cảnh (sinh-vat/anh/canh/); thanThu: bộ thân thử của người
+//   chơi (`meowa`, ?than=meowa), null là bộ chuẩn
 //   goc: cấp góc nhìn 0-1 (Xa, Vừa): map lưới ô thì s - 1, s (s nguyên px thiết bị mỗi ô),
 //   map cũ thì 100, 120 % của góc nhìn chuẩn (thấy ít nhất 1672x941 thế giới); rng: hàm ngẫu nhiên; chayTay: không tự chạy ticker
 //   hoSoNpc(id): { ten, tp, ... } của NPC (npc/du-lieu.json), ghi đè ten, tp trong JSON map; NPC vẽ bằng rig của game
@@ -96,7 +97,7 @@ export async function taoCanh(tuyChon) {
   async function taiRigLai() {
     for (let i = 0; ; i++) {
       try {
-        return await taiRig(o.rig, o.gocCa);
+        return await taiRig(o.rig, o.gocCa, o.thanThu);
       } catch (e) {
         if (i >= 5) throw e;
         ghiLoi(`rig lỗi, thử lại ${i + 1}/6: ${e?.message || e}`);
@@ -218,8 +219,8 @@ export async function taoCanh(tuyChon) {
     t.source.scaleMode = 'linear';
     return t;
   })();
-  function taoNhanVat(tp) {
-    const n = new NhanVat(rig, tp);
+  function taoNhanVat(tp, px = rig.pixel) {
+    const n = new NhanVat(rig, tp, px);
     n.lopMin = MIN;
     n.removeChildAt(0).destroy();
     const bong = new Sprite(texBong);
@@ -232,7 +233,7 @@ export async function taoCanh(tuyChon) {
     return n;
   }
 
-  const nv = taoNhanVat(o.trangPhuc || rig.macDinh.nam);
+  const nv = taoNhanVat(o.trangPhuc || rig.macDinh.nam, rig.pixelThu || rig.pixel);
   lopY.addChild(nv);
 
   // ---------- trạng thái ----------
@@ -979,10 +980,10 @@ export async function taoCanh(tuyChon) {
   }
 
   // ---------- camera ----------
-  // Map cũ: góc nhìn % kiểu "sharp bilinear" (rt). Map lưới ô: 1 ô = s px thiết bị (s nguyên); khung nhìn không lớn hơn map
-  // (trừ map nhà: hiện trọn nhà, ngoài nhà nền MAU_NGOAI_NHA) nên không có dải nền thừa; màn rộng thì thấy thêm map. Canvas cỡ px thiết bị (vw*s x vh*s), theGioi phóng s lần: map,
-  // vật, gợn nước nearest phóng nguyên lần, diễn viên mềm lọc mịn có mipmap; camera làm tròn về px thiết bị (1/s ô) để
-  // người đi mượt mà ô map vẫn trùng lưới px thiết bị.
+  // Map cũ: góc nhìn % kiểu "sharp bilinear" (rt). Map lưới ô: góc nhìn cố định mọi thiết bị (tinhS): 1 ô = sF px thiết bị; vẽ ở
+  // s nguyên = ceil(sF) rồi trình duyệt co canvas về đúng màn (lọc mịn) khi sF lẻ, sF gần nguyên thì vẽ thẳng s = sF (nét nhất).
+  // Khung nhìn không lớn hơn map (trừ map nhà: hiện trọn nhà, ngoài nhà nền MAU_NGOAI_NHA). theGioi phóng s lần: map,
+  // vật, gợn nước nearest phóng nguyên lần, diễn viên mềm lọc mịn có mipmap; camera làm tròn về px canvas (1/s ô).
   let coThietBi = null; // cỡ px thiết bị đo bằng ResizeObserver (chính xác hơn innerWidth x DPR)
   function kichThuocThietBi() {
     const d = dpr();
@@ -991,20 +992,20 @@ export async function taoCanh(tuyChon) {
     const hop = (a, b) => a && Math.abs(a - b) <= 2;
     return { w: hop(coThietBi?.w, cw) ? coThietBi.w : Math.round(cw), h: hop(coThietBi?.h, ch) ? coThietBi.h : Math.round(ch) };
   }
-  // README lưới ô (map/README.md mục 1): s0 = max(sMin, round(min(W / 960, H / 540))), sMin = ceil(max(W / rộng map, H / cao map))
-  // (nhỏ hơn là lộ dải ngoài map). Xa = max(sMin, s0 - 1); Vừa = max(s0, Xa + 1): Xa bị sMin chặn (map hẹp hơn khung ở s0 - 1, như
-  // 1920x970 và điện thoại 2532x1170 trên mọi map hiện có) thì Vừa gần hơn một nấc để hai cấp luôn khác nhau.
-  // Map nhà (def.nha): Vừa là s lớn nhất mà cả nhà nằm trọn trong khung, Xa = s - 1; ngoài nhà là nền MAU_NGOAI_NHA.
+  // Góc nhìn cố định (người dùng chốt theo 1960x888 px thiết bị thấy 980x445 ô): khung 960x540 ô phủ kín màn,
+  // sF = max(W / 960, H / 540, W / rộng map, H / cao map); sF cách số nguyên gần nhất dưới 6% thì lấy số nguyên đó (không co).
+  // Map nhà (def.nha): s nguyên lớn nhất mà cả nhà nằm trọn trong khung, trừ một nấc; ngoài nhà là nền MAU_NGOAI_NHA.
   // GUI che mép (bảng trang trí) không đổi s, chỉ dời camera (datCameraO) để đặt đồ không bị nhảy cỡ.
   function tinhS(M, dev) {
     if (M.def.nha) {
-      const sVua = Math.max(1, Math.floor(Math.min(dev.w / M.rong, dev.h / M.cao) + 1e-9));
-      return Math.max(1, sVua + T.cap - 1);
+      const s = Math.max(1, Math.floor(Math.min(dev.w / M.rong, dev.h / M.cao) + 1e-9) - 1);
+      return { s, sF: s };
     }
-    const sMin = Math.max(1, Math.ceil(Math.max(dev.w / M.rong, dev.h / M.cao) - 1e-9));
-    const s0 = Math.max(sMin, Math.round(Math.min(dev.w / HO.KHUNG_O.w, dev.h / HO.KHUNG_O.h)));
-    const xa = Math.max(sMin, s0 - 1);
-    return T.cap ? Math.max(s0, xa + 1) : xa;
+    const sMin = Math.max(dev.w / M.rong, dev.h / M.cao);
+    let sF = Math.max(dev.w / HO.KHUNG_O.w, dev.h / HO.KHUNG_O.h, sMin);
+    const n = Math.round(sF);
+    if (n >= 1 && n >= sMin - 1e-9 && Math.abs(sF - n) / sF < 0.06) sF = n;
+    return { s: Math.max(1, Math.ceil(sF - 1e-9)), sF };
   }
   // đổi giữa map cũ (stage chứa ảnh rt) và map lưới ô (stage chứa thẳng theGioi, phóng s lần)
   function datCheDo(laO) {
@@ -1032,20 +1033,21 @@ export async function taoCanh(tuyChon) {
     const M = T.M;
     const d = dpr();
     const dev = kichThuocThietBi();
-    const s = tinhS(M, dev);
-    const vw = Math.ceil(dev.w / s - 1e-9), vh = Math.ceil(dev.h / s - 1e-9);
-    if (vw !== T.vw || vh !== T.vh || s !== T.s || d !== T.dprO) {
-      Object.assign(T, { s, vw, vh, dprO: d });
+    const { s, sF } = tinhS(M, dev);
+    const vw = Math.ceil(dev.w / sF - 1e-9), vh = Math.ceil(dev.h / sF - 1e-9);
+    if (vw !== T.vw || vh !== T.vh || s !== T.s || sF !== T.sF || d !== T.dprO) {
+      Object.assign(T, { s, sF, vw, vh, dprO: d });
       app.renderer.resize(vw * s, vh * s, 1);
-      app.canvas.style.width = `${(vw * s) / d}px`;
-      app.canvas.style.height = `${(vh * s) / d}px`;
-      RigMod.locPixel(rig, s * (rig.pixel?.tiLe || 1)); // nhân vật pixel: nearest khi mỗi px sprite >= 1 px thiết bị
+      app.canvas.style.width = `${(vw * sF) / d}px`;
+      app.canvas.style.height = `${(vh * sF) / d}px`;
+      app.canvas.style.imageRendering = s === sF ? 'pixelated' : 'auto'; // co lẻ: lọc mịn, không răng cưa
+      RigMod.locPixel(rig, s * (rig.pixel?.tiLe || 1)); // nhân vật pixel: nearest khi mỗi px sprite >= 1 px canvas
       locTheoCo(s / 2); // xe, thú cưng pixel B: 2 px sprite mỗi ô
     }
-    T.zoom = s / d; // px CSS mỗi ô
+    T.zoom = sF / d; // px CSS mỗi ô
     T.q = s;
-    T.rongKhung = (vw * s) / d;
-    T.caoKhung = (vh * s) / d;
+    T.rongKhung = (vw * sF) / d;
+    T.caoKhung = (vh * sF) / d;
     // camera nhắm giữa thân người, kẹp trong map. Map nhà: camera đứng yên, nhà đặt trong vùng thấy (khung trừ GUI che mép phải,
     // dưới, T.che px CSS): ngang giữa; dọc dồn 3/4 chỗ thừa lên trên cho HUD trên, nhà cao hơn vùng thấy thì tràn đều hai đầu
     if (M.def.nha) {
@@ -1909,9 +1911,9 @@ export async function taoCanh(tuyChon) {
   const theoDpr = () => matchMedia(`(resolution: ${dpr()}dppx)`).addEventListener('change', () => { doiCo(); theoDpr(); }, { once: true });
   theoDpr();
 
-  // cấp góc nhìn 0-1 (Xa, Vừa)
-  function datGocNhin(cap) {
-    T.cap = kep(Math.round(cap), 0, 1);
+  // góc nhìn cố định Xa (cap luôn 0; giữ hàm cho map cũ và cài đặt cũ)
+  function datGocNhin() {
+    T.cap = 0;
     if (!T.goTuDo) T.goc = PT_GOC[T.cap];
     if (T.M) datCamera();
   }

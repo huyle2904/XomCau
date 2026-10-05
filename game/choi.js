@@ -68,6 +68,9 @@ const NPC_THU = (query.get('npcThu') || '').split(',').filter((id) => NPC[id]);
 const CA_EP = /^([a-z0-9-]+)(?::([a-z0-9-]+))?$/.exec(query.get('caMap') || '');
 // ?nha=1: vào thẳng nhà riêng của mình (có nhà rồi) thay vì map đã lưu
 const VAO_NHA = query.get('nha') === '1';
+// ?than=meowa: chỉ để thử, người chơi dùng bộ thân Meowa (nhan-vat/anh/pixel/meowa/: đứng 5 hướng, đi trái, xuống-trái), người khác
+// giữ bộ chuẩn; không đổi bản lưu
+const THAN_THU = query.get('than') === 'meowa' ? 'meowa' : null;
 // map nhà riêng theo cấp (vat-pham/du-lieu.json `nha`): cảnh nạp được nhưng không ở Bản đồ, link mời (du-lieu.js mapNha)
 const MAP_NHA = Object.fromEntries((VP.nha || []).map((n) => [n.map, DUONG.mapNha(n.map)]));
 const KHOA_LUU = 'xom-cau:choi:v1';
@@ -101,10 +104,9 @@ const xomCau = { logLoi, san: null };
 window.xomCau = xomCau;
 
 // ---------- góc nhìn ----------
-// Cấp góc nhìn (lưu số 0-1): map lưới ô thì Xa, Vừa là hai s nguyên khác nhau (canh.js tinhS, map/README.md mục 1): Xa xa hơn góc
-// thiết kế 960x540 ô một nấc khi map đủ rộng, không thì bằng góc thiết kế; Vừa gần hơn Xa một nấc. Map cũ 100, 120 % góc chuẩn.
-// Bỏ Gần, Sát (người dùng: phóng to làm vỡ pixel); bản lưu cũ 2, 3 về mặc định Xa (người mới thấy góc thiết kế trên màn thường).
-const GOC_NHIN = [[0, 'Xa'], [1, 'Vừa']];
+// Góc nhìn cố định Xa (người dùng chốt: một góc duy nhất, thoáng). Map lưới ô: s nguyên xa nhất không lộ ngoài map
+// (canh.js tinhS, map/README.md mục 1); nhà riêng thấy trọn phòng. Bản lưu cũ có gocNhin khác 0 tự về 0.
+const GOC_NHIN = [[0, 'Xa']];
 const GOC_MAC_DINH = 0;
 
 // ---------- trạng thái lưu ----------
@@ -457,6 +459,7 @@ const canh = await taoCanh({
   thuVien: DUONG.thuVien, // atlas thư viện vật chung cho trang trí lễ (canh.datTrangTri)
   rig: DUONG.rig,
   gocCa: DUONG.anhCa,
+  thanThu: THAN_THU,
   hoSoNpc: (id) => NPC[id],
   tenMap: (id) => TEN_MAP[id] || id,
   goc: S.caiDat.gocNhin,
