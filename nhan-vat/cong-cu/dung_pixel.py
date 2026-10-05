@@ -1027,10 +1027,14 @@ def tach_non_khac(Fn, R, ndx, ndy, cut, le=24, day=None, giu_toc=True):
     return out, 0, -le
 
 
-def cat_toc_non(toc, tgx, tgy, non, ngx, ngy, dau=None, le=3, ria=2, duoi=4):
+def cat_toc_non(toc, tgx, tgy, non, ngx, ngy, dau=None, le=3, ria=2, duoi=4, mai=8):
     """Tóc khi đội nón: bỏ ô tóc cao hơn mép trên của nón ở cùng cột (tóc lòi qua chóp, vành); `le` cột ngay ngoài hai mép nón
     cắt theo mép nón gần nhất (gai tóc cạnh vành); từ đáy nón trở lên tới `duoi` hàng dưới đáy, tóc chỉ được ra ngoài viền đầu trọc
-    `dau` = (ảnh, gx, gy) tối đa `ria` cột (gai tóc lòi hai bên nón); dưới đó giữ nguyên (tóc dài buông); rồi bỏ khối tóc rời nhỏ."""
+    `dau` = (ảnh, gx, gy) tối đa `ria` cột (gai tóc lòi hai bên nón), trừ ô có nón ngay trên trong `mai` hàng (tóc trong bóng vành
+    rộng như nón lá lấp khe vành - đầu, không hở nền); dưới đó giữ nguyên (tóc dài buông); rồi bỏ khối tóc rời nhỏ."""
+    p = 10  # đệm để lấp dưới vành ra ngoài khung ảnh tóc gốc; trả (ảnh, gx, gy) mới
+    toc = np.pad(toc, p, constant_values=-1)
+    tgx, tgy = tgx - p, tgy - p
     out = toc.copy()
     tren = {}
     for x in range(toc.shape[1]):
@@ -1040,7 +1044,7 @@ def cat_toc_non(toc, tgx, tgy, non, ngx, ngy, dau=None, le=3, ria=2, duoi=4):
             if len(ys):
                 tren[x] = ys.min() + ngy - tgy  # hàng mép trên nón, theo toạ độ ảnh tóc
     if not tren:
-        return out
+        return out, tgx, tgy
     x0, x1 = min(tren), max(tren)
     for x in range(max(0, x0 - le), min(toc.shape[1], x1 + le + 1)):
         t = tren.get(x, tren[x0] if x < x0 else tren[x1] if x > x1 else None)
@@ -1049,6 +1053,7 @@ def cat_toc_non(toc, tgx, tgy, non, ngx, ngy, dau=None, le=3, ria=2, duoi=4):
     if dau is not None:
         d, dgx, dgy = dau
         day = int(np.where((non >= 0).any(1))[0].max()) + ngy - tgy + duoi  # hàng cuối được kẹp, toạ độ ảnh tóc
+        cn = non >= 0
         for y in range(0, min(toc.shape[0], day + 1)):
             yd = y + tgy - dgy
             if not 0 <= yd < d.shape[0]:
@@ -1057,12 +1062,48 @@ def cat_toc_non(toc, tgx, tgy, non, ngx, ngy, dau=None, le=3, ria=2, duoi=4):
             if not len(xs):
                 continue
             a, b = xs.min() + dgx - tgx - ria, xs.max() + dgx - tgx + ria
-            out[y, :max(0, a)] = -1
-            out[y, max(0, b + 1):] = -1
+            yn = y + tgy - ngy  # hàng tương ứng trong ảnh nón
+            for x in [*range(0, max(0, a)), *range(max(0, b + 1), toc.shape[1])]:
+                xn = x + tgx - ngx
+                if 0 <= xn < cn.shape[1] and cn[max(0, yn - mai):max(0, yn), xn].any():
+                    continue  # dưới vành
+                out[y, x] = -1
     n, lab, st, _ = cv2.connectedComponentsWithStats((out >= 0).astype(np.uint8), connectivity=8)
     if n > 2:
         out[np.isin(lab, [i for i in range(1, n) if st[i, 4] < 10])] = -1
-    return out
+    if dau is not None:
+        lap_duoi_vanh(out, tgx, tgy, non, ngx, ngy, dau, 2 * mai)
+    return out, tgx, tgy
+
+
+def lap_duoi_vanh(out, tgx, tgy, non, ngx, ngy, dau, mai):
+    """Lấp khe hở dưới vành (nón lá nhìn trước: hai chóp vành rủ thấp, giữa chóp và má hở nền): ô trống (không tóc, không đầu)
+    có nón cả bên trái, bên phải cùng hàng và ngay trên trong `mai` hàng thì tô tông tối nhất (trừ viền) ở đáy nón. Ghi vào lớp tóc
+    (vẽ sau đầu, mặt nhưng chỉ ở ô ngoài đầu nên không che mặt). Sửa `out` tại chỗ."""
+    d, dgx, dgy = dau
+    cn = non >= 0
+    ys = np.where(cn.any(1))[0]
+    day = non[max(0, ys.max() - 5):ys.max() + 1]
+    mau = [m for m in np.unique(day[day >= 0]).tolist() if m not in (IV, IV2)]
+    if not mau:
+        return
+    toi = min(mau, key=lambda m: float(np.dot(B.ra_rgba(np.array([[m]]))[0, 0, :3].astype(float), (0.3, 0.59, 0.11))))
+    for yn in range(ys.min(), ys.max() + 1):
+        y = yn + ngy - tgy
+        if not 0 <= y < out.shape[0]:
+            continue
+        hang = np.where(cn[yn])[0]
+        if len(hang) < 2:
+            continue
+        for xn in range(hang.min() + 1, hang.max()):
+            x = xn + ngx - tgx
+            if cn[yn, xn] or not 0 <= x < out.shape[1] or out[y, x] >= 0:
+                continue
+            yd, xd = y + tgy - dgy, x + tgx - dgx
+            if 0 <= yd < d.shape[0] and 0 <= xd < d.shape[1] and d[yd, xd] >= 0:
+                continue
+            if cn[max(0, yn - mai):yn, xn].any():
+                out[y, x] = toi
 
 
 # ---------------------------------------------------------------- xếp atlas
@@ -1262,7 +1303,7 @@ def dung(meowa=None):
             t, tx, ty = LD[h][f"toc/{toc}"]
             for mon in nons:
                 n_, nx, ny = LD[h][f"non/{mon}"]
-                LD[h][f"toc/{toc}@{mon}"] = (cat_toc_non(t, tx, ty, n_, nx, ny, LD[h]["dau-troc"]), tx, ty)
+                LD[h][f"toc/{toc}@{mon}"] = cat_toc_non(t, tx, ty, n_, nx, ny, LD[h]["dau-troc"])
     return D
 
 
