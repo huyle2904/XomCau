@@ -13,6 +13,13 @@ export function taoLoaXom({ mang, G, amThanh }) {
     return mang.guiLoa(id, cm);
   }
   function nhan(m) {
+    if (m.qt) { // loa toàn server của trang quản trị: không giới hạn nhịp, viền vàng như Thần Thoại
+      const t = esc(String(m.t || '').slice(0, 160));
+      if (!t) return;
+      G.docLoa(`<b>Xóm Câu:</b> ${t}`, { map: 'chung', kieu: 'than-thoai' });
+      G.themTin('heThong', `<b>Loa Xóm Câu:</b> ${t}`);
+      return;
+    }
     if (m.i === mang.phien) return;
     if (mang.map === m.map) return; // đã đọc khi thấy cá giơ lên trong map này
     const l = G.loai(m.loai);

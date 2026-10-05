@@ -46,6 +46,13 @@
     "kiemGiay": 10,
     "choLucDauGiay": 3
   },
+  "vanHanh": {
+    "loiGomGiay": 5,
+    "loiToiDaPhien": 20,
+    "skLoGiay": 60,
+    "phienPhut": 5,
+    "quaPhut": 5
+  },
   "taiKhoan": {
     "tenNganNhat": 3,
     "tenDaiNhat": 24,

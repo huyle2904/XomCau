@@ -31,6 +31,9 @@ function rngBam(chuoi) {
 }
 
 let API = null; // taoTroiDoi gắn; các hàm export đọc qua đây
+// Nước xoáy ép từ trang quản trị (qua-tang.js, bảng cau_hinh khoá nuoc_xoay): { map, batDau, ketThuc } giờ chung, hoặc null
+let xoayQt = null;
+export const datXoayQt = (v) => { xoayQt = v; };
 // null | { kieu, batDau, ketThuc, baoTruoc, xoay: { x, y, r } | null, map, id, dang }: lượt trời đổi của map lúc t (từ báo trước tới hết sáng lại)
 export const troiDoiMap = (mapId, t) => API?.troiDoiMap(mapId, t) ?? null;
 export function laTrongXoay(x, y, td) {
@@ -131,7 +134,15 @@ export function taoTroiDoi({ D, G, canh, query, bayGio, daVao, suKien, conNuoc, 
     cache.set(khoa, td);
     return td;
   }
+  let tdQt = null;
   function troiDoiMap(mapId, t = bayGio()) {
+    const q = xoayQt;
+    if (q && q.map === mapId && t < q.ketThuc + SANG && t >= q.batDau - BAO) {
+      const id = `${mapId}:qt:${q.batDau}:${q.ketThuc}`;
+      if (tdQt?.id !== id) tdQt = { kieu: Object.keys(TD.kieu).find((k) => TD.kieu[k].xoay), map: mapId, id, baoTruoc: q.batDau - BAO, batDau: q.batDau, ketThuc: q.ketThuc, xoay: null };
+      if (!tdQt.xoay) tdQt.xoay = viTriXoay(mapId, id);
+      return { ...tdQt, dang: t >= q.batDau && t < q.ketThuc };
+    }
     const k = Math.floor(t / (epKieu ? epDai + 45000 : O));
     const td = luotO(mapId, k);
     if (!td || t < td.baoTruoc || t >= td.ketThuc + SANG) return null;

@@ -64,6 +64,7 @@ Deno.serve(async (req) => {
       console.error('tai-khoan: rpc', error.code, error.message);
       return reply(503, { loi: 'may-chu-ban', buoc: 'rpc', ma: error.code });
     }
+    if (data.loi === 'bi-khoa') return reply(403, { loi: 'bi-khoa', lyDo: data.ly_do || '', denLuc: data.den_luc || null });
     if (data.loi) return reply(data.loi === 'qua-nhanh' ? 429 : data.loi === 'dang-nhap-sai' || data.loi === 'phien-het-han' ? 401 : 400, { loi: data.loi });
     if (viec === 'dang-xuat') return reply(200, { ok: true });
     const now = Math.floor(Date.now() / 1000);

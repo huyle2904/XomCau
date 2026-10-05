@@ -49,6 +49,8 @@ import { taoLocChat } from './loc-chat.js';
 import { taoNha } from './nha.js';
 import { taoNhaGui } from './nha-gui.js';
 import { amTv, taoTv } from './tv.js';
+import { baoLoi, batVanHanh, daVaoGame, xongTai } from './van-hanh.js';
+import { taoQuaTang } from './qua-tang.js';
 import { Rectangle } from './vendor/pixi-8.21.0.min.js';
 
 const { npc: NPC, vatPham: VP } = await taiDuLieu();
@@ -75,15 +77,16 @@ const chon1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
 
 // ---------- ghi lỗi (để kiểm tra: xomCau.logLoi) ----------
 const logLoi = [];
-const ghiLoi = (m) => {
+const ghiLoi = (m, stack) => {
   logLoi.push(String(m));
+  baoLoi(m, stack); // báo lỗi tự động (van-hanh.js), chỉ gửi khi có mạng
   console.error('[xomCau]', m);
 };
 window.addEventListener('error', (e) => {
   if (e.target && e.target !== window && e.target.tagName) ghiLoi(`tải lỗi: ${e.target.src || e.target.href}`);
-  else ghiLoi(`${e.message} (${e.filename}:${e.lineno})`);
+  else ghiLoi(`${e.message} (${e.filename}:${e.lineno})`, e.error?.stack);
 }, true);
-window.addEventListener('unhandledrejection', (e) => ghiLoi(`promise: ${e.reason?.stack || e.reason}`));
+window.addEventListener('unhandledrejection', (e) => ghiLoi(`promise: ${e.reason?.message || e.reason}`, e.reason?.stack));
 // ---------- khung chạy trên điện thoại: bắt xoay ngang (lớp phủ ở index.html), toàn màn hình, chặn cử chỉ ----------
 // Cầm dọc thì lớp phủ phủ kín (CSS) và game dừng hẳn (ticker dừng, không nhận thao tác); xoay ngang thì chơi tiếp.
 let dangXoayDoc = false;
@@ -128,6 +131,7 @@ const luuMay = query.get('mang') === '0' ? null : await taoLuuMay({ G, S, khoaLu
   console.info('[xomCau lưu mây] tắt:', e?.message || e);
   return null;
 });
+if (luuMay) batVanHanh({ D: luuMay.duLieu, S, G, layMap: () => canh.T.M?.id || S.map });
 if (luuMay) luu = await luuMay.lucDau(luu);
 if (luu) G.napS(luu);
 // ?xu=N chỉ khi chạy máy làm game (localhost): đặt xu để thử mua đồ, xe, nhà
@@ -924,6 +928,8 @@ function vaoGame() {
   gui.classList.remove('o-chao');
   G.roiChao();
   daVao = true;
+  daVaoGame(); // thống kê: vao_game, nhịp phiên, fps
+  quaTang?.batDau(); // quà, công tắc sự kiện, thông báo khoá từ trang quản trị
   if (!canh.T.M.nha) S.mapDaDen.add(canh.T.M.id);
   DH.batDau(); // danh hiệu: bắt đầu xét (màn chào chưa tính)
   luuNgay();
@@ -1186,7 +1192,8 @@ async function khoiDongChoiChung() {
 }
 // tài khoản: chỉ cần lưu mây (không chờ chơi chung) để trang đăng nhập có ngay khi hết màn tải
 if (luuMay) taiKhoan = taoTaiKhoan({ D: luuMay.duLieu, G, luuMay, thongBao, daVao: () => daVao });
-Object.assign(xomCau, { beCa, luuMay, taiKhoan, quanNuoc, donHang, thuCung, thuCungCanh, xe, nha, tv, moDau, anMung, goiBong });
+const quaTang = luuMay ? taoQuaTang({ D: luuMay.duLieu, G, S, VP, luuNgay, thongBao }) : null;
+Object.assign(xomCau, { beCa, luuMay, taiKhoan, quanNuoc, donHang, thuCung, thuCungCanh, xe, nha, tv, moDau, anMung, goiBong, quaTang });
 khoiDongChoiChung().catch((e) => ghiLoi(`chơi chung: ${e?.message || e}`));
 
 // ---------- vào map ----------
@@ -1201,6 +1208,7 @@ const viLuu = luu && S.viTri && (mapDau === S.map || (vaoNhaDau && S.map === 'nh
 if (luu && S.ten) {
   // người chơi cũ: vào thẳng map đã lưu bằng màn xe buýt (thay màn đang tải)
   xongManTai();
+  xongTai();
   await canh.batDauChuyen(vaoNhaDau ? nha.denNhaToi(viLuu) : viLuu ? { map: mapDau, vao: viLuu } : { map: mapDau }, true);
   vaoGame();
   thongBao(linkMoi?.ten ? `<b>${linkMoi.ten}</b> mời bạn câu ở <b>${tenMap()}</b>, đang vào map chung...` : `Chào mừng quay lại, <b>${S.ten}</b>!`);
@@ -1213,6 +1221,7 @@ if (luu && S.ten) {
   // ?mang=0, thì vào thẳng bước tạo nhân vật
   await taiKhoan?.capNhat().catch(() => {});
   xongManTai();
+  xongTai();
   G.mo('chao', { buoc: taiKhoan?.coCong() ? 'dang-nhap' : 'nhan-vat' });
 }
 

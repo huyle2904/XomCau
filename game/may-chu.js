@@ -12,7 +12,8 @@ let client = null;
 let D = null;
 let phien = doc();
 let dangMoi = null;
-let hetHan = false; // máy chủ báo phiên tài khoản không còn (hết 30 ngày, đăng xuất ở nơi khác, bị thu hồi)
+let hetHan = false; // máy chủ báo phiên tài khoản không còn (hết 30 ngày, đăng xuất ở nơi khác, bị thu hồi) hoặc tài khoản bị khoá
+let khoaTk = null; // { lyDo, denLuc } khi làm mới bị trả bi-khoa (trang quản trị khoá)
 const nghe = new Set();
 const ngheHH = new Set();
 const loiHetHan = () => Object.assign(new Error('phien-het-han'), { code: 'phien-het-han', canDangNhap: true });
@@ -22,20 +23,21 @@ function phat(s) {
 }
 export function nghePhien(f) { nghe.add(f); return () => nghe.delete(f); }
 export function ngheHetHan(f) { ngheHH.add(f); return () => ngheHH.delete(f); }
-// { id, ten } của tài khoản có phiên đã hết hạn trên máy này, hoặc null
-export const phienHetHan = () => (phien && hetHan ? { id: phien.user.id, ten: phien.user.app_metadata?.ten_dang_nhap || '' } : null);
+// { id, ten, khoa } của tài khoản có phiên đã hết hạn (khoa: bị khoá) trên máy này, hoặc null
+export const phienHetHan = () => (phien && hetHan ? { id: phien.user.id, ten: phien.user.app_metadata?.ten_dang_nhap || '', khoa: khoaTk } : null);
 async function goi(viec, than = {}, bearer = '') {
   const r = await fetch(`${D.mayChu.url}/functions/v1/tai-khoan`, {
     method: 'POST', headers: { apikey: D.mayChu.khoa, 'Content-Type': 'application/json', ...(bearer && { Authorization: `Bearer ${bearer}` }) },
     body: JSON.stringify({ viec, ...than }),
   });
   const du = await r.json().catch(() => ({})); // cổng trả trang lỗi không phải JSON (503, 504)
-  if (!r.ok) throw Object.assign(new Error(du.loi || 'may-chu-ban'), { code: du.loi || 'may-chu-ban' });
+  if (!r.ok) throw Object.assign(new Error(du.loi || 'may-chu-ban'), { code: du.loi || 'may-chu-ban', lyDo: du.lyDo, denLuc: du.denLuc });
   return du;
 }
 function giu(s) {
   phien = s;
   hetHan = false;
+  khoaTk = null;
   if (s) localStorage.setItem(KHOA_TAI_KHOAN, JSON.stringify(s));
   else localStorage.removeItem(KHOA_TAI_KHOAN);
   phat(s);
@@ -64,8 +66,9 @@ export async function layPhien(duLieu) {
   if (hetHan) throw loiHetHan(); // đã biết phiên hết hạn: không hỏi máy chủ lại tới khi đăng nhập
   if (phien.expires_at * 1000 > Date.now() + 60000) return phien;
   dangMoi ||= goi('lam-moi', { phien: phien.refresh_token }).then(giu).catch((e) => {
-    if (e.code === 'phien-het-han') {
+    if (e.code === 'phien-het-han' || e.code === 'bi-khoa') {
       hetHan = true;
+      khoaTk = e.code === 'bi-khoa' ? { lyDo: e.lyDo || '', denLuc: e.denLuc || null } : null;
       for (const f of ngheHH) f(phienHetHan());
       throw loiHetHan();
     }

@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Quản trị Xóm Câu</title>
+<link rel="stylesheet" href="../game/tokens.css">
+<link rel="stylesheet" href="quan-tri.css">
+</head>
+<body>
+<header class="dau">
+  <h1>Quản trị Xóm Câu</h1>
+  <span id="ai" class="ai"></span>
+  <button id="thoat" class="nut nho" hidden>Đăng xuất</button>
+</header>
+
+<main id="dang-nhap" class="the hep" hidden>
+  <h2>Đăng nhập</h2>
+  <p class="mo">Dùng tài khoản game đã được cấp quyền quản trị.</p>
+  <form id="f-dang-nhap">
+    <label>Tên đăng nhập <input id="dn-ten" autocomplete="username" required></label>
+    <label>Mật khẩu <input id="dn-mk" type="password" autocomplete="current-password" required></label>
+    <button class="nut">Vào</button>
+    <p id="dn-loi" class="loi" role="alert"></p>
+  </form>
+</main>
+
+<div id="trang" hidden>
+  <nav class="tab" id="tab">
+    <button data-tab="nguoi-choi" class="bat">Người chơi</button>
+    <button data-tab="xu-ly">Xử lý</button>
+    <button data-tab="qua">Tặng quà</button>
+    <button data-tab="loa">Loa</button>
+    <button data-tab="su-kien">Sự kiện</button>
+    <button data-tab="loi">Lỗi</button>
+    <button data-tab="thong-ke">Thống kê</button>
+    <button data-tab="nhat-ky">Nhật ký</button>
+  </nav>
+
+  <section id="t-nguoi-choi" class="phan">
+    <form id="f-tim" class="hang">
+      <input id="tim" placeholder="Tìm theo tên tài khoản, tên hiển thị hoặc UID">
+      <button class="nut">Tìm</button>
+    </form>
+    <div class="hai-cot">
+      <div class="the cuon"><table id="bang-nguoi" class="bang"></table></div>
+      <div class="the" id="chi-tiet"><p class="mo">Bấm một người để xem bản lưu.</p></div>
+    </div>
+  </section>
+
+  <section id="t-xu-ly" class="phan" hidden>
+    <div class="hai-cot">
+      <div class="the">
+        <h2>Người đang chọn</h2>
+        <p id="xl-nguoi" class="mo">Chọn người ở thẻ Người chơi trước.</p>
+        <h3>Khoá tài khoản</h3>
+        <label>Lý do <input id="xl-ly-do" maxlength="200" placeholder="Ví dụ: chửi bậy trong chat"></label>
+        <label>Thời hạn
+          <select id="xl-han">
+            <option value="1">1 ngày</option>
+            <option value="3">3 ngày</option>
+            <option value="7" selected>7 ngày</option>
+            <option value="30">30 ngày</option>
+            <option value="0">Tới khi mở</option>
+          </select>
+        </label>
+        <div class="hang"><button id="xl-khoa" class="nut do">Khoá</button><button id="xl-mo" class="nut">Mở khoá</button></div>
+        <h3>Đặt lại tên hiển thị</h3>
+        <div class="hang"><input id="xl-ten" maxlength="16" placeholder="Tên mới"><button id="xl-doi-ten" class="nut">Đổi tên</button></div>
+        <h3>Xoá mọi tin của người này</h3>
+        <div class="hang"><button id="xl-xoa-chat" class="nut do">Xoá chat</button><button id="xl-xoa-loa" class="nut do">Xoá loa</button></div>
+        <p id="xl-kq" class="kq" role="status"></p>
+      </div>
+      <div class="the cuon">
+        <div class="hang"><h2>Tin gần đây</h2><button id="xl-tai-tin" class="nut nho">Tải lại</button><label class="o"><input type="checkbox" id="xl-cua-nguoi"> Chỉ người đang chọn</label></div>
+        <table id="bang-tin" class="bang"></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="t-qua" class="phan" hidden>
+    <div class="hai-cot">
+      <form id="f-qua" class="the">
+        <h2>Tặng quà</h2>
+        <label class="o"><input type="radio" name="qua-ai" value="mot" checked> Người đang chọn: <b id="qua-nguoi">chưa chọn</b></label>
+        <label class="o"><input type="radio" name="qua-ai" value="tat"> Mọi người</label>
+        <label>Xu <input id="qua-xu" type="number" min="0" max="1000000" value="0"></label>
+        <h3>Mồi</h3><div id="qua-moi" class="luoi-so"></div>
+        <h3>Vật liệu</h3><div id="qua-vat-lieu" class="luoi-so"></div>
+        <h3>Đồ</h3>
+        <div class="hang"><select id="qua-do-chon"></select><button type="button" id="qua-do-them" class="nut nho">Thêm</button></div>
+        <p id="qua-do" class="mo"></p>
+        <label>Lời nhắn <input id="qua-loi" maxlength="200" placeholder="Ví dụ: Quà mừng ra mắt"></label>
+        <label>Hết hạn nhận <select id="qua-han"><option value="">Không hết hạn</option><option value="1">1 ngày</option><option value="7" selected>7 ngày</option><option value="30">30 ngày</option></select></label>
+        <button class="nut">Gửi quà</button>
+        <p id="qua-kq" class="kq" role="status"></p>
+      </form>
+      <div class="the cuon"><h2>Quà đã gửi</h2><table id="bang-qua" class="bang"></table></div>
+    </div>
+  </section>
+
+  <section id="t-loa" class="phan" hidden>
+    <form id="f-loa" class="the hep">
+      <h2>Loa toàn server</h2>
+      <p class="mo">Mọi người đang mở game nghe ngay, viền vàng nổi bật. Không giới hạn nhịp, nên gửi vừa phải.</p>
+      <label>Nội dung <textarea id="loa-tin" maxlength="160" rows="3" required></textarea></label>
+      <label>Môi trường <select id="loa-khu"><option value="that">Game thật</option><option value="thu">Máy thử (localhost)</option></select></label>
+      <button class="nut">Phát loa</button>
+      <p id="loa-kq" class="kq" role="status"></p>
+    </form>
+  </section>
+
+  <section id="t-su-kien" class="phan" hidden>
+    <div class="ba-cot">
+      <form id="f-xoay" class="the">
+        <h2>Nước xoáy</h2>
+        <p class="mo">Ép vòng nước xoáy ở một map (game đọc mỗi 5 phút).</p>
+        <label>Map <select id="xoay-map"></select></label>
+        <label>Kéo dài (phút) <input id="xoay-phut" type="number" min="1" max="240" value="30"></label>
+        <div class="hang"><button class="nut">Bật</button><button type="button" class="nut" data-tat="nuoc_xoay">Tắt</button></div>
+        <p class="kq" data-kq="nuoc_xoay"></p>
+      </form>
+      <form id="f-nhan" class="the">
+        <h2>Nhân xu bán cá</h2>
+        <label>Hệ số <select id="nhan-so"><option>1.5</option><option selected>2</option><option>3</option></select></label>
+        <label>Kéo dài (phút) <input id="nhan-phut" type="number" min="1" max="1440" value="60"></label>
+        <div class="hang"><button class="nut">Bật</button><button type="button" class="nut" data-tat="nhan_xu_ban">Tắt</button></div>
+        <p class="kq" data-kq="nhan_xu_ban"></p>
+      </form>
+      <form id="f-bao-tri" class="the">
+        <h2>Thông báo bảo trì</h2>
+        <label>Nội dung <input id="bt-tin" maxlength="200" placeholder="Ví dụ: 22h bảo trì 15 phút"></label>
+        <label>Hiện trong (giờ) <input id="bt-gio" type="number" min="1" max="72" value="6"></label>
+        <div class="hang"><button class="nut">Bật</button><button type="button" class="nut" data-tat="bao_tri">Tắt</button></div>
+        <p class="kq" data-kq="bao_tri"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="t-loi" class="phan" hidden>
+    <div class="hang"><h2>Lỗi JS</h2><select id="loi-ngay"><option value="1">1 ngày</option><option value="7" selected>7 ngày</option><option value="30">30 ngày</option></select><button id="loi-tai" class="nut nho">Tải lại</button></div>
+    <div class="hai-cot">
+      <div class="the cuon"><table id="bang-loi" class="bang"></table></div>
+      <div class="the cuon" id="loi-chi-tiet"><p class="mo">Bấm một lỗi để xem stack.</p></div>
+    </div>
+  </section>
+
+  <section id="t-thong-ke" class="phan" hidden>
+    <div class="hang"><h2>Thống kê</h2>
+      <select id="tk-ngay"><option value="7" selected>7 ngày</option><option value="30">30 ngày</option></select>
+      <button id="tk-tai" class="nut nho">Tải lại</button></div>
+    <div id="tk" class="luoi-the"></div>
+  </section>
+
+  <section id="t-nhat-ky" class="phan" hidden>
+    <div class="the cuon"><table id="bang-nk" class="bang"></table></div>
+  </section>
+</div>
+<script type="module" src="quan-tri.js"></script>
+</body>
+</html>

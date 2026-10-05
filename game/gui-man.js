@@ -204,13 +204,15 @@ const thamSoJson = (o) => JSON.stringify(o).replace(/"/g, '&quot;');
 
 let leHoi = null;
 export function ketLeHoi(le) { leHoi = le; }
+let heSoBanQt = () => 1; // sự kiện nhân xu bán của trang quản trị (qua-tang.js), chỉ khi bán thật cho NPC
+export function ketHeSoBanQt(f) { heSoBanQt = f; }
 
 export function giaBan(c, npc = null) {
   const l = loai(c.id);
   let g = l.gia;
   if (l.cm && c.cm) g = Math.round((l.gia * (0.7 + (0.6 * (c.cm - l.cm[0])) / (l.cm[1] - l.cm[0]))) / 5) * 5;
   if (c.id === 'ca-chep') g *= 2; // giá Cá Chép thường của mọi chợ
-  return Math.round(g * (leHoi?.heSoBan(l, npc) ?? 1));
+  return Math.round(g * (leHoi?.heSoBan(l, npc) ?? 1) * (npc ? heSoBanQt() : 1));
 }
 // Kỷ vật khi bán sinh vật khe nứt (tai-lieu/thiet-ke/khe-nut.md mục 5.1): `kyVat` của loài nhóm 'khe-nut', Quý 1, Huyền Thoại 2,
 // Thần Thoại 3; thả bể không có (bán từ bể ra thì vẫn có vì bán từ giỏ). Lưu ở S.vatLieu như vảy cá.

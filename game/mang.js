@@ -153,7 +153,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     if (kenhLoa) return;
     const kl = sb.channel(`loa:${khu}`, { config: { private: true } });
     kl.on('broadcast', { event: 'loa' }, ({ payload: m }) => {
-      if (!m?.i || typeof m.loai !== 'string') return;
+      if (!m?.qt && (!m?.i || typeof m.loai !== 'string')) return; // qt: loa admin { qt, t } (trang quản trị)
       thongKe.nhan.loa++;
       phat('loa', m);
     });
@@ -500,7 +500,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
         if (!error) return;
         const m = error.message || '';
         ghi(`mạng: chat bị từ chối (${m})`);
-        phat('chatLoi', /qua nhanh/.test(m) ? 'cham' : /trung/.test(m) ? 'trung' : 'loi');
+        phat('chatLoi', /qua nhanh/.test(m) ? 'cham' : /trung/.test(m) ? 'trung' : /bi khoa/.test(m) ? 'khoa' : 'loi');
       }, () => phat('chatLoi', 'loi'));
       return { ok: true, mang: true };
     },

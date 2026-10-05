@@ -170,7 +170,10 @@ function xongBuoc() {
   }
 }
 
+const ngheSuDs = new Set();
+export const ngheSu = (f) => ngheSuDs.add(f); // van-hanh.js: thống kê câu được, bán
 export function su(loai, du = {}) {
+  for (const f of ngheSuDs) f(loai, du);
   if (!S) return;
   const b = buocHienTai();
   if (b && b.v.dieuKien.su !== 'noiChuyen') {

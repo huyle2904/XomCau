@@ -489,6 +489,7 @@ export async function taoChoiChung(g) {
     dong: 'Map đang đông, chờ chút rồi nói tiếp nha.',
     loi: 'Câu vừa rồi chưa gửi được, thử lại sau nha.',
     tat: 'Chat trong map đang tắt. Bật lại trong <b>Cài đặt</b> nha.',
+    khoa: 'Tài khoản đang bị khoá chat, chưa gửi được.',
   };
   function chat(vao) {
     g.khiChat?.(vao); // câu gọi bống cạnh giếng (goi-bong.js): nghe cả khi chat map tắt hay gửi không được

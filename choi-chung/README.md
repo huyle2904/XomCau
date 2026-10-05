@@ -22,8 +22,11 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 | `game/noi-nhanh.js`, `game/loa-xom.js`, `game/con-nuoc.js` | Câu nói nhanh, loa cá Huyền Thoại trở lên toàn xóm, lịch nước lớn/ròng. |
 | `game/choi-chung.css` | GUI pixel: trạng thái mạng, thẻ người, biểu cảm, bạn bè, sự kiện và tài khoản. |
 | `supabase/functions/tai-khoan/index.ts` | Xác thực tên/mật khẩu phía máy chủ, phát JWT và phiên làm mới, không trả băm mật khẩu hay khoá quản trị. |
-| `supabase/migrations/` | RLS, thành viên map, chat/bạn bè/báo cáo, bản lưu, bảng riêng thông tin đăng nhập và giới hạn tốc độ. |
+| `supabase/migrations/` | RLS, thành viên map, chat/bạn bè/báo cáo, bản lưu, bảng riêng thông tin đăng nhập và giới hạn tốc độ, lỗi JS, quản trị, thống kê. |
 | `cong-cu/dong_bo_loai_ca.py` | Chép loài/cỡ/bậc hiếm từ `sinh-vat/du-lieu.json` vào máy chủ để kiểm kỷ lục và loa. |
+| `game/van-hanh.js`, `game/qua-tang.js` | Báo lỗi JS và sự kiện thống kê gửi gộp; nhận quà, công tắc sự kiện, thông báo khoá từ trang quản trị. |
+| `cong-cu/sao_luu.py`, `cong-cu/dat_lich_sao_luu.ps1` | Sao lưu dữ liệu người chơi hằng ngày ra ngoài repo, khôi phục; đặt lịch Windows 3h sáng. |
+| `cong-cu/them_quan_tri.py` | Cấp, thu, liệt kê quyền trang quản trị (`quan-tri/`). |
 | `cong-cu-chung/supabase_quan_tri.py` | Management API và SQL bằng token CLI ngoài repo. |
 
 ## Tài khoản và an toàn mật khẩu
@@ -132,7 +135,7 @@ Presence chỉ track khi hồ sơ đổi và cách ít nhất 8 giây; chat/bi�
 - Chặn tối đa 200 người, lưu theo UID, bỏ tình bạn/lời mời hai chiều; lọc tại máy người chặn, không ẩn nhân vật trên cảnh.
 - Báo cáo chỉ ghi, người chơi không đọc được, chọn `baoCao.lyDo`, mặc định chặn luôn.
   Máy chủ chụp 10 câu chat gần nhất trong map trong 15 phút, tối đa 5 báo cáo/giờ, mỗi người bị báo một lần/10 phút.
-  Kiểm duyệt bằng SQL Editor, chưa có trang quản trị hay phạt tự động.
+  Kiểm duyệt ở trang quản trị `quan-tri/` (khoá, đổi tên, xoá tin); báo cáo vẫn xem bằng SQL Editor, chưa phạt tự động.
 
 ## Lưu đám mây và luật gộp
 
@@ -187,7 +190,7 @@ Hai máy cùng tiêu một số xu thì xu sau gộp kẹp về 0 (không âm), 
 ## Máy chủ và vận hành
 
 Project `xom-cau`, ref `ydsochspzftcoofghezz`, Singapore; khoá publishable trong JSON là công khai, service/JWK/token quản trị không vào repo.
-Migration `20261003140000_tai_khoan_ten.sql` thêm credentials/sessions/rate limit, `20261003141000_the_gioi_chung.sql` cắt phòng, `20261004100000_tach_nhip_lam_moi.sql` tách khoá đếm làm mới/đăng xuất; migration cũ là lịch sử triển khai, không sửa lại.
+Migration `20261003140000_tai_khoan_ten.sql` thêm credentials/sessions/rate limit, `20261003141000_the_gioi_chung.sql` cắt phòng, `20261004100000_tach_nhip_lam_moi.sql` tách khoá đếm làm mới/đăng xuất, `20261005100000_loi_js.sql` báo lỗi JS, `20261005110000_quan_tri.sql` quản trị (khoá, quà, công tắc, loa admin), `20261005120000_thong_ke.sql` sự kiện chơi và `tk_*`; migration cũ là lịch sử triển khai, không sửa lại.
 Đẩy: `npx supabase@latest db push --linked`, migration mới phải xếp sau mốc remote mới nhất.
 Function: `npx supabase@latest functions deploy tai-khoan --project-ref ydsochspzftcoofghezz --no-verify-jwt --use-api`.
 Gateway verification tắt chỉ cho function này vì login/refresh chưa có JWT; đăng ký tự kiểm token khách và mọi thao tác kiểm credentials/refresh trong máy chủ.
@@ -196,6 +199,38 @@ Auth anonymous bật, giới hạn 100 khách mới/giờ/IP, private-only Realt
 Cron xoá khách không dùng quá 30 ngày; đăng ký đánh dấu `auth.users.is_anonymous=false` nên không bị dọn như khách.
 Cron riêng dọn refresh hết hạn và bộ đếm cũ, không lưu mật khẩu rõ hay payload đăng nhập trong log.
 Thay loài/cỡ/bậc thì chạy `python choi-chung/cong-cu/dong_bo_loai_ca.py`.
+
+## Vận hành và quản trị
+
+Số nhịp ở `vanHanh` của `du-lieu.json`: gom lỗi `loiGomGiay`, tối đa `loiToiDaPhien` dấu lỗi mỗi phiên, lô sự kiện `skLoGiay`, nhịp phiên/fps `phienPhut`, đọc quà và công tắc `quaPhut`.
+Mọi thứ dưới đây tắt lúc `?mang=0` (`choi.js` chỉ gọi `batVanHanh` khi có lưu mây).
+
+- Báo lỗi tự động (`game/van-hanh.js`, không có nút trong game): mọi lần `ghiLoi` của `choi.js` (window `error`, `unhandledrejection`, ảnh/JSON nạp lỗi, các chỗ bắt lỗi khác) vào hàng đợi, gộp lỗi trùng, sau 5 giây gửi `ghi_loi(p_phien, p_phien_ban, p_thiet_bi, p_lo)`; rời trang thì gửi `keepalive`.
+  Gửi: tin (500 ký tự), stack (2 KB), map, thiết bị (điện thoại/máy tính, cỡ cửa sổ, DPR, user agent rút gọn), phiên bản (ETag/Last-Modified của `game/choi.js`); không gửi chat, tên, mật khẩu.
+  Bảng `loi_js`: khách chưa có phiên cũng gửi được (uid null); trùng (tin + dòng đầu stack) cùng phiên trong 1 giờ thì cộng `dem`; trần 20 dấu mỗi phiên, 60 dòng mới mỗi uid mỗi giờ, 3000 dòng mới mỗi giờ toàn bảng; chỉ admin đọc (`qt_loi`); cron dọn sau 60 ngày.
+  Thử: `?thuLoi=1` ném một lỗi sau 3 giây.
+- Thống kê (`ghiSuKien` trong `game/van-hanh.js`): `vao_game` (máy, cỡ màn), `dang_ky` (UID khách thành tài khoản), `nguoi_moi_buoc` (id bước vừa xong), `phien` (mỗi 5 phút, số phút tab đang hiện), `cau_duoc` (loài, bậc, map), `ban` (xu), `mua` (xu giảm, màn đang mở), `doi_map`, `tai_xong` (ms tới hết màn tải), `fps` (trung bình 5 phút).
+  Gửi lô mỗi 60 giây và lúc rời trang qua `ghi_su_kien(p_lo)` (cần phiên; trần 120 dòng mỗi phút mỗi uid, `du` tối đa 300 byte); bảng `su_kien_choi` chỉ admin đọc qua `tk_*`; cron dọn sau 120 ngày.
+  `cau_duoc`, `ban` lấy từ móc `ngheSu` của `game/nhiem-vu.js`; còn lại theo dõi `S` mỗi 2 giây.
+- Quà, công tắc, khoá (`game/qua-tang.js`): lúc vào game và mỗi 5 phút đọc bảng `cau_hinh` (ai cũng đọc) và gọi `nhan_qua()`.
+  `nhan_qua` ghi `rieng.qua_da_nhan` (khoá chính quà + uid) rồi trả quà mới, nên mỗi quà một lần dù nhiều máy; game cộng xu, mồi, vật liệu (`nhanThuong`), đồ (`doCo`), đổi `S.ten` (`doiTen`), lưu ngay và báo "Quà từ Xóm Câu".
+  `cau_hinh`: `nuoc_xoay { map, tu, den }` (`datXoayQt` trong `troi-doi.js` ép lượt kiểu xoáy), `nhan_xu_ban { he_so, den }` (`ketHeSoBanQt` trong `gui-man.js`, chỉ khi bán cho NPC), `bao_tri { tin, den }` (thông báo và bảng tin).
+- Khoá (`rieng.khoa`): `tai_khoan_xu_ly` trả `bi-khoa` kèm lý do, hạn sau khi đúng mật khẩu (đăng nhập) hoặc đúng phiên (làm mới), Edge Function trả 403 `{ loi: 'bi-khoa', lyDo, denLuc }`; `kiem_tin_chat`, `kiem_loa_xom` từ chối `bi khoa`.
+  Game: đăng nhập báo lý do; làm mới bị khoá thì `may-chu.js` coi như phiên hết hạn (`phienHetHan().khoa`) và báo khoá, vẫn chơi trên máy; chat báo "Tài khoản đang bị khoá chat"; `nhan_qua` trả `khoa` để báo cả khách bị khoá.
+- Loa admin: `loa_xom` thêm cột `qt`, `tin` (client không có quyền ghi); `qt_loa` chèn dòng `qt`, trigger bỏ giới hạn nhịp, phát `{ qt: true, t }` vào `loa:<khu>`; `loa-xom.js` đọc "Xóm Câu: ..." viền vàng mọi map.
+- Trang quản trị và các RPC `qt_*`, `tk_*`: `quan-tri/README.md`.
+
+## Sao lưu và khôi phục
+
+- `python choi-chung/cong-cu/sao_luu.py`: dump dữ liệu (không schema) các bảng `public`, `rieng` và `auth.users`, `auth.identities` bằng COPY qua psycopg (máy không có Docker cho `supabase db dump` hay `pg_dump`), bỏ bảng tạm và thống kê (`cho_ngoi`, `nhip_dang_nhap`, `loi_js`, `su_kien_choi`).
+  Ra `C:\Users\Administrator\.xomcau\sao-luu\YYYY-MM-DD.sql.gz` (ngoài repo: bản dump có băm mật khẩu), giữ 14 bản mới nhất, log một dòng mỗi lần ở `sao-luu\nhat-ky.txt` (lỗi cũng ghi).
+  Cần `pip install "psycopg[binary]"`, mật khẩu DB ở `~/.xomcau/supabase-db-password.txt`, kết nối pooler `aws-0-<region>.pooler.supabase.com:5432` theo `~/.xomcau/supabase.json`.
+- Đặt lịch mỗi ngày 3h sáng (Windows Task Scheduler, tên `XomCau sao luu`, máy tắt thì chạy bù khi bật): mở PowerShell bằng "Run as administrator" rồi `powershell -ExecutionPolicy Bypass -File choi-chung\cong-cu\dat_lich_sao_luu.ps1`.
+  Máy khác: cài Python, `psycopg[binary]`, chép thư mục `~/.xomcau` (mật khẩu DB, `supabase.json`), chạy lại script đặt lịch. Không dùng GitHub Actions (repo có thể công khai, bản dump chứa băm mật khẩu).
+  Terminal không có quyền quản trị bị "Access is denied" khi đặt lịch.
+- Khôi phục (ghi thẳng vào DB thật, cần `--dong-y`): `python choi-chung/cong-cu/sao_luu.py --khoi-phuc <file.sql.gz> --xoa-truoc --dong-y` truncate các bảng có trong bản sao lưu rồi nạp lại, đặt lại sequence, chạy với `session_replication_role = replica` để trigger kiểm tra không chặn.
+  Thêm `--thu` để chạy hết trong một giao dịch rồi rollback (kiểm file, DB không đổi). File cũng là SQL dạng psql: `gunzip -c <file> | psql "<url pooler>"` (cần làm trống bảng trước).
+  Đã thử 2026-10-05: sao lưu 17 bảng (17 KB), `--thu` nạp lại được.
 
 ## Gỡ lỗi và kiểm tra tích hợp
 
@@ -210,7 +245,8 @@ Thay loài/cỡ/bậc thì chạy `python choi-chung/cong-cu/dong_bo_loai_ca.py`
 
 Bản lưu/hồ sơ/điểm thi vẫn do máy tự khai, chưa có máy chủ mô phỏng câu để chống sửa xu/cá.
 RLS Realtime kiểm lúc vào kênh/token đổi, không giới hạn mỗi Broadcast từ client sửa code; chat đã có giới hạn thật tại máy chủ.
-Chưa có CAPTCHA, lấy lại mật khẩu, đổi mật khẩu, xoá tài khoản hoặc trang kiểm duyệt.
+Chưa có CAPTCHA, lấy lại mật khẩu, đổi mật khẩu hoặc xoá tài khoản.
+Lịch sao lưu 3h sáng chưa đặt trên máy làm game (2026-10-05): terminal agent không có quyền quản trị, cần chạy `dat_lich_sao_luu.ps1` một lần bằng PowerShell quản trị.
 Refresh token trong localStorage cần giữ XSS-free; không có cookie HttpOnly vì game tĩnh dùng trực tiếp JWT cho Supabase.
 Gộp khoá mới mặc định theo thời điểm: thêm luật nếu là bộ đếm, giỏ sau gộp có thể vượt sức chứa.
 Nhiều người chung một IP (NAT) dùng chung hạn mức 30 lần đăng ký/đăng nhập mỗi 15 phút; làm mới phiên không còn tính vào đó, nhưng một lớp học cùng đăng nhập một lúc vẫn có thể chạm trần.

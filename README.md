@@ -18,6 +18,7 @@ python -m http.server 8765 --bind 127.0.0.1
 | `http://127.0.0.1:8765/sinh-vat/xem/23-sinh-vat-xem.html` | Duyệt sinh vật theo đợt |
 | `http://127.0.0.1:8765/gui/the-share/share-the-ca.html` | Mẫu thẻ share cá |
 | `http://127.0.0.1:8765/gui/the-share/share-loa-phuong.html` | Mẫu thẻ share tin loa phường |
+| `http://127.0.0.1:8765/quan-tri/` | Trang quản trị (đăng nhập tài khoản game có quyền quản trị) |
 
 Bản chạy trên mạng (để thử bằng điện thoại): `https://xom-cau.vercel.app/`.
 Đưa bản mới lên: `npx vercel deploy --prod` ở gốc repo (cần đăng nhập Vercel); `.vercelignore` bỏ nguồn AI, script dựng, tài liệu.
@@ -36,12 +37,13 @@ Sau khi đổi ảnh hoặc dữ liệu, bấm Ctrl+F5 một lần để bỏ b�
 | `vat-pham/` | Cần câu, skin, mồi, vật liệu, giá trang phục, thú cưng và xe (pixel B, 8 hướng), nội thất |
 | `map/` | Map: Bến Cây Gạo, Phố Cầu Son, Đồi Thông Thác Bạc, thư viện vật chung `map/thu-vien/`, phác thảo layout, công cụ dựng; Ao Làng, Bờ Sông bản cũ đang ẩn |
 | `gui/` | Khung, nút, icon, thẻ share, script dựng GUI |
-| `choi-chung/` | Chơi nhiều người qua Supabase Realtime: số liệu phòng, chat, biểu cảm; migration máy chủ ở `supabase/migrations/` |
+| `choi-chung/` | Chơi nhiều người qua Supabase Realtime: số liệu phòng, chat, biểu cảm, báo lỗi, thống kê; script sao lưu, cấp quyền quản trị; migration máy chủ ở `supabase/migrations/` |
+| `quan-tri/` | Trang quản trị `/quan-tri/`: người chơi, khoá, tặng quà, loa toàn server, công tắc sự kiện, lỗi JS, thống kê |
 | `cong-cu-chung/` | Hàm Python dùng chung (đường dẫn, tách sprite, pixel hoá, bảng màu chung, gọi Management API của Supabase) |
 | `tai-lieu/` | Ảnh chuẩn, thiết kế game, tham khảo, quy trình làm việc bằng omp và Orca |
 
 Mỗi thư mục phần có `README.md` riêng: dữ liệu theo định dạng nào, dựng lại bằng lệnh gì, chỗ còn yếu.
-Thư viện Python để chạy script dựng: `pip install pillow numpy scipy "perfect-pixel[opencv]"`.
+Thư viện Python để chạy script dựng: `pip install pillow numpy scipy "perfect-pixel[opencv]"`; sao lưu máy chủ cần thêm `pip install "psycopg[binary]"`.
 
 ## Làm việc bằng omp và Orca
 

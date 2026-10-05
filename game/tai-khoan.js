@@ -16,6 +16,9 @@ const LOI = {
   'may-chu-ban': 'Máy chủ đang bận, thử lại sau nha.',
   'chua-luu': 'Chưa lưu được tiến trình lên máy chủ, có mạng lại rồi đăng xuất nha.',
 };
+// tài khoản bị khoá ở trang quản trị: { lyDo, denLuc } từ Edge Function
+const chuKhoa = (k) => `Tài khoản đang bị khoá${k?.denLuc ? ` tới ${new Date(k.denLuc).toLocaleString('vi-VN')}` : ''}${k?.lyDo ? `. Lý do: ${k.lyDo}` : ''}.`;
+const chuLoi = (e, mac) => (e?.code === 'bi-khoa' ? chuKhoa(e) : LOI[e?.code] || mac);
 export function taoTaiKhoan({ D, G, luuMay, thongBao, daVao }) {
   const TK = D.taiKhoan;
   let nguoi = null;
@@ -38,7 +41,8 @@ export function taoTaiKhoan({ D, G, luuMay, thongBao, daVao }) {
   function baoHetHan() {
     if (daBaoHetHan || !phienHetHan()) return;
     daBaoHetHan = true;
-    thongBao('Phiên đăng nhập đã hết hạn. Vào <b>Cài đặt</b>, <b>Tài khoản</b> để đăng nhập lại; tiến trình trên máy này vẫn được giữ.');
+    const k = phienHetHan().khoa;
+    thongBao(k ? `${esc(chuKhoa(k))} Tiến trình trên máy này vẫn được giữ.` : 'Phiên đăng nhập đã hết hạn. Vào <b>Cài đặt</b>, <b>Tài khoản</b> để đăng nhập lại; tiến trình trên máy này vẫn được giữ.');
   }
   function ve(t) {
     tham = t;
@@ -109,7 +113,7 @@ export function taoTaiKhoan({ D, G, luuMay, thongBao, daVao }) {
         mo({});
       }
     } catch (e) {
-      mo({ ...t, ten, loi: LOI[e.code] || 'Chưa nối được máy chủ, thử lại sau nha.' });
+      mo({ ...t, ten, loi: chuLoi(e, 'Chưa nối được máy chủ, thử lại sau nha.') });
     } finally { dangLam = false; khoaNut('.tai-khoan button', false); }
   }
 
@@ -153,7 +157,7 @@ export function taoTaiKhoan({ D, G, luuMay, thongBao, daVao }) {
       await capNhat();
       moCong({ buoc: 'nhan-vat' });
     } catch (e) {
-      moCong({ ...t, ten, loi: LOI[e.code] || 'Chưa nối được máy chủ, thử lại sau nha.' });
+      moCong({ ...t, ten, loi: chuLoi(e, 'Chưa nối được máy chủ, thử lại sau nha.') });
     } finally { dangLam = false; khoaNut('.the-chao button', false); }
   }
   G.themMan('tai-khoan', 'Tài khoản', ve, {
