@@ -967,10 +967,12 @@ def khan_ran_co(body, v, h, co_x, goc):
 
 # ---------------------------------------------------------------- nón từ ảnh duyệt
 NAU_NON = [I(h) for h in ["#C68236", "#A66E3C", "#804F2B", "#B49871", "#CBB799"]]
+NAU_DUOI = [I("#A66E3C"), I("#804F2B")]  # mặt dưới vành nón ảnh duyệt: vừa, tối
 
 
 def tach_non(Fn):
-    """Nón trong khung tham chiếu: vùng (không viền, không tóc) chạm mép trên, cộng mảng mặt dưới vành (nâu) kề nó, cộng viền kề."""
+    """Nón trong khung tham chiếu: vùng (không viền, không tóc) chạm mép trên, cộng mảng mặt dưới vành (nâu) kề nó, cộng viền kề.
+    Mặt dưới vành nâu sẫm (NAU_DUOI) đổi sang hai tông rơm tối nhất của chính nón: nâu sẫm ở mép vành trông như tóc lòi ra."""
     vien = np.isin(Fn, [IV, IV2])
     nen = (Fn >= 0) & ~vien & ~np.isin(Fn, ITOC)
     n, lab = cv2.connectedComponents(nen.astype(np.uint8), connectivity=4)
@@ -984,7 +986,18 @@ def tach_non(Fn):
         if np.isin(Fn[c], NAU_NON).mean() > 0.6 and (gian(c, 3) & gian(non, 3)).any() and np.where(c)[0].min() < day + 6:
             non |= c
     non |= vien & gian(non)
-    return np.where(non, Fn, -1)
+    out = np.where(non, Fn, -1)
+    sang = lambda m: float(np.dot(B.ra_rgba(np.array([[m]]))[0, 0, :3].astype(float), (0.3, 0.59, 0.11)))  # noqa: E731
+    rom = []
+    for m in np.unique(out[out >= 0]).tolist():
+        r, g, b = (int(v) for v in B.ra_rgba(np.array([[m]]))[0, 0, :3])
+        if m not in NAU_DUOI and m not in (IV, IV2) and r >= g >= b and r - g < 70:  # tông rơm, bỏ dải đỏ mũ Luffy
+            rom.append(m)
+    if len(rom) >= 2:
+        toi, vua = sorted(rom, key=sang)[:2]
+        out[out == NAU_DUOI[1]] = toi
+        out[out == NAU_DUOI[0]] = vua
+    return out
 
 
 def tach_non_khac(Fn, R, ndx, ndy, cut, le=24, day=None, giu_toc=True):
