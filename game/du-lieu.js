@@ -9,8 +9,8 @@ const url = (tuGame) => new URL(tuGame, import.meta.url).href;
 // tên map (id trùng thư mục trong map/); dùng cho Bản đồ, Sổ cá, màn xe buýt, thông báo cổng và trang xem sinh vật. Ao Làng, Bờ
 // Sông là map cũ tạm gác (không có trong `DUONG.maps`, dữ liệu giữ trong map/ để làm lại).
 export const TEN_MAP = {
-  'ben-ong-ba': 'Bến Ông Ba', 'pho-cau-son': 'Phố Cầu Son', 'doi-thong-thac-bac': 'Đồi Thông Thác Bạc', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông',
-  nha: 'Nhà riêng', // nhà riêng (nha.js): S.map trong nhà, cổng Xóm Nhà ở Bến Ông Ba
+  'ben-ong-ba': 'Bến Cây Gạo', 'pho-cau-son': 'Phố Cầu Son', 'doi-thong-thac-bac': 'Đồi Thông Thác Bạc', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông',
+  nha: 'Nhà riêng', // nhà riêng (nha.js): S.map trong nhà, cổng Xóm Nhà ở Bến Cây Gạo
 };
 
 export const DUONG = {
@@ -20,7 +20,7 @@ export const DUONG = {
   gui: url('../gui/du-lieu.json'), // mẹo và ảnh màn tải (man-tai.js)
   choiChung: url('../choi-chung/du-lieu.json'), // chơi nhiều người: phòng, ngân sách tin, chat, biểu cảm (choi-chung/README.md)
   npcDong: url('../npc/npc-dong.json'), // NPC động: nhân vật mạng chế, chích điện, bị công an dí (npc/README.md mục NPC động)
-  rig: url('../nhan-vat/anh/rig.json'), // nhân vật diễn viên mềm (nhan-vat/README.md)
+  rig: url('../nhan-vat/anh/rig.json'), // cá trong cảnh (`ca`); nhân vật pixel B ở pixel/rig-pixel.json cạnh nó (nhan-vat/README.md)
   anhCa: url('../sinh-vat/anh/canh/'), // sinh vật giơ trên tay, diễn viên mềm (rig.json trường ca)
   // sinh vật trong GUI: ảnh thẻ nét `the` và bóng mục chưa mở `theBong` (sinh-vat/cong-cu/xuat_the.py)
   sinhVat: { the: url('../sinh-vat/anh/the/'), theBong: url('../sinh-vat/anh/the-bong/') },

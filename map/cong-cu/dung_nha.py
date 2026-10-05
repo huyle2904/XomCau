@@ -392,7 +392,7 @@ def du_lieu(p, hop):
         "nuoc": [],
         "npc": [],
         "conVat": [],
-        "cong": [{"id": "cua", "vung": cua_vung, "den": {"map": "ben-ong-ba", "cong": "xom-nha"}, "nhan": "Bến Ông Ba",
+        "cong": [{"id": "cua", "vung": cua_vung, "den": {"map": "ben-ong-ba", "cong": "xom-nha"}, "nhan": "Bến Cây Gạo",
                   "spawn": spawn}],
         "nha": {
             "cap": p.n,

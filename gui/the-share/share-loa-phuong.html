@@ -22,10 +22,10 @@
   };
   const DATA = {
     giat: { html: 'Alo alo! <b>thuthu01</b> bị điện giật bất tỉnh 10 giây vì có người chích cá kế bên!', chip: 'Choáng 10 giây' },
-    ca: { html: '<b>thuthu01</b> vừa câu được <b>Cá Bống Của Tấm</b> 12 cm ở Bến Ông Ba, cả xóm ra xem!', chip: 'Huyền Thoại', canh: { ca: 'ca-bong-cua-tam' } },
+    ca: { html: '<b>thuthu01</b> vừa câu được <b>Cá Bống Của Tấm</b> 12 cm ở Bến Cây Gạo, cả xóm ra xem!', chip: 'Huyền Thoại', canh: { ca: 'ca-bong-cua-tam' } },
   };
   const d = DATA[new URLSearchParams(location.search).get('the') || 'giat'];
-  const { cv } = await dungThe('loa', { ...d, luc: '17:42', ngay: '30/09', map: 'Bến Ông Ba', moi });
+  const { cv } = await dungThe('loa', { ...d, luc: '17:42', ngay: '30/09', map: 'Bến Cây Gạo', moi });
   const the = document.getElementById('the');
   the.width = cv.width;
   the.height = cv.height;

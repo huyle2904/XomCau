@@ -92,6 +92,12 @@ export function gop(a, b, g, { tap, uuTien = 'moi', lucA = 0, lucB = 0 }) {
   const xa = (n) => [so(obj(n).buoc), so(obj(n).dem)];
   const [pa, pb] = [xa(a.nguoiMoi), xa(b.nguoiMoi)];
   r.nguoiMoi = (pa[0] - pb[0] || pa[1] - pb[1]) >= 0 ? a.nguoiMoi : b.nguoiMoi;
+  // chuỗi phụ khe nứt như người mới (bước xa hơn); màn mở đầu đã xem ở bên nào thì giữ (mo-dau.js)
+  if ('kheNut' in a || 'kheNut' in b) {
+    const [ka, kb] = [xa(a.kheNut), xa(b.kheNut)];
+    r.kheNut = (ka[0] - kb[0] || ka[1] - kb[1]) >= 0 ? a.kheNut ?? b.kheNut : b.kheNut;
+  }
+  if ('moDau' in a || 'moDau' in b) r.moDau = a.moDau || b.moDau || '';
   const va = obj(a.viecNgay), vb = obj(b.viecNgay);
   if ((va.ngay || '') !== (vb.ngay || '')) r.viecNgay = (va.ngay || '') > (vb.ngay || '') ? va : vb;
   else {

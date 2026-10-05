@@ -59,43 +59,62 @@ export function toHop(ra, W, H, [x0, y0, x1, y1], gt) {
   for (let r = Math.max(0, Math.round(y0)); r < Math.min(H, Math.round(y1)); r++) if (b > a) ra.fill(gt, r * W + a, r * W + b);
 }
 
-// Trường khoảng cách (Euclid, quét 2 lượt kiểu 8SSEDT) tới ô hạt gần nhất; hat[i] != 0 là hạt.
+// Trường khoảng cách Euclid đúng tới ô hạt gần nhất (Felzenszwalb, Huttenlocher: lượt dọc rồi đường bao dưới parabol theo
+// hàng, O(W*H); map 1504x864 khoảng 50 ms thay vì gần 2 giây của quét 8SSEDT dùng hypot); hat[i] != 0 là hạt.
 // Trả về { d: Float32Array, gan: Int32Array (chỉ số ô hạt gần nhất, -1 = không có) }.
 export function truongKhoangCach(hat, W, H) {
   const n = W * H;
-  const gan = new Int32Array(n).fill(-1);
-  const d = new Float32Array(n).fill(Infinity);
-  for (let i = 0; i < n; i++) if (hat[i]) { gan[i] = i; d[i] = 0; }
-  const thu = (i, x, y, j) => {
-    const g = gan[j];
-    if (g < 0) return;
-    const gx = g % W, gy = (g - gx) / W;
-    const dd = Math.hypot(gx - x, gy - y);
-    if (dd < d[i]) { d[i] = dd; gan[i] = g; }
-  };
-  for (let y = 0; y < H; y++) {
-    for (let x = 0; x < W; x++) {
-      const i = y * W + x;
-      if (y > 0) {
-        thu(i, x, y, i - W);
-        if (x > 0) thu(i, x, y, i - W - 1);
-        if (x < W - 1) thu(i, x, y, i - W + 1);
-      }
-      if (x > 0) thu(i, x, y, i - 1);
+  const VO = 1e20;
+  // lượt dọc (đi theo hàng cho khỏi nhảy bộ nhớ): hàng của hạt gần nhất cùng cột (hang) và bình phương khoảng cách dọc (f)
+  const hang = new Int32Array(n);
+  const f = new Float64Array(n);
+  const tren = new Int32Array(W).fill(-1);
+  for (let y = 0, i = 0; y < H; y++) {
+    for (let x = 0; x < W; x++, i++) {
+      if (hat[i]) tren[x] = y;
+      hang[i] = tren[x];
     }
-    for (let x = W - 2; x >= 0; x--) thu(y * W + x, x, y, y * W + x + 1);
   }
-  for (let y = H - 1; y >= 0; y--) {
-    for (let x = W - 1; x >= 0; x--) {
-      const i = y * W + x;
-      if (y < H - 1) {
-        thu(i, x, y, i + W);
-        if (x > 0) thu(i, x, y, i + W - 1);
-        if (x < W - 1) thu(i, x, y, i + W + 1);
-      }
-      if (x < W - 1) thu(i, x, y, i + 1);
+  const duoi = tren.fill(-1);
+  for (let y = H - 1, i = n - 1; y >= 0; y--) {
+    for (let x = W - 1; x >= 0; x--, i--) {
+      if (hat[i]) duoi[x] = y;
+      const h = duoi[x], t = hang[i];
+      if (h >= 0 && (t < 0 || h - y < y - t)) hang[i] = h;
+      f[i] = hang[i] < 0 ? VO : (y - hang[i]) * (y - hang[i]);
     }
-    for (let x = 1; x < W; x++) thu(y * W + x, x, y, y * W + x - 1);
+  }
+  // lượt ngang: mỗi hàng lấy đường bao dưới của các parabol (x - q)^2 + f[q]
+  const d = new Float32Array(n).fill(Infinity);
+  const gan = new Int32Array(n).fill(-1);
+  const v = new Int32Array(W);
+  const z = new Float64Array(W + 1);
+  for (let y = 0, r = 0; y < H; y++, r += W) {
+    let k = -1;
+    for (let q = 0; q < W; q++) {
+      const fq = f[r + q];
+      if (fq >= VO) continue;
+      if (k < 0) {
+        k = 0; v[0] = q; z[0] = -Infinity; z[1] = Infinity;
+        continue;
+      }
+      let s;
+      for (;;) {
+        const p = v[k];
+        s = (fq + q * q - (f[r + p] + p * p)) / (2 * (q - p));
+        if (s > z[k]) break;
+        k--;
+      }
+      k++;
+      v[k] = q; z[k] = s; z[k + 1] = Infinity;
+    }
+    if (k < 0) continue;
+    for (let x = 0, j = 0; x < W; x++) {
+      while (z[j + 1] < x) j++;
+      const q = v[j], dx = x - q;
+      d[r + x] = Math.sqrt(dx * dx + f[r + q]);
+      gan[r + x] = hang[r + q] * W + q;
+    }
   }
   return { d, gan };
 }

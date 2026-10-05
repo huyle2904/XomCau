@@ -2,7 +2,7 @@
 
 Phác thảo để duyệt bố cục, đơn vị là ô của lưới map (1 ô = 1 pixel nhân vật, người cao khoảng 57 ô, một màn 960x540 ô).
 Sơ đồ: `pho-cau-son.png` (dựng từ `pho-cau-son.json` bằng `map/cong-cu/ve_phac_thao.py`).
-Ảnh không khí: `pho-cau-son-khong-khi.png`, chỉ để cảm nhận màu và chất; ảnh AI vẽ dày đồ hơn map thật, map thật thoáng như Bến Ông Ba.
+Ảnh không khí: `pho-cau-son-khong-khi.png`, chỉ để cảm nhận màu và chất; ảnh AI vẽ dày đồ hơn map thật, map thật thoáng như Bến Cây Gạo.
 
 ## 1. Chủ đề và cảnh biểu tượng
 
@@ -13,7 +13,7 @@ Sơ đồ: `pho-cau-son.png` (dựng từ `pho-cau-son.json` bằng `map/cong-cu
 
 ## 2. Cỡ map
 
-- 1792x1024 ô, khoảng 1,9 x 1,9 màn; rộng hơn Bến Ông Ba (1504x864) vì có dãy cửa hàng.
+- 1792x1024 ô, khoảng 1,9 x 1,9 màn; rộng hơn Bến Cây Gạo (1504x864) vì có dãy cửa hàng.
 - Nhà quay mặt xuống dưới (hợp góc nhìn 3/4); mép trên chặn bằng dãy nhà, mép dưới bằng sông.
 - Đi bộ (126 ô/giây): trạm xe buýt tới đài phun nước khoảng 9 giây, tới showroom xe khoảng 12 giây.
 - Một màn đứng ở spawn thấy cùng lúc Cầu Son, đảo tháp, đài phun nước, quầy cá và chân dãy phố.
@@ -31,7 +31,7 @@ Sơ đồ: `pho-cau-son.png` (dựng từ `pho-cau-son.json` bằng `map/cong-cu
 | Quầy Cá Phố | giữa dưới | ki-ốt thu mua cá ngay trên đường ven sông |
 | Đường ven sông | mép dưới | bờ kè có lan can, bến tàu buýt sông, Cầu Phố bằng thép bắc qua sông |
 
-- Mép trái: trạm xe buýt về Bến Ông Ba ở đầu phố đi bộ.
+- Mép trái: trạm xe buýt về Bến Cây Gạo ở đầu phố đi bộ.
 - Cầu Phố chạy ra mép dưới, đầu cầu có rào "đang sửa"; sau này mở thành đường sang Bãi Biển.
 - Cây dồn ra rìa và quanh hồ; quảng trường, phố đi bộ để trống cho 20-30 người đi lại.
 
@@ -49,7 +49,7 @@ Sơ đồ: `pho-cau-son.png` (dựng từ `pho-cau-son.json` bằng `map/cong-cu
 | Cầu Phố, bến tàu | ~10 | lăng đuôi đỏ, cá hô khổng lồ (Quý) |
 
 - Phần lớn cá dùng lại từ Ao Làng (cá hồ) và Bờ Sông (cá sông), vì hai map đó đang tạm gác.
-- Mỗi kiểu là một loại nước riêng trong JSON (`ho`, `dao`, `dai-phun`, `song`...), bảng cá theo loại nước như Bến Ông Ba.
+- Mỗi kiểu là một loại nước riêng trong JSON (`ho`, `dao`, `dai-phun`, `song`...), bảng cá theo loại nước như Bến Cây Gạo.
 
 ## 5. NPC có việc làm, bán hàng
 
@@ -79,11 +79,11 @@ Sơ đồ: `pho-cau-son.png` (dựng từ `pho-cau-son.json` bằng `map/cong-cu
 
 - Mỗi 15 phút, loa trên bảng thi câu báo mở vòng thi 3 phút.
 - Ai câu được cá chép nặng nhất ở hồ thì thắng; bảng thi câu hiện 3 người dẫn đầu, thưởng xu và danh hiệu tuần.
-- Khác Bến Ông Ba (sự kiện cá kéo về), ở phố là sự kiện thi đấu, hợp với nơi đông người.
+- Khác Bến Cây Gạo (sự kiện cá kéo về), ở phố là sự kiện thi đấu, hợp với nơi đông người.
 
 ## 8. Nối map
 
-- Trạm xe buýt (mép trái) và Bến Ông Ba: cổng đường; bảng ở Bến Ông Ba đổi từ "Ao Làng" thành "Phố Cầu Son".
+- Trạm xe buýt (mép trái) và Bến Cây Gạo: cổng đường; bảng ở Bến Cây Gạo đổi từ "Ao Làng" thành "Phố Cầu Son".
 - Bến xe khách (mép phải): cổng bến, bấm để lên Đồi Thông Thác Bạc; sau này thêm điểm đến khác.
 - Cầu Phố (mép dưới): sau này sang Bãi Biển, giờ chặn rào "đang sửa".
 
@@ -96,7 +96,7 @@ Sơ đồ: `pho-cau-son.png` (dựng từ `pho-cau-son.json` bằng `map/cong-cu
 - Đài phun nước, tháp cổ, Cầu Son (vẽ vào nền), Cầu Phố thép (vẽ vào nền), bến tàu nổi.
 - Ki-ốt cá, xe bánh mì, bảng thi câu.
 - Con vật, chuyển động: chim bồ câu, mèo, thuyền đạp vịt, tàu buýt sông.
-- Dùng lại từ Bến Ông Ba: bụi hoa giấy, bụi xanh, sen, cỏ lau.
+- Dùng lại từ Bến Cây Gạo: bụi hoa giấy, bụi xanh, sen, cỏ lau.
 
 ## 10. Câu hỏi cho người dùng
 

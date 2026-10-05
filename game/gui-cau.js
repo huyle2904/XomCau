@@ -59,10 +59,11 @@ export function taoGuiCau(lop) {
       iThuoc.style.width = px(oCua(luc, O_THUOC));
       datMau(iThuoc, luc >= QUANG.dep ? 'vang' : 'xanh');
     },
-    // T: trận kéo (luat-cau.js taoTranKeo) hoặc null; giu: đang giữ nút cuộn
-    veBang(T, giu) {
+    // T: trận kéo (luat-cau.js taoTranKeo) hoặc null; giu: đang giữ nút cuộn; ngoc: sinh vật khe nứt (khung ngọc viền vàng kim)
+    veBang(T, giu, ngoc) {
       bang.hidden = !T;
       if (!T) return;
+      if (bang.classList.contains('ngoc') !== !!ngoc) bang.classList.toggle('ngoc', !!ngoc);
       iCang.style.width = px(oCua(T.cang, O_THANH));
       datMau(iCang, T.nguy ? 'do' : T.cang < KEO.chung ? 'vang' : 'xanh');
       iTien.style.width = px(oCua(T.tien, O_THANH));

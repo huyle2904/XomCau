@@ -1,11 +1,15 @@
-// Diễn viên thú cưng mềm (vat-pham/README.md mục Thú cưng): dùng chung cho thú của mình, của người câu giả và người chơi thật.
+// Diễn viên thú cưng pixel B (vat-pham/README.md mục Thú cưng): dùng chung cho thú của mình, của người câu giả và người chơi thật.
 // Chủ là một NhanVat của cảnh (x, y, huong, trangThai, visible, alpha, destroyed); toạ độ theo đơn vị map (ô trên map lưới ô).
 // Đi theo: thú bước lại đúng vệt chân của chủ (chỗ chủ đã đứng được nên không lội nước, không xuyên vật), cách sau một quãng,
 // tốc độ bám theo phần vệt còn dư nên đi đều, không đi rồi đứng. Chủ dừng: thú ra ngồi cạnh (bên không quay ra nước, không đè
 // người khác, đường thẳng tới đó đi được); chủ câu thì ngồi canh, nghỉ lâu thì nằm, thỉnh thoảng xin ăn, chủ giơ cá thì nhảy.
 // Tên thú là nhãn HTML kiểu tên người (nhỏ hơn một bậc), đặt sau camera mỗi khung.
-import { Assets, Container, Sprite } from './vendor/pixi-8.21.0.min.js';
+// Hình: atlas mỗi loài (vat-pham/cong-cu/dung_thu_cung.py), 2 px sprite mỗi ô, lọc nearest (loc-pixel.js), 5 hướng vẽ (hướng có
+// 'phai' lật hướng 'trai'), neo làm tròn về nửa ô như người pixel.
+import { Assets, Container, Rectangle, Sprite, Texture } from './vendor/pixi-8.21.0.min.js';
 import { PX_O } from './hinh-hoc-o.js';
+import { huongTheo8, huongVe, laPhai } from './hinh-hoc.js';
+import { dangKyPixel } from './loc-pixel.js';
 
 const DANG_CAU = new Set(['nap', 'quang', 'cho', 'can', 'keo']);
 const TOC_TOI_DA = 175; // ô/giây khi bám vệt (người đi 126); chủ cưỡi xe thì nhân hệ số tốc độ của xe (tocDo trong khoá xe)
@@ -17,22 +21,25 @@ const XA_NGUOI = 16; // ô: chỗ ngồi không sát chân người khác hay th
 const DICH_CHUYEN = 180; // ô: chủ nhảy xa hơn chừng này một khung (cổng, xe buýt, đặt lại chỗ) thì thú hiện lại cạnh chủ
 const GAN_TEN = 160; // px thế giới cũ (nhân tl): tên thú của người khác chỉ hiện khi gần mình, như tên người câu giả
 const BUOC_CHAN = 7; // ô mỗi nhịp bước: đổi khung đi theo quãng đã đi, không theo giờ
-const huongAnh = (h) => (h.includes('len') ? 'len' : h.includes('xuong') ? 'xuong' : 'trai');
-const huongDi = (x, y) => (Math.abs(x) > Math.abs(y) ? (x < 0 ? 'trai' : 'phai') : y < 0 ? 'len' : 'xuong');
+const NHIN_TRUOC = 8; // ô: hướng đi lấy theo điểm vệt cách chừng này (vệt chủ dày 2 ô nên hướng từng đoạn chớp qua lại)
+const O_PX = 0.5; // ô mỗi px sprite
 
 export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }) {
   const dsPet = new Map(VP.banDongHanh.map((p) => [p.id, p]));
   const tocXe = new Map((VP.xe || []).map((x) => [x.id, x.tocDo])); // chủ đang cưỡi xe (NhanVat.xe của xe-ve.js): thú chạy theo kịp
   const url = (file) => new URL(`../vat-pham/${file}`, import.meta.url).href;
-  const paths = [];
+  for (const p of dsPet.values()) if (!p.anh) throw new Error(`Chưa dựng ảnh thú cưng ${p.id}: chạy vat-pham/cong-cu/dung_thu_cung.py`);
+  const atlas = await Assets.load([...dsPet.values()].map((p) => url(p.anh)));
+  // tex[id][tư thế][hướng vẽ] = { t, k: [x, y, w, h, ox, oy] } (ox, oy: góc khung so với neo, px sprite)
+  const tex = {};
   for (const p of dsPet.values()) {
-    if (!p.anh) throw new Error(`Chưa dựng ảnh thú cưng ${p.id}: chạy vat-pham/cong-cu/dung_thu_cung.py`);
-    for (const tuThe of Object.values(p.anh)) for (const khung of Object.values(tuThe)) paths.push(url(khung.file));
-  }
-  const tex = await Assets.load(paths);
-  for (const t of Object.values(tex)) {
-    t.source.scaleMode = 'linear';
-    t.source.autoGenerateMipmaps = true;
+    const src = atlas[url(p.anh)].source;
+    dangKyPixel(src);
+    tex[p.id] = {};
+    for (const [tt, hs] of Object.entries(p.khung)) {
+      tex[p.id][tt] = {};
+      for (const [h, k] of Object.entries(hs)) tex[p.id][tt][h] = { t: new Texture({ source: src, frame: new Rectangle(k[0], k[1], k[2], k[3]) }), k };
+    }
   }
   const actors = new Map();
   const u = () => PX_O * canh.tl(); // đơn vị map mỗi ô
@@ -70,8 +77,7 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
       };
       actors.set(key, q);
       // cỡ bóng theo bề ngang lúc ngồi hướng xuống (1 lần mỗi con)
-      const k = dsPet.get(pet.id).anh.ngoi.xuong;
-      q.rongBong = tex[url(k.file)].width * k.oMoiPx * 0.78;
+      q.rongBong = dsPet.get(pet.id).khung.ngoi.xuong[2] * O_PX * 0.78;
     }
     q.nv = nv;
     const ten = String(pet.ten || '').slice(0, 16);
@@ -112,9 +118,10 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
     Object.assign(q, { x: p.x, y: p.y, px: n.x, py: n.y, vet: [], v: 0, viec: null, che: 'canh', cho: p, dung: { x: n.x, y: n.y }, map: canh.T.M });
     return true;
   }
-  // Đi quãng d dọc vệt (các điểm q.vet nối tới chân chủ), bỏ điểm đã qua; trả hướng đi.
+  // Đi quãng d dọc vệt (các điểm q.vet nối tới chân chủ), bỏ điểm đã qua; trả hướng đi (8 hướng, nhìn tới điểm vệt cách NHIN_TRUOC
+  // ô hoặc chân chủ) hoặc null nếu không đi.
   function diDocVet(q, d) {
-    let h = null;
+    let di = false;
     while (d > 0 && q.vet.length) {
       const p = q.vet[0];
       const dx = p.x - q.x, dy = p.y - q.y;
@@ -123,7 +130,7 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
         q.vet.shift();
         continue;
       }
-      h = huongDi(dx, dy);
+      di = true;
       if (l <= d) {
         q.x = p.x;
         q.y = p.y;
@@ -135,7 +142,10 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
         d = 0;
       }
     }
-    return h;
+    if (!di) return null;
+    const xa = NHIN_TRUOC * u();
+    const t = q.vet.find((p) => Math.hypot(p.x - q.x, p.y - q.y) >= xa) || q.nv;
+    return Math.hypot(t.x - q.x, t.y - q.y) > 1e-6 ? huongTheo8(t.x - q.x, t.y - q.y) : null;
   }
   const dai = (q) => {
     let s = 0, a = q;
@@ -164,17 +174,16 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
   }
 
   function datKhung(q, tuThe, h, k) {
-    const goc = huongAnh(h);
-    const f = dsPet.get(q.id).anh[tuThe][goc];
-    const lat = h.includes('phai');
-    const khoa = `${tuThe}-${goc}-${lat}-${k}`;
+    const hg = huongVe(h);
+    const lat = laPhai(h);
+    const khoa = `${tuThe}-${hg}-${lat}-${k}`;
     if (q.khung === khoa) return;
     q.khung = khoa;
-    const t = tex[url(f.file)];
+    const { t, k: [, , w, hh, ox, oy] } = tex[q.id][tuThe][hg];
     q.sprite.texture = t;
-    q.sprite.anchor.set(f.neo[0] / t.width, f.neo[1] / t.height);
-    q.sprite.scale.set(f.oMoiPx * k * (lat ? -1 : 1), f.oMoiPx * k);
-    q.cao = t.height * f.oMoiPx * k;
+    q.sprite.anchor.set(-ox / w, -oy / hh);
+    q.sprite.scale.set(O_PX * k * (lat ? -1 : 1), O_PX * k);
+    q.cao = hh * O_PX * k;
     q.bong.width = q.rongBong * k;
     q.bong.height = (q.rongBong * k) / 3;
   }
@@ -244,7 +253,7 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
             const d = Math.min(l, TOC_RA_CANH * k * dt);
             q.x += (dx / l) * d;
             q.y += (dy / l) * d;
-            huong = huongDi(dx, dy);
+            huong = huongTheo8(dx, dy);
           }
         }
       }
@@ -269,7 +278,7 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
           const ra = Math.min(1, t * 4, (1 - t) * 4);
           x += (q.viec.nuoc.x - q.x) * ra;
           y += (q.viec.nuoc.y - q.y) * ra;
-          q.h = huongDi(q.viec.nuoc.x - q.x, q.viec.nuoc.y - q.y);
+          q.h = huongTheo8(q.viec.nuoc.x - q.x, q.viec.nuoc.y - q.y);
           tuThe = 'nam';
           alpha = t > 0.35 && t < 0.65 ? 0.12 : 1;
           nhac = ra * 4 * k;
@@ -281,7 +290,10 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
         if (q.viec.con <= 0) q.viec = null;
       }
       datKhung(q, tuThe, q.h, k);
-      q.sprite.y = nhac;
+      // neo, nhấc theo lưới nửa ô (1 px sprite); bóng mềm giữ vị trí thật
+      const nua = O_PX * k;
+      const rx = Math.round(x / nua) * nua, ry = Math.round(y / nua) * nua;
+      q.sprite.position.set(rx - x, ry - y + Math.round(nhac / nua) * nua);
       q.sprite.alpha = alpha;
       q.bong.visible = alpha > 0.5 && !(q.viec?.nuoc);
       q.root.alpha = n.alpha ?? 1;

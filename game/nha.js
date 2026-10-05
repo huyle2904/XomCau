@@ -1,5 +1,5 @@
 // Nhà riêng (tai-lieu/thiet-ke/thiet-ke-game.md mục 7, game/README.md mục 6 "Nhà riêng"): mỗi người tối đa một nhà, mua và nâng
-// cấp ở cô Út Nội Thất (Phố Cầu Son), vào nhà mình qua cổng Xóm Nhà ở Bến Ông Ba (cổng `den: { map: 'nha' }`: map ảo, giaiDich giải
+// cấp ở cô Út Nội Thất (Phố Cầu Son), vào nhà mình qua cổng Xóm Nhà ở Bến Cây Gạo (cổng `den: { map: 'nha' }`: map ảo, giaiDich giải
 // ra map nhà theo cấp, `nha[].map` của vat-pham/du-lieu.json), ra về qua cổng `cua` của map nhà. Nội thất (`noiThat[]`) đặt như vật
 // map có chặn, xếp theo y (canh.datVatDat). Trong nhà không câu cá, xe đỗ ngoài cửa (xuống xe khi vào).
 // Trạng thái (datNguoiMoi trước napS): S.nha = null | { cap, noiThat: [{ id, x, y, lat }], tv: { video, batDau } | null, quyen },
@@ -93,7 +93,7 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
     }
     S.xu -= n.gia;
     S.nha = { cap: n.cap, noiThat: [], tv: null, quyen: 'ban-be' };
-    bao(`Đã mua <b>${esc(n.ten)}</b>! Vào cổng <b>Xóm Nhà</b> ở Bến Ông Ba để về nhà.`);
+    bao(`Đã mua <b>${esc(n.ten)}</b>! Vào cổng <b>Xóm Nhà</b> ở Bến Cây Gạo để về nhà.`);
     daDoi();
     return true;
   }
@@ -182,7 +182,7 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
       for (const f of ngheDoi) f();
       return;
     }
-    // nạp thẳng map nhà không qua cổng (link lạ): coi như nhà mình nếu có, không thì ra Bến Ông Ba
+    // nạp thẳng map nhà không qua cổng (link lạ): coi như nhà mình nếu có, không thì ra Bến Cây Gạo
     const p = cho || (S.nha ? (denNhaToi(), cho) : null);
     cho = null;
     if (!p || capNha(p.cap)?.map !== M.id) {
@@ -191,7 +191,7 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
     }
     M.nha = p;
     M.ten = p.laChu ? 'Nhà của bạn' : `Nhà ${p.ten}`;
-    M.mapLuu = p.laChu ? 'nha' : 'ben-ong-ba'; // tải lại trang trong nhà bạn thì về Bến Ông Ba
+    M.mapLuu = p.laChu ? 'nha' : 'ben-ong-ba'; // tải lại trang trong nhà bạn thì về Bến Cây Gạo
     M.kenh = async () => {
       const u = p.chu || (await choiChung?.mang?.layUid());
       return u ? `nha-${u}` : null;
@@ -473,7 +473,7 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
   function nhanTin(id, m) {
     if (m.k === 'doi') docLai();
   }
-  // máy chủ không cho vào nhà đang đứng (bị đổi quyền, đủ người khi vào lại): ra Bến Ông Ba
+  // máy chủ không cho vào nhà đang đứng (bị đổi quyền, đủ người khi vào lại): ra Bến Cây Gạo
   function biTuChoi(map, ly) {
     const M = canh.T.M;
     if (!M?.nha || M.idMang !== map) return;

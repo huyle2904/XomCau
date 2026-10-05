@@ -6,13 +6,19 @@
 //               của máy; ai cũng ra cùng 3 việc trong một ngày.
 //   'le'        việc lễ (`le`: id lễ trong choi-chung/du-lieu.json): thêm vào bảng trong ngày lễ, theo ngày lễ (đổi lúc 0 giờ
 //               giờ Việt Nam, le-hoi.js) chứ không theo ngày việc (5 giờ): mỗi ngày lễ làm và nhận một lần.
+//   'kheNut'    chuỗi phụ "Chuyện khe nứt" (tai-lieu/thiet-ke/khe-nut.md mục 6.4): mở sau chuỗi người mới, làm lần lượt, chạy
+//               song song việc ngày, xong bước là tự cộng thưởng. Việc có `an: true` chưa mở (bỏ khỏi chuỗi); mở sau thì người
+//               đã làm hết các bước trước làm tiếp bước mới vì buoc là chỉ số trong chuỗi đã lọc.
 // Trạng thái nằm trong S của gui-man.js nên lưu cùng tiến trình:
 //   S.nguoiMoi = { buoc, dem }   buoc: chỉ số bước đang làm (bằng số bước là xong hoặc đã bỏ qua), dem: tiến độ bước đó
+//   S.kheNut = { buoc, dem }     như nguoiMoi, cho chuỗi phụ khe nứt
 //   S.viecNgay = { ngay, ds }    ngay 'YYYY-MM-DD', ds: [{ id, dem, nhan, le? }] (nhan: đã nhận thưởng; le: ngày lễ của việc lễ)
 // Sự kiện game báo bằng su(loai, du) (du là các trường dieuKien lọc được):
-//   'cauDuoc' { id, hiem, nuoc, map, kyLuc, lanDau }   khi câu được (moc.khiDuoc của cau-ca.js)
+//   'cauDuoc' { id, hiem, nuoc, map, kyLuc, lanDau, troiDoi, nhom }   khi câu được (troiDoi: map đang Trời đổi; nhom: `nhom`
+//             của loài, 'khe-nut' là sinh vật khe nứt)
 //   'buoc'    { buoc }                                 khi đổi bước câu (moc.khiDoiBuoc của cau-ca.js)
-//   'ban'     { npc, so, xu }  'muaMoi' { npc, moi, so }  'moMan' { man }
+//   'ban'     { npc, so, xu, soKhe }  'muaMoi' { npc, moi, so }  'moMan' { man }  'dungKyVat' {}
+// dieuKien `nhom` với 'ban': đếm số sinh vật nhóm đó trong lần bán (soKhe); với 'cauDuoc': loài phải thuộc nhóm đó.
 // Bước có dieuKien.su 'noiChuyen' xong bằng nút trong hộp nói chuyện của NPC đó (nhanBuoc), không đếm sự kiện.
 import { HIEM } from './bac-hiem.js';
 import { taiDuLieu } from './du-lieu.js';
@@ -24,6 +30,7 @@ const SO_VIEC_NGAY = 3;
 // mọi việc trong dữ liệu, kèm id NPC giao
 const TAT_CA = Object.entries(NPC).flatMap(([npc, n]) => (n.nhiemVu || []).map((v) => ({ ...v, npc })));
 export const CHUOI = TAT_CA.filter((v) => v.loai === 'nguoiMoi');
+export const CHUOI_KN = TAT_CA.filter((v) => v.loai === 'kheNut' && !v.an);
 const KHO_NGAY = TAT_CA.filter((v) => v.loai === 'ngay');
 const KHO_LE = TAT_CA.filter((v) => v.loai === 'le');
 export const viec = (id) => TAT_CA.find((v) => v.id === id);
@@ -54,6 +61,12 @@ export function ket(o) {
 }
 
 export const dangHuongDan = () => !!S && S.nguoiMoi.buoc < CHUOI.length;
+// bước đang làm của chuỗi phụ khe nứt: { v, dem, so, chiSo, tong } hoặc null (chưa mở, đã xong)
+export function buocKheNut() {
+  if (!S || dangHuongDan() || !S.kheNut || S.kheNut.buoc >= CHUOI_KN.length) return null;
+  const v = CHUOI_KN[S.kheNut.buoc];
+  return { v, dem: S.kheNut.dem, so: soCan(v), chiSo: S.kheNut.buoc, tong: CHUOI_KN.length };
+}
 // bước đang làm của chuỗi người mới: { v, dem, so, chiSo, tong } hoặc null khi đã xong
 export function buocHienTai() {
   if (!dangHuongDan()) return null;
@@ -138,6 +151,9 @@ function khop(dk, loai, du) {
   if (dk.khongRac && du.hiem === 'rac') return 0;
   if (dk.kyLuc && !du.kyLuc) return 0;
   if (dk.lanDau && !du.lanDau) return 0;
+  if (dk.troiDoi && !du.troiDoi) return 0;
+  if (dk.nhom && (loai === 'ban' ? !du.soKhe : dk.nhom !== du.nhom)) return 0;
+  if (dk.nhom && loai === 'ban') return du.soKhe;
   if (dk.dem === 'xu') return du.xu || 0;
   if (dk.dem === 'so') return du.so || 0;
   return 1;
@@ -167,6 +183,18 @@ export function su(loai, du = {}) {
     return;
   }
   if (dangHuongDan()) return;
+  const k = buocKheNut();
+  if (k) {
+    const them = khop(k.v.dieuKien, loai, du);
+    if (them) {
+      S.kheNut.dem = Math.min(k.so, S.kheNut.dem + them);
+      if (S.kheNut.dem >= k.so) {
+        const tom = thuong(k.v.thuong || {});
+        S.kheNut = { buoc: S.kheNut.buoc + 1, dem: 0 };
+        bao('buoc', { v: k.v, tom });
+      } else bao('tien');
+    }
+  }
   kiemNgay();
   for (const x of S.viecNgay.ds) {
     const v = viec(x.id);

@@ -1,4 +1,4 @@
-// Con nước (game/README.md, mục Con nước): sông Bến Ông Ba và sông Phố Cầu Son có nước lớn, nước ròng thay nhau theo giờ máy
+// Con nước (game/README.md, mục Con nước): sông Bến Cây Gạo và sông Phố Cầu Son có nước lớn, nước ròng thay nhau theo giờ máy
 // chủ chung (su-kien.js bayGio), nên mọi người trong mọi phòng thấy cùng một con nước. Số liệu `conNuoc` của
 // choi-chung/du-lieu.json: chu kỳ `chuKyPhut` bắt đầu ở mọi mốc lechPhut + k x chuKyPhut tính từ 1970, `nuocLonPhut` đầu chu kỳ
 // là nước lớn, còn lại là nước ròng; `song`: loại nước có con nước của từng map; `pha.lon`, `pha.rong`: hệ số lên cá, chữ.

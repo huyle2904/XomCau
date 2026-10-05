@@ -28,7 +28,7 @@ MAU_BONG = (22, 38, 44, 235)  # bóng một màu #16262C cho mục chưa mở tr
 BANG_DOT3 = 104  # số màu `pixelize` dùng cho sheet đợt 3; màu nối sau đó chỉ để sửa tay (môi hồng đậm cá hường)
 SHEET_BANG_DU = {"sheet-sinh-vat-11.webp", "sheet-sinh-vat-12.webp", "sheet-sinh-vat-13.webp", "sheet-sinh-vat-14.webp",
                  "sheet-sinh-vat-15.webp", "sheet-sinh-vat-16.webp", "sheet-sinh-vat-17.webp", "sheet-sinh-vat-18.webp",
-                 "sheet-sinh-vat-19.webp", "sheet-le-hoi.webp"}
+                 "sheet-sinh-vat-19.webp", "sheet-le-hoi.webp", "sheet-sinh-vat-20.webp"}
 NGUON_KEO_DOC = {"ca-lim-kim": 1.15}  # kéo ảnh nguồn theo chiều đứng trước khi thu: thân lìm kìm đầy hơn một chút
 
 

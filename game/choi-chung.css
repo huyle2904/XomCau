@@ -13,11 +13,11 @@
 .nut-bieu-cam:hover { filter: brightness(1.06) var(--bong-cung); }
 .nut-bieu-cam:active { border-image-source: url(../gui/anh/khung/o-go-an.png); padding: 4px 0 0; }
 #gui:not(.dien-thoai) .goc-duoi-trai { left: calc(var(--at) + 76px); }
-.dien-thoai .nut-bieu-cam { left: calc(var(--at) + 6px); bottom: calc(var(--ad) + 72px); }
+.dien-thoai .nut-bieu-cam { left: calc(var(--at) + 18px + 112px * var(--z-nut)); bottom: calc(var(--ad) + 6px); } /* hàng bung của nút gom (hud-dt.js, choi.css) */
 
 /* bảng 6 biểu cảm: trên nút (máy tính), cạnh nút (điện thoại) */
 .bang-bieu-cam { position: absolute; z-index: 4; left: calc(var(--at) + 12px); bottom: calc(var(--ad) + 80px); display: grid; grid-template-columns: repeat(6, 64px); gap: 4px; padding: 2px; }
-.dien-thoai .bang-bieu-cam { left: calc(var(--at) + 68px); bottom: calc(var(--ad) + 6px); grid-template-columns: repeat(3, 64px); }
+.dien-thoai .bang-bieu-cam { left: calc(var(--at) + 58px); bottom: calc(var(--ad) + 6px); grid-template-columns: repeat(3, 64px); }
 .o-bieu-cam { position: relative; display: grid; justify-items: center; align-content: center; gap: 1px; height: 66px; padding: 0;
   border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; background: none; }
 .o-bieu-cam:hover { border-image-source: url(../gui/anh/khung/khung-vang.png); }
@@ -30,10 +30,10 @@
 
 /* câu nói nhanh (noi-nhanh.js): nút ô gỗ bên phải nút biểu cảm (máy tính), trên nút biểu cảm (điện thoại); bảng câu 2 cột */
 .nut-noi-nhanh { left: calc(var(--at) + 72px); }
-.dien-thoai .nut-noi-nhanh { left: calc(var(--at) + 6px); bottom: calc(var(--ad) + 138px); }
+.dien-thoai .nut-noi-nhanh { left: calc(var(--at) + 24px + 168px * var(--z-nut)); bottom: calc(var(--ad) + 6px); }
 #gui:not(.dien-thoai):not(.tat-chat):has(#nut-noi-nhanh:not([hidden])) .goc-duoi-trai { left: calc(var(--at) + 140px); }
 .bang-noi-nhanh { position: absolute; z-index: 4; left: calc(var(--at) + 12px); bottom: calc(var(--ad) + 80px); display: grid; grid-template-columns: repeat(2, max-content); gap: 4px; padding: 2px; }
-.dien-thoai .bang-noi-nhanh { left: calc(var(--at) + 68px); bottom: calc(var(--ad) + 6px); }
+.dien-thoai .bang-noi-nhanh { left: calc(var(--at) + 58px); bottom: calc(var(--ad) + 6px); }
 .o-noi-nhanh { position: relative; display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 6px 0 2px; text-align: left; white-space: nowrap;
   font: 700 13.5px/1.2 var(--font-chu); color: var(--chu);
   border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; background: none; }
@@ -81,6 +81,10 @@
 .chip-con-nuoc .ten { font-weight: 800; color: #8a5a2b; }
 .chip-con-nuoc.nuoc-lon .ten { color: var(--nuoc); }
 .dien-thoai .chip-con-nuoc .nhat { display: none; }
+
+/* trời đổi (troi-doi.js): chữ chàm như lớp sầm, vàng khi đang có */
+.chip-troi-doi .ten { font-weight: 800; color: #2c3a66; }
+.chip-troi-doi.bat .nhat { color: var(--go-dam); }
 
 /* bảng Thi câu Hồ Son: bên phải dưới chỗ báo cá (máy tính), bên trái dưới khung việc (điện thoại) */
 .bang-thi-cau { position: absolute; z-index: 3; right: calc(var(--ap) + 12px); top: calc(var(--atr) + 372px); width: 250px; display: grid; gap: 4px; padding: 2px 4px 4px; pointer-events: none; }

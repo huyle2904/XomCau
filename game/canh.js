@@ -1,7 +1,7 @@
 // Cảnh map của game Xóm Câu (index.html) trên PixiJS: nền cắt mảnh, vật xếp theo y và mờ khi đi sau, NPC, va chạm,
 // tìm đường A*, camera bám kẹp mép, cổng chuyển map, gợn nước, khoảng cách tới nước, lớp gỡ lỗi; HUD và câu cá gắn thêm
 // qua các móc trong `tuyChon`. Hai kiểu map:
-// - Map lưới ô (Bến Ông Ba v2, map/ben-ong-ba/): 1 ô = 1 pixel nghệ thuật của map, phóng đúng s px thiết bị mỗi ô (s nguyên);
+// - Map lưới ô (Bến Cây Gạo v2, map/ben-ong-ba/): 1 ô = 1 pixel nghệ thuật của map, phóng đúng s px thiết bị mỗi ô (s nguyên);
 //   canvas ở độ phân giải thiết bị để diễn viên mềm (nhân vật, NPC, cá giơ tay) lọc mịn (datCameraO); va chạm, nước,
 //   khoảng cách tính trên lưới ô.
 // - Map cũ (Ao Làng, Bờ Sông, map/<id>/): toạ độ px thế giới, va chạm đa giác, vẽ kiểu "sharp bilinear" để pixel nghệ
@@ -12,9 +12,10 @@ import { Application, Assets, Container, Graphics, Rectangle, RenderTexture, Spr
 import * as RigMod from './rig-nhan-vat.js';
 import {
   buocTruot, diemGanNhat, dienTichDaGiac, doPhong, giaoHop, heSoVe, hopBaoDaGiac, hopTuXYWH, huongTheo8, kep, kepCamera,
-  khoangCachVien, taoLuoi, taoVaCham, timDuongTho, trongDaGiac, trongHop,
+  khoangCachVien, laLen, taoLuoi, taoVaCham, timDuongTho, trongDaGiac, trongHop,
 } from './hinh-hoc.js';
 import * as HO from './hinh-hoc-o.js';
+import { locTheoCo } from './loc-pixel.js';
 
 export const GAN_NUOC = 50; // chân cách mép nước không quá chừng này px thì câu được
 
@@ -25,7 +26,6 @@ const RT_TOI_DA = 4096; // cạnh dài nhất của RenderTexture (giới hạn 
 const PHIM = { ArrowUp: 'len', KeyW: 'len', ArrowDown: 'xuong', KeyS: 'xuong', ArrowLeft: 'trai', KeyA: 'trai', ArrowRight: 'phai', KeyD: 'phai' };
 const BUOC = { len: [0, -1], xuong: [0, 1], trai: [-1, 0], phai: [1, 0] };
 export const PHIM_DI = new Set(Object.keys(PHIM));
-const BO_TAM = { toc: 'toc-ngan', ao: 'ao-ba-lo-trang', quan: 'quan-dui-xanh', dep: 'dep-lao-xanh', non: 'non-la' };
 
 const tron2 = (v) => Math.round(v / LUOI_CANH) * LUOI_CANH; // về lưới nghệ thuật của cảnh
 const PT_GOC = [100, 120]; // cấp góc nhìn (Xa, Vừa) -> % của góc nhìn chuẩn trên map cũ
@@ -119,21 +119,9 @@ export async function taoCanh(tuyChon) {
     }
     return t;
   };
-  // bộ nhớ GPU của rig: gom mọi ảnh được nhắc tới trong rig.json, tính một lần
-  const gpuRig = (() => {
-    const nguon = new Set();
-    const di = (x) => {
-      if (!x || typeof x !== 'object') return;
-      for (const [k, v] of Object.entries(x)) {
-        if (k === 'anh' && typeof v === 'string') {
-          const s = rig.anh(v)?.source;
-          if (s) nguon.add(s);
-        } else di(v);
-      }
-    };
-    di(rig);
-    return [...nguon].reduce((s, x) => s + x.pixelWidth * x.pixelHeight * 4, 0);
-  })();
+  // bộ nhớ GPU của rig: ảnh cá trong cảnh và mọi atlas nhân vật pixel, tính một lần
+  const gpuRig = [...new Set([...Object.keys(rig.ca).map((id) => rig.anhCa(id).source), ...RigMod.nguonPixel(rig)])]
+    .reduce((s, x) => s + x.pixelWidth * x.pixelHeight * 4, 0);
   const gpuAtlas = trangAtlas.reduce((s, t) => s + t.source.pixelWidth * t.source.pixelHeight * 4, 0);
   const boNhoMap = new Map();
   const layMap = (id) => {
@@ -206,7 +194,8 @@ export async function taoCanh(tuyChon) {
   lopGoLoi.visible = false;
   const diemChanGoLoi = new Graphics();
   const vienDat = new Graphics(); // viền hộp chân của món đang đặt (trang trí nhà riêng: datBongDat)
-  theGioi.addChild(lopNen, gopNuoc, gonSong, lopY, vienDat, lopGoLoi, diemChanGoLoi);
+  const lopPhu = new Graphics(); // lớp phủ trên mọi thứ trong cảnh (trời đổi: sầm, mưa, sương, chớp), móc themVePhu
+  theGioi.addChild(lopNen, gopNuoc, gonSong, lopY, lopPhu, vienDat, lopGoLoi, diemChanGoLoi);
 
   // Bóng dưới chân diễn viên mềm (người chơi, NPC, người câu giả, người chơi thật): elip mềm cùng lớp mịn với người (lọc tuyến
   // tính, đi theo người từng px thiết bị, không bám lưới ô), viền mờ dần, hoà màu với nền bằng blend multiply (nền tối đi mà
@@ -256,6 +245,8 @@ export async function taoCanh(tuyChon) {
     duong: [], sauKhiToi: null, xe: null, // xe: thông số xe đang cưỡi (datXe), null khi đi bộ
     songs: [],
     veNuocThem: new Set(), // móc vẽ thêm trên mặt nước map lưới ô (themVeNuoc)
+    vePhuThem: new Set(), // móc vẽ lớp phủ trên cảnh map lưới ô (themVePhu)
+    phuMin: null, // màu CSS phủ lên phần đã vẽ của lớp mịn (datPhuMin), cùng màu lớp phủ pixel để cần, dây, phao sầm theo cảnh
     dem: { id: null, t: 0 },
     chuyen: null, // { pha: 'toi'|'tai'|'sang', t, cong }
     goLoi: false,
@@ -273,16 +264,6 @@ export async function taoCanh(tuyChon) {
     m.sp.texture = Texture.EMPTY;
     m.tex = null;
     huyTex(m.url);
-  }
-
-  function tenTrangPhuc(tp) {
-    const r = {};
-    const bo = rig.huong.xuong.do;
-    for (const k of Object.keys(BO_TAM)) {
-      if (!(k in tp)) continue;
-      r[k] = !tp[k] ? null : bo[k][tp[k]] ? tp[k] : bo[k][BO_TAM[k]] ? BO_TAM[k] : null;
-    }
-    return r;
   }
 
   function taoNhanMacDinh(n) {
@@ -333,7 +314,7 @@ export async function taoCanh(tuyChon) {
     for (const b of def.bang || []) them(b.vat, b.x, b.y, !!b.lat, b.id);
 
     const themNguoi = (n, laNpc) => {
-      const nguoi = taoNhanVat(tenTrangPhuc(n.tp || {}));
+      const nguoi = taoNhanVat(n.tp || {});
       nguoi.kieuCan = n.kieuCan || 'can-tre';
       nguoi.position.set(n.x, n.y);
       nguoi.datHuong(n.huong || 'xuong');
@@ -400,7 +381,7 @@ export async function taoCanh(tuyChon) {
     return M;
   }
 
-  // ---------- map lưới ô (Bến Ông Ba v2, map/ben-ong-ba/) ----------
+  // ---------- map lưới ô (Bến Cây Gạo v2, map/ben-ong-ba/) ----------
   // Dữ liệu đọc lại mỗi lần tải trang (no-cache); toạ độ tính bằng ô (1 ô = 1 pixel nghệ thuật = 1 pixel nhân vật):
   // nền mảnh, vật xếp theo y, con vật đi theo đường, vùng đi được, nước theo loại và khoảng cách tới nước bằng raster ô.
   // Đường ảnh `nen[].file` tính từ thư mục chứa JSON map, `file` trong vat.json tính từ thư mục chứa vat.json.
@@ -477,43 +458,58 @@ export async function taoCanh(tuyChon) {
     (def.nuoc || []).forEach((n, i) => HO.toDaGiac(nuocR, W, H, n.poly, i + 1));
     const camR = new Uint8Array(W * H);
     for (const p of def.camCau || []) HO.toDaGiac(camR, W, H, p, 1);
-    const cauR = new Uint8Array(W * H);
-    for (let i = 0; i < cauR.length; i++) cauR[i] = nuocR[i] && !vungDi[i] && !camR[i] && !chanVat[i] ? 1 : 0;
-    const kc = HO.truongKhoangCach(cauR, W, H);
-    // nước bị hình vật nổi trên nước che (đò, xuồng, lá sen: neo nằm trên nước) vẫn tính là gần nước, nhưng phao không rơi vào
-    const cheR = new Uint8Array(W * H);
-    for (const { v, anh } of anhVat) if (nuocR[Math.floor(v.y) * W + Math.floor(v.x)]) HO.toHop(cheR, W, H, anh, 1);
-    const diDuoc = vungDi.slice();
-    for (let i = 0; i < diDuoc.length; i++) if (chanVat[i]) diDuoc[i] = 0;
     const chiSo = (x, y) => {
       const c = Math.floor(x), r = Math.floor(y);
       return c >= 0 && r >= 0 && c < W && r < H ? r * W + c : -1;
     };
-    const nuoc = {
-      cau: (x, y) => { const i = chiSo(x, y); return i >= 0 && cauR[i] === 1 && !cheR[i]; },
-      trenNuoc: (x, y) => { const i = chiSo(x, y); return i >= 0 && nuocR[i] > 0; },
-      loai: (x, y) => { const i = chiSo(x, y); return i >= 0 && nuocR[i] ? def.nuoc[nuocR[i] - 1].loai : null; },
-      khoangCach: (x, y) => { const i = chiSo(x, y); return i >= 0 ? kc.d[i] : Infinity; },
-      // ô nước câu được gần nhất; ô bị hình vật nổi che (đò, xuồng) thì lấy ô nước không bị che gần đó (vòng 16 ô)
-      ganNhat: (x, y) => {
-        const i = chiSo(x, y);
-        const g = i >= 0 ? kc.gan[i] : -1;
-        if (g < 0) return null;
-        let gx = g % W, gy = Math.floor(g / W);
-        if (cheR[g]) {
-          let tot = null, td = Infinity;
-          for (let dy = -16; dy <= 16; dy++) {
-            for (let dx = -16; dx <= 16; dx++) {
-              const j = chiSo(gx + dx, gy + dy);
-              if (j >= 0 && cauR[j] === 1 && !cheR[j] && dx * dx + dy * dy < td) { td = dx * dx + dy * dy; tot = [gx + dx, gy + dy]; }
+    // nước bị hình vật nổi trên nước che (đò, xuồng, lá sen: neo nằm trên nước) vẫn tính là gần nước, nhưng phao không rơi vào
+    const cheR = new Uint8Array(W * H);
+    for (const { v, anh } of anhVat) if (nuocR[Math.floor(v.y) * W + Math.floor(v.x)]) HO.toHop(cheR, W, H, anh, 1);
+    // mo: loại nước camCau được mở riêng cho người chơi này (gọi bống: 'gieng' nằm trong hình vật giếng nên bỏ qua hộp chặn)
+    const taoNuoc = (mo) => {
+      const cauR = new Uint8Array(W * H);
+      for (let i = 0; i < cauR.length; i++) {
+        cauR[i] = nuocR[i] && !vungDi[i] && !camR[i] && !chanVat[i] ? 1 : 0;
+        if (mo && nuocR[i] && def.nuoc[nuocR[i] - 1].loai === mo) cauR[i] = 1;
+      }
+      const kc = HO.truongKhoangCach(cauR, W, H);
+      return {
+        cau: (x, y) => { const i = chiSo(x, y); return i >= 0 && cauR[i] === 1 && !cheR[i]; },
+        trenNuoc: (x, y) => { const i = chiSo(x, y); return i >= 0 && nuocR[i] > 0; },
+        loai: (x, y) => { const i = chiSo(x, y); return i >= 0 && nuocR[i] ? def.nuoc[nuocR[i] - 1].loai : null; },
+        // thứ tự vẽ phao trên nước này (nuoc[].z: nước nằm trong hình vật, như miệng giếng); null = theo y của phao
+        z: (x, y) => { const i = chiSo(x, y); return i >= 0 && nuocR[i] ? def.nuoc[nuocR[i] - 1].z ?? null : null; },
+        khoangCach: (x, y) => { const i = chiSo(x, y); return i >= 0 ? kc.d[i] : Infinity; },
+        // ô nước câu được gần nhất; ô bị hình vật nổi che (đò, xuồng) thì lấy ô nước không bị che gần đó (vòng 16 ô)
+        ganNhat: (x, y) => {
+          const i = chiSo(x, y);
+          const g = i >= 0 ? kc.gan[i] : -1;
+          if (g < 0) return null;
+          let gx = g % W, gy = Math.floor(g / W);
+          if (cheR[g]) {
+            let tot = null, td = Infinity;
+            for (let dy = -16; dy <= 16; dy++) {
+              for (let dx = -16; dx <= 16; dx++) {
+                const j = chiSo(gx + dx, gy + dy);
+                if (j >= 0 && cauR[j] === 1 && !cheR[j] && dx * dx + dy * dy < td) { td = dx * dx + dy * dy; tot = [gx + dx, gy + dy]; }
+              }
             }
+            if (tot) [gx, gy] = tot;
           }
-          if (tot) [gx, gy] = tot;
-        }
-        return { x: gx + 0.5, y: gy + 0.5 };
-      },
+          return { x: gx + 0.5, y: gy + 0.5 };
+        },
+      };
     };
-    def._ras = { vungDi, diDuoc, co: HO.taoVaCham(diDuoc, W, H).co, nuoc, chiSo };
+    const diDuoc = vungDi.slice();
+    for (let i = 0; i < diDuoc.length; i++) if (chanVat[i]) diDuoc[i] = 0;
+    const nuoc = taoNuoc(null);
+    const nuocMo = new Map(); // loại -> bản nước có loại đó mở (tính khi cần lần đầu)
+    const nuocTheo = (mo) => {
+      if (!mo) return nuoc;
+      if (!nuocMo.has(mo)) nuocMo.set(mo, taoNuoc(mo));
+      return nuocMo.get(mo);
+    };
+    def._ras = { vungDi, diDuoc, co: HO.taoVaCham(diDuoc, W, H).co, nuoc, nuocTheo, chiSo };
     return def._ras;
   }
 
@@ -590,7 +586,7 @@ export async function taoCanh(tuyChon) {
     M.luoi = HO.taoLuoi(vc.chanDiDuoc, W, H);
     const hopChan = (n) => [n.x - HO.CHAN_X, n.y - HO.CHAN_Y, n.x + HO.CHAN_X, n.y + HO.CHAN_Y];
     const themNguoiO = (n, laNpc) => {
-      const nguoi = taoNhanVat(tenTrangPhuc(n.tp || {}));
+      const nguoi = taoNhanVat(n.tp || {});
       nguoi.kieuCan = n.kieuCan || 'can-tre';
       nguoi.scale.set(tl);
       nguoi.position.set(n.x, n.y);
@@ -995,8 +991,9 @@ export async function taoCanh(tuyChon) {
     const hop = (a, b) => a && Math.abs(a - b) <= 2;
     return { w: hop(coThietBi?.w, cw) ? coThietBi.w : Math.round(cw), h: hop(coThietBi?.h, ch) ? coThietBi.h : Math.round(ch) };
   }
-  // README lưới ô (map/README.md mục 1): s = max(1, round(min(W / 960, H / 540)), ceil(max(W / rộng map, H / cao map))); cấp góc nhìn
-  // Xa, Vừa = s - 1, s, không nhỏ hơn mức vừa đủ che hết khung.
+  // README lưới ô (map/README.md mục 1): s0 = max(sMin, round(min(W / 960, H / 540))), sMin = ceil(max(W / rộng map, H / cao map))
+  // (nhỏ hơn là lộ dải ngoài map). Xa = max(sMin, s0 - 1); Vừa = max(s0, Xa + 1): Xa bị sMin chặn (map hẹp hơn khung ở s0 - 1, như
+  // 1920x970 và điện thoại 2532x1170 trên mọi map hiện có) thì Vừa gần hơn một nấc để hai cấp luôn khác nhau.
   // Map nhà (def.nha): Vừa là s lớn nhất mà cả nhà nằm trọn trong khung, Xa = s - 1; ngoài nhà là nền MAU_NGOAI_NHA.
   // GUI che mép (bảng trang trí) không đổi s, chỉ dời camera (datCameraO) để đặt đồ không bị nhảy cỡ.
   function tinhS(M, dev) {
@@ -1006,7 +1003,8 @@ export async function taoCanh(tuyChon) {
     }
     const sMin = Math.max(1, Math.ceil(Math.max(dev.w / M.rong, dev.h / M.cao) - 1e-9));
     const s0 = Math.max(sMin, Math.round(Math.min(dev.w / HO.KHUNG_O.w, dev.h / HO.KHUNG_O.h)));
-    return Math.max(sMin, s0 + T.cap - 1);
+    const xa = Math.max(sMin, s0 - 1);
+    return T.cap ? Math.max(s0, xa + 1) : xa;
   }
   // đổi giữa map cũ (stage chứa ảnh rt) và map lưới ô (stage chứa thẳng theGioi, phóng s lần)
   function datCheDo(laO) {
@@ -1041,6 +1039,8 @@ export async function taoCanh(tuyChon) {
       app.renderer.resize(vw * s, vh * s, 1);
       app.canvas.style.width = `${(vw * s) / d}px`;
       app.canvas.style.height = `${(vh * s) / d}px`;
+      RigMod.locPixel(rig, s * (rig.pixel?.tiLe || 1)); // nhân vật pixel: nearest khi mỗi px sprite >= 1 px thiết bị
+      locTheoCo(s / 2); // xe, thú cưng pixel B: 2 px sprite mỗi ô
     }
     T.zoom = s / d; // px CSS mỗi ô
     T.q = s;
@@ -1053,8 +1053,20 @@ export async function taoCanh(tuyChon) {
       T.trai = dat((dev.w - T.che.phai * d) / s, M.rong, 0.5);
       T.tren = dat((dev.h - T.che.duoi * d) / s, M.cao, 0.75);
     } else {
-      T.trai = kep(Math.round((nv.x - vw / 2) * s) / s, 0, Math.max(0, M.rong - vw));
-      T.tren = kep(Math.round((nv.y - 40 * M.tl - vh / 2) * s) / s, 0, Math.max(0, M.cao - vh));
+      // đích camera tạm (datDichCamera, màn mở đầu): trượt về điểm khác người chơi, toạ độ làm tròn ô nguyên
+      let fx = nv.x, fy = nv.y - 40 * M.tl, ra = (v) => Math.round(v * s) / s;
+      const cd = T.camDi;
+      if (cd) {
+        const den = cd.den || { x: fx, y: fy };
+        const u = cd.T > 0 ? Math.min(1, cd.t / cd.T) : 1;
+        const e = u * u * (3 - 2 * u);
+        fx = cd.tu.x + (den.x - cd.tu.x) * e;
+        fy = cd.tu.y + (den.y - cd.tu.y) * e;
+        ra = Math.round;
+        if (!cd.den && u >= 1) T.camDi = null;
+      }
+      T.trai = kep(ra(fx - vw / 2), 0, Math.max(0, M.rong - vw));
+      T.tren = kep(ra(fy - vh / 2), 0, Math.max(0, M.cao - vh));
     }
     T.camX = T.trai + vw / 2;
     T.camY = T.tren + vh / 2;
@@ -1407,7 +1419,7 @@ export async function taoCanh(tuyChon) {
   function batDauChuyen(den, tuDau = false) {
     let xongTai;
     const hua = new Promise((x) => { xongTai = x; });
-    T.chuyen = { pha: tuDau ? 'tai' : 'toi', t: 0, den, daTai: false, batTai: false, xongTai };
+    T.chuyen = { pha: tuDau ? 'tai' : 'toi', t: 0, den, daTai: false, batTai: false, xongTai, tuDau };
     T.dem = { id: null, t: 0 };
     T.duong = [];
     T.sauKhiToi = null;
@@ -1442,7 +1454,7 @@ export async function taoCanh(tuyChon) {
       const vao = den.vao || (den.nhanh && dich.diemDenNhanh) || cd?.spawn || dich.spawn;
       await napMap(den.map, vao, cd?.id);
     } catch (e) {
-      // không nạp được map đích: về lại map cũ (hoặc Bến Ông Ba) để không kẹt màn xe buýt
+      // không nạp được map đích: về lại map cũ (hoặc Bến Cây Gạo) để không kẹt màn xe buýt
       ghiLoi(`chuyển map ${den.map}: ${e?.message || e}`);
       await napMap(cu?.id || 'ben-ong-ba', viTriCu, null).catch((e2) => ghiLoi(`nạp lại map: ${e2?.message || e2}`));
     }
@@ -1466,7 +1478,7 @@ export async function taoCanh(tuyChon) {
           c.xongTai();
         });
       }
-      if (c.daTai && c.t >= THOI_XE) {
+      if (c.daTai && (c.tuDau || c.t >= THOI_XE)) { // lần nạp đầu (F5, vào game): nạp xong là vào, không giữ màn xe
         c.pha = 'sang';
         c.t = 0;
       }
@@ -1733,6 +1745,7 @@ export async function taoCanh(tuyChon) {
       if (o.capNhatNguoi?.(q, dt, thay)) continue;
       if (thay) q.nv.capNhat(dt);
     }
+    if (T.camDi) T.camDi.t += dt;
     datCamera();
     if (M.o) capNhatO(M, dt);
     else {
@@ -1753,6 +1766,9 @@ export async function taoCanh(tuyChon) {
       capNhatManh(M, dt, M.def.taiNguyen?.baoTruoc ?? 400);
     }
     veNuoc(dt);
+    lopPhu.clear();
+    if (M.o) for (const f of T.vePhuThem) f(lopPhu, dt);
+    else T.phuMin = null;
     if (T.goLoi) {
       diemChanGoLoi.clear();
       const chan = M.o ? [[0, 0], [-HO.CHAN_X, 0], [HO.CHAN_X, 0], [0, -HO.CHAN_Y], [0, HO.CHAN_Y]] : [[0, 0], [-11, 0], [11, 0], [0, -5], [0, 5]];
@@ -1785,24 +1801,41 @@ export async function taoCanh(tuyChon) {
     MIN.netVe = 1 / (MIN.k * M.tl);
     const ds = [];
     const u = M.tl;
-    for (const d of [nv, ...M.npcs.map((q) => q.nv)]) {
+    const nguoi = [nv, ...M.npcs.map((q) => q.nv)];
+    for (const d of nguoi) {
       if (d.destroyed || !d.tinhCanMin(lopY)) continue;
       const g = d.ngonMin;
-      ds.push({ z: d.y, hop: [Math.min(d.x, g.x) - 8 * u, Math.min(d.y, g.y) - 8 * u - 40 * u, Math.max(d.x, g.x) + 8 * u, Math.max(d.y, g.y) + 8 * u], ve: () => d.veCanMin(MIN) });
+      // quay lên: cần sau thân và tay (thân xoá cần, z nhỏ hơn y người); còn lại cần trước thân, nắm tay xoá phần cần nó nắm
+      const sau = laLen(d.huong);
+      ds.push({
+        z: d.y + (sau ? -0.25 : 0.25) * u,
+        hop: [Math.min(d.x, g.x) - 8 * u, Math.min(d.y, g.y) - 8 * u - 40 * u, Math.max(d.x, g.x) + 8 * u, Math.max(d.y, g.y) + 8 * u],
+        ve: sau ? () => d.veCanMin(MIN) : () => { d.veCanMin(MIN); d.xoaMin(MIN, lopY, d.vongTay()); },
+      });
     }
     o.khiVeMin?.(MIN, ds);
     if (ds.length) {
-      // vật chỉ là việc xoá khi có thứ đã vẽ chồng lên hộp của nó
+      // vật, người chỉ là việc xoá khi có thứ đã vẽ (z nhỏ hơn) chồng lên hộp của nó
+      const coVe = (z, hop) => ds.some((q) => !q.xoa && q.z < z && giaoHop(q.hop, hop));
       for (const v of M.vats) {
         if (v.sp.visible === false || v.sp.destroyed) continue;
         const hop = v.anh || v.ban;
-        if (ds.some((q) => q.z < v.sp.zIndex && giaoHop(q.hop, hop))) ds.push({ z: v.sp.zIndex, hop, xoa: v });
+        if (coVe(v.sp.zIndex, hop)) ds.push({ z: v.sp.zIndex, hop, xoa: () => xoaVatMin(v) });
+      }
+      for (const d of nguoi) {
+        if (d.destroyed || !d.visible) continue;
+        const hop = [d.x - 34 * u, d.y - 120 * u, d.x + 34 * u, d.y + 4 * u];
+        if (coVe(d.y, hop)) ds.push({ z: d.y, hop, xoa: () => d.xoaMin(MIN, lopY) });
       }
       ds.sort((a, b) => a.z - b.z || (a.xoa ? 1 : 0) - (b.xoa ? 1 : 0));
-      for (const q of ds) {
-        if (q.xoa) xoaVatMin(q.xoa);
-        else q.ve();
-      }
+      for (const q of ds) (q.xoa || q.ve)();
+    }
+    if (T.phuMin) {
+      g2.setTransform(1, 0, 0, 1, 0, 0);
+      g2.globalCompositeOperation = 'source-atop';
+      g2.fillStyle = T.phuMin;
+      g2.fillRect(0, 0, lopMinEl.width, lopMinEl.height);
+      g2.globalCompositeOperation = 'source-over';
     }
     veVongDem();
   }
@@ -1882,6 +1915,13 @@ export async function taoCanh(tuyChon) {
     if (!T.goTuDo) T.goc = PT_GOC[T.cap];
     if (T.M) datCamera();
   }
+  // Đích camera tạm (map lưới ô, không zoom): p = { x, y } toạ độ ô là tâm khung muốn nhìn, null là về bám người chơi;
+  // trượt mượt trong `giay` giây từ chỗ đang nhìn
+  function datDichCamera(p, giay = 1) {
+    if (!T.M?.o) return;
+    if (!p && !T.camDi) return;
+    T.camDi = { tu: { x: T.camX, y: T.camY }, den: p ? { x: p.x, y: p.y } : null, t: 0, T: giay };
+  }
   // px CSS GUI che mép phải, dưới của khung (bảng trang trí); chỉ map nhà dùng
   function datVungChe({ phai = 0, duoi = 0 } = {}) {
     T.che = { phai, duoi };
@@ -1923,11 +1963,17 @@ export async function taoCanh(tuyChon) {
     app, rig, atlas, T, nv, lopY, theGioi, min: MIN, layMap, napMap, kh, datCamera, raManHinh, datNhan, datNhanMan, veNhan,
     capNhat, ve, veTheGioi, phim, diToi, diToiDiem, datViTri, datGocNhin, datGocTuDo, goLoi, batDauChuyen,
     laNuocCua, trenNuoc, khoangCachNuoc, ganNuoc, diemDungCau, khitNguoiThat, choTrong, npcTai, gonNuoc, veVongPixel, veCongPixel, chanDiDuoc,
-    themNguoiThat, boNguoi, tenTrangPhuc, datTrangTri, texBong, // texBong: bóng mềm dưới chân diễn viên mềm (thú cưng dùng chung)
+    themNguoiThat, boNguoi, datTrangTri, texBong, // texBong: bóng mềm dưới chân diễn viên mềm (thú cưng dùng chung)
     datVatDat, datBongDat, datVungChe, raTheGioi, taiTex, huyTex, // nội thất nhà riêng (nha.js, nha-gui.js); taiTex, huyTex: ảnh cảnh có chờ lần huỷ trước
     tl: () => T.M?.tl ?? 1, // ô map (hoặc px thế giới) mỗi px thế giới của map cũ: 1 trên map cũ, 1 / HO.PX_O trên map lưới ô
     // móc vẽ thêm trên mặt nước map lưới ô mỗi khung (nhiều module cùng gắn): f(g, dt), g là Graphics lớp gợn (toạ độ ô, đã xoá đầu khung)
     themVeNuoc: (f) => { T.veNuocThem.add(f); },
+    // móc vẽ lớp phủ trên cảnh map lưới ô mỗi khung (trên người, vật): f(g, dt), g là Graphics đã xoá đầu khung, toạ độ ô
+    themVePhu: (f) => { T.vePhuThem.add(f); },
+    datPhuMin: (mau) => { T.phuMin = mau || null; }, // 'rgba(...)' hoặc null
+    // mở riêng cho người chơi này một loại nước camCau của map lưới ô đang chạy (gọi bống: 'gieng'); null đóng lại. Đổi map thì về bản thường.
+    moNuocCam: (loai) => { if (T.M?.o) T.M.nuocO = rasO(T.M.def).nuocTheo(loai); },
+    datDichCamera,
     laMapO: (id) => !!o.maps[id]?.vat, // id này là map lưới ô (v2)
     timDuong: (ax, ay, bx, by) => T.M.f.timDuong(T.M.luoi, chanDiDuoc, ax, ay, bx, by) || [],
     // đường cho xe `xe` (thongSoXe của xe.js) theo lưới hộp xe, như người chơi cưỡi xe; NPC động chạy xe (npc-dong.js) dùng

@@ -1,6 +1,6 @@
-"""Dựng atlas vật của map Bến Ông Ba ở lưới 960x540 (người cao khoảng 57 ô): map/ben-ong-ba/vat.png + vat.json.
+"""Dựng atlas vật của map Bến Cây Gạo ở lưới 960x540 (người cao khoảng 57 ô): map/ben-ong-ba/vat.png + vat.json.
 
-Atlas = vật riêng của Bến Ông Ba (cây gạo, quán nước, nhà lá Ông Ba; khói bếp, hoa gạo rơi vẽ code) cộng vật dùng lại lấy từ
+Atlas = vật riêng của Bến Cây Gạo (cây gạo, quán nước, nhà lá Ông Ba; khói bếp, hoa gạo rơi vẽ code) cộng vật dùng lại lấy từ
 thư viện chung map/thu-vien/ (thu_vien.py: tre, cây vườn, bụi, sen, đồ nhỏ, xuồng, đò, gà, vịt, trâu, cò, chó, gợn nước...).
 Vật riêng bắt lưới như thư viện (map/README.md mục 5) và giữ nguyên pixel cũ khi dựng lại (cùng nguồn).
 Chạy sau thu_vien.py: python dung_vat.py
@@ -16,7 +16,7 @@ VAT_RIENG = [
     ("quan-nuoc", "quan-lon", [0], 1, 0, "day", [-150, -44, 150, 0], True, "giua"),
     ("nha-la", "nha-la", [0], 1, 0, "day", [-140, -50, 140, 0], True, "giua"),
 ]
-# vật thư viện đặt ở Bến Ông Ba (bo_tri, DAN, CON_VAT của dung_map.py)
+# vật thư viện đặt ở Bến Cây Gạo (bo_tri, DAN, CON_VAT của dung_map.py)
 VAT_THU_VIEN = [
     "cay-mit", "chuoi", "dong-rom", "chuong-ga", "bui-tre-1", "bui-tre-2", "bui-tre-3", "bui-tre-4", "bui-tre-5", "cay-dua",
     "gian-luoi", "tru-cong-tre", "tru-cong-tre-2", "gieng", "sen", "luc-binh", "beo", "bui-hoa-giay", "bui-xanh",

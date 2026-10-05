@@ -4,7 +4,7 @@
     "anh-banh": {
       "ten": "Anh Bảnh",
       "vai": "Dân chơi xe",
-      "tp": { "toc": "toc-ngan", "ao": "ao-ba-lo-trang", "quan": "quan-jean", "dep": "giay-the-thao", "non": "non-bao-hiem" },
+      "tp": { "toc": "toc-ngan", "ao": "ao-ba-lo-trang", "quan": "quan-jean", "dep": "giay-the-thao", "non": "non-bao-hiem", "mat": "ngau" },
       "kieu": "chayXe",
       "xe": "xe-may",
       "lich": { "chuKyPhut": 7, "lechPhut": 1, "keoDaiGiay": 45 },
@@ -14,7 +14,7 @@
     "anh-le-phu": {
       "ten": "Anh Lê Phú",
       "vai": "Dân chơi bờ sông",
-      "tp": { "toc": "dau-troc", "ao": "ao-ba-lo-den-xich", "quan": "quan-jean", "dep": "dep-lao-xanh", "non": null },
+      "tp": { "toc": "dau-troc", "ao": "ao-ba-lo-den-xich", "quan": "quan-jean", "dep": "dep-lao-xanh", "non": null, "mat": "ngau" },
       "kieu": "diBo",
       "tocDo": 0.45,
       "lich": { "chuKyPhut": 17, "lechPhut": 0, "keoDaiGiay": 60 },
@@ -23,7 +23,7 @@
     "chu-truong": {
       "ten": "Chú Trường",
       "vai": "Hàng xóm",
-      "tp": { "toc": "toc-ngan", "ao": "ao-so-mi-caro", "quan": "quan-short-kaki", "dep": "dep-lao-do", "non": "mu-luoi-trai-reu" },
+      "tp": { "toc": "toc-ngan", "ao": "ao-so-mi-caro", "quan": "quan-short-kaki", "dep": "dep-lao-do", "non": "mu-luoi-trai-reu", "mat": "nam" },
       "kieu": "diBo",
       "tocDo": 0.55,
       "lich": { "chuKyPhut": 17, "lechPhut": 3, "keoDaiGiay": 60 },
@@ -36,7 +36,7 @@
     "bac-huan": {
       "ten": "Bác Huấn",
       "vai": "Thầy đạo lý",
-      "tp": { "toc": "toc-ngan", "ao": "ao-so-mi-hoa-do", "quan": "quan-tay-xam", "dep": "giay-da-den", "non": null },
+      "tp": { "toc": "toc-ngan", "ao": "ao-so-mi-hoa-do", "quan": "quan-tay-xam", "dep": "giay-da-den", "non": null, "mat": "ngau" },
       "kieu": "diBo",
       "tocDo": 0.45,
       "lich": { "chuKyPhut": 17, "lechPhut": 6, "keoDaiGiay": 60 },
@@ -45,7 +45,7 @@
     "anh-lam-de": {
       "ten": "Anh Lâm Dẻ",
       "vai": "Diễn viên hài",
-      "tp": { "toc": "toc-xoan", "ao": "ao-so-mi-hoa-vang", "quan": "quan-jean", "dep": "giay-the-thao", "non": null },
+      "tp": { "toc": "toc-xoan", "ao": "ao-so-mi-hoa-vang", "quan": "quan-jean", "dep": "giay-the-thao", "non": null, "mat": "nam" },
       "kieu": "diBo",
       "tocDo": 0.6,
       "lich": { "chuKyPhut": 17, "lechPhut": 9, "keoDaiGiay": 60 },
@@ -58,7 +58,7 @@
     "thay-loc": {
       "ten": "Thầy Lộc",
       "vai": "Thợ hồ dạy câu",
-      "tp": { "toc": "toc-ngan", "ao": "ao-thun-xam", "quan": "quan-dai-den", "dep": "dep-to-ong", "non": "mu-bao-ho" },
+      "tp": { "toc": "toc-ngan", "ao": "ao-thun-xam", "quan": "quan-dai-den", "dep": "dep-to-ong", "non": "mu-bao-ho", "mat": "nam" },
       "kieu": "diBo",
       "tocDo": 0.5,
       "lich": { "chuKyPhut": 17, "lechPhut": 12, "keoDaiGiay": 60 },
@@ -67,7 +67,7 @@
     "tu-chich": {
       "ten": "Tư Chích",
       "vai": "Chích điện cá",
-      "tp": { "toc": "toc-ngan", "ao": "ao-binh-chich", "quan": "quan-dui-xanh", "dep": "dep-lao-xanh", "non": "mu-tai-beo" },
+      "tp": { "toc": "toc-ngan", "ao": "ao-binh-chich", "quan": "quan-dui-xanh", "dep": "dep-lao-xanh", "non": "mu-tai-beo", "mat": "ngau" },
       "kieu": "chichDien",
       "kieuCan": "chich-dien",
       "tocDo": 0.6,
@@ -80,7 +80,7 @@
     "ba-choi": {
       "ten": "Ba Chọi",
       "vai": "Dân nuôi gà",
-      "tp": { "toc": "toc-ngan", "ao": "ao-ba-ba-nau", "quan": "quan-short-kaki", "dep": "dep-lao-do", "non": "khan-ran-co" },
+      "tp": { "toc": "toc-ngan", "ao": "ao-ba-ba-nau", "quan": "quan-short-kaki", "dep": "dep-lao-do", "non": "khan-ran-co", "mat": "ngau" },
       "kieu": "biDi",
       "tocDo": 1.15,
       "theo": ["cong-an-1", "cong-an-2"],
@@ -92,7 +92,7 @@
     "cong-an-1": {
       "ten": "Công an xã",
       "vai": "",
-      "tp": { "toc": "toc-ngan", "ao": "ao-cong-an", "quan": "quan-cong-an", "dep": "giay-da-den", "non": "mu-cong-an" },
+      "tp": { "toc": "toc-ngan", "ao": "ao-cong-an", "quan": "quan-cong-an", "dep": "giay-da-den", "non": "mu-cong-an", "mat": "nam" },
       "kieu": "duoi",
       "tocDo": 1.05,
       "noi": ["Đứng lại! Tụ tập đá gà gây mất trật tự!"]
@@ -100,7 +100,7 @@
     "cong-an-2": {
       "ten": "Công an xã",
       "vai": "",
-      "tp": { "toc": "toc-ngan", "ao": "ao-cong-an", "quan": "quan-cong-an", "dep": "giay-da-den", "non": "mu-cong-an" },
+      "tp": { "toc": "toc-ngan", "ao": "ao-cong-an", "quan": "quan-cong-an", "dep": "giay-da-den", "non": "mu-cong-an", "mat": "nam" },
       "kieu": "duoi",
       "tocDo": 1.0,
       "noi": ["Lại nhảy xuống nước nữa rồi!"]

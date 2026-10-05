@@ -26,7 +26,7 @@ NGUON = MAP / "ben-ong-ba" / "xem" / "map-toan-canh.png"
 RA = GUI / "anh" / "man-tai"
 DU_LIEU = GUI / "du-lieu.json"
 
-CAT = (250, 300, 960, 540)  # x, y, rộng, cao (ô của map Bến Ông Ba)
+CAT = (250, 300, 960, 540)  # x, y, rộng, cao (ô của map Bến Cây Gạo)
 PHAO_O = (750, 392)  # điểm mặt nước dưới phao, toạ độ trong ảnh nền: nước trống giữa bến đá và cầu tre
 
 VIEN = (0x3F, 0x2E, 0x2B)

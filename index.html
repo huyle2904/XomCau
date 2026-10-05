@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="game/ung-dung/icon-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="game/ung-dung/icon-192.png">
 <title>Xóm Câu</title>
-<!-- GAME XÓM CÂU (bản MVP): 3 map, HUD, câu cá, chợ, sổ cá, tủ đồ, lưu tiến trình. Bến Ông Ba chạy map v2 (map/ben-ong-ba/)
+<!-- GAME XÓM CÂU (bản MVP): 3 map, HUD, câu cá, chợ, sổ cá, tủ đồ, lưu tiến trình. Bến Cây Gạo chạy map v2 (map/ben-ong-ba/)
      trên một lưới pixel phóng nguyên lần; Ao Làng, Bờ Sông vẫn map cũ. Code ở game/ (mô tả: game/README.md).
      ?dev=1: công cụ gỡ lỗi; ?nguoi=N: N người câu giả để thử độ thoáng. -->
 <link rel="stylesheet" href="game/tokens.css">
@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="game/choi-chung.css">
 <link rel="stylesheet" href="game/be-ca.css">
 <link rel="stylesheet" href="game/nha.css">
+<link rel="stylesheet" href="game/mo-dau.css">
 <link rel="stylesheet" href="game/ung-dung/khung-chay.css">
 <link rel="preload" href="gui/anh/man-tai/nen.png" as="image">
 </head>
@@ -46,8 +47,15 @@
         <span class="dong-kn"><span class="thanh"><i style="width: 0%"></i></span><small>0/100</small></span>
       </span>
     </button>
+    <!-- điện thoại (game/hud-dt.js): 3 nút vuông dưới thẻ người chơi thay hàng chip và khung việc; bảng Thông tin liệt kê sự kiện -->
+    <div class="hang-nut-dt" id="hang-nut-dt">
+      <button class="nut-vuong" data-mo="ban-do" aria-label="Bản đồ"><img class="px" src="gui/anh/icon-px/ban-do-40.png" data-icon="ban-do" data-co="32" alt=""></button>
+      <button class="nut-vuong" data-mo="nhiem-vu" aria-label="Nhiệm vụ"><img class="px" src="gui/anh/icon-px/viec-40.png" data-icon="viec" data-co="32" alt=""><span class="cham-do" id="cham-viec-dt" hidden>!</span></button>
+      <button class="nut-vuong" id="nut-thong-tin" aria-label="Thông tin sự kiện" aria-expanded="false"><img class="px" src="gui/anh/icon-px/thong-tin-40.png" data-icon="thong-tin" data-co="32" alt=""></button>
+    </div>
+    <div class="bang-thong-tin bang-giay" id="bang-thong-tin" hidden></div>
     <div class="dong-cho-o">
-      <button class="chip" id="chip-map" data-mo="ban-do" data-chu-thich="Bản đồ, đi nhanh tới map đã tới (M)"><img class="px" src="gui/anh/icon-px/ban-do-24.png" data-icon="ban-do" data-co="24" alt=""><span id="ten-map">Bến Ông Ba</span> <span class="nhat" id="so-nguoi"></span></button>
+      <button class="chip" id="chip-map" data-mo="ban-do" data-chu-thich="Bản đồ, đi nhanh tới map đã tới (M)"><img class="px" src="gui/anh/icon-px/ban-do-24.png" data-icon="ban-do" data-co="24" alt=""><span id="ten-map">Bến Cây Gạo</span> <span class="nhat" id="so-nguoi"></span></button>
       <!-- chơi chung: "Chơi chung · 3 người", "Đang nối...", "Ngoại tuyến" (choi-chung.js); mọi người cùng map thấy nhau, không chia phòng -->
       <button class="chip chip-mang" id="chip-mang" data-mo="ban-do" hidden></button>
       <!-- bạn bè: "Bạn bè · 2" (số bạn đang chơi), chấm đỏ khi có lời mời kết bạn (ban-be.js); bấm mở bảng Bạn bè -->
@@ -56,6 +64,8 @@
       <button class="chip chip-su-kien" id="chip-su-kien" hidden></button>
       <!-- con nước trên sông: "Nước lớn · 12:30" (xanh nước) hoặc "Nước ròng · 4:05" (con-nuoc.js); bấm xem tác dụng -->
       <button class="chip chip-con-nuoc" id="chip-con-nuoc" hidden></button>
+      <!-- trời đổi: "Nước xoáy · 0:42 nữa" lúc báo trước, "Nước xoáy · 3:12" (vàng) lúc đang có, icon theo kiểu (troi-doi.js); bấm xem tác dụng -->
+      <button class="chip chip-troi-doi" id="chip-troi-doi" hidden></button>
       <!-- "Câu cùng bạn · cắn nhanh 10%": câu gần một người chơi thật (cau-cung.js) -->
       <button class="chip chip-cau-cung bat" id="chip-cau-cung" hidden></button>
     </div>
@@ -89,6 +99,8 @@
     <button class="loa-bang" id="loa-bang" data-mo="loa-phuong" aria-label="Tin loa phường mới nhất, mở lịch sử" hidden></button>
     <div class="thong-bao" id="thong-bao" hidden></div>
 
+    <!-- điện thoại: một nút gom Chat, Biểu cảm, Nói nhanh; bấm thì ba nút bung thành hàng bên phải (lớp #gui.mo-giao-tiep, hud-dt.js) -->
+    <button class="nut-chat nut-giao-tiep" id="nut-giao-tiep" aria-label="Chat, biểu cảm, nói nhanh" aria-expanded="false"><img class="px" src="gui/anh/icon-px/chat-40.png" data-icon="chat" data-co="40" alt=""></button>
     <button class="nut-chat" id="nut-chat" aria-label="Chat"><img class="px" src="gui/anh/icon-px/chat-40.png" data-icon="chat" data-co="40" alt=""></button>
     <!-- biểu cảm: nút ô gỗ, bảng 6 biểu cảm (phím 1-6 trên máy tính); thẻ người khác khi bấm vào người (choi-chung.js) -->
     <button class="nut-bieu-cam" id="nut-bieu-cam" aria-label="Biểu cảm" data-chu-thich="Biểu cảm (phím 1 tới 6)"><img class="px" src="gui/anh/icon-px/bc-cuoi-40.png" data-icon="bc-cuoi" data-co="40" alt=""></button>
@@ -124,7 +136,7 @@
 </div>
 <div class="chu-thich" id="chu-thich" hidden></div>
 <div id="phu"></div>
-<!-- màn tải (game/man-tai.js): cảnh Bến Ông Ba pixel, phao nhấp nhô, logo, thanh tải theo tiến độ thật, mẹo đổi vài giây -->
+<!-- màn tải (game/man-tai.js): cảnh Bến Cây Gạo pixel, phao nhấp nhô, logo, thanh tải theo tiến độ thật, mẹo đổi vài giây -->
 <div id="dang-tai">
   <div class="canh-tai"><i class="gon-tai"></i><i class="phao-tai"></i></div>
   <div id="noi-tai">

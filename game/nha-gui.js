@@ -34,7 +34,7 @@ export function taoNhaGui({ G, S, nha, canh, khopPixel, chuHud }) {
     }).join('');
     return {
       than: `<div class="danh-sach">${dong}</div>`,
-      chan: `<span class="phu">${co ? 'Vào cổng <b>Xóm Nhà</b> ở Bến Ông Ba để về nhà. Nâng cấp giữ nguyên đồ, món không vừa chỗ thì về kho.' : 'Mỗi người một nhà. Mua rồi vào cổng <b>Xóm Nhà</b> ở Bến Ông Ba để về nhà.'}</span>`,
+      chan: `<span class="phu">${co ? 'Vào cổng <b>Xóm Nhà</b> ở Bến Cây Gạo để về nhà. Nâng cấp giữ nguyên đồ, món không vừa chỗ thì về kho.' : 'Mỗi người một nhà. Mua rồi vào cổng <b>Xóm Nhà</b> ở Bến Cây Gạo để về nhà.'}</span>`,
     };
   }
   function veTheNoiThat() {

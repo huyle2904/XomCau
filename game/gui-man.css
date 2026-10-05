@@ -265,6 +265,12 @@ button.tien:hover { filter: brightness(1.15); }
 .nv-chon.bat { border-image-source: url(../gui/anh/khung/o-vang.png); }
 .nv-chon img { display: block; width: 130px; height: 140px; margin: 0 auto; image-rendering: pixelated; background: linear-gradient(#bfe6ff 0 70%, #9ad86a 70%); }
 .nv-chon span { display: block; margin-top: 6px; font: 800 18px/1 var(--font-tieu-de); color: var(--chu); }
+/* tạo nhân vật: hàng gương mặt dưới hai nhân vật (ảnh đầu, khung giấy như ô tủ đồ) */
+.hang-mat { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 8px; }
+.o-mat { padding: 0; border: 8px solid transparent; border-image: url(../gui/anh/khung/khung-giay.png) 4 fill / 8px stretch; image-rendering: pixelated; }
+.o-mat:hover { filter: brightness(1.04); }
+.o-mat.bat { border-image-source: url(../gui/anh/khung/khung-vang.png); }
+.o-mat canvas { display: block; background: linear-gradient(#bfe6ff 0 70%, #9ad86a 70%); }
 .the-chao .ghi-chu { font: 500 12.5px/1.4 var(--font-chu); color: var(--chu-nhat); }
 .the-chao .ghi-chu b { font-weight: 700; color: var(--chu); }
 .the-chao.nhan-vat .nut-chinh { margin-top: 14px; font-size: 19px; padding: 0 26px 2px; }
@@ -273,6 +279,10 @@ button.tien:hover { filter: brightness(1.15); }
 /* cổng: ô nhập bên trái, lối khác (Đăng ký, Chơi ngay, Quay lại) bên phải ngăn bằng gờ giấy */
 .the-chao.cong { width: 660px; display: grid; grid-template-columns: minmax(0, 1fr) 236px; column-gap: 18px; text-align: left; }
 .the-chao.cong .loi-moi { grid-column: 1 / -1; }
+/* dòng "Bản thử nghiệm" dưới khung màn chào: chữ nhỏ sáng dịu viền cứng như chữ trên cảnh */
+.man-chao .ban-thu { margin-top: 2px; font: 700 14px/1.3 var(--font-chu); color: #ffe7c2; text-align: center; }
+/* khung thấp (điện thoại ngang): dưới khung hết chỗ, đưa lên góc trên trái đối xứng nút Toàn màn hình */
+.gon .man-chao .ban-thu { position: absolute; top: calc(var(--atr) + 12px); left: calc(var(--ap) + 12px); max-width: 250px; margin: 0; text-align: left; }
 .cot-form { display: grid; gap: 10px; align-content: start; }
 .cot-form label { display: grid; gap: 4px; font: 800 13px/1.2 var(--font-tieu-de); color: var(--go-dam); text-transform: uppercase; letter-spacing: .02em; }
 .cot-form .o-nhap { text-transform: none; letter-spacing: 0; }
@@ -368,6 +378,8 @@ button.tien:hover { filter: brightness(1.15); }
 .o-do.khoa { filter: grayscale(.6) opacity(.55); cursor: default; }
 .o-do canvas { width: 66px; height: 66px; border: 2px solid var(--vien); clip-path: var(--goc-px); background: color-mix(in srgb, var(--r-hiem) 22%, #fffaf0); }
 .o-do b { font: 800 12px/1.1 var(--font-tieu-de); color: var(--chu); text-align: center; }
+.hang-bieu-cam { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 2px; }
+.hang-bieu-cam span { margin-right: 2px; font: 800 12px/1 var(--font-tieu-de); color: var(--chu-nhat); }
 .o-do.khong { place-content: center; min-height: 98px; font: 800 13px/1 var(--font-tieu-de); color: var(--chu-nhat); }
 .bi-che-note { font: 600 12px/1.35 var(--font-chu); color: var(--chu-nhat); }
 .bi-che .luoi-do { filter: grayscale(.6) opacity(.55); }
@@ -380,6 +392,11 @@ button.tien:hover { filter: brightness(1.15); }
 .so-ca .luoi-o { grid-template-columns: repeat(4, 1fr); }
 .so-ca .o-vat .anh { height: 72px; }
 .so-ca .chi-tiet .khung-hiem { height: 170px; }
+/* sinh vật khe nứt (đã mở): ô viền ngọc vàng kim (gui/anh/khung/khung-ngoc.png, ruột giấy như ô thường), khung ảnh to viền ngọc,
+   chip nhóm ngọc chữ trắng; ô đang chọn vẫn viền vàng */
+.so-ca .o-vat.khe-nut:not(.bat) { border-image: url(../gui/anh/khung/khung-ngoc.png) 4 / 8px stretch; background: #fff6e0 padding-box; }
+.khung-hiem.khe-nut { box-shadow: inset 0 0 0 2px #f0c254, inset 0 0 0 5px #3fcdc4, inset 0 0 0 6px #138a93; }
+.chip-thong-tin.ngoc { color: #fff; border-width: 8px; padding: 0 2px; margin: -1px 0; border-image: url(../gui/anh/khung/khung-ngoc.png) 4 fill / 8px stretch; }
 /* mốc thưởng sổ cá (trên lưới loài): giấy dó; mốc chờ nhận viền vàng có nút "Nhận quà", mốc đã nhận nhạt; quà là icon pixel + số */
 .so-ca .cot-so-ca { display: grid; gap: 10px; align-content: start; min-width: 0; }
 .so-ca .hang-tab .chip { position: relative; }

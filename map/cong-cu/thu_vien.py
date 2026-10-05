@@ -10,7 +10,7 @@ bằng code (phần "vẽ trên lưới" dưới đây, script map dùng chung).
 `k` nguyên: đồ nhỏ AI vẽ to gấp k thì bắt lưới ở ô gấp k lần ô AI (mỗi ô lấy màu đa số); `k` số thực: ảnh AI vẽ mịn không có lưới
 rõ thì bắt lưới đều, mỗi ô k px ảnh nguồn (chọn k để vật ra đúng cỡ mục tiêu, tach_vat.bat_luoi_deu).
 Thư viện là nguồn pixel của vật: dựng lại giữ nguyên pixel vật đã có trong atlas (cùng nguồn), chỉ bắt lưới vật mới hoặc vật
-đổi nguồn; vật của Bến Ông Ba chuyển vào đây giữ đúng pixel cũ.
+đổi nguồn; vật của Bến Cây Gạo chuyển vào đây giữ đúng pixel cũ.
 Chạy: python thu_vien.py
 """
 import json
@@ -583,7 +583,7 @@ VAT_AI = [
     ("thuyen-vit", "con-pho", [0, 1], 1, 1, "day", None, False, "phai"),
     ("bo-cau", "con-pho", [2, 3], 3, 2, "day", None, False, "phai"),
     ("meo-ngu", "con-pho", [4, 5], 2, 1, "day", None, False, "phai"),
-    # làng (vẽ cho Bến Ông Ba, chuyển vào thư viện giữ nguyên pixel; cây mít vẽ lại quả trên thân, cay-pho-2.webp)
+    # làng (vẽ cho Bến Cây Gạo, chuyển vào thư viện giữ nguyên pixel; cây mít vẽ lại quả trên thân, cay-pho-2.webp)
     ("cay-mit", "cay-pho-2", [4], 1, 0, "day", [-12, -9, 12, 0], True, "giua"),
     ("chuoi", "vuon", [1], 1, 0, "day", [-12, -8, 12, 0], True, "giua"),
     ("dong-rom", "vuon", [2], 1, 0, "day", [-27, -15, 27, 0], True, "giua"),
@@ -652,7 +652,7 @@ VAT_AI = [
     ("cuon-rom", "ngua-soc", [3], 6.5, 0, "day", [-17, -8, 17, 0], False, "giua"),
     ("soc", "ngua-soc", [4, 5], 10.0, 2, "day", None, False, "giua"),   # ngồi, chạy
     ("thuyen-go", "ngua-soc", [6], 5.7, 0, "day", None, False, "giua"),
-    # đồ sân làng, ruộng (vẽ cho Bến Ông Ba lượt làm đẹp; nong ớt, cuộn dây phao dán phẳng vào nền)
+    # đồ sân làng, ruộng (vẽ cho Bến Cây Gạo lượt làm đẹp; nong ớt, cuộn dây phao dán phẳng vào nền)
     ("thung-chai", "san-lang", [0], 8.0, 0, "day", [-22, -9, 22, 0], False, "giua"),
     ("nong-ot", "san-lang", [1], 8.0, 0, "day", None, False, "giua"),
     ("bo-cui", "san-lang", [3], 8.0, 0, "day", [-14, -6, 14, 0], False, "giua"),
@@ -672,7 +672,7 @@ VAT_AI = [
     ("cau-do-tet", "le-hoi", [2], 1, 0, "day", [-31, -4, 31, 0], False, "giua"),
     ("long-den-ong-sao", "le-hoi", [3], 1, 0, "day", [-10, -5, 10, 0], True, "giua"),
     ("den-keo-quan", "le-hoi", [4], 1, 0, "day", [-10, -5, 10, 0], True, "giua"),
-    # cổng gỗ Xóm Nhà (Bến Ông Ba, lối vào nhà riêng): bảng treo trống, chữ "Xóm Nhà" do game vẽ theo `bang` của cổng xom-nha;
+    # cổng gỗ Xóm Nhà (Bến Cây Gạo, lối vào nhà riêng): bảng treo trống, chữ "Xóm Nhà" do game vẽ theo `bang` của cổng xom-nha;
     # không hộp chặn: chân cột nằm ở mép trên vùng đi được, lối giữa hai cột đi được tới vùng chạm cổng
     ("cong-xom-nha", "cong-xom-nha", [0], 9.78, 0, "day", None, True, "giua"),
 ]

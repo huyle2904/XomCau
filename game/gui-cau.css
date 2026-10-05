@@ -20,6 +20,9 @@
 .bang-keo .khung { display: grid; gap: 2px; padding: 0 2px; }
 .bang-keo .dong { display: flex; align-items: center; gap: 4px; }
 .bang-keo small { width: 26px; font: 800 12px/1 var(--font-tieu-de); color: var(--go-dam); text-align: right; }
+/* sinh vật khe nứt: khung ngọc viền vàng kim (gui_kit.py khung-ngoc), chữ trắng viền cứng */
+.bang-keo.ngoc .khung { border-width: 8px; border-image: url(../gui/anh/khung/khung-ngoc.png) 4 fill / 8px stretch; padding: 2px 4px; }
+.bang-keo.ngoc small { color: #fff; text-shadow: var(--tv1b); }
 /* lời nhắc: chữ trên cảnh (viền cứng như chữ bay), nằm trên khung; bảng đặt dưới chân thì lời nhắc nằm dưới khung */
 .bang-keo .loi { position: absolute; left: 0; right: 0; bottom: calc(100% + 4px); display: flex; justify-content: center; white-space: nowrap;
   font: 900 15px/1 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: var(--tv1b); }

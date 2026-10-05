@@ -60,6 +60,9 @@ function datLop(el, { k, n, dpr, w, h, dienThoai, gon }) {
   el.style.width = `${w / k}px`;
   el.style.height = `${h / k}px`;
   el.style.setProperty('--k', String(k));
+  // điện thoại: nút không chữ (ô gỗ, nút câu, mồi) thu thêm `scale: --z-nut` = (n - 1) / n (choi.css): mỗi pixel nghệ thuật n - 1
+  // px thiết bị (vẫn nguyên), HUD bớt che màn; icon trong đó khớp lại theo hệ số này (choi.js datIcon)
+  el.style.setProperty('--z-nut', String(dienThoai && n >= 3 ? Math.ceil(((n - 1) / n) * 1e6) / 1e6 : 1));
   el.classList.toggle('dien-thoai', dienThoai);
   el.classList.toggle('gon', gon);
   datVienChu(el, n, 1 / (k * dpr));

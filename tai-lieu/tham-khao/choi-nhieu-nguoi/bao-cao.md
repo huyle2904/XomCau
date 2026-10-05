@@ -297,7 +297,7 @@ Số liệu game lấy từ `game/README.md`, `game/cau-ca.js`, `map/ben-ong-ba/
 - Phòng chỉ chở những gì người khác cần thấy: vị trí, hướng, tư thế, bước câu, cá đang giơ, chat, biểu cảm, ngoại hình [SUY LUẬN].
 - Xu, giỏ cá, cần, sổ cá, tiến trình thuộc tài khoản, ghi vào Postgres theo sự kiện (câu được, bán, mua), không đi qua phòng (đúng thiết kế mục 5) [SUY LUẬN].
 - Mọi tin là ý định hoặc mốc; người nhận tự diễn lại bằng code sẵn có (`timDuong`, `buocTruot`, vòng câu của người câu giả), không gửi theo khung hình [SUY LUẬN].
-- Toạ độ là số ô nguyên: map Bến Ông Ba 1504 x 864 ô vừa số nguyên 16 bit [ĐÃ KIỂM kích thước map].
+- Toạ độ là số ô nguyên: map Bến Cây Gạo 1504 x 864 ô vừa số nguyên 16 bit [ĐÃ KIỂM kích thước map].
 - Client gộp mọi thay đổi trong 100 ms thành một tin và tự giới hạn bằng token bucket (trung bình 1 tin mỗi giây, dồn tối đa 3 tin), vì realtime-js không còn tự giới hạn [SUY LUẬN, mục 1.9].
 
 ### 3.2 Vào phòng, chọn phòng khi đầy, đổi phòng

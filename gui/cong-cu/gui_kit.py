@@ -11,7 +11,8 @@ Icon không ở đây: icon pixel gấp đôi số pixel do gui/cong-cu/lam_icon
 
 Ra (gui/anh/khung/ xoá và xuất lại mỗi lần chạy; không đụng gui/anh/icon/, gui/anh/icon-px/):
 - gui/anh/khung/<tên>.png: khung, nút, ô, thanh, ruy băng, bóng nói (cỡ 1x, cắt 9 mảnh theo SLICE trong file này),
-  nút tròn nut-cau*.png, nut-tron.png, đế và núm cần đi de-can.png, num-can.png, mũi tên chỉ đích mui-ten-<hướng>.png (cỡ x2).
+  nút tròn nut-cau*.png, nut-tron.png, đế và núm cần đi de-can.png, num-can.png, mũi tên chỉ đích mui-ten-<hướng>.png (cỡ x2);
+  ruy-bang-ngoc.png, khung-ngoc.png: ruy băng, ô ngọc viền vàng kim của sinh vật khe nứt (màn kết quả, game/mo-dau.js).
 - gui/xem/xem-bo-gui.png: bảng xem nhanh mọi mảnh (mảnh x1 phóng x4, nút tròn x2 phóng x2 để cùng cỡ).
 
 Chạy: python gui/cong-cu/gui_kit.py
@@ -45,6 +46,9 @@ DO = [(90, 15, 24), (143, 26, 36), (179, 32, 44), (214, 40, 57), (240, 90, 90), 
 XANH = [(46, 90, 38), (63, 122, 52), (95, 166, 74), (124, 195, 106), (168, 224, 138)]
 CAM = [(138, 58, 18), (196, 86, 30), (239, 138, 76), (255, 176, 112), (255, 214, 168)]
 DA = [(90, 90, 96), (140, 140, 148), (190, 190, 196), (232, 232, 236)]
+# ngọc của sinh vật khe nứt (4 màu ngọc nối thêm cho Đồi Thông, map/README.md; tối -> sáng) và vàng kim tuyến #F0C254
+NGOC = [(12, 96, 104), (19, 138, 147), (34, 174, 176), (63, 205, 196), (134, 227, 216)]
+KIM = [(168, 116, 30), (240, 194, 84), (255, 230, 150)]
 
 # Cắt 9 mảnh: (trên, phải, dưới, trái) tính bằng pixel nghệ thuật; CSS dùng border-width gấp đôi.
 SLICE = {
@@ -53,7 +57,7 @@ SLICE = {
     "khung-toi": (4, 4, 4, 4), "khung-do": (6, 6, 6, 6), "nhan-go": (3, 3, 3, 3), "o-go": (5, 5, 7, 5), "o-go-an": (5, 5, 7, 5),
     "o-vang": (5, 5, 7, 5),
     "huy-hieu": (4, 4, 4, 4), "huy-hieu-vang": (4, 4, 4, 4), "thanh": (3, 3, 3, 3), "bong-noi": (4, 4, 5, 4),
-    "ruy-bang": (0, 13, 0, 13),
+    "ruy-bang": (0, 13, 0, 13), "ruy-bang-ngoc": (0, 13, 0, 13), "khung-ngoc": (4, 4, 4, 4),
     **{f"nut-{m}{an}": (5, 5, 7, 5) for m in ("vang", "xanh", "do", "go", "giay", "cam") for an in ("", "-an")},
     **{f"chip-{m}{an}": (3, 3, 4, 3) for m in ("vang", "xanh", "do", "go", "giay", "cam") for an in ("", "-an")},
 }
@@ -320,8 +324,9 @@ def duoi_bong_trai() -> np.ndarray:
     return a
 
 
-def ruy_bang() -> np.ndarray:
-    """Ruy băng đỏ viền vàng làm tiêu đề hộp thoại, hai đuôi chẻ chữ V gập ra sau."""
+def ruy_bang(duoi_mau: list | None = None, gap_mau: tuple | None = None, than_mau: list | None = None) -> np.ndarray:
+    """Ruy băng đỏ viền vàng làm tiêu đề hộp thoại, hai đuôi chẻ chữ V gập ra sau. Màu đuôi, nếp gập, thân (dải trên xuống)
+    đổi được cho ruy băng khác (ruy_bang_ngoc)."""
     w, h = 32, 22
     a = np.zeros((h, w, 4), np.uint8)
 
@@ -343,16 +348,28 @@ def ruy_bang() -> np.ndarray:
     duoi[9:h - 4, 0:3] = False
     duoi[10:h - 5, 3] = False
     duoi |= duoi[:, ::-1]
-    to(duoi, [DO[2], DO[1], DO[1], DO[0]])
+    to(duoi, duoi_mau or [DO[2], DO[1], DO[1], DO[0]])
     gap = np.zeros((h, w), bool)  # nếp gập tối nối đuôi vào thân
     gap[h - 5:h - 1, 8:11] = True
     gap |= gap[:, ::-1]
     for y, x in zip(*np.nonzero(gap)):
-        a[y, x] = (*DO[0], 255)
+        a[y, x] = (*(gap_mau or DO[0]), 255)
     than = np.zeros((h, w), bool)
     than[1:h - 4, 8:w - 8] = True
-    to(than, [DO[4], VANG[3], DO[3], DO[3], DO[3], DO[2], DO[2], VANG[2], DO[1]])
+    to(than, than_mau or [DO[4], VANG[3], DO[3], DO[3], DO[3], DO[2], DO[2], VANG[2], DO[1]])
     return a
+
+
+def ruy_bang_ngoc() -> np.ndarray:
+    """Ruy băng ngọc viền vàng kim của sinh vật khe nứt (màn kết quả): cùng dáng ruy băng đỏ, thân ngọc 3 tông sáng trên,
+    hai sọc vàng kim #F0C254, đuôi ngọc sẫm."""
+    return ruy_bang([NGOC[2], NGOC[1], NGOC[1], NGOC[0]], NGOC[0],
+                    [NGOC[4], KIM[2], KIM[1], NGOC[3], NGOC[3], NGOC[2], NGOC[2], KIM[1], NGOC[1]])
+
+
+def khung_ngoc() -> np.ndarray:
+    """Ô ngọc viền vàng kim: dòng kỷ vật trên màn kết quả, sao ngọc."""
+    return khoi(12, 12, [1], [VIEN, {"t": KIM[2], "l": KIM[1], "b": KIM[0], "r": KIM[0]}, NGOC[1]], ruot=NGOC[3])
 
 
 def nut_tron(mat: list, r: int = 21, go: int = 3, t: int = 1, vanh: int = 3) -> np.ndarray:
@@ -493,6 +510,7 @@ def xu_ly() -> None:
         "huy-hieu": huy_hieu(), "huy-hieu-vang": huy_hieu(True), "thanh": thanh(),
         "thanh-vang": thanh_day(VANG), "thanh-xanh": thanh_day(XANH), "thanh-do": thanh_day(DO[1:]),
         "bong-noi": bong_noi(), "duoi-bong": duoi_bong(), "duoi-bong-trai": duoi_bong_trai(), "ruy-bang": ruy_bang(),
+        "ruy-bang-ngoc": ruy_bang_ngoc(), "khung-ngoc": khung_ngoc(),
         "nut-cau": nut_tron(CAM, t=X_TRON), "nut-cau-cho": nut_tron(GO, t=X_TRON), "nut-cau-gap": nut_tron(DO, t=X_TRON),
         "nut-cau-keo": nut_tron(XANH, t=X_TRON), "nut-tron": nut_tron(GIAY[1:], r=14, go=2, t=X_TRON),
         "de-can": de_can(t=X_TRON), "num-can": nut_tron(DO, r=11, go=2, t=X_TRON, vanh=2),

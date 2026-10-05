@@ -2,12 +2,12 @@
 
 Phác thảo để duyệt bố cục, đơn vị là ô của lưới map (1 ô = 1 pixel nhân vật, người cao khoảng 57 ô, một màn 960x540 ô).
 Sơ đồ: `doi-thong-thac-bac.png` (dựng từ `doi-thong-thac-bac.json` bằng `map/cong-cu/ve_phac_thao.py`).
-Ảnh không khí: `doi-thong-thac-bac-khong-khi.png`, chỉ để cảm nhận màu và chất; ảnh AI vẽ dày đồ hơn map thật, map thật thoáng như Bến Ông Ba.
+Ảnh không khí: `doi-thong-thac-bac-khong-khi.png`, chỉ để cảm nhận màu và chất; ảnh AI vẽ dày đồ hơn map thật, map thật thoáng như Bến Cây Gạo.
 
 ## 1. Chủ đề và cảnh biểu tượng
 
 - Chủ đề: đồi thông cao nguyên kiểu Đà Lạt buổi sáng: thác, suối đá, hồ thông, cắm trại, vườn dâu.
-- Khác hẳn hai map kia: làng quê đồng bằng (Bến Ông Ba), phố thị (Phố Cầu Son), còn đây là núi rừng, nước chảy, cá nước lạnh.
+- Khác hẳn hai map kia: làng quê đồng bằng (Bến Cây Gạo), phố thị (Phố Cầu Son), còn đây là núi rừng, nước chảy, cá nước lạnh.
 - Cảnh biểu tượng: Thác Bạc đổ trắng xoá xuống vực xanh ngọc, rừng thông hai bên, cầu treo gỗ vắt qua suối đá.
 - Nhìn là nhớ: dải nước trắng giữa vách đá xám, đường đất đỏ bazan, lều cắm trại nhiều màu, luống dâu đỏ.
 

@@ -33,8 +33,8 @@ Sau khi đổi ảnh hoặc dữ liệu, bấm Ctrl+F5 một lần để bỏ b�
 | `nhan-vat/` | Nhân vật người chơi: mảnh rig và `rig.json`, trang phục, ảnh gốc, script dựng, trang thử |
 | `npc/` | Dữ liệu NPC (tên, bộ đồ, vai, chợ, lời thoại) |
 | `sinh-vat/` | Cá, sinh vật, rác: dữ liệu `du-lieu.json`, ảnh x1, bóng, trong cảnh, atlas, đột biến, sheet gốc AI, script dựng, trang duyệt |
-| `vat-pham/` | Cần câu, skin, mồi, vật liệu, giá trang phục, bạn đồng hành, xe (mềm, 8 hướng) |
-| `map/` | Map: Bến Ông Ba, Phố Cầu Son, Đồi Thông Thác Bạc, thư viện vật chung `map/thu-vien/`, phác thảo layout, công cụ dựng; Ao Làng, Bờ Sông bản cũ đang ẩn |
+| `vat-pham/` | Cần câu, skin, mồi, vật liệu, giá trang phục, thú cưng và xe (pixel B, 8 hướng), nội thất |
+| `map/` | Map: Bến Cây Gạo, Phố Cầu Son, Đồi Thông Thác Bạc, thư viện vật chung `map/thu-vien/`, phác thảo layout, công cụ dựng; Ao Làng, Bờ Sông bản cũ đang ẩn |
 | `gui/` | Khung, nút, icon, thẻ share, script dựng GUI |
 | `choi-chung/` | Chơi nhiều người qua Supabase Realtime: số liệu phòng, chat, biểu cảm; migration máy chủ ở `supabase/migrations/` |
 | `cong-cu-chung/` | Hàm Python dùng chung (đường dẫn, tách sprite, pixel hoá, bảng màu chung, gọi Management API của Supabase) |

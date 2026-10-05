@@ -1,4 +1,4 @@
-// Trang thử nhân vật ghép mảnh trên nền ao làng: đi 8 hướng trên lối đá, câu cá, đổi nón, đổi biểu cảm.
+// Trang thử nhân vật pixel B trên nền ao làng: đi 8 hướng trên lối đá, câu cá, đổi nón, đổi biểu cảm.
 import { Application, Assets, Container, Graphics, Sprite, TextureStyle, UPDATE_PRIORITY } from '../../game/vendor/pixi-8.21.0.min.js';
 import { MOC_THA_PHAO, NhanVat, huongTheo8, laLen, laTrai, taiRig } from '../../game/rig-nhan-vat.js';
 import * as RigMod from '../../game/rig-nhan-vat.js'; // TUY_CHON lấy qua namespace để bản rig cũ trong cache trình duyệt không làm hỏng trang

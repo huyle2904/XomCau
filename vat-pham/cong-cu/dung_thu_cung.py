@@ -1,8 +1,16 @@
-"""Tách sheet thú cưng mềm 6 hàng (tư thế) x 3 cột (hướng); giữ nét, màu, alpha và độ phân giải ảnh gốc.
+"""Thú cưng pixel B (AGENTS.md mục 3, 6; vat-pham/README.md mục Thú cưng).
 
 Chạy: python vat-pham/cong-cu/dung_thu_cung.py
-Sheet AI không chia lưới đều (sprite hàng này lấn sang ô hàng kia), nên tách theo vùng liền (alpha) của cả sheet rồi xếp
-hàng theo tâm dọc, cột theo tâm ngang; sheet phải ra đúng 18 vùng lớn. Chỉ ghi lại khoá banDongHanh của du-lieu.json.
+
+Vào: vat-pham/nguon/<id>-pixel.webp (khoá `hinh.nguon` của banDongHanh): GPT Image 2 vẽ pixel từ sheet mềm cũ xếp đúng cỡ
+đích và mẫu pixel B đã duyệt; 6 hàng tư thế (TU_THE) x 5 cột hướng (xuong, xuong-trai, trai, len-trai, len), nền trong suốt.
+Ra: vat-pham/anh/thu-cung/<id>.png (atlas), khoá banDongHanh[].anh, khung của du-lieu.json, ảnh thẻ anh/the/<id>.webp và
+the-bong/<id>.webp (tư thế ngồi hướng xuống, phóng nguyên lần nearest), ảnh duyệt vat-pham/xem/thu-cung-pixel-b.png.
+
+- Mỗi hình về ô lưới theo tâm (hàng = tâm dọc / cao ô, cột = tâm ngang / rộng ô), các mảnh rời trong cùng ô gộp một hình.
+- Bắt lưới: cỡ khối k chung cho sheet = cao lúc ngồi hướng xuống / (2 x caoO); pha lưới dò từng hình; ánh xạ Lab về bảng
+  chung (như xe, dung_xe.BangXe), alpha cứng, bỏ pixel lẻ, viền ngoài #3F2E2B.
+- Neo: đáy khung, ngang là trung vị các cột có điểm ở 12% dưới cùng (giữa các chân, không theo đuôi).
 """
 from __future__ import annotations
 
@@ -11,108 +19,94 @@ import re
 import sys
 from pathlib import Path
 
+import cv2
 import numpy as np
-from PIL import Image, ImageDraw
-from scipy import ndimage
+from PIL import Image, ImageDraw, ImageFont
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cong-cu-chung"))
 from duong_dan import VAT_PHAM  # noqa: E402
 
-HUONG = ("xuong", "trai", "len")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from dung_xe import B, PL, Atlas, lam_sach, the  # noqa: E402
+
+HUONG = ("xuong", "xuong-trai", "trai", "len-trai", "len")
 TU_THE = ("di-0", "di-1", "ngoi", "nam", "xin", "vui")
+XEM = VAT_PHAM / "xem" / "thu-cung-pixel-b.png"
 
 
-# Vùng liền: nới mask 2 px để chân, tai rời vài px vẫn chung một sprite; vùng nhỏ hơn 0,2% sheet là vết bẩn của AI.
-NOI = 2
-NHO_NHAT = 0.002
-
-
-def tach_sheet(im: Image.Image, ten: str) -> list[list[Image.Image]]:
-    a = np.array(im)
-    # RGB rác trong vùng alpha thấp của nguồn không phải màu của sprite; thân (250-254) thành 255.
-    a[a[..., 3] < 10] = 0
-    a[..., 3][a[..., 3] >= 250] = 255
-    m = a[..., 3] > 40
-    nhan, _ = ndimage.label(ndimage.binary_dilation(m, iterations=NOI))
-    vung = []
-    for i, o in enumerate(ndimage.find_objects(nhan), 1):
-        if o is None or (m[o] & (nhan[o] == i)).sum() < NHO_NHAT * m.size:
+def tach(a: np.ndarray, ten: str) -> dict[tuple[int, int], tuple]:
+    """Hộp (x0, y0, x1, y1, mặt nạ) theo ô (hàng, cột) của lưới 6 x 5."""
+    dac = (a[..., 3] > 0).astype(np.uint8)
+    k, lab, st, ce = cv2.connectedComponentsWithStats(dac)
+    H, W = dac.shape
+    o = {}
+    for i in range(1, k):
+        if st[i, 4] < 40:
             continue
-        cy = (o[0].start + o[0].stop) / 2
-        cx = (o[1].start + o[1].stop) / 2
-        vung.append((cy, cx, i, o))
-    if len(vung) != 18:
-        raise ValueError(f"{ten}: {len(vung)} vùng lớn, cần đúng 18 (6 tư thế x 3 hướng)")
-    vung.sort()
-    ra = []
-    for r in range(6):
-        hang = sorted(vung[r * 3:r * 3 + 3], key=lambda v: v[1])
-        ra.append([])
-        for _, _, i, o in hang:
-            o2 = (slice(max(0, o[0].start - NOI), o[0].stop + NOI), slice(max(0, o[1].start - NOI), o[1].stop + NOI))
-            c = a[o2].copy()
-            c[nhan[o2] != i] = 0  # bỏ phần sprite bên cạnh lọt vào hộp
-            anh = Image.fromarray(c)
-            ra[-1].append(anh.crop(anh.getbbox()))
+        r, c = int(ce[i, 1] // (H / 6)), int(ce[i, 0] // (W / 5))
+        o.setdefault((r, c), []).append(i)
+    if len(o) != 30:
+        raise ValueError(f"{ten}: {len(o)} ô có hình, cần đúng 30 (6 tư thế x 5 hướng)")
+    ra = {}
+    for rc, ds in o.items():
+        lon = max(st[i, 4] for i in ds)
+        giu = np.isin(lab, [i for i in ds if st[i, 4] >= 0.02 * lon])
+        ys, xs = np.where(giu)
+        ra[rc] = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1, giu[ys.min():ys.max() + 1, xs.min():xs.max() + 1])
     return ra
+
+
+def neo(idx: np.ndarray) -> tuple[int, int]:
+    h = idx.shape[0]
+    chan = np.nonzero(idx[round(h * 0.88):] >= 0)[1]
+    return int(round(np.median(chan))) if chan.size else idx.shape[1] // 2, h
 
 
 def main() -> None:
     p = VAT_PHAM / "du-lieu.json"
     text = p.read_text(encoding="utf-8")
     ds = json.loads(text)["banDongHanh"]
-    review = Image.new("RGBA", (2160, len(ds) * 220), "#77C947")
+    s = 3
+    font = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 14)
+    o_rong, o_cao = 56, 62
+    review = Image.new("RGBA", (o_rong * 30 * s, (o_cao * s + 24) * len(ds)), "#77C947")
     draw = ImageDraw.Draw(review)
+    (VAT_PHAM / "anh" / "thu-cung").mkdir(parents=True, exist_ok=True)
     for row, pet in enumerate(ds):
-        source = Image.open(VAT_PHAM / pet["hinh"]["nguon"]).convert("RGBA")
-        cells = tach_sheet(source, pet["id"])
-        # Một hệ số cho mọi tư thế (cao lúc ngồi hướng xuống là caoO ô), để nằm không phóng to, nhảy không co lại.
-        scale = pet["hinh"]["caoO"] / cells[2][0].height
-        frames = {}
-        root = VAT_PHAM / "anh" / "thu-cung" / pet["id"]
-        root.mkdir(parents=True, exist_ok=True)
-        for r, pose in enumerate(TU_THE):
-            frames[pose] = {}
-            for c, direction in enumerate(HUONG):
-                image = cells[r][c]
-                file = root / f"{pose}-{direction}.png"
-                image.save(file)
-                # Neo theo vùng chân dưới cùng, không theo hộp bao cả đuôi.
-                alpha = np.array(image)[..., 3]
-                feet = np.nonzero(alpha[round(image.height * 0.88):] > 128)[1]
-                anchor_x = float(np.median(feet)) if feet.size else image.width / 2
-                frames[pose][direction] = {"file": file.relative_to(VAT_PHAM).as_posix(),
-                                          "neo": [anchor_x, image.height],
-                                          "oMoiPx": scale}
-                preview = image.resize((max(1, round(image.width * scale * 3)),
-                                        max(1, round(image.height * scale * 3))), Image.Resampling.LANCZOS)
-                x = (r * 3 + c) * 120
+        pet["hinh"]["nguon"] = f"nguon/{pet['id']}-pixel.webp"
+        a = PL.nap_sheet(VAT_PHAM / pet["hinh"]["nguon"])
+        hop = tach(a, pet["id"])
+        ngoi = hop[(TU_THE.index("ngoi"), 0)]
+        k = (ngoi[3] - ngoi[1]) / (2 * pet["hinh"]["caoO"])
+        at = Atlas(512)
+        khung = {}
+        y0 = row * (o_cao * s + 24)
+        for r, tt in enumerate(TU_THE):
+            khung[tt] = {}
+            for c, h in enumerate(HUONG):
+                idx = lam_sach(PL.bat_hinh(a, hop[(r, c)], k, B))
+                nx, ny = neo(idx)
+                rgba = B.ra_rgba(idx)
+                khung[tt][h] = [*at.them(rgba), -nx, -ny]
+                if (tt, h) == ("ngoi", "xuong"):
+                    the(pet["id"], rgba)
+                x = (r * 5 + c) * o_rong
                 if c == 0:
-                    draw.text((x, row * 220 + 8), pose, fill="#3F2E2B")
-                # đường đất (nâu) và neo (đỏ) để soi chân chạm đất
-                draw.line((x, row * 220 + 195, x + 110, row * 220 + 195), fill="#A66E3C")
-                review.alpha_composite(preview, (x + 55 - round(anchor_x * scale * 3), row * 220 + 195 - preview.height))
-                draw.rectangle((x + 54, row * 220 + 194, x + 56, row * 220 + 196), fill="#D94935")
-        pet["anh"] = frames
-        # Ảnh thẻ (chợ, hồ sơ): tư thế ngồi hướng xuống của chính sheet mềm, để thẻ trông đúng con người chơi nhận.
-        card = VAT_PHAM / "anh" / "the" / f"{pet['id']}.webp"
-        card.parent.mkdir(parents=True, exist_ok=True)
-        cells[2][0].save(card, lossless=True)
-        shadow = np.array(cells[2][0])
-        shadow[..., :3] = (22, 38, 44)
-        out = VAT_PHAM / "anh" / "the-bong" / card.name
-        out.parent.mkdir(parents=True, exist_ok=True)
-        Image.fromarray(shadow).save(out, lossless=True)
-        print(pet["id"], source.size, "18 khung", "ô/px", round(scale, 5))
-    # Giữ nguyên các khoá do worker khác sở hữu, kể cả cách xuống dòng.
+                    draw.text((x * s + 4, y0 + 2), f"{pet['id']} {tt}", font=font, fill="#3F2E2B")
+                draw.line((x * s, y0 + 24 + (o_cao - 4) * s, (x + o_rong - 2) * s, y0 + 24 + (o_cao - 4) * s), fill="#A66E3C", width=s)
+                tile = Image.fromarray(rgba).resize((rgba.shape[1] * s, rgba.shape[0] * s), Image.NEAREST)
+                review.paste(tile, ((x + o_rong // 2 - nx) * s, y0 + 24 + (o_cao - 4 - ny) * s), tile)
+        at.luu(VAT_PHAM / "anh" / "thu-cung" / f"{pet['id']}.png")
+        pet["anh"] = f"anh/thu-cung/{pet['id']}.png"
+        pet["khung"] = khung
+        print(pet["id"], "k", round(k, 3), {tt: khung[tt]["xuong"][2:4] for tt in TU_THE})
+    # chỉ thay khoá banDongHanh, giữ nguyên chữ các khoá khác
     start = re.search(r'"banDongHanh"\s*:\s*', text).end()
     _, end = json.JSONDecoder().raw_decode(text[start:])
     block = "[\n" + ",\n".join("    " + json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in ds) + "\n  ]"
     p.write_text(text[:start] + block + text[start + end:], encoding="utf-8")
-    out = VAT_PHAM / "xem" / "thu-cung.png"
-    out.parent.mkdir(parents=True, exist_ok=True)
-    review.convert("RGB").save(out)
-    print(out)
+    review.convert("RGB").save(XEM)
+    print(XEM)
 
 
 if __name__ == "__main__":

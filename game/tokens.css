@@ -4,7 +4,8 @@
    Font: --font-tieu-de là Baloo 2 (tiêu đề, nút, chip); 'Nunito' 900 cho tên và số (viết thẳng trong CSS);
    --font-chu là chữ thường: trong game (#gui, chú thích, màn tải) là Be Vietnam Pro như bản GUI pixel cũ, còn thẻ share
    và trang xem giữ Nunito. Cả ba đủ dấu tiếng Việt. Thẻ share (game/the-share.js) vẽ bằng canvas, lấy màu bậc từ --r-<bậc>. */
-@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+/* font tại chỗ (gui/cong-cu/tai_font.py tải từ Google Fonts): @import ra Google chặn cả script game khi mạng tới Google chậm */
+@import url('../gui/font/font.css');
 
 :root {
   --go-dam: #6b4028;

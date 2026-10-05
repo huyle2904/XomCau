@@ -98,10 +98,10 @@ Câu cùng bạn đo khoảng cách người thật tại máy, không gửi th�
 ### Nhà riêng (`game/nha.js`)
 
 - Nhà là một "map" chung id `nha-<uid chủ>`: chỗ ngồi `cho_ngoi.map = 'nha-<uid>'`, kênh người chơi `nha:<khu>:<uid>` (presence, `tt`, `bc` như kênh map, thêm tin `nha`), kênh máy chủ vẫn `mc:<khu>:nha-<uid>` nên chat, kết bạn, báo cáo trong nhà chạy như ngoài map.
-- Chỉ `vao_nha(p_phien,p_khu,p_chu)` xếp được chỗ trong nhà (`vao_map` từ chối mọi map `nha-...`): chủ luôn vào; khách vào khi có lời mời còn hạn, hoặc quyền `moi-nguoi`, hoặc quyền `ban-be` và là bạn của chủ; chủ chặn thì không; tối đa 8 chỗ (chủ không tính giới hạn). Từ chối thì lỗi `nha khoa` hoặc `nha day`, `mang.js` không thử lại mà báo `nhaTuChoi`, game đưa người đó ra Bến Ông Ba.
+- Chỉ `vao_nha(p_phien,p_khu,p_chu)` xếp được chỗ trong nhà (`vao_map` từ chối mọi map `nha-...`): chủ luôn vào; khách vào khi có lời mời còn hạn, hoặc quyền `moi-nguoi`, hoặc quyền `ban-be` và là bạn của chủ; chủ chặn thì không; tối đa 8 chỗ (chủ không tính giới hạn). Từ chối thì lỗi `nha khoa` hoặc `nha day`, `mang.js` không thử lại mà báo `nhaTuChoi`, game đưa người đó ra Bến Cây Gạo.
 - Bảng `nha` (uid, cap, noi_that jsonb, tv jsonb, quyen, cap_nhat): mọi người đã đăng nhập đọc, chỉ chủ thêm, sửa, xoá; trigger `kiem_nha` kiểm món `{ id, x, y, lat }` (tối đa 200 món, 32 KB) và TV `{ video: id 11 ký tự, batDau: ms giờ chung }` (batDau lệch giờ máy chủ quá 10 phút thì lấy giờ máy chủ).
   Game ghi lại dòng của mình 1,2 giây sau mỗi lần đổi (mua, nâng cấp, trang trí, TV, quyền) và lúc vào game; chưa có nhà thì xoá dòng.
-- Đổi quyền (hoặc xoá nhà): trigger `duoi_khach_nha` xoá chỗ của khách không còn được vào; chủ gửi tin `nha` `{ k: 'doi' }` sau mỗi lần ghi, khách đọc lại bảng (không tin nội dung tin), dựng lại nội thất, TV; quyền đổi thì gọi `giu_cho`, mất chỗ là ra Bến Ông Ba.
+- Đổi quyền (hoặc xoá nhà): trigger `duoi_khach_nha` xoá chỗ của khách không còn được vào; chủ gửi tin `nha` `{ k: 'doi' }` sau mỗi lần ghi, khách đọc lại bảng (không tin nội dung tin), dựng lại nội thất, TV; quyền đổi thì gọi `giu_cho`, mất chỗ là ra Bến Cây Gạo.
 - Mời qua nhà: `moi_qua_nha(p_ban)` (phải là bạn, mình đang trong nhà mình, bạn đang chơi; 30 giây một lần mỗi bạn) ghi lời mời 10 phút và gửi `kb` `{ loai: 'moi-nha', chu, ten }` tới mọi tab của bạn; bên kia hiện hộp "Qua nhà".
   Bảng Bạn bè: bạn đang ở nhà mình (`map = 'nha-<uid bạn>'`) có "Tới nhà bạn" (quyền đọc từ bảng `nha`; khoá thì chip "Nhà khoá cửa"); mình đang ở nhà mình thì bạn đang chơi có "Mời qua nhà".
 - TV: mọi máy phát cùng chỗ theo `batDau` và giờ chung (`su-kien.js` `bayGio`), lệch quá 3 giây thì tua; đo thử hai tab cùng video lệch dưới 0,1 giây.
@@ -170,11 +170,11 @@ Hai máy cùng tiêu một số xu thì xu sau gộp kẹp về 0 (không âm), 
 ## Sự kiện, cá to, con nước và loa
 
 - `suKien`: lịch lặp theo `lechPhut + k*chuKyPhut`, giờ máy chủ `gio_may_chu`, chip đếm ngược và loa.
-  Bến Ông Ba có Đò cập bến tăng cá lòng tong trong vùng; Hồ Son có thi cá lớn; Đồi Thông có Cá hồi vượt thác (cá hồi vân gấp 3 ở vực, Thần Thác Bạc chỉ ra trong giờ).
+  Bến Cây Gạo có Đò cập bến tăng cá lòng tong trong vùng; Hồ Son có thi cá lớn; Đồi Thông có Cá hồi vượt thác (cá hồi vân gấp 3 ở vực, Thần Thác Bạc chỉ ra trong giờ).
   `caNhay` (tuỳ chọn, `{ loai, so }`) cùng `vat`: trong giờ sự kiện `so` con `loai` nhảy lên ở chân vật đó (cá hồi trên Thác Bạc, `game/su-kien.js`), chỉ là hình, không gửi qua mạng.
   Thi theo vòng chung map, cân nặng `a*cm^b`, điểm trong presence/Broadcast; dùng cá giả khi không có người thật khác, chốt sau `chotGiay`, thưởng theo hạng.
 - Cá to hôm nay dùng `ngay_vn`, `loai_ca`, `ghi_ca_to`, `ca_to_hom_nay`; trigger kiểm đúng loài/map/cỡ, RLS chỉ ghi kỷ lục của mình, pg_cron dọn ngày cũ.
-- `conNuoc` sông Bến Ông Ba/Phố Cầu Son: chu kỳ 30 phút, lớn 15 phút, lệch 7; nước lớn ưu tiên cá hiếm/cỡ lớn, nước ròng nhiều rác; hồ/ao không đổi.
+- `conNuoc` sông Bến Cây Gạo/Phố Cầu Son: chu kỳ 30 phút, lớn 15 phút, lệch 7; nước lớn ưu tiên cá hiếm/cỡ lớn, nước ròng nhiều rác; hồ/ao không đổi.
 - `loa_xom`: cá Huyền Thoại/Thần Thoại đủ cỡ đúng map, có chỗ; một người 1 loa/phút, 10/giờ, toàn khu 6/phút, tồn 7 ngày.
   Cùng map đã nghe qua cá giơ tay thì không đọc hai lần; Thần Thoại viền vàng, đọc lâu và thêm bảng tin.
 - `leHoi`: lịch lễ Việt Nam đã quy đổi sang ngày dương cho 2026 tới 2030 (`ds[].lich` là các khoảng `[đầu, cuối]`), game không tính âm lịch trên máy.

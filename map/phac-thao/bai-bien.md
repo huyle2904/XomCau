@@ -8,7 +8,7 @@ Chỉ là sơ đồ khối màu và nhãn để người dùng và main duyệt 
 
 - Chủ đề: Làng chài ven biển duyên hải Nam Trung Bộ Việt Nam (kiểu Mũi Né, Ninh Thuận, Nam Ô) vào buổi sáng nắng ấm rực rỡ.
 - Cảnh quan: Biển xanh ngọc, bãi cát vàng thoai thoải, rặng dừa và rừng phi lao chắn gió rì rào, bãi thuyền thúng tròn đặc trưng của ngư dân Việt Nam.
-- Khác biệt với các map trước: Bến Ông Ba là sông ruộng đồng bằng; Phố Cầu Son là hồ phố sầm uất; Đồi Thông Thác Bạc là cao nguyên suối thác nước lạnh; Bãi Biển là đại dương bao la với sóng bờ, ghềnh đá mặn và cầu cảng vươn khơi.
+- Khác biệt với các map trước: Bến Cây Gạo là sông ruộng đồng bằng; Phố Cầu Son là hồ phố sầm uất; Đồi Thông Thác Bạc là cao nguyên suối thác nước lạnh; Bãi Biển là đại dương bao la với sóng bờ, ghềnh đá mặn và cầu cảng vươn khơi.
 - Cảnh biểu tượng: Bờ kè đá chạy từ bãi cát bên trái ra biển bên phải, kết thúc bằng sân đá rộng có hải đăng Mũi Ghềnh.
 - Theo hình người dùng ngày 2026-10-03: giữ quan hệ đất trái, biển phải, kè nối dài ra hải đăng; hình chỉ gợi ý cấu trúc, không giới hạn cả map vào một bờ kè.
 - Nhìn là nhớ: Bờ cát uốn lượn theo trục bắc nam, xóm chài dưới hàng dừa, vịnh thúng kín gió phía nam kè và ghềnh đá có rạn cạn phía bắc.

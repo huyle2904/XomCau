@@ -1,67 +1,55 @@
 # Trạng thái dự án (bàn giao giữa các phiên)
 
-Cập nhật lần cuối: 2026-10-03, bổ sung yêu cầu người dùng cho lượt Claude tiếp theo.
+Cập nhật lần cuối: 2026-10-05, người dùng dừng mọi việc để mai làm tiếp ở máy khác.
 Main cập nhật file này cuối mỗi phiên và ở mỗi mốc.
 
-## 0. Yêu cầu mới nhất: lượt Claude tiếp theo phải làm theo
+## 0. Bàn giao 2026-10-05: việc đang dở (nhánh `dang-lam`)
 
-Các yêu cầu dưới đây thay thế quyết định cũ về phòng 8 người, đăng nhập ẩn danh và loa tự thu.
-Lượt ghi chú này chỉ cập nhật tài liệu, chưa triển khai các thay đổi vào code.
+Mọi việc dưới đây bị dừng giữa chừng và đẩy nguyên trạng lên nhánh `dang-lam` (chưa gộp vào `main`, chưa deploy).
+Bản online https://xom-cau.vercel.app/ vẫn là mốc 5 (`855d91f`).
+Lúc dừng: game vào được, đổi map được, không lỗi JS (kiểm 1536x776), mọi file `game/*.js` qua `node --check`, mọi JSON đọc được.
+Đề bài của từng việc dở nằm ở `tai-lieu/quy-trinh-agent/viec-dang-do/` (giao lại cho terminal con bằng đúng file đó, nói rõ "làm tiếp, đọc file đã sửa trước").
 
-1. **Tài khoản bắt buộc và một server chung:** người chơi đăng ký tài khoản đơn giản rồi đăng nhập để vào game.
-   Tất cả vào cùng một thế giới; có 20 người thì cả 20 ở cùng server, cùng map thì cùng thấy nhau.
-   Không chia phòng, không tạo nhiều instance của cùng map, không có chọn/đổi phòng.
-   Đọc `tai-lieu/thiet-ke/thiet-ke-game.md` mục 5.1 trước khi sửa phần online.
-   Không lấy luồng chơi ẩn danh rồi tuỳ chọn giữ tài khoản làm luồng chính; hình thức đăng ký cụ thể chưa chốt.
-2. **Loa phường thường trực:** luôn hiện thông báo mới nhất trên màn hình như bản cũ.
-   Tin mới thay tin đang hiện, không tự thu về nút loa; bấm phần loa để xem nhiều thông báo hơn.
-3. **Khung HUD ổn định:** Túi/Giỏ cá và Sổ cá có cỡ hợp lý theo màn hình, không nhỏ đi khi ít mục hoặc lớn lên khi nhiều mục.
-   Giữ cỡ khung ngoài khi đổi tab/lọc nội dung; nội dung dài cuộn hoặc phân trang bên trong.
-   Cỡ được thay đổi theo viewport/thiết bị, không theo lượng nội dung.
-   Chi tiết và tiêu chí nghiệm thu GUI ở `gui/README.md` mục yêu cầu ngày 2026-10-03.
-4. **Nhân vật 8 hướng:** đây là việc phải làm trong lượt tiếp theo, không tiếp tục gác lại dưới nhãn "sau này".
-   Bổ sung đủ 8 hướng cho rig mềm dùng chung, toàn bộ trang phục và các tư thế `dung`, `di`, `quang`, `cho`, `can`, `keo`, `gioCa`.
-   Bổ sung tư thế ngồi/điều khiển phù hợp từng loại xe; kiểm tra đồ mặc và thứ tự lớp không xuyên hoặc hở khớp.
-   Nhân vật của mình, NPC, người câu giả và người chơi thật khác cùng dùng bộ hướng mới đúng cách.
-5. **Hoàn thiện phương tiện:** xe đạp, xe máy và xe điện mini phải có thể mua ở chị Hai, chọn, lên/xuống và điều khiển trong game, không chỉ có ảnh 8 hướng.
-   Ghép người và xe đúng điểm neo ở cả 8 hướng; lưu xe đã mua/đang chọn và đồng bộ hướng, trạng thái cưỡi cho người chơi khác.
-   Kiểm tra di chuyển, va chạm, chuyển map và lên/xuống xe; không lấy việc chưa chốt lợi ích tốc độ hay tên xe làm lý do bỏ cả phần cưỡi xe khỏi kế hoạch.
+### Đã xong trong nhánh
 
-### Thứ tự việc của lượt tiếp theo
+- Pixel B (người dùng duyệt phase 1): nhân vật pixel 2 px mỗi ô, 5 hướng vẽ thật + 3 hướng lật, mọi tư thế; mọi người (người chơi, NPC, NPC động, người câu giả) vẽ pixel (PB4).
+  Phase 2: 26 món đồ người chơi còn lại (`python nhan-vat/cong-cu/dung_pixel.py`, ảnh duyệt `nhan-vat/xem/pixel-b*.png`).
+  Phase 3: 8 xe (góc 3/4 từ trên, thấy nóc) và 4 thú cưng (`vat-pham/cong-cu/dung_xe.py`, `dung_thu_cung.py`, ảnh duyệt `vat-pham/xem/xe-pixel-b.png`, `thu-cung-pixel-b.png`).
+  Thân người che cần, dây, phao khi quay lưng (lỗi người dùng báo).
+- Bộ Luffy (mũ rơm dải đỏ, áo, quần, dép rơm) và đồ người nhện vẽ lại pixel, bán ở cô Mai (người dùng cho phép đồ có bản quyền: dự án cá nhân).
+- Thiết kế đã duyệt: `tai-lieu/thiet-ke/khe-nut.md` (câu chuyện khe nứt, Trời đổi, sinh vật khe nứt, kỷ vật, màn mở đầu, đổi tên Bến Ông Ba thành Bến Cây Gạo).
 
-1. Đăng ký/đăng nhập tài khoản.
-2. Chuyển online sang một thế giới chung, bỏ phòng.
-3. Loa phường hiện tin mới nhất thường trực.
-4. Khung Túi/Giỏ cá và Sổ cá giữ cỡ ổn định.
-5. Hoàn tất C4 và ghép lưu tiến trình với tài khoản mới.
-6. Nhân vật 8 hướng và tư thế ngồi/điều khiển xe.
-7. Hoàn thiện phương tiện mua và cưỡi được trong game.
-8. Hoàn tất A5: quán nước, đơn bà Sáu, thưởng Sổ cá, độ bền và cá nhỏ trong bể.
-9. Chốt D3: làm đẹp Bến Ông Ba và Phố Cầu Son.
-10. Hoàn thiện I4: Đồi Thông, điểm xuống xe, thu mua cá, cá hồi nhảy thác và hiệu năng.
-11. Hoàn tất B4: lễ hội và chợ phiên.
-12. Hoàn thiện J3: thú cưng và các chỉnh sửa trang phục còn dở.
-13. Phác thảo Bãi Biển đã đổi theo hình người dùng ngày 2026-10-03: đất/cát bên trái, biển bên phải, kè đá nối ra sân hải đăng, ghềnh phía bắc và vịnh thúng phía nam (`map/phac-thao/bai-bien.png`); chờ người dùng duyệt, chưa dựng map thật.
-14. Nghiệm thu toàn bộ trên máy tính, điện thoại DPR 3 và 20 người chơi thật cùng map; kiểm cả nhân vật/xe 8 hướng và giữ các bản vá khởi động.
-15. Cập nhật tài liệu, commit, push, deploy và kiểm tra bản online.
+### Dở dang (làm tiếp theo thứ tự)
 
-### Tiến độ lượt 2026-10-03 (đang ghép, chưa commit)
+1. PB4 xong (`viec-dang-do/PB4-pixel-b-npc.md`): mọi NPC, NPC động, người câu giả vẽ pixel B đúng bộ (22 áo, 5 quần, 8 nón, 3 dép NPC, 5 tóc NPC); gương mặt Tươi, Xinh, Cụ ông, Cụ bà, Giang hồ (3 mặt sau GPT Image 2, `nhan-vat/xem/pixel-b-mat.png`), chọn ở Tạo nhân vật và Tủ đồ, lưu trong `trangPhuc.mat`, gửi qua presence; rig mềm của người đã bỏ (`rig.json` chỉ còn `ca`, `nhan-vat/cong-cu/xuat_ca.py`); danh mục đồ ở `nhan-vat/du-lieu.json`; ảnh duyệt NPC `npc/xem/npc-trang-phuc.png`. `sinh-vat/README.md` còn nhắc `nhan_vat_manh.py` (KN2 sửa: lệnh ghi `ca` nay là `python nhan-vat/cong-cu/xuat_ca.py`).
+2. KN1-KN3 xong phần chạy thử (BETA1, 2026-10-05): Trời đổi chỉ bật Nước xoáy (4 kiểu kia `tiLe` 0, code giữ, `?troiDoi=<kiểu>:<giây>` vẫn ép được); gọi bống, bản lưu `kraken-con`, 2 con mới, màn mở đầu 7 bước (máy tính, điện thoại, Bỏ qua, nghe lại), việc "câu lúc trời đổi", ăn mừng, cột ngọc người khác thấy (2 máy thật), bảng kéo khung ngọc, bán cộng kỷ vật đều đã thử.
+   Kỷ vật đang ẩn khỏi GUI (`HIEN_KY_VAT = false` ở `game/gui-man.js`; cách bật lại: `game/README.md` mục Khe nứt và Trời đổi).
+   BETA1 cũng: tải lại nhanh hơn (trường khoảng cách Felzenszwalb, bỏ giữ màn xe buýt lần nạp đầu, font tại chỗ `gui/font/`), HUD điện thoại gọn theo ảnh người dùng (`game/hud-dt.js`: nút gom giao tiếp, 3 nút Bản đồ, Nhiệm vụ, Thông tin; che 12,3% ở 844x390), góc nhìn Xa, Vừa luôn khác nhau (mặc định Xa). Số đo ở `game/README.md`, `gui/README.md`.
+3. Còn của khe nứt: thước lực, ăn mừng đã có; chưa có ảnh soi trên điện thoại thật; FPS chỉ đo bằng Chromium headless.
+5. KN5 Dùng kỷ vật (`KN5-ky-vat.md`): vừa giao, gần như chưa làm.
+6. KN4 Đổi tên hiện Bến Ông Ba thành Bến Cây Gạo (`khe-nut.md` mục 6.5): làm sau cùng, khi các việc trên xong.
+7. Nghiệm thu toàn bộ (máy tính 1536x776 DPR1.25, điện thoại 844x390 DPR3), gộp `dang-lam` vào `main`, deploy.
 
-- Đã sửa và kiểm trong bản đứng riêng: thân nhân vật kín khi đi và khi ngồi xe ở 8 hướng (192 pha thử), bánh xe tách khỏi khung/lốc máy/chắn xích (15/15 hướng ảnh gốc đạt).
-- Phố Cầu Son mới (ảnh duyệt 1659x948, `phienBan` `pho-duyet-1659-948`) đã dựng bằng `map/cong-cu/dung_pho_cau_son.py` và chạy trong game: câu được ở hồ, cổng trái về Bến Ông Ba, cổng phải lên Đồi Thông, điện thoại ngang 844x390 DPR 3 không lỗi.
-  Bản lưu đứng ở Phố cũ: `choi.js` so `viTri.ban` với `phienBan` của map, khác thì về spawn.
-- Thú cưng: khung ảnh 4 con đã dựng (`vat-pham/xem/thu-cung.png`), đang ghép vào game (dispatch J4).
-- Đang chạy: lễ hội và chợ phiên (B4, kèm 6 sinh vật/rác lễ và 5 vật trang trí), tài khoản và một thế giới chung (C4), rig 8 hướng và xe trong game.
-- Hạn chế đã biết: gói Supabase Free giới hạn 100 sự kiện/giây; 20 người cùng map chỉ đủ khi giữ giao thức theo ý định (gửi khi đổi hướng/đích), cần người dùng chốt nâng gói Pro hay chuyển Cloudflare nếu muốn cập nhật dày hơn.
+### Luật người dùng đặt trong phiên này
 
-Khi tiếp tục các việc dở, điều chỉnh chúng theo các yêu cầu này trước; không tiếp tục thiết kế phòng 8 người hoặc loa tự thu dựa trên ghi chép cũ.
+- Quota Claude 7 ngày chạm 70% thì dừng mọi task, chừa 30% cho người dùng (bộ canh: `viec-dang-do/canh-quota.py 69`, chạy nền; nó gửi Esc cho mọi terminal con, chắc nhất là đóng terminal con).
+- Quota GPT (Codex 7 ngày, gói Plus) lúc dừng khoảng 60%; mỗi terminal dừng sinh ảnh ở 80%.
+- Chỉ dùng model Claude và GPT; vẽ bằng GPT Image 2 kèm ảnh chuẩn làm tham chiếu.
+- Xe, thú: luôn góc 3/4 từ trên (thấy nóc, yên, lưng), không vẽ như nhìn ngang.
+- Tên NPC giữ như hiện tại; 13 con Tếu tạm gác; sức khoẻ nước chưa làm.
+
+### Chờ người dùng
+
+- Duyệt phác thảo bãi biển (`map/phac-thao/bai-bien.png`).
+- Supabase Free (100 sự kiện/giây) hay nâng gói/Cloudflare.
+- Vịt con và gà con pixel khá giống nhau (cùng vàng), có thể cần đổi màu gà con.
 
 ## 1. Hướng đã chốt
 
-- Thế giới chia hai lớp (`AGENTS.md` mục 3): cảnh (map, vật map, con vật) và GUI là pixel; diễn viên (nhân vật, NPC, người câu giả, xe, thú cưng, cá giơ tay) là mềm, vẽ mịn đúng nét ảnh gốc `nhan-vat/nguon/goc/`, hiện ở độ phân giải thiết bị.
+- Thế giới pixel (`AGENTS.md` mục 3): cảnh, GUI và diễn viên (nhân vật, NPC, người câu giả, xe, thú cưng) đều pixel; diễn viên là pixel B (2 px mỗi ô, 5 hướng vẽ thật + 3 lật); cá giơ tay, cần, dây, phao vẽ mịn.
 - GUI, HUD là pixel kiểu bản cũ `ed8b846`; icon pixel nét gấp đôi; ảnh sinh vật trong GUI là ảnh thẻ nét; cần, dây, phao vẽ mịn.
 - Nội dung trước, map sau: mỗi map có cá riêng theo loại nước, NPC tương tác, cửa hàng hoặc việc riêng, sự kiện riêng (`tai-lieu/thiet-ke/thiet-ke-game.md` mục 1).
-- Map: Bến Ông Ba (đã dựng, đã lược theo khoanh của người dùng), Phố Cầu Son (đang dựng), Đồi Thông Thác Bạc (phác thảo); Ao Làng, Bờ Sông tạm gác, sẽ ẩn khi Phố Cầu Son vào game.
+- Map đang mở: Bến Cây Gạo, Phố Cầu Son, Đồi Thông Thác Bạc, 3 nhà riêng; Ao Làng, Bờ Sông tạm gác; bãi biển chờ duyệt phác thảo.
 - Vật map dùng lại được lưu thư viện chung `map/thu-vien/`.
 - Chuyển map luôn qua màn xe buýt; NPC bấm vào nói chuyện, cửa hàng theo từng NPC.
 - Chơi nhiều người thật bằng Supabase Realtime (project `xom-cau`, ref `ydsochspzftcoofghezz`, Singapore; khoá công khai và mật khẩu database ở `C:\Users\Administrator\.xomcau\`, không vào repo).
@@ -71,7 +59,7 @@ Khi tiếp tục các việc dở, điều chỉnh chúng theo các yêu cầu n
 
 - GUI pixel bản cũ, icon pixel nét, phần điện thoại của bản mới.
 - Diễn viên mềm, bỏ bộ nhân vật pixel; ảnh chuẩn `nhan-vat/xem/nhan-vat-chuan.png`.
-- Bến Ông Ba lược chi tiết, sông tới mép dưới, ruộng 3 thửa lúa nước.
+- Bến Cây Gạo lược chi tiết, sông tới mép dưới, ruộng 3 thửa lúa nước.
 - Màn xe buýt khi chuyển map; NPC nói chuyện, 9 NPC Phố Cầu Son trong `npc/du-lieu.json`.
 - Sửa mất thẻ cá khi bấm mặt nước lúc cá đang lên.
 - Phác thảo Phố Cầu Son, Đồi Thông Thác Bạc (`map/phac-thao/`, script `map/cong-cu/ve_phac_thao.py`); khung mẫu Phố Cầu Son, thư viện vật chung.
@@ -102,7 +90,6 @@ Cách chụp mốc: chụp cây làm việc ra thư mục tạm, chạy thử tr
 
 ## 5. Ghi chú
 
-- Đồ người nhện là bản quyền Marvel, chỉ để thử, không phát hành.
 - Ảnh chụp tạm để soi nằm ngoài repo (`%TEMP%\xom-so-gui` phục vụ ở cổng 8767), không commit.
 - Python: dùng `C:\Users\Administrator\AppData\Local\Programs\Python\Python312\python.exe`; `python` trên PATH là stub Microsoft Store.
 - Server thử: 8765 phục vụ repo (game ở `/`), 8767 phục vụ ảnh soi tạm.

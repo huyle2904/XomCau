@@ -1,4 +1,4 @@
-"""Dựng map Bến Ông Ba ở lưới 960x540 (1 ô = 1 pixel nghệ thuật, người cao khoảng 57 ô, map 1504x864 ô).
+"""Dựng map Bến Cây Gạo ở lưới 960x540 (1 ô = 1 pixel nghệ thuật, người cao khoảng 57 ô, map 1504x864 ô).
 
 Bố cục là map 640x360 cũ nhân 1,5, chỉnh lại quanh quán nước và cây gạo cho vừa cỡ vật mới.
 Lượt làm thoáng (cho 20-30 người): bớt cây và đồ nhỏ, giảm chi tiết nền một nửa, sân rộng trước quán, lối chính không vật chặn.
@@ -538,7 +538,7 @@ def bo_tri(vat_lib):
     if ok:
         dv("khoi-bep", 294 + ok[0], 295)
     dv("chuong-ga", 372, 424)
-    dv("gieng", 118, 400)
+    dv("gieng", *GIENG)
     dv("chuoi", 100, 296)
     dv("dong-rom", 484, 294)
     dv("cay-mit", 676, 300)
@@ -631,6 +631,18 @@ CON_VAT = [
 ]
 
 
+# giếng nhà Ông Ba (neo vật) và miệng giếng: nước `gieng` (Cá Bống Của Tấm, sinh-vat/du-lieu.json `goi`) nằm trong hình vật giếng,
+# luôn là camCau (game mở riêng cho người gọi bống); không đi được; z: phao trên nước này vẽ sau thân giếng
+GIENG = (118, 400)
+MIENG_GIENG = (0, -22.5, 12, 4)  # tâm lệch so với neo, bán trục ngang, dọc (ô), khớp mặt nước trong ảnh giếng
+
+
+def mieng_gieng():
+    yy, xx = np.mgrid[0:H, 0:W]
+    dx, dy, rx, ry = MIENG_GIENG
+    return ((xx + 0.5 - GIENG[0] - dx) / rx) ** 2 + ((yy + 0.5 - GIENG[1] - dy) / ry) ** 2 <= 1
+
+
 # ---------------------------------------------------------------- dữ liệu va chạm, nước
 def du_lieu_va_cham(lab, vat_lib, sau):
     yy, xx = np.mgrid[0:H, 0:W]
@@ -638,6 +650,8 @@ def du_lieu_va_cham(lab, vat_lib, sau):
     g = GIOI_HAN
     di &= (yy >= g["tren"]) & (xx >= g["trai"]) & ((xx <= g["phai"]) | ((yy >= CONG[1]) & (yy <= CONG[3])))
     di |= (yy >= CONG_NHA[1] - 40) & (yy < g["tren"]) & (abs(xx - CONG_NHA[0]) <= LOI_NHA) & np.isin(lab, DI_DUOC)
+    gieng = mieng_gieng()
+    di &= ~gieng
     f = vat_lib["xuong"]["khung"][0]
     for x, y in XUONG:  # sàn xuồng
         di[y + 10:y + f[3] - 12, x - f[2] // 2 + 22:x + f[2] // 2 - 22] = True
@@ -649,7 +663,9 @@ def du_lieu_va_cham(lab, vat_lib, sau):
             if p["lo"]:
                 raise ValueError(f"vùng nước {loai} có lỗ, định dạng nuoc không chứa lỗ")
             nuoc.append({"poly": p["ngoai"], "loai": loai})
-    cam = [p["ngoai"] for p in da_giac(lab == VUNG)]
+    gieng_poly = [p["ngoai"] for p in da_giac(gieng)]
+    nuoc += [{"poly": p, "loai": "gieng", "z": GIENG[1] + 1} for p in gieng_poly]
+    cam = [p["ngoai"] for p in da_giac(lab == VUNG)] + gieng_poly
     return di_duoc, nuoc, cam
 
 
@@ -780,7 +796,7 @@ def main():
     manh = cat_manh(nen, NEN)
     di_duoc, nuoc, cam = du_lieu_va_cham(lab, vat_lib, sau)
     data = {
-        "id": "ben-ong-ba", "ten": "Bến Ông Ba", "o": O,
+        "id": "ben-ong-ba", "ten": "Bến Cây Gạo", "o": O,
         "kichThuoc": {"w": W, "h": H},
         "spawn": {"x": 860, "y": 560, "huong": "xuong"},
         "nen": manh,
@@ -809,7 +825,8 @@ def main():
     soi = canh.copy()
     ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(ov)
-    mau_nuoc = {"song": (40, 120, 255, 110), "sau": (20, 30, 160, 140), "muong": (0, 230, 230, 130), "ruong": (120, 255, 60, 130), "vung": (160, 90, 30, 160)}
+    mau_nuoc = {"song": (40, 120, 255, 110), "sau": (20, 30, 160, 140), "muong": (0, 230, 230, 130), "ruong": (120, 255, 60, 130), "vung": (160, 90, 30, 160),
+                "gieng": (255, 60, 200, 170)}
     for p in di_duoc:
         d.polygon([tuple(q) for q in p["ngoai"]], fill=(255, 240, 120, 90), outline=(255, 200, 0, 255))
         for lo in p["lo"]:

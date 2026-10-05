@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Thẻ share: Thẻ cá</title>
 <!-- Mẫu thẻ cá (kiểu bản mới, 360x450 px CSS, xuất gấp 3 = 1080x1350): vẽ bằng đúng hàm của game (game/the-share.js veTheCa),
-     nên mẫu và ảnh game xuất khi bấm Khoe luôn giống nhau. ?the=kraken | bong chọn dữ liệu mẫu. -->
+     nên mẫu và ảnh game xuất khi bấm Khoe luôn giống nhau. ?the=bach-tuoc | bong chọn dữ liệu mẫu. -->
 <link rel="stylesheet" href="../../game/tokens.css">
 <style>
   html, body { width: 360px; height: 450px; }
@@ -16,12 +16,12 @@
 <script type="module">
   import { dungThe } from '../../game/the-share.js';
   const DATA = {
-    kraken: { anhCa: 'kraken-con', ten: 'Kraken Con Chưa Cai Sữa', hiem: 'quy', nhanHiem: 'Quý', cm: 38, noi: 'Bờ Sông',
-      meme: 'Hút sạch mồi trong thùng. Câu nhiều quá thì Kraken Mẹ lên đòi con.' },
-    bong: { anhCa: 'ca-bong-cua-tam', ten: 'Cá Bống Của Tấm', hiem: 'huyen-thoai', nhanHiem: 'Huyền Thoại', cm: 12, noi: 'Giếng làng',
-      meme: 'Chỉ hiện khi có người gõ "bống bống bang bang" cạnh giếng làng.' },
+    'bach-tuoc': { anhCa: 'bach-tuoc-con', ten: 'Bạch Tuộc Con Nhà Hà Bá', hiem: 'quy', nhanHiem: 'Quý', cm: 38, noi: 'Sông sâu',
+      meme: 'Lạc mẹ trôi lên qua khe nứt, còn ngậm ti mà hút sạch mồi trong thùng. Câu hoài là mẹ nó lên đòi con.' },
+    bong: { anhCa: 'ca-bong-cua-tam', ten: 'Cá Bống Của Tấm', hiem: 'huyen-thoai', nhanHiem: 'Huyền Thoại', cm: 12, noi: 'Giếng nhà Ông Ba',
+      meme: "Bống của cô Tấm, trốn Cám mấy trăm năm dưới đáy nước, gặp khe nứt mới ngoi lên. Gõ 'bống bống bang bang' cạnh giếng là nó chào." },
   };
-  const d = DATA[new URLSearchParams(location.search).get('the') || 'kraken'];
+  const d = DATA[new URLSearchParams(location.search).get('the') || 'bach-tuoc'];
   const moi = {
     link: 'https://xom-cau.vercel.app/?phong=ben-ong-ba-2&moi=thuthu01',
     dong: '<b>thuthu01</b> rủ bạn câu ở Bến&nbsp;Ông&nbsp;Ba&nbsp;·&nbsp;Phòng&nbsp;2',

@@ -310,7 +310,7 @@ function veMoi(g, d, x, y, rong, mauMoi, mauPhu) {
 }
 
 // ---------- thẻ tin loa phường ----------
-// d: { luc, ngay, map, html (tin, chỉ giữ <b>), anhLoa, canh: { nen, nv } (cảnh mẫu: người câu bị điện giật) hoặc
+// d: { luc, ngay, map, html (tin, chỉ giữ <b>), anhLoa, canh: { nen, nv } (cảnh mẫu: người chơi pixel giật mình, nv là canvas) hoặc
 // { nen, ca, hiem } (cá vừa câu), chip, moi: { link, dong, phu } }
 function veTheLoa(cv, k, d) {
   const g = datCo(cv, k);
@@ -432,12 +432,11 @@ function veCanhLoa(g, k, d, x, y, w, h) {
     g.drawImage(c.ca, x + (w - iw) / 2, y + (h - ih) / 2 - 6, iw, ih);
     g.restore();
   } else if (c.nv) {
+    // người chơi pixel (canvas 1 px = 1 px sprite) phóng 4/3 px thẻ mỗi px sprite: đúng 4 px thật ở k = 3, không xoay cho khỏi răng cưa
     g.save();
     g.imageSmoothingEnabled = false;
-    const nw = 132, nh = (c.nv.naturalHeight / c.nv.naturalWidth) * nw;
-    g.translate(x + 64 + nw / 2, y + 20 + nh / 2);
-    g.rotate((-5 * Math.PI) / 180);
-    g.drawImage(c.nv, -nw / 2, -nh / 2, nw, nh);
+    const nw = (c.nv.width * 4) / 3, nh = (c.nv.height * 4) / 3;
+    g.drawImage(c.nv, x + Math.round(w * 0.44 - nw / 2), y + h - nh - 2, nw, nh);
     g.restore();
     veSet(g, x + 24, y + 32, 40, 60, '#ffe14d');
     veSet(g, x + 198, y + 24, 34, 52, '#ffe14d');
@@ -569,13 +568,12 @@ export async function dungThe(loai, du, k = 3) {
     veTheCheckIn(cv, k, du);
   } else {
     const goc = `${DUONG.goc}gui/`;
-    const [anhLoa, nen, nv, ca] = await Promise.all([
+    const [anhLoa, nen, ca] = await Promise.all([
       taiAnh(`${goc}anh/icon/loa-phuong.webp`).catch(() => null),
       taiAnh(`${goc}the-share/anh/nen-ben-song.png`).catch(() => null),
-      du.canh?.ca ? null : taiAnh(`${goc}the-share/anh/nv-non-la.png`).catch(() => null),
       du.canh?.ca ? taiAnh(`${DUONG.sinhVat.the}${du.canh.ca}.webp`).catch(() => null) : null,
     ]);
-    veTheLoa(cv, k, { ...du, anhLoa, canh: { nen, nv, ca } });
+    veTheLoa(cv, k, { ...du, anhLoa, canh: { nen, nv: du.canh?.nv || null, ca } });
   }
   const blob = await new Promise((xong) => cv.toBlob(xong, 'image/png'));
   return { cv, blob };

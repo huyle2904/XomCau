@@ -7,16 +7,17 @@ Vật phẩm (cần, skin cần, mèo mướp) nằm ở `vat-pham/`, không n�
 
 | Đường | Nội dung |
 | --- | --- |
-| `du-lieu.json` | Nguồn duy nhất của mọi sinh vật (65 con), game và script Python cùng đọc. |
+| `du-lieu.json` | Nguồn duy nhất của mọi sinh vật (73 con), game và script Python cùng đọc. |
 | `anh/x1/<id>.png` | Bản GUI cỡ thật (sổ cá, chợ, giỏ, thẻ), viền 1 px `#2A1A14`, alpha 0 hoặc 255. |
 | `anh/bong/<id>.png` | Bóng một màu `#16262C` alpha 235 cho mục chưa mở. |
-| `anh/canh/<id>.png` | Bản trong cảnh (giơ trên đầu khi câu được, NPC câu), 65 con: diễn viên mềm cắt từ ô sheet như ảnh thẻ, dựng bởi `cong-cu/xuat_the.py`. |
+| `anh/canh/<id>.png` | Bản trong cảnh (giơ trên đầu khi câu được, NPC câu), 73 con: diễn viên mềm cắt từ ô sheet như ảnh thẻ, dựng bởi `cong-cu/xuat_the.py`. |
 | `anh/atlas/atlas.{png,json}` | Mọi x1 sinh vật gom một ảnh rộng 256 px, JSON kiểu TexturePacker "hash". |
 | `anh/dot-bien/<id>--<biến thể>.png` | Ảnh đột biến (gốc, vảy vàng, bạch tạng, phát sáng, nhiễm xạ, pha lê, đỏ Tết), hiện có cá rô đồng và cá chép. |
 | `nguon/sheet-ca-rac.webp`, `nguon/sheet-sinh-vat-<n>.webp` | Sheet AI gốc; lưới từng sheet khai ở `SHEET` trong `cong-cu-chung/xu_ly_sprite.py`. |
 | `cong-cu/xuat_sinh_vat.py` | Lệnh xuất x1, bóng, atlas; chứa `SUA_X1` và các hàm sửa tay. |
 | `cong-cu/dot_bien.py` | Đột biến bằng code (giữ viền, đổi dải màu theo độ sáng, quầng sáng). |
-| `xem/23-sinh-vat-xem.html` | Trang duyệt: bảng duyệt, cỡ thật x1 và x2, trong cảnh; lọc theo đợt (`?nhom=4` là 3 con Phố Cầu Son, `?nhom=5` là 10 con Đồi Thông Thác Bạc). |
+| `xem/23-sinh-vat-xem.html` | Trang duyệt: bảng duyệt, cỡ thật x1 và x2, trong cảnh; lọc theo đợt (`?nhom=4` là 3 con Phố Cầu Son, `?nhom=5` là 10 con Đồi Thông Thác Bạc, `?nhom=6` 6 con lễ hội, `?nhom=7` 2 con khe nứt mới). |
+| `xem/the-net.png` | Ảnh thẻ nét cạnh x1 của mọi con (73) và vật phẩm, dựng bởi `cong-cu/xuat_the.py`. |
 | `xem/24-sinh-vat-that.png` | Ảnh duyệt chuẩn của 10 loài có thật (đợt 3), x4 cạnh x1. |
 | `xem/bang-dot-bien.png` | Bảng xem nhanh các biến thể đột biến. |
 
@@ -33,8 +34,13 @@ Vật phẩm (cần, skin cần, mèo mướp) nằm ở `vat-pham/`, không n�
 - `hiem`: `rac`, `thuong`, `kha`, `hiem`, `quy`, `huyen-thoai`, `than-thoai`; `map`: `ben-ong-ba`, `ao-lang`, `bo-song`, `pho-cau-son`, `doi-thong-thac-bac`; nhãn hiển thị nằm trong code game.
 - `map: "le-hoi"` cộng `le: {"id": "tet"}` (id lễ trong `choi-chung/du-lieu.json`, `nuoc: null`): loài lễ, ra ở mọi vùng nước của mọi map trong dịp đó, Sổ cá có thẻ "Lễ hội" riêng; `goiY` hiện khi chưa mở.
   Hiện có 6 con từ `nguon/sheet-le-hoi.webp` (GPT Image 2, tham chiếu `sheet-ca-rac.webp`): Cá Chép Đỏ Tết (Thường, loài thật) và Bao Lì Xì Ướt (Tết), Bánh Trung Thu Lạc Trăng và Đèn Sao Trôi Sông (Trung Thu), Bánh Tro Trôi Bờ (Đoan Ngọ), Lịch Đầu Năm Ướt (Tết Dương Lịch); rác lễ là đồ Việt quen thuộc, không phụ kiện hài.
-- Map trong game (`VUNG` của `game/gui-man.js`, `DUONG.maps` của `game/du-lieu.js`): `ben-ong-ba` (11 con), `pho-cau-son` (21 con: 18 con chuyển từ Ao Làng, Bờ Sông theo `tai-lieu/thiet-ke/thiet-ke-game.md` mục 1.2 với `nuoc` là `ho`, `quanh-dao`, `dai-phun`, `song`, `song-sau`, cộng 3 con mới; 5 con Thường, rác có hai loại nước để loại nước nào cũng có cá Thường và rác); Sổ cá chỉ đếm và hiện con của hai map này (32 loài).
-- `ao-lang` (7 con), `bo-song` (16 con) là map tạm gác, đã ẩn khỏi game: con của hai map này không ra ở đâu, giữ dữ liệu để làm lại; `doi-thong-thac-bac` (10 con) chưa có trong game (Bản đồ hiện "Sắp mở"), thử bằng `xomCau.epCa(id)`.
+- Map trong game (`VUNG` của `game/gui-man.js`, `DUONG.maps` của `game/du-lieu.js`): `ben-ong-ba` (14 con), `pho-cau-son` (22 con: 18 con chuyển từ Ao Làng, Bờ Sông theo `tai-lieu/thiet-ke/thiet-ke-game.md` mục 1.2 với `nuoc` là `ho`, `quanh-dao`, `dai-phun`, `song`, `song-sau`, cộng 3 con mới và Bạch Tuộc Con; 5 con Thường, rác có hai loại nước để loại nước nào cũng có cá Thường và rác), `doi-thong-thac-bac` (11 con); Sổ cá đếm con của ba map này (47 loài) cộng thẻ Lễ hội.
+- `ao-lang` (6 con), `bo-song` (14 con) là map tạm gác, đã ẩn khỏi game: con của hai map này không ra ở đâu, giữ dữ liệu để làm lại; thử bằng `xomCau.epCa(id)`.
+- Sinh vật khe nứt (`tai-lieu/thiet-ke/khe-nut.md` mục 2, 3): `nhom` là `that` (loài có thật) hoặc `khe-nut` (7 con: Bạch Tuộc Con Nhà Hà Bá, Rùa Đá Sơn Tinh, Ốc Gạo Thần Quý; Cá Bống Của Tấm, Cá Chép Hóa Rồng, Thần Thác Bạc Huyền Thoại; Thuồng Luồng Con Thần Thoại); 13 con Tếu chưa có `nhom`.
+  - `troiDoi`: `"chi"` là chỉ ra lúc Trời đổi; `{"gap": N}` là lúc Trời đổi ra gấp N lần; thêm `"kieu": [...]` nếu chỉ hợp vài kiểu (Thuồng Luồng Con `xoay`, `giong`); game đọc ở `game/troi-doi.js`.
+  - `kyVat`: id kỷ vật trong `vatLieu` của `vat-pham/du-lieu.json`, bán con đó thì cộng (Quý 1, Huyền Thoại 2, Thần Thoại 3); bản beta ẩn kỷ vật khỏi GUI (`game/README.md`, mục Khe nứt).
+  - `goi` (Cá Bống Của Tấm): `cau` câu chat gọi, `map`, `nuoc` (`gieng`, đa giác trên miệng giếng nhà Ông Ba), `banKinh` ô, `giay` mở giếng, `hoiPhut` chờ gọi lại, `tiLe` mỗi lần câu ra bống (`game/goi-bong.js`).
+  - Id cũ `kraken-con` đổi thành `bach-tuoc-con`; bản lưu cũ đổi một lần lúc nạp (`ID_LOAI_CU` ở `game/gui-man.js`): giỏ, bể, sổ cá, kỷ lục, số con.
 - `cm`: cỡ nhỏ nhất, lớn nhất; `null` cho rác.
 - `nuoc` (tuỳ chọn): nơi con đó ra; 3 con cũ dùng id vùng nước của map cũ (`bai-bun`, `gieng`, `nuoc-sau`), các con khác dùng kiểu nước của map v2 (`muong`, `ao`, `song`, `ruong`, `sau`; Phố Cầu Son thêm `ho`, `quanh-dao`, `dai-phun`, `song-sau` theo `tai-lieu/thiet-ke/thiet-ke-game.md` mục 1.2; Đồi Thông Thác Bạc thêm `vuc-thac`, `suoi`, `ho-thong`, `be-ca` theo mục 1.3 và `map/phac-thao/doi-thong-thac-bac.md` mục 4).
 - `keo`: độ khó của vòng câu từng loài (game đọc ở `game/luat-cau.js`, luật và bảng mặc định theo bậc ở `game/README.md` mục 6, "Vòng câu"):
@@ -43,10 +49,10 @@ Vật phẩm (cần, skin cần, mèo mướp) nằm ở `vat-pham/`, không n�
   - `cuaSo`: giây được giật sau khi phao chìm hẳn (nhân hệ số Độ nhạy của cần); `ria`: số lần rỉa nhiều nhất trước khi cắn (rác 0).
   - Mỗi loài lấy số mặc định của bậc rồi chỉnh theo `hanhVi` (hay rỉa thì `ria` 3 tới 4, kéo nặng thì `luc` cao, dai sức thì `ben` cao, cá lì thì `bat` cao, ăn chậm thì `cuaSo` dài).
   - Con mới lấy số theo con cùng bậc có tính khí giống (cá vọt như cá trê, cá nặng như cá hô, lươn như lươn lẹo, rác như rác); thiếu `keo` thì game tạm mượn con đầu tiên cùng bậc và báo trong console.
-- `gia`: giá gốc (xu), giá bán theo cỡ 70% tới 130%; rác thường luôn rẻ hơn cá Thường rẻ nhất (rác 1 tới 8 xu, cá Thường từ 14 xu); rác hiếm đắt (Điện Thoại Cục Gạch Vàng 400, Heo Đất 300) phải có `hiemHon`. Giá cá Phố Cầu Son hạ để Phố chỉ trả hơn Bến Ông Ba một chút; giá cá Đồi Thông hạ khi ghép map (Cá Hồi Vân 380, Cá Tầm 1.500, Cá Trắm Đen 170, Cá Chình Hoa 380) để đồi chỉ trả hơn Phố một chút (bảng và mô phỏng ở `game/README.md` mục 6, "Vòng câu").
+- `gia`: giá gốc (xu), giá bán theo cỡ 70% tới 130%; rác thường luôn rẻ hơn cá Thường rẻ nhất (rác 1 tới 8 xu, cá Thường từ 14 xu); rác hiếm đắt (Điện Thoại Cục Gạch Vàng 400, Heo Đất 300) phải có `hiemHon`. Giá cá Phố Cầu Son hạ để Phố chỉ trả hơn Bến Cây Gạo một chút; giá cá Đồi Thông hạ khi ghép map (Cá Hồi Vân 380, Cá Tầm 1.500, Cá Trắm Đen 170, Cá Chình Hoa 380) để đồi chỉ trả hơn Phố một chút (bảng và mô phỏng ở `game/README.md` mục 6, "Vòng câu").
 - `suKien` (tuỳ chọn): cách con đó ra trong sự kiện của map (lịch sự kiện ở `choi-chung/du-lieu.json` `suKien`, game đọc ở `game/su-kien.js`): `{ "id": "ca-hoi-vuot-thac", "chi": true }` là chỉ cắn câu trong sự kiện đó, ngoài giờ không bao giờ ra (Thần Thác Bạc); `"gap": N` là trong sự kiện ra gấp N lần (Cá Hồi Vân ở vực thác 3, Cá Lòng Tong khi đò cập bến 2); `"nhanh": N` là trong sự kiện cắn nhanh gấp N lần (thời gian chờ chia N, Cá Lòng Tong 2). Sự kiện có vùng (`vung`) thì chỉ tính khi phao rơi trong vùng; sự kiện tả ở `map/phac-thao/<map>.md` mục 7.
 - `noi`: chữ nơi sống game hiện trong sổ cá; `goiY`: chỉ vài con cũ có; `hiemHon`: rác hiếm ra đúng 2% số lần câu ở chỗ nó có (`RAC_HIEM` ở `game/luat-cau.js`, không ăn vào phần rác thường), cá thì nặng 0,15 lần con cùng bậc.
-- `dot`: 0 là 12 con đầu, 1 và 2 là 30 con ý tưởng, 3 là 10 loài có thật, 4 là 3 con mới của Phố Cầu Son (Cá Lau Kiếng, Đồng Xu Ước Nguyện, Vé Số Trật), 5 là 10 con Đồi Thông Thác Bạc (Cá Hồi Vân, Cá Tầm, Thần Thác Bạc, Cá Bống Suối, Cua Đá, Cá Mương, Bình Nước Quân Dụng Móp, Cá Trắm Đen, Cá Chình Hoa, Dép Tông Lạc Trại).
+- `dot`: 0 là 12 con đầu, 1 và 2 là 30 con ý tưởng, 3 là 10 loài có thật, 4 là 3 con mới của Phố Cầu Son (Cá Lau Kiếng, Đồng Xu Ước Nguyện, Vé Số Trật), 5 là 10 con Đồi Thông Thác Bạc (Cá Hồi Vân, Cá Tầm, Thần Thác Bạc, Cá Bống Suối, Cua Đá, Cá Mương, Bình Nước Quân Dụng Móp, Cá Trắm Đen, Cá Chình Hoa, Dép Tông Lạc Trại), 6 là 6 con lễ hội, 7 là 2 con khe nứt mới (Rùa Đá Sơn Tinh, Ốc Gạo Thần, `nguon/sheet-sinh-vat-20.webp`).
 - `dung`: trường dựng ảnh.
   - `sheet`, `o`: sheet trong `nguon/` và ô (đếm trái sang phải, trên xuống).
   - `rongX1`: rộng x1 gồm viền 1 px mỗi bên; sửa tay có thể nới khung (x1 thật của cá hường rộng 50).

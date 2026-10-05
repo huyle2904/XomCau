@@ -25,9 +25,9 @@ Cách làm việc bằng omp và Orca, trạng thái hiện tại và bước ti
 ## 2. Ảnh chuẩn (so mọi thứ với các file này)
 
 - `map/ben-ong-ba/xem/map-toan-canh.png`: map chuẩn (bố cục, độ thoáng, cách vẽ pixel, màu).
-- `nhan-vat/nguon/goc/*.png` và `nhan-vat/xem/nhan-vat-chuan.png`: nhân vật chuẩn (nét, màu, viền của ảnh gốc AI); mọi thứ vẽ mềm (NPC, xe, thú cưng, đồ mặc mới) so với ảnh gốc này.
+- `nhan-vat/xem/pixel-b.png` và `nhan-vat/nguon/pixel/nam-1-dung-di1.webp`: nhân vật chuẩn (pixel B: nét, màu, viền, cỡ khối); đồ, tóc, nón, xe, thú cưng mới so với ảnh này. `vat-pham/xem/xe-pixel-b.png`, `vat-pham/xem/thu-cung-pixel-b.png`: xe, thú cưng chuẩn (góc nhìn cao như map, thấy nóc, yên, lưng).
 - `sinh-vat/nguon/sheet-ca-rac.webp` và `sinh-vat/xem/24-sinh-vat-that.png`: sinh vật chuẩn.
-- `nhan-vat/nguon/sheet-non.webp`, `nhan-vat/nguon/sheet-khan-dong.webp`: đồ đội đầu chuẩn (mỗi hàng 3 cột: xuống, trái, lên).
+- `nhan-vat/xem/pixel-b-dau.png`, `pixel-b-do.png`, `pixel-b-mat.png`: tóc, nón, áo, quần, dép, gương mặt pixel B chuẩn; `npc/xem/npc-trang-phuc.png`: NPC chuẩn.
 - Game (`index.html`) và `gui/xem/xem-bo-gui.png`: GUI chuẩn (bộ khung, nút, icon, chữ ở mục 8).
 - `gui/the-share/share-the-ca.html`, `gui/the-share/share-loa-phuong.html`: hai mẫu thẻ share.
 - `tai-lieu/anh-chuan/nen-avatar-style-goc.webp`: nền gốc ban đầu, mốc màu và góc nhìn.
@@ -38,11 +38,12 @@ Khi sinh ảnh bằng AI (GPT Image), luôn đưa ảnh chuẩn liên quan vào 
 
 - Thế giới nhìn chéo từ trên xuống (góc 3/4) như phòng câu của Avatar (TeaMobi), chibi, chia hai lớp:
   - Cảnh là pixel 2D: map, vật map, con vật trên map; lưới map 960x540 ô cho một màn, 1 ô = 1672/960 px thế giới, phóng nguyên lần lên màn hình.
-  - Diễn viên là mềm: nhân vật, NPC, người câu giả, xe, thú cưng, sinh vật giơ trên tay; vẽ mịn đúng nét ảnh gốc nhân vật (`nhan-vat/nguon/goc/`), hiện ở độ phân giải thật của màn, không thu về lưới pixel, không ép bảng màu; người cao khoảng 57 ô map.
-- Người dùng chốt diễn viên mềm sau khi thử: bản nhân vật pixel thu từ ảnh gốc bị mờ, răng cưa, lệch nét với ảnh gốc.
+  - Nhân vật (người chơi, NPC, người câu giả), xe, thú cưng là pixel B: 2 px sprite mỗi ô map, người cao khoảng 114 px sprite (57 ô), viền `#3F2E2B`, bảng màu map cộng màu nối thêm (`nhan-vat/cong-cu/mau-them-pixel.json`, xe và thú nối tiếp `vat-pham/cong-cu/mau-them-xe.json`), alpha cứng, lọc nearest, 5 hướng vẽ thật.
+  - Diễn viên mềm: chỉ sinh vật giơ trên tay; hiện ở độ phân giải thật của màn, không thu về lưới pixel, không ép bảng màu.
+- Người dùng chốt nhân vật pixel B sau bản thử A (1 px mỗi ô) và B (2 px mỗi ô): B giữ gần đủ nét mặt, hoa văn; nhân vật mềm trước đó trông như dán lên map pixel (rig mềm đã bỏ ở PB4).
 - GUI và chữ là pixel kiểu bản cũ (người dùng chốt sau khi so cũ và mới, mục 8); cần câu trên tay, dây câu, phao vẽ mịn ở độ phân giải thật của màn (mục 9).
 - Asset pixel (cảnh, GUI) sắc như ben-dua (`tai-lieu/tham-khao/ben-dua/bao-cao.md`) nhưng nét hơn một chút: lưới đều, alpha cứng (0 hoặc 255), không dither, không làm mờ, bảng màu dùng chung cho cả nhóm asset.
-- Các kiểu đã bị loại, không làm lại: pixel hoá lại ảnh vốn đã là pixel, ép bảng màu riêng cho từng ảnh (cỏ thành đốm cam), phóng không nguyên lần (răng cưa), "pixel mềm", nhân vật vẽ từng khung kiểu "nhân vật A", lưới 640x360, nhân vật pixel thu về lưới map, xe pixel đứng cạnh nhân vật mềm.
+- Các kiểu đã bị loại, không làm lại: pixel hoá lại ảnh vốn đã là pixel, ép bảng màu riêng cho từng ảnh (cỏ thành đốm cam), phóng không nguyên lần (răng cưa), "pixel mềm", nhân vật vẽ từng khung kiểu "nhân vật A", lưới 640x360, nhân vật pixel thu về lưới map (1 px mỗi ô, bản A), thu nhỏ ảnh mềm thành pixel (phải vẽ pixel từ đầu bằng AI rồi bắt lưới).
 - Không đen tuyền: viền và mảng tối là nâu than.
 - Viền nhân vật, đồ, vật map là nâu đậm `#3F2E2B`; viền sprite GUI, sinh vật x1, GUI là `#2A1A14`.
 - Mỗi mảng màu đổ bóng 2-3 tông, sáng phía trên; không gradient mượt kiểu vector, không texture ảnh chụp.
@@ -68,20 +69,21 @@ Màu mốc (không cần khớp tuyệt đối):
 
 Chi tiết cách dựng, lệnh, chỗ còn yếu: `nhan-vat/README.md`.
 
-- Game chỉ có một thân nhân vật dựng bằng rig ghép mảnh: đầu chiếm hơn nửa chiều cao, mắt bầu dục nâu đậm, má hồng, miệng cười nhỏ.
-- Nam và nữ chỉ khác kiểu tóc; mọi món đồ phải mặc được cho cả hai.
-- Hướng: xuống, trái, lên; hướng phải là lật hướng trái (sau này 8 hướng như xe).
-- Tư thế: `dung`, `di`, `quang`, `cho`, `can`, `keo`, `gioCa`; món mới phải đúng ở cả 3 hướng và 7 tư thế.
-- Ô đồ: `toc`, `ao`, `quan`, `dep`, `non`, cộng lớp mặt `mat`; thứ tự vẽ trên cùng một xương: `quan`, `ao`, `dep`, `mat`, `toc`, `non`.
-- Bộ mảnh mềm: cắt từ ảnh gốc ở độ phân giải khung gốc, giữ nguyên nét, màu, alpha của ảnh gốc (không thu về lưới, không ép bảng màu); `nhan-vat/anh/rig.json` có `"mem": true` và `"tiLeAnh"` (px thế giới mỗi px ảnh); game lấy mẫu tuyến tính có mipmap.
-- Mặt bình thường là nét mặt ảnh gốc; biểu cảm khác vẽ mịn ở độ phân giải khung gốc cho hợp nét gốc.
-- Họa tiết mảnh (lưới, viền kim tuyến, khuy, đường may, ranh hai mảng vải) vẽ ở độ phân giải khung gốc, nét dày cỡ nét viền gốc, khử răng cưa; không vẽ trên lưới nhỏ rồi phóng lên.
+- Game chỉ có một thân nhân vật: đầu chiếm hơn nửa chiều cao, mắt bầu dục nâu đậm, má hồng, miệng cười nhỏ.
+- Nam và nữ chỉ khác kiểu tóc và gương mặt mặc định (tóc nữ: mặt Xinh có mi); mọi món đồ, mọi gương mặt mặc được cho cả hai.
+- Hướng: 5 hướng vẽ thật xuong, xuong-trai, trai, len-trai, len; ba hướng phải là lật hướng trái tương ứng.
+- Tư thế (khung pixel): `dung` (1), `di` (4), `quang` (3), `cho` (1), `can` (1), `keo` (2), `gioCa` (1), `ngoi` xe (1); món mới phải đúng ở cả 5 hướng và mọi khung.
+- Ô đồ: `toc`, `ao`, `quan`, `dep`, `non`, cộng gương mặt `mat` (một khoá của bộ đồ, người chơi chọn ở Tạo nhân vật và Tủ đồ); mỗi ô một lớp cùng neo chân; thứ tự vẽ: thân, `quan`, `ao`, `dep`, đầu trọc, `mat`, `toc`, `non`, rồi phần tay vẽ trước mặt.
+- Khung pixel vẽ bằng GPT Image 2 (gom nhiều khung một sheet, đưa ảnh chuẩn và khung trước của cùng món làm tham chiếu) rồi bắt lưới, ép bảng bằng `nhan-vat/cong-cu/dung_pixel.py`; áo, quần, dép dáng thường vẽ bằng code trên mặt nạ vùng của khung.
+- Gương mặt mới vẽ bằng GPT Image 2 (tượng bán thân bộ mặc định, 4 biểu cảm x 3 hướng có mặt) rồi bắt lưới vào lớp `mat`; nét riêng (nếp nhăn, râu, sẹo) phải đọc ra ở cỡ thật; không vẽ mặt bằng code (người dùng thấy mặt code yếu). Mặt Tươi, Xinh lấy từ sheet dáng, biểu cảm sửa trên lưới bằng code.
+- Họa tiết mảnh nét 1 px trên lưới sprite, không chấm vụn.
 - Màu vải bão hoà, ấm; viền kim tuyến vàng `#F0C254`; trắng lụa `#F6F2E8`, không dùng trắng tinh cho mảng lớn.
-- Không đưa nhân vật có bản quyền vào bản phát hành; đồ người nhện chỉ để thử.
+- Mọi người (người chơi, người thật khác, người câu giả, NPC, NPC động) vẽ pixel B; món nào trong danh mục (`nhan-vat/du-lieu.json`) cũng phải có bản pixel; id lạ (bản lưu có món đã bỏ) vẽ món mặc định của ô.
 
 ## 5. NPC
 
-- NPC là nhân vật rig mặc bộ đồ riêng, không vẽ sprite riêng, không vẽ người vào ảnh map.
+- NPC là nhân vật pixel B mặc bộ đồ riêng (`tp`: tóc, áo, quần, dép, nón và gương mặt `mat`), không vẽ sprite riêng, không vẽ người vào ảnh map; ảnh duyệt mọi NPC: `npc/xem/npc-trang-phuc.png`.
+- Gương mặt theo vai: người già Cụ ông, Cụ bà (`ong`, `ba`), giang hồ `ngau`, còn lại Tươi, Xinh (`nam`, `nu`).
 - Mọi thông tin NPC (tên, bộ đồ, vai, chợ, lời thoại) ở `npc/du-lieu.json`; JSON của map chỉ giữ vị trí, hướng, việc.
 - Đồ riêng của NPC không bán cho người chơi và không mặc cho người câu giả.
 
@@ -93,7 +95,7 @@ Chi tiết: `sinh-vat/README.md`, `vat-pham/README.md`.
 - Sheet AI giống `sinh-vat/nguon/sheet-ca-rac.webp`: nhìn ngang, đầu quay sang phải, viền nâu đậm dày, vảy và vây 2-3 tông.
 - Sinh vật tưởng tượng có mắt to, biểu cảm hoặc phụ kiện hài; loài có thật vẽ đúng dáng, màu, hoa văn, vây, râu như ngoài đời, không phụ kiện hài; rác là đồ vật Việt quen thuộc.
 - Mỗi sinh vật có bản trong cảnh (cá giơ trên đầu, vẽ mềm cắt từ sheet như ảnh thẻ, cỡ theo người) và bản GUI x1 (sprite pixel, bảng màu chung, viền 1 px `#2A1A14`), cộng bóng một màu `#16262C` cho mục chưa mở.
-- Xe, thú cưng là diễn viên mềm (mục 3): ảnh AI giữ ở độ phân giải gốc, cùng nét ảnh gốc nhân vật, 8 hướng (5 hướng vẽ riêng, 3 hướng bên phải lật), có điểm neo đất và điểm ngồi; dữ liệu ở `vat-pham/du-lieu.json`.
+- Xe, thú cưng là pixel B (mục 3), người dùng chốt sau bản thử A, B: GPT Image 2 vẽ pixel (camera cao nhìn chéo xuống như map, thấy nóc xe, yên, sàn để chân, lưng thú; đưa ảnh map làm tham chiếu góc) rồi bắt lưới; 8 hướng (5 hướng vẽ riêng, 3 hướng bên phải lật), xe có bánh quay theo pha, lớp trước che người lái, điểm neo đất và điểm ngồi cho khung `ngoi` của người pixel; thú 6 tư thế; dữ liệu ở `vat-pham/du-lieu.json`.
 - Bảng màu chung chỉ được nối thêm màu ở cuối để sprite cũ không đổi pixel; atlas chỉ nối khung mới, giữ toạ độ khung cũ.
 - Hoa văn, râu, mắt, môi mảnh đặt tay trên lưới x1: nét liền 1 ô, đốm khối đặc, không chấm vụn.
 - Cỡ x1: cá 42-62 px (cá thân dài tới 72 px), rác 24-38 px, cần câu 66 px.
@@ -139,7 +141,7 @@ Chi tiết module, tham số, lưu tiến trình: `game/README.md`.
 
 - Game là web chạy được trên điện thoại: mọi màn hình phải vừa, không dải đen; tối ưu tải và bộ nhớ.
 - Điện thoại: cầm dọc thì hiện màn yêu cầu xoay ngang, chỉ chơi khi ngang; toàn màn hình khi được (Android tự vào, iPhone qua "Thêm vào Màn hình chính"); game phủ cả vùng tai thỏ, GUI nằm trong vùng an toàn.
-- Cảnh pixel vẽ theo lưới ô: camera, vật làm tròn về ô, hệ số phóng nguyên, ảnh cảnh lọc nearest; canvas cảnh ở độ phân giải thiết bị để diễn viên mềm (nhân vật, NPC, xe, cá giơ tay) lọc tuyến tính có mipmap, đi mượt không nhảy ô; cần câu, dây, phao, chữ vẽ mịn ở độ phân giải thiết bị.
+- Cảnh pixel vẽ theo lưới ô: camera, vật làm tròn về ô, hệ số phóng nguyên, ảnh cảnh lọc nearest; nhân vật, xe, thú cưng pixel B lọc nearest, neo làm tròn về nửa ô (1 px sprite); canvas cảnh ở độ phân giải thiết bị để diễn viên mềm (cá giơ tay) lọc tuyến tính có mipmap, đi mượt không nhảy ô; cần câu, dây, phao, chữ vẽ mịn ở độ phân giải thiết bị, thân người đứng trước che chúng như vật map.
 - Dữ liệu đọc từ `du-lieu.json` của từng phần, không chép cứng số liệu vào code.
 - Chơi nhiều người thật (server) làm sau; hiện dùng người câu giả (`?nguoi=N`) để thử độ thoáng.
 - Comment trong code chỉ để AI đọc lại cho nhanh: ngắn, nêu lý do hoặc hợp đồng khó thấy; không viết giải thích dài cho người đọc, người dùng chỉ xem kết quả chạy chứ không đọc code.

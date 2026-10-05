@@ -1,7 +1,7 @@
 {
   "ba-nam": {
     "ten": "Bà Năm",
-    "tp": {"toc":"toc-duoi-ngua","ao":"ao-dai-do","quan":"quan-dui-xanh","dep":"dep-lao-xanh","non":"non-la"},
+    "tp": {"toc":"toc-bui-bac","ao":"ao-dai-do","quan":"quan-dui-xanh","dep":"dep-lao-xanh","non":"non-la","mat":"ba"},
     "vai": "Chợ cá",
     "noi": [
       "Con ghé chợ Bà hả? Cá tươi Bà mua giá tốt, mồi Bà bán giá mềm.",
@@ -23,8 +23,25 @@
   },
   "ong-ba": {
     "ten": "Ông Ba",
-    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la"},
+    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la","mat":"ong"},
     "vai": "Thu mua cá",
+    "keChuyen": {
+      "nut": "Nghe chuyện khe nứt",
+      "camera": [830, 700],
+      "khe": [[800, 748], [1186, 738]],
+      "bong": [[620, 772], [1040, 760]],
+      "buoc": [
+        {"canh": "quan", "loi": "Ê, người mới về xóm hả con? Ông là Ông Ba, câu ở bến này từ hồi còn để chỏm."},
+        {"canh": "o-tranh", "loi": "Mấy năm nay không chỉ nước ở vùng này mà ở các vùng khác đều xuất hiện các hiện tượng lạ, chắc là do bị làm ô nhiễm quá mức."},
+        {"canh": "khe", "loi": "Ông nghe đồn dưới đáy nước nứt ra mấy khe. Còn cụ thể ở đâu, từ khi nào thì không ai chắc."},
+        {"canh": "bong", "loi": "Từ đó không chỉ mấy con cá thường, mà thỉnh thoảng có người còn câu được mấy con sinh vật kì lạ, chả ai biết từ đâu ra."},
+        {"canh": "troi-doi", "loi": "Để ý cứ hễ trời đổi bất thường, nước sông xoáy tròn, là mấy con đó hay lên nhất. Mỗi lần như thế lại có thông báo trên loa phường."},
+        {"canh": "ve", "loi": "Người ta đồn dưới đó là Thuỷ Cung, nhưng mà thật hay không thì Ông cũng chịu. Con câu được thì đem lại Ông, Ông trả giá cao.", "nut": "Dạ!"},
+        {"canh": "qua", "loi": "Nè, tặng con cây <b>Cần Tre</b> với ít mồi. Ra bến đá câu thử 3 con, được thì đem lại Ông.", "nut": "Cảm ơn Ông", "quaNguoiMoi": true}
+      ],
+      "boQua": "Đáy sông nứt khe rồi, thỉnh thoảng có con lạ trồi lên. Trời đổi thì canh nha!",
+      "loaCu": "Alo alo! Ông Ba có chuyện lạ dưới sông muốn kể, ghé quán nước nghe nha."
+    },
     "noi": [
       "Câu cá là phải kiên nhẫn con à. Phao nhấp nhấp thì đừng giật vội, chìm hẳn rồi hẵng giật.",
       "Bến này hồi Ông còn nhỏ đã có rồi. Cá ở đây hiền, hợp người mới tập.",
@@ -60,7 +77,7 @@
     "nhiemVu": [
       {
         "id": "nm-chao", "loai": "nguoiMoi",
-        "ten": "Chào Ông Ba", "moTa": "Ra quán nước chào Ông Ba, Ông có quà cho người mới.",
+        "ten": "Chào Ông Ba", "moTa": "Ra quán nước nghe Ông Ba kể chuyện, Ông có quà cho người mới.",
         "dieuKien": {"su": "noiChuyen", "npc": "ong-ba"}, "dich": {"npc": "ong-ba"},
         "loi": "Chào con! Mới về xóm hả? Ông tặng con cây <b>Cần Tre</b> với <b>20 con giun</b>. Ra bến đá trước cây gạo câu thử coi, được 3 con thì đem lại Ông.",
         "nut": "Cảm ơn Ông",
@@ -70,7 +87,7 @@
         "id": "nm-cau", "loai": "nguoiMoi",
         "ten": "Câu 3 con", "moTa": "Ra bến đá trước cây gạo câu 3 con. Phao chìm hẳn mới giật.",
         "dieuKien": {"su": "cauDuoc", "so": 3}, "dich": {"nuoc": true, "map": "ben-ong-ba", "diem": [805, 610]},
-        "xong": "Giỏi lắm! Đem cá lại quán nước, Ông mua cho.",
+        "xong": "Giỏi lắm! Toàn cá hiền. Bữa nào trời đổi thì canh mấy con lạ nghe. Đem cá lại quán, Ông mua cho.",
         "thuong": {"xu": 20}
       },
       {
@@ -78,7 +95,7 @@
         "ten": "Bán cá cho Ông Ba", "moTa": "Đem cá trong giỏ lại quán nước bán cho Ông Ba.",
         "dieuKien": {"su": "ban", "npc": "ong-ba"}, "dich": {"npc": "ong-ba"},
         "loi": "Cá đẹp đó con! Bấm <b>Xem hàng</b> rồi bán cho Ông, Ông trả đàng hoàng.",
-        "xong": "Có tiền rồi đó. Sắm thêm mồi đi con, hết mồi là chỉ câu được rác với cá Thường thôi.",
+        "xong": "Có tiền rồi đó. Con lạ dưới khe lên thì đem Ông, Ông trả giá cao. Sắm thêm mồi đi con, hết mồi là chỉ câu được rác với cá Thường thôi.",
         "thuong": {"xu": 30}
       },
       {
@@ -93,7 +110,7 @@
         "id": "nm-so-ca", "loai": "nguoiMoi",
         "ten": "Xem sổ cá", "moTa": "Mở Sổ cá coi mình đã câu được những con nào.",
         "dieuKien": {"su": "moMan", "man": "so-ca"}, "dich": {"hud": "so-ca"},
-        "xong": "Giờ con là dân câu thiệt rồi! Mỗi ngày xóm có 3 việc nhỏ, bấm <b>Việc</b> để coi.",
+        "xong": "Sổ ghi cả cá thường lẫn sinh vật khe nứt đó con. Mỗi ngày xóm có 3 việc nhỏ, bấm <b>Việc</b> để coi.",
         "thuong": {"xu": 50, "kn": 20}
       },
       {
@@ -113,6 +130,33 @@
         "ten": "Bán cá lấy 200 xu", "moTa": "Bán cá được 200 xu trong ngày là có lời đó con.",
         "dieuKien": {"su": "ban", "dem": "xu", "so": 200},
         "thuong": {"xu": 40}
+      },
+      {
+        "id": "ngay-ban-khe", "loai": "ngay",
+        "ten": "Bán sinh vật khe nứt", "moTa": "Câu được con lạ dưới khe thì đem bán một con, Ông coi một chút rồi trả giá cao.",
+        "dieuKien": {"su": "ban", "nhom": "khe-nut"},
+        "thuong": {"xu": 100, "kn": 20}
+      },
+      {
+        "id": "kn-troi-doi", "loai": "kheNut",
+        "ten": "Câu lúc trời đổi", "moTa": "Câu 1 con cá lúc trời đổi (nước xoáy). Loa phường báo là ra mép nước liền.",
+        "dieuKien": {"su": "cauDuoc", "troiDoi": true, "khongRac": true},
+        "xong": "Thấy chưa, trời đổi là nước khác liền. Cứ canh vậy là có ngày gặp con lạ.",
+        "thuong": {"moi": {"tep": 3}}
+      },
+      {
+        "id": "kn-khe", "loai": "kheNut",
+        "ten": "Gặp sinh vật khe nứt", "moTa": "Câu 1 sinh vật khe nứt bất kỳ, con Quý như Bạch Tuộc Con, Rùa Đá Sơn Tinh cũng được.",
+        "dieuKien": {"su": "cauDuoc", "nhom": "khe-nut"},
+        "xong": "Trời đất, con lạ dưới khe lên thiệt! Đem lại Ông coi, Ông trả giá cao lắm đó con.",
+        "thuong": {"moi": {"banh-mi": 1}}
+      },
+      {
+        "id": "kn-ky-vat", "loai": "kheNut", "an": true,
+        "ten": "Dùng kỷ vật", "moTa": "Dùng kỷ vật lần đầu: nâng ngọc cho cần hay đổi đồ.",
+        "dieuKien": {"su": "dungKyVat"},
+        "xong": "Kỷ vật mà xài đúng chỗ là cần nó khác liền. Câu tiếp đi con!",
+        "thuong": {"xu": 100}
       },
       {
         "id": "le-tet-khai-can", "loai": "le", "le": "tet",
@@ -142,7 +186,7 @@
   },
   "chu-tu-luoi": {
     "ten": "Chú Tư Lưới",
-    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-soc","quan":"quan-dui-kaki","dep":"dep-lao-do","non":"mu-tai-beo"},
+    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-soc","quan":"quan-dui-kaki","dep":"dep-lao-do","non":"mu-tai-beo","mat":"nam"},
     "vai": "Vá lưới",
     "noi": [
       "Lưới rách một lỗ là cá chạy cả bầy. Chú vá từ sáng tới giờ chưa xong nè.",
@@ -167,13 +211,14 @@
   },
   "cu-tam": {
     "ten": "Cụ Tám",
-    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
+    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-ba-nau","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null,"mat":"ong"},
     "vai": "Rót chè",
     "noi": [
       "Ngồi xuống uống chén chè đã cháu. Câu cá mà vội là cá nó biết liền.",
       "Chè này cụ hái ở vườn nhà, chát chát mà ngọt hậu, như đời người vậy.",
       "Hồi trẻ cụ câu được con cá trê to bằng bắp chân, cả xóm kéo ra coi.",
-      "Trời mát thế này cá ăn mồi khỏe lắm, đi câu đi cháu."
+      "Trời mát thế này cá ăn mồi khỏe lắm, đi câu đi cháu.",
+      "Nước xoáy kiểu này là dưới sông có con gì lạ lên đó, ra mép nước canh đi cháu."
     ],
     "nhiemVu": [
       {
@@ -181,12 +226,18 @@
         "ten": "Câu cá Khá", "moTa": "Cụ thèm coi một con cá Khá trở lên, câu giùm cụ nha.",
         "dieuKien": {"su": "cauDuoc", "hiemTu": "kha"},
         "thuong": {"xu": 80}
+      },
+      {
+        "id": "ngay-troi-doi-3", "loai": "ngay",
+        "ten": "Câu lúc trời đổi", "moTa": "Trời đổi thì câu 3 con cho cụ coi, rác không tính nha cháu.",
+        "dieuKien": {"su": "cauDuoc", "so": 3, "troiDoi": true, "khongRac": true},
+        "thuong": {"xu": 80, "moi": {"cam": 5}}
       }
     ]
   },
   "cu-chin": {
     "ten": "Cụ Chín",
-    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-lo-trang","quan":"quan-dai-den","dep":"dep-lao-do","non":"khan-dong-do"},
+    "tp": {"toc":"toc-ong-ba","ao":"ao-ba-lo-trang","quan":"quan-dai-den","dep":"dep-lao-do","non":"khan-dong-do","mat":"ong"},
     "vai": "Đánh cờ",
     "noi": [
       "Suỵt, cụ đang nghĩ nước cờ. Cụ Tám mà thắng ván này là cả tuần không cho cụ yên.",
@@ -205,7 +256,7 @@
   },
   "be-bin": {
     "ten": "Bé Bin",
-    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-xanh","quan":"quan-dui-do","dep":"dep-lao-do","non":"non-la"},
+    "tp": {"toc":"toc-ngan","ao":"ao-ba-lo-xanh","quan":"quan-dui-do","dep":"dep-lao-do","non":"non-la","mat":"nam"},
     "vai": "Chăn trâu",
     "noi": [
       "Con trâu nhà em tên Mập, nó ăn cỏ cả ngày mà không chịu đi đâu hết.",
@@ -224,7 +275,7 @@
   },
   "chu-bay": {
     "ten": "Chú Bảy",
-    "tp": {"toc":"toc-ngan","ao":"ao-thun-tap-de","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
+    "tp": {"toc":"toc-ngan","ao":"ao-thun-tap-de","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null,"mat":"nam"},
     "vai": "Cà phê vỉa hè",
     "noi": [
       "Ly cà phê phin chú pha phải nhỏ giọt đủ năm phút, như chờ phao chìm vậy đó.",
@@ -247,7 +298,7 @@
   },
   "anh-tuan": {
     "ten": "Anh Tuấn",
-    "tp": {"toc":"toc-ngan","ao":"ao-gile-cau","quan":"quan-dui-xanh","dep":"dep-lao-do","non":"mu-luoi-trai-reu"},
+    "tp": {"toc":"toc-ngan","ao":"ao-gile-cau","quan":"quan-dui-xanh","dep":"dep-lao-do","non":"mu-luoi-trai-reu","mat":"nam"},
     "vai": "Tiệm đồ câu",
     "noi": [
       "Cần mới về đó em, cầm thử đi, nhẹ như lông gà mà kéo cá lăng vẫn ngon.",
@@ -268,7 +319,7 @@
   },
   "co-mai": {
     "ten": "Cô Mai",
-    "tp": {"toc":"toc-bui","ao":"ao-dai-xanh-ngoc","quan":"quan-dui-xanh","dep":"dep-lao-do","non":null},
+    "tp": {"toc":"toc-bui","ao":"ao-dai-xanh-ngoc","quan":"quan-dui-xanh","dep":"dep-lao-do","non":null,"mat":"nu"},
     "vai": "Shop thời trang",
     "noi": [
       "Đi câu cũng phải đẹp chứ con, cá nó nhìn người ta đó.",
@@ -293,7 +344,7 @@
   },
   "be-na": {
     "ten": "Bé Na",
-    "tp": {"toc":"toc-no-hong","ao":"vay-yem-hong","quan":"quan-dui-xanh","dep":"dep-lao-hong","non":null},
+    "tp": {"toc":"toc-no-hong","ao":"vay-yem-hong","quan":"quan-dui-xanh","dep":"dep-lao-hong","non":null,"mat":"nu"},
     "vai": "Tiệm thú cưng",
     "noi": [
       "Tiệm em có mèo mướp, chó vàng, vịt con, gà con nè! Đón một bé về là nó theo anh chị đi câu khắp xóm.",
@@ -305,19 +356,19 @@
   },
   "chi-hai": {
     "ten": "Chị Hai",
-    "tp": {"toc":"toc-duoi-ngua","ao":"ao-so-mi-trang","quan":"quan-tay-xam","dep":"giay-da-den","non":null},
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-so-mi-trang","quan":"quan-tay-xam","dep":"giay-da-den","non":null,"mat":"nu"},
     "vai": "Showroom xe",
     "noi": [
       "Xe về rồi em! Xe đạp mini, xe máy, xe điện mini, chạy đi câu khắp xóm.",
       "Chị lau xe từ sáng, bóng loáng luôn. Thích chiếc nào thì bấm Xem xe nha.",
-      "Có xe rồi thì từ phố về Bến Ông Ba nhanh như gió.",
+      "Có xe rồi thì từ phố về Bến Cây Gạo nhanh như gió.",
       "Lên xe, xuống xe bấm phím X nha em. Ra tới bờ cầm cần lên là tự xuống xe."
     ],
     "xe": {"nut": "Xem xe"}
   },
   "co-ba": {
     "ten": "Cô Ba",
-    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-ba-tim","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la"},
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-ba-ba-tim","quan":"quan-dai-den","dep":"dep-lao-xanh","non":"non-la","mat":"nu"},
     "vai": "Xe bánh mì",
     "noi": [
       "Bánh mì nóng giòn đây! Ăn một nửa, còn nửa nhúng sữa làm mồi.",
@@ -337,7 +388,7 @@
   },
   "ba-sau": {
     "ten": "Bà Sáu",
-    "tp": {"toc":"toc-bui-bac","ao":"ao-ba-ba-khan-ran","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null},
+    "tp": {"toc":"toc-bui-bac","ao":"ao-ba-ba-khan-ran","quan":"quan-dai-den","dep":"dep-lao-xanh","non":null,"mat":"ba"},
     "vai": "Quầy Cá Phố",
     "noi": [
       "Quầy Cá Phố của Bà mua đủ loại, cá hồ, cá sông, rác cũng mua luôn.",
@@ -377,7 +428,7 @@
   },
   "ong-tu": {
     "ten": "Ông Tư",
-    "tp": {"toc":"toc-ong-ba","ao":"ao-tap-trang","quan":"quan-tap-trang","dep":"giay-vai-den","non":null},
+    "tp": {"toc":"toc-ong-ba","ao":"ao-tap-trang","quan":"quan-tap-trang","dep":"giay-vai-den","non":null,"mat":"ong"},
     "vai": "Tập dưỡng sinh",
     "noi": [
       "Hít vào, thở ra. Câu cá cũng vậy, thở đều thì tay mới êm.",
@@ -388,7 +439,7 @@
   },
   "bac-tai-xe-khach": {
     "ten": "Bác tài xe khách",
-    "tp": {"toc":"toc-ngan","ao":"ao-dong-phuc-xanh","quan":"quan-dai-den","dep":"giay-da-den","non":"mu-luoi-trai-xanh"},
+    "tp": {"toc":"toc-ngan","ao":"ao-dong-phuc-xanh","quan":"quan-dai-den","dep":"giay-da-den","non":"mu-luoi-trai-xanh","mat":"nam"},
     "vai": "Xe khách",
     "noi": [
       "Xe lên Đồi Thông chạy ngày ba chuyến, ngồi êm ru, ngủ một giấc là tới.",
@@ -399,7 +450,7 @@
   },
   "chi-thao": {
     "ten": "Chị Thảo",
-    "tp": {"toc":"toc-mai-bang","ao":"ao-khoac-hong-may-anh","quan":"quan-jean","dep":"giay-the-thao","non":null},
+    "tp": {"toc":"toc-mai-bang","ao":"ao-khoac-hong-may-anh","quan":"quan-jean","dep":"giay-the-thao","non":null,"mat":"nu"},
     "vai": "Chụp ảnh check-in",
     "noi": [
       "Đứng cạnh khung trái tim này chụp một tấm đi em, thác đằng sau lên hình đẹp dữ lắm.",
@@ -416,7 +467,7 @@
   },
   "bac-lam": {
     "ten": "Bác Lâm",
-    "tp": {"toc":"toc-ngan","ao":"ao-kiem-lam","quan":"quan-kiem-lam","dep":"giay-da-den","non":"mu-kiem-lam"},
+    "tp": {"toc":"toc-ong-ba","ao":"ao-kiem-lam","quan":"quan-kiem-lam","dep":"giay-da-den","non":"mu-kiem-lam","mat":"ong"},
     "vai": "Kiểm lâm, đổi rác lấy quà",
     "noi": [
       "Suối trên đồi mà sạch thì cá hồi mới về đẻ. Câu được rác thì đem lại Bác, đừng thả xuống lại nha.",
@@ -442,7 +493,7 @@
   },
   "co-hoa": {
     "ten": "Cô Hoa",
-    "tp": {"toc":"toc-duoi-ngua","ao":"ao-len-tap-de","quan":"quan-dai-den","dep":"dep-to-ong","non":"non-rong-vanh"},
+    "tp": {"toc":"toc-duoi-ngua","ao":"ao-len-tap-de","quan":"quan-dai-den","dep":"dep-to-ong","non":"non-rong-vanh","mat":"nu"},
     "vai": "Vườn dâu, bán mồi dâu",
     "noi": [
       "Dâu Cô trồng không phun thuốc, người ăn ngọt, cá hồi ăn cũng mê.",
@@ -463,7 +514,7 @@
   },
   "anh-kiet": {
     "ten": "Anh Kiệt",
-    "tp": {"toc":"toc-ngan","ao":"ao-khoac-da-ngoai","quan":"quan-short-kaki","dep":"giay-the-thao","non":"mu-len"},
+    "tp": {"toc":"toc-ngan","ao":"ao-khoac-da-ngoai","quan":"quan-short-kaki","dep":"giay-the-thao","non":"mu-len","mat":"nam"},
     "vai": "Trạm cắm trại",
     "noi": [
       "Lửa trại tối nay anh nhóm sẵn, ai câu mệt thì ghé ngồi hơ tay, nướng cá.",
@@ -474,7 +525,7 @@
   },
   "chu-ba": {
     "ten": "Chú Ba",
-    "tp": {"toc":"toc-ngan","ao":"ao-so-mi-bo","quan":"quan-jean","dep":"giay-da-den","non":"mu-cao-boi"},
+    "tp": {"toc":"toc-ngan","ao":"ao-so-mi-bo","quan":"quan-jean","dep":"giay-da-den","non":"mu-cao-boi","mat":"nam"},
     "vai": "Bãi ngựa",
     "noi": [
       "Hai con ngựa này tên Mây với Gió. Con Gió hiền, con Mây hay giỡn, lại gần là nó ngửi túi kiếm dâu.",
@@ -485,7 +536,7 @@
   },
   "bac-tai-xe-khach-doi": {
     "ten": "Bác tài xe khách",
-    "tp": {"toc":"toc-ngan","ao":"ao-khoac-da-nau","quan":"quan-dai-den","dep":"giay-da-den","non":null},
+    "tp": {"toc":"toc-ngan","ao":"ao-khoac-da-nau","quan":"quan-dai-den","dep":"giay-da-den","non":null,"mat":"nam"},
     "vai": "Xe khách về phố, gom cá",
     "noi": [
       "Xe về Phố Cầu Son chạy liền nè, lên xe ngồi cho ấm, ngoài này gió lạnh lắm.",
@@ -504,14 +555,14 @@
   },
   "co-ut": {
     "ten": "Cô Út",
-    "tp": {"toc":"toc-mai-bang","ao":"ao-so-mi-caro","quan":"quan-jean","dep":"giay-the-thao","non":null},
+    "tp": {"toc":"toc-mai-bang","ao":"ao-so-mi-caro","quan":"quan-jean","dep":"giay-the-thao","non":null,"mat":"nu"},
     "vai": "Nội thất và nhà",
     "noi": [
       "Muốn có nhà riêng hả con? Nhà lá 15.000 xu thôi, kê giường tre, treo tranh cá chép, tối về nằm nghe ếch kêu.",
       "Giường, tủ, tivi, loa thùng, bàn DJ... cô có đủ hết. Lựa món nào cô chở tới tận nhà.",
       "Tivi trong nhà mở YouTube được đó, rủ bạn bè qua coi chung cho vui.",
       "Nhà lên cấp là rộng ra, đồ đạc cũ cô dọn qua giùm, không mất món nào.",
-      "Cổng <b>Xóm Nhà</b> ở Bến Ông Ba, mua nhà rồi cứ bước qua cổng là về tới nhà mình."
+      "Cổng <b>Xóm Nhà</b> ở Bến Cây Gạo, mua nhà rồi cứ bước qua cổng là về tới nhà mình."
     ],
     "cho": {
       "tieuDe": "Nội thất cô Út",

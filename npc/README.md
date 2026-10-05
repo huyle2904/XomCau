@@ -1,12 +1,12 @@
 # NPC
 
 Người trong map không phải người chơi.
-Bến Ông Ba: Ông Ba, Chú Tư Lưới, Cụ Tám, Cụ Chín, Bé Bin; Ao Làng (map cũ, đang ẩn khỏi game): Bà Năm.
+Bến Cây Gạo: Ông Ba, Chú Tư Lưới, Cụ Tám, Cụ Chín, Bé Bin; Ao Làng (map cũ, đang ẩn khỏi game): Bà Năm.
 Phố Cầu Son (có trong game, chỗ đứng ở mục `npc` của `map/pho-cau-son/pho-cau-son.json`): `chu-bay`, `anh-tuan`, `co-mai`, `be-na`, `chi-hai`, `co-ba`, `ba-sau`, `ong-tu`, `bac-tai-xe-khach`.
 Đồi Thông Thác Bạc (có trong game, chỗ đứng ở mục `npc` của `map/doi-thong-thac-bac/doi-thong-thac-bac.json`, `map/README.md` mục 15.2, vai theo `map/phac-thao/doi-thong-thac-bac.md` mục 5): `chi-thao` (chụp ảnh check-in), `bac-lam` (kiểm lâm, đổi rác lấy quà), `co-hoa` (vườn dâu, bán mồi dâu), `anh-kiet` (trạm cắm trại), `chu-ba` (bãi ngựa), `bac-tai-xe-khach-doi` (xe khách về phố, thu mua cá: `cho` nhóm `ban`, giá chợ, để không phải về phố bán khi giỏ đầy).
 Nhà riêng: `co-ut` (cô Út Nội Thất, vai "Nội thất và nhà", Phố Cầu Son trước nhà ống cửa cuốn giữa tiệm thú cưng và chung cư, toạ độ (884, 281) hệ ảnh xem trong `map/pho-cau-son/du-lieu.json`, việc `ban-noi-that`): mặc đồ bán sẵn (tóc mái bằng, sơ mi ca rô, quần jean, giày thể thao), `cho.nhom` là `nha` (mua, nâng nhà) và `noiThat` (`vat-pham/du-lieu.json` khoá `noiThat`); hai nhóm này do game nhà riêng vẽ (`tai-lieu/thiet-ke/thiet-ke-game.md` mục 7).
 NPC động (không đứng một chỗ, ra theo lịch giờ chung ở cả 3 map, `npc-dong.json`, code `game/npc-dong.js`): nhân vật mạng chế (Anh Bảnh, Anh Lê Phú, Chú Trường, Bác Huấn, Anh Lâm Dẻ, Thầy Lộc) và hai trò "phá đám" của nhân vật bịa (Tư Chích chích điện, Ba Chọi bị hai công an xã dí nhảy xuống nước); thiết kế đã duyệt ở `tai-lieu/thiet-ke/npc-dong.md`, nghiên cứu nguồn ở `tai-lieu/tham-khao/nhan-vat-mang/bao-cao.md`.
-NPC không có ảnh riêng: game vẽ NPC bằng rig nhân vật (`nhan-vat/anh/rig.json`, bộ vẽ `game/rig-nhan-vat.js`) mặc bộ đồ khai ở đây.
+NPC không có ảnh riêng: game vẽ NPC bằng nhân vật pixel B (`nhan-vat/anh/pixel/rig-pixel.json`, bộ vẽ `game/rig-nhan-vat.js`) mặc bộ đồ và gương mặt khai ở đây.
 Luật hình ảnh chung ở `AGENTS.md`.
 
 ## Có gì ở đâu
@@ -16,9 +16,9 @@ Luật hình ảnh chung ở `AGENTS.md`.
 | `du-lieu.json` | Nguồn duy nhất của thông tin NPC: tên, bộ đồ, vai, lời nói chuyện, cửa hàng, nhiệm vụ NPC giao (chuỗi người mới, việc ngày). |
 | `npc-dong.json` | NPC động: tên, vai, bộ đồ, kiểu hành vi, lịch, câu nói, thông số chích điện và nước động, tuyến xe máy mỗi map. Bỏ một nhân vật thì xoá đúng một mục trong `nhanVat`. |
 | `map/<id>/<id>.json`, mục `npc` | Chỗ đứng: `id`, `x`, `y`, `huong`, `viec`. Không ghi tên hay bộ đồ ở đây. |
-| `nhan-vat/anh/rig.json`, mục `tuDo` | Danh mục đồ mặc được (id tóc, áo, quần, dép, nón) để chọn bộ đồ. |
+| `nhan-vat/du-lieu.json` | Danh mục đồ mặc được (id, tên tóc, áo, quần, dép, nón) và gương mặt để chọn bộ đồ. |
 | `vat-pham/du-lieu.json`, mục `do` | Món nào chưa phát hành (`phatHanh: false`) thì người chơi và người câu giả không mặc; NPC vẫn mặc. |
-| `xem/npc-trang-phuc.png` | Ảnh duyệt: mọi NPC đứng (`du-lieu.json`) rồi mọi NPC động (`npc-dong.json`) mặc bộ `tp` của mình, 8 hướng cỡ trong game và xuống, xuống-trái phóng to; dựng cùng lệnh dựng nhân vật (`python nhan-vat/cong-cu/nhan_vat_manh.py`), đổi `tp` thì chạy lại lệnh đó. |
+| `xem/npc-trang-phuc.png` | Ảnh duyệt: mọi NPC đứng (`du-lieu.json`) rồi mọi NPC động (`npc-dong.json`) mặc bộ `tp` của mình (cả mặt): tên, vai, 8 hướng đứng, đi, giơ cá, pixel B phóng 2 lần; dựng cùng `python nhan-vat/cong-cu/dung_pixel.py`, đổi `tp` thì chạy lại lệnh đó. |
 
 ## `du-lieu.json`
 
@@ -26,7 +26,7 @@ Luật hình ảnh chung ở `AGENTS.md`.
 {
   "anh-tuan": {
     "ten": "Anh Tuấn",
-    "tp": {"toc": "toc-ngan", "ao": "ao-gile-cau", "quan": "quan-dui-xanh", "dep": "dep-lao-do", "non": "mu-luoi-trai-reu"},
+    "tp": {"toc": "toc-ngan", "ao": "ao-gile-cau", "quan": "quan-dui-xanh", "dep": "dep-lao-do", "non": "mu-luoi-trai-reu", "mat": "nam"},
     "vai": "Tiệm đồ câu",
     "noi": ["Cần mới về đó em, cầm thử đi...", "Câu hồ phố thì dùng cám thơm..."],
     "cho": {
@@ -41,7 +41,7 @@ Luật hình ảnh chung ở `AGENTS.md`.
 
 - Khoá là `id` của NPC, trùng `id` trong mục `npc` của JSON map.
 - `ten`: tên hiện trên đầu, trên hộp nói chuyện và trong cửa hàng.
-- `tp`: bộ đồ theo ô `toc`, `ao`, `quan`, `dep`, `non` (id món trong `rig.json` mục `tuDo`; `non` có thể `null` là không đội).
+- `tp`: bộ đồ theo ô `toc`, `ao`, `quan`, `dep`, `non` (id món trong `nhan-vat/du-lieu.json` mục `do`; `non` có thể `null` là không đội) và gương mặt `mat` (`nam` Tươi, `nu` Xinh, `ong` Cụ ông, `ba` Cụ bà, `ngau` Giang hồ; không có thì theo tóc). Người già mặt Cụ ông, Cụ bà; giang hồ mặt Giang hồ.
 - `vai`: nhãn nhỏ dưới tên trên đầu và trên hộp nói chuyện, ví dụ "Chợ cá".
 - `noi`: các câu nói chuyện (tiếng Việt, vui, không em dash; chữ in đậm dùng `<b>`). Câu đầu đổi theo ngày, mỗi NPC lệch một chút; nút "Nói tiếp" sang câu kế.
 - `cho` (tuỳ chọn): NPC bán hàng, hộp nói chuyện có nút "Xem hàng".
@@ -102,10 +102,12 @@ Game đọc file này một lần lúc nạp trang (`game/du-lieu.js`, `taiDuLie
 - `loai`: `nguoiMoi` (chuỗi người mới, làm lần lượt theo thứ tự trong file, hiện có 5 bước của Ông Ba) hoặc `ngay` (kho việc ngày: mỗi ngày bốc 3 việc, ưu tiên mỗi việc một NPC, đổi lúc 5 giờ sáng giờ Việt Nam).
   Sau này chuỗi việc riêng của một NPC thêm loại mới (ví dụ `chuoi` kèm id chuỗi) cùng định dạng, luật ở `game/nhiem-vu.js`.
 - `loai: "le"` cần thêm `le` (id lễ trong `choi-chung/du-lieu.json`): việc chỉ có trong các ngày của lễ đó, thêm vào bảng Việc ngoài 3 việc ngày; việc lễ theo ngày lễ (đổi lúc 0 giờ giờ Việt Nam) chứ không theo 5 giờ của việc ngày, nên mỗi ngày lễ làm và nhận một lần, Tết 3 ngày là 3 lần; `danhHieuDem` là khoá đếm cho danh hiệu `loai: "dem"` (nhận thưởng việc này là đếm 1), ví dụ `le-tet` cho "Khai Cần Đón Tết".
+- `loai: "kheNut"`: chuỗi phụ "Chuyện khe nứt" (`tai-lieu/thiet-ke/khe-nut.md` mục 6.4), mở sau chuỗi người mới, làm lần lượt song song việc ngày, xong bước là tự cộng thưởng; `an: true` là chưa mở (bỏ khỏi chuỗi): `kn-ky-vat` (dùng kỷ vật) ẩn tới khi có chỗ dùng kỷ vật.
+- `keChuyen` của Ông Ba: màn mở đầu (`game/mo-dau.js`): `nut` (nút nghe lại trong hộp nói chuyện), `camera` (đích camera, ô), `khe`, `bong` (chỗ khe ánh ngọc, bóng lớn dưới nước), `buoc` (7 câu `{ "canh", "loi", "nut"?, "quaNguoiMoi"? }`; `canh`: `quan`, `o-tranh`, `khe`, `bong`, `troi-doi` (xem trước Nước xoáy), `ve`, `qua` (tặng quà bước `nm-chao`)).
 - `dieuKien`: `su` là sự kiện đếm, `so` là số cần (mặc định 1), `dem` là cách cộng (mặc định 1 mỗi sự kiện; `xu`: cộng số xu; `so`: cộng số món), còn lại là bộ lọc:
-  - `cauDuoc` (câu được): `hiem` (danh sách bậc), `hiemTu` (từ bậc này trở lên), `khongRac`, `nuoc` (loại nước của chỗ phao, ví dụ `["muong", "ruong"]`), `map`, `kyLuc`, `lanDau`;
+  - `cauDuoc` (câu được): `hiem` (danh sách bậc), `hiemTu` (từ bậc này trở lên), `khongRac`, `nuoc` (loại nước của chỗ phao, ví dụ `["muong", "ruong"]`), `map`, `kyLuc`, `lanDau`, `troiDoi: true` (map đang Trời đổi, bản beta chỉ có Nước xoáy), `nhom` (`khe-nut` là sinh vật khe nứt);
   - `buoc` (đổi bước câu): `buoc` (`keo` là giật trúng);
-  - `ban` (bán ở chợ): `npc`, `dem: "xu"` hoặc `"so"`; `muaMoi`: `npc`, `dem: "so"`; `moMan` (mở màn GUI): `man` (ví dụ `so-ca`);
+  - `ban` (bán ở chợ): `npc`, `dem: "xu"` hoặc `"so"`, `nhom: "khe-nut"` (đếm số sinh vật khe nứt bán ra); `muaMoi`: `npc`, `dem: "so"`; `moMan` (mở màn GUI): `man` (ví dụ `so-ca`); `dungKyVat` để sẵn cho `kn-ky-vat`;
   - `noiChuyen`: chỉ dùng cho bước người mới, xong bằng nút `nut` trong hộp nói chuyện với `npc`.
 - `dich` (bước người mới, mũi tên chỉ đường): `{"npc": id}`, `{"hud": "so-ca"}` (nút HUD có `data-mo` đó), hoặc `{"nuoc": true, "map": id, "diem": [x, y]}` (điểm câu theo toạ độ của map; đã đứng gần nước thì chỉ nút câu).
 - `loi` (tuỳ chọn): lời NPC trong hộp nói chuyện khi đang làm bước có `dich.npc` là NPC đó; `xong` (tuỳ chọn): lời NPC khi xong bước (bóng nói trên đầu NPC và bảng tin), nên chỉ sang bước kế.
@@ -153,14 +155,13 @@ Thử NPC của map chưa vào game ở mọi map: `?npcThu=bac-lam,co-hoa,chi-t
 ## Thêm NPC mới
 
 1. Thêm một mục vào `npc` của JSON map (ví dụ `map/ben-ong-ba/ben-ong-ba.json`): `{ "id": "co-sau", "x": 640, "y": 560, "huong": "xuong", "viec": "..." }`; toạ độ theo đơn vị của map (map v2 là ô, gốc trên trái, `x, y` là điểm chân).
-2. Thêm mục cùng `id` vào `du-lieu.json` với `ten`, `tp` (chọn id món trong `rig.json`), `vai`, `noi`, thêm `cho` nếu NPC bán hàng.
-3. Tải lại trang (Ctrl+F5): không cần ảnh mới; chạy lại `python nhan-vat/cong-cu/nhan_vat_manh.py` chỉ để cập nhật ảnh duyệt `xem/npc-trang-phuc.png`.
-4. NPC cần món đồ riêng chưa có: thêm món vào `nhan-vat/cong-cu/nhan_vat_manh.py` (xem `nhan-vat/README.md`), chạy lại script dựng nhân vật, rồi đặt `{ "phatHanh": false, "lyDo": "..." }` cho món đó trong `vat-pham/du-lieu.json` mục `do` để người chơi không mặc được.
+2. Thêm mục cùng `id` vào `du-lieu.json` với `ten`, `tp` (chọn id món và gương mặt trong `nhan-vat/du-lieu.json`), `vai`, `noi`, thêm `cho` nếu NPC bán hàng.
+3. Tải lại trang (Ctrl+F5): không cần ảnh mới; chạy lại `python nhan-vat/cong-cu/dung_pixel.py` chỉ để cập nhật ảnh duyệt `xem/npc-trang-phuc.png`.
+4. NPC cần món đồ riêng chưa có: vẽ món pixel B (plugin `nhan-vat/cong-cu/pixel_them_*.py`, xem `nhan-vat/README.md`), thêm tên vào `nhan-vat/du-lieu.json`, dựng lại, rồi đặt `{ "phatHanh": false, "lyDo": "..." }` cho món đó trong `vat-pham/du-lieu.json` mục `do` để người chơi không mặc được.
 
 ## Luật riêng
 
-- Mọi món đồ NPC mặc phải nằm trong `rig.json`; không đưa ảnh NPC vẽ sẵn vào repo.
-- Đồ có bản quyền (đồ người nhện) không dùng cho NPC phát hành.
+- Mọi món đồ NPC mặc (cả gương mặt) phải có bản pixel trong `nhan-vat/anh/pixel/rig-pixel.json` (danh mục `nhan-vat/du-lieu.json`); không đưa ảnh NPC vẽ sẵn vào repo.
 - Người câu giả không phải NPC: họ sinh lúc chạy (`game/choi.js`), có tên kiểu dân xóm (xưng hô + tên gọi ở nhà, như "Cô Tư", "Bé Na"; không trùng tên NPC), tóc, bộ đồ ngẫu nhiên, chỉ mặc đồ đã phát hành; nhãn tên mờ như nhãn NPC, không danh hiệu, để không lẫn với người chơi thật.
 
 ## Chỗ còn yếu
@@ -168,7 +169,7 @@ Thử NPC của map chưa vào game ở mọi map: `?npcThu=bac-lam,co-hoa,chi-t
 - `viec` trong JSON map (`rot-che`, `va-luoi`, `danh-co`, `chan-trau`) hiện chưa có tư thế tương ứng trong rig, nên NPC đứng yên.
 - JSON map cũ `map/ao-lang/ao-lang.json` (đóng băng) vẫn còn `ten`, `tp` trong mục `npc`; game luôn lấy dữ liệu ở `du-lieu.json` trước, bản trong JSON map cũ chỉ là dự phòng.
 - 9 NPC Phố Cầu Son có trong game (đã thử nói chuyện từng người và mở cửa hàng của anh Tuấn, cô Mai, cô Ba, bà Sáu); `viec` của họ (`pha-ca-phe`, `thu-can`, `treo-ao`, `choi-meo`, `lau-xe`, `rao-banh-mi`, `can-ca`, `duong-sinh`, `dung-cho-xe`) chưa có tư thế nên đứng yên.
-- 9 NPC Phố Cầu Son mặc đồ riêng theo nghề (bảng ở `nhan-vat/README.md`, mục Đồ riêng NPC Phố Cầu Son), không bán, người câu giả không mặc; ông Tư dùng chung tóc bạc râu bạc của Ông Ba nên nhìn gần giống Ông Ba, chỉ khác bộ đồ tập trắng.
+- 9 NPC Phố Cầu Son mặc đồ riêng theo nghề (bảng ở `nhan-vat/README.md`, mục Bộ đồ NPC và đồ bán), không bán, người câu giả không mặc; ông Tư dùng chung tóc bạc và mặt Cụ ông với Ông Ba nên nhìn gần giống Ông Ba, chỉ khác bộ đồ tập trắng.
 - Chị Hai bán xe qua khoá `xe` (nút "Xem xe", không phải `cho`); Bé Na bán thú cưng qua khoá `thuCung` (nút "Tiệm thú cưng", `game/thu-cung-gui.js`).
 - Ông Tư và bác tài chỉ nói chuyện; lên Đồi Thông thì đi vào cổng bến xe khách, bác tài chưa chở (bấm bác chỉ nói chuyện).
 - Đơn bà Sáu bốc ngẫu nhiên ở máy người chơi (không theo hạt giống ngày) nên hai người cùng ngày có đơn khác nhau; chưa có đơn của NPC khác hay đơn theo map.

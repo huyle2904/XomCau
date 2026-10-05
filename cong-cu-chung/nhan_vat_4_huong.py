@@ -6,10 +6,11 @@ Nền gốc không bị ép lưới pixel, nên nhân vật cũng không ép lư
    và viền đen tuyền, nên vùng tối được nâng về nâu than.
 2. Độ nét: thu nhỏ bằng trung bình vùng (BOX) rồi làm mềm nhẹ cho bằng độ nét của nền
    (tỉ lệ Laplacian/gradient ở mép: nền 0.102, nhân vật 0.107 với SIGMA 0.45).
-`nang_vung_toi` và `thu_nho_khop_nen` còn dùng cho bản trong cảnh của sinh vật (nhan-vat/cong-cu/nhan_vat_manh.py).
+`MAU_SAN` còn dùng cho ảnh thẻ sinh vật (sinh-vat/cong-cu/xuat_the.py).
 
 Chạy: python cong-cu-chung/nhan_vat_4_huong.py nhan-vat/nguon/sheet-nhan-vat-4-huong.webp nhan-vat/nguon
-Ra: goc/<giới>-<hướng>.png (cỡ gốc, nâng vùng tối) cho hướng xuống, trái, lên; nhan_vat_manh.py dựng mảnh từ đây.
+Ra: goc/<giới>-<hướng>.png (cỡ gốc, nâng vùng tối) cho hướng xuống, trái, lên; rig mềm dựng từ đây đã bỏ (nhân vật là pixel B),
+ảnh gốc chỉ còn làm thước người trong script dựng map, nội thất.
 Mọi file cùng cỡ khung (tính trên cả 4 hướng); điểm neo là giữa chân: x = giữa khung, y = đáy khung.
 """
 from __future__ import annotations

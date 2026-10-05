@@ -1,4 +1,4 @@
-# Bến Ông Ba v2: bến đò và quán nước Ông Ba
+# Bến Cây Gạo v2: bến đò và quán nước Ông Ba
 
 Phác thảo để duyệt bố cục (đơn vị px thế giới bản cũ, 1 ô map v2 bằng khoảng 1,74 px); bản phác thảo v1 đã xoá, còn trong git ở mốc `truoc-chuan-hoa`.
 Sơ đồ: `ben-ong-ba.png`; ảnh không khí: `ben-ong-ba-khong-khi.png` (chỉ để cảm nhận); xem cả 3 map: `tong-quan.png`.

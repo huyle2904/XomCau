@@ -23,22 +23,22 @@ Thà ít map mà map nào cũng đặc sắc, còn hơn nhiều map giống nhau
 
 | id | Tên | Vai trò | Trạng thái |
 | --- | --- | --- | --- |
-| `ben-ong-ba` | Bến Ông Ba | Map tân thủ: làng quê đồng bằng, Ông Ba tặng cần đầu tiên, nước hiền, cá nhỏ | Đã dựng v2 trên lưới 960x540, có trong game |
+| `ben-ong-ba` | Bến Cây Gạo | Map tân thủ: làng quê đồng bằng, Ông Ba tặng cần đầu tiên, nước hiền, cá nhỏ | Đã dựng v2 trên lưới 960x540, có trong game |
 | `pho-cau-son` | Phố Cầu Son | Map phố, chợ của game: mọi cửa hàng NPC, cá hồ phố, cá sông phố, thi câu | Đã dựng v2 (`map/pho-cau-son/`), có trong game: cá theo 5 loại nước, 9 NPC, tàu buýt sông, Thi câu Hồ Son; đặc sản bà Sáu chưa làm |
 | `doi-thong-thac-bac` | Đồi Thông Thác Bạc | Map cao nguyên: cá nước lạnh hiếm, cắm trại, vườn dâu, cá hồi vượt thác | Đã dựng v2 (`map/doi-thong-thac-bac/`, map dọc 1280x1536 ô), có trong game: xe khách từ Phố Cầu Son, cá theo 4 loại nước, 6 NPC (mồi dâu, đổi rác, ảnh check-in), Cá hồi vượt thác; đồ cắm trại, thuê ngựa chưa làm |
-| `ao-lang`, `bo-song` | Ao Làng, Bờ Sông | Map cũ | Tạm gác, đã ẩn khỏi game (bản lưu đang ở đó vào lại Bến Ông Ba), giữ dữ liệu để làm lại sau |
+| `ao-lang`, `bo-song` | Ao Làng, Bờ Sông | Map cũ | Tạm gác, đã ẩn khỏi game (bản lưu đang ở đó vào lại Bến Cây Gạo), giữ dữ liệu để làm lại sau |
 | `bai-bien` (phác thảo) | Bãi Biển | Map biển | Chờ duyệt bố cục: đất trái, biển phải, kè đá vươn ra hải đăng; nối từ Cầu Phố của Phố Cầu Son; chưa dựng hoặc mở trong game |
 
 ```mermaid
 flowchart LR
-  BOB["Bến Ông Ba<br/>làng, tân thủ"] <-->|"xe buýt"| PHO["Phố Cầu Son<br/>phố, cửa hàng"]
+  BOB["Bến Cây Gạo<br/>làng, tân thủ"] <-->|"xe buýt"| PHO["Phố Cầu Son<br/>phố, cửa hàng"]
   PHO <-->|"xe khách"| DOI["Đồi Thông Thác Bạc<br/>cao nguyên"]
   PHO -.->|"Cầu Phố, sau này"| BIEN["Bãi Biển"]
 ```
 
 ### 1.1 Mỗi map khác nhau ở đâu
 
-| | Bến Ông Ba | Phố Cầu Son | Đồi Thông Thác Bạc |
+| | Bến Cây Gạo | Phố Cầu Son | Đồi Thông Thác Bạc |
 | --- | --- | --- | --- |
 | Cảnh | làng quê, sông, ruộng | phố, hồ, quảng trường, sông kè | thác, suối đá, hồ thông, rừng thông |
 | Loại nước | sông, mương, ruộng | hồ, quanh đảo, đài phun nước, sông, sông sâu | vực thác, suối, hồ, bè cá |
@@ -69,7 +69,7 @@ flowchart LR
 | `song-sau` (quanh Cầu Phố, bến tàu) | Cá Lăng Đuôi Đỏ, Cá Hô Khổng Lồ; cũng ra Cá Lau Kiếng, Bánh Xe Đạp Cong |
 
 - 18 con lấy từ Ao Làng, Bờ Sông (hai map đang gác); các con còn lại của hai map đó giữ nguyên chờ làm lại.
-- Loài "cũng ra" có hai loại nước trong `nuoc` để loại nước nào cũng có cá Thường và rác, tỉ lệ cá như Bến Ông Ba (cân kinh tế, `game/README.md` mục 6); con đặc trưng của mỗi loại nước vẫn chỉ ra ở đó.
+- Loài "cũng ra" có hai loại nước trong `nuoc` để loại nước nào cũng có cá Thường và rác, tỉ lệ cá như Bến Cây Gạo (cân kinh tế, `game/README.md` mục 6); con đặc trưng của mỗi loại nước vẫn chỉ ra ở đó.
 
 ### 1.3 Cá của Đồi Thông Thác Bạc (đều mới)
 
@@ -86,7 +86,7 @@ flowchart LR
 ### 1.4 NPC tương tác
 
 - Mỗi map có vài NPC bấm vào được: nói chuyện (lời thoại vui, đổi theo ngày), cửa hàng nếu có, sau này thêm nhiệm vụ và trao đổi đồ.
-- Bến Ông Ba: Ông Ba, chú Tư Lưới, cụ Tám, cụ Chín, bé Bin.
+- Bến Cây Gạo: Ông Ba, chú Tư Lưới, cụ Tám, cụ Chín, bé Bin.
 - Phố Cầu Son: chú Bảy (cà phê), anh Tuấn (cần, mồi), cô Mai (đồ mặc), bé Na (bạn đồng hành), chị Hai (xe), cô Ba (xe bánh mì, mồi bánh mì), bà Sáu (thu mua cá, đặc sản theo ngày), ông Tư (dưỡng sinh), bác tài xe khách.
 - Đồi Thông Thác Bạc: anh Kiệt (đồ cắm trại), cô Hoa (mồi dâu), chú Ba (thuê ngựa), bác Lâm (đổi rác lấy quà), chị Thảo (chụp ảnh check-in), bác tài xe khách.
 - Dữ liệu NPC ở `npc/du-lieu.json`; nhiệm vụ để chỗ trong dữ liệu, chưa làm cơ chế.
@@ -124,7 +124,7 @@ Một cơ chế duy nhất, ba bộ mặt dùng chung một dữ liệu là cổ
 
 - Cổng nằm cuối một lối đi nhìn thấy, không nằm giữa bãi câu.
 - Mỗi cổng có bảng chỉ đường ghi tên map đích và chip độ hợp cần (mục 2.4); ảnh bảng không có chữ, chữ do GUI.
-- Cổng ra khỏi Bến Ông Ba cách Ông Ba và chỗ câu tập sự ít nhất một màn hình, để người mới không bước nhầm ra ngoài.
+- Cổng ra khỏi Bến Cây Gạo cách Ông Ba và chỗ câu tập sự ít nhất một màn hình, để người mới không bước nhầm ra ngoài.
 - Hai cổng liền kề cách nhau không quá khoảng 25 giây đi bộ.
 - Máy tính và cảm ứng như nhau: đi vào vùng cổng thì hiện vòng đếm quanh nhân vật, bước ra thì huỷ; bấm hoặc chạm bảng chỉ đường thì tự đi tới cổng.
 - Sang map (qua cổng hay đi nhanh đều vậy): mờ dần, hiện màn xe buýt chạy trên đường (bánh xe quay, cảnh hai bên trôi), dòng "Đang tới <tên map>..." và một mẹo hoặc tên vài loài cá của map đích; đổi map xong thì sáng dần.
@@ -133,7 +133,7 @@ Một cơ chế duy nhất, ba bộ mặt dùng chung một dữ liệu là cổ
 - Người chơi xuất hiện ở `spawn` của cổng đối ứng, quay mặt vào trong; cổng đối ứng nghỉ tới khi bước ra khỏi vùng thêm 0,5 giây để không bị sang lại ngay.
 - Tới gần cổng (khoảng 400 px thế giới) thì tải ngầm map đích; phần dùng chung (rig, GUI, ảnh cá) tải một lần.
 - Tải lại trang thì về đúng map và toạ độ đã lưu.
-- Cổng mềm cho người mới: chưa nhận cần từ Ông Ba mà bước vào cổng ra khỏi Bến Ông Ba thì hỏi một lần "Ông Ba có cần câu cho đấy, đi nhận không?" với "Quay lại" và "Cứ đi"; chọn "Cứ đi" thì đi bình thường, không hỏi lại.
+- Cổng mềm cho người mới: chưa nhận cần từ Ông Ba mà bước vào cổng ra khỏi Bến Cây Gạo thì hỏi một lần "Ông Ba có cần câu cho đấy, đi nhận không?" với "Quay lại" và "Cứ đi"; chọn "Cứ đi" thì đi bình thường, không hỏi lại.
 
 ### 2.3 Bản đồ và đi nhanh
 
@@ -153,7 +153,7 @@ Một cơ chế duy nhất, ba bộ mặt dùng chung một dữ liệu là cổ
 - Cả ba mức đều cho quăng cần.
 - Hiện ở năm chỗ: bảng chỉ đường, Bản đồ, banner vừa sang map (kèm nút "Xem cần hợp"), chip nhỏ trên HUD, giao diện câu.
 - Mức tính từ chỉ số cần đang dùng so với `cau.canKhuyenNghi` trong JSON map; công thức chưa chốt.
-- Cần khuyến nghị: Bến Ông Ba hợp Cần Tre; Ao Làng thì Cần Tre câu được cá thường, cá đặc biệt cần nâng Cần Tre; Bờ Sông hợp Cần Máy, Cần Tre quá yếu với cá Khá trở lên; Đồi Thông Thác Bạc hợp Cần Máy (hiện mới có chip "Hợp Cần Máy" trên thẻ Bản đồ, chưa chia mức theo cần đang dùng).
+- Cần khuyến nghị: Bến Cây Gạo hợp Cần Tre; Ao Làng thì Cần Tre câu được cá thường, cá đặc biệt cần nâng Cần Tre; Bờ Sông hợp Cần Máy, Cần Tre quá yếu với cá Khá trở lên; Đồi Thông Thác Bạc hợp Cần Máy (hiện mới có chip "Hợp Cần Máy" trên thẻ Bản đồ, chưa chia mức theo cần đang dùng).
 
 ### 2.5 Mặc định chờ người dùng chốt
 
@@ -170,7 +170,7 @@ Bốn câu dưới đây người dùng chưa trả lời rõ; game đang làm t
 
 - Ông Ba là ông lão câu cá hiền lành ở đầu xóm: tóc bạc ngắn, râu bạc, nón lá, áo bà ba nâu, quần dài đen, dép lào.
 - Ông vẽ bằng rig như mọi nhân vật, bộ đồ `toc-ong-ba`, `ao-ba-ba-nau`, `quan-dai-den`, `dep-lao-xanh`, `non-la`; đồ riêng của NPC không bán cho người chơi.
-- Ở Bến Ông Ba ông có việc ở quán nước và thu mua cá; Bà Năm bán và mua cá ở chợ Ao Làng; các NPC khác có việc riêng theo phác thảo v2.
+- Ở Bến Cây Gạo ông có việc ở quán nước và thu mua cá; Bà Năm bán và mua cá ở chợ Ao Làng; các NPC khác có việc riêng theo phác thảo v2.
 - Tên, bộ đồ, vai, lời thoại của mọi NPC ở `npc/du-lieu.json`; vị trí, hướng, việc ở JSON map.
 
 Vòng hướng dẫn (đã có trong game từ đợt cải thiện 1; dữ liệu `nhiemVu` của Ông Ba trong `npc/du-lieu.json`, luật `game/nhiem-vu.js`, cách chơi `game/README.md` mục 6):
@@ -190,7 +190,7 @@ Việc mỗi ngày (kiểu Nook Miles+ của Animal Crossing, `tai-lieu/tham-kha
 
 ## 4. Kinh tế
 
-- Tiền vào: bán cá và rác ở chợ (Bà Năm ở Ao Làng, Ông Ba thu mua ở Bến Ông Ba).
+- Tiền vào: bán cá và rác ở chợ (Bà Năm ở Ao Làng, Ông Ba thu mua ở Bến Cây Gạo).
 - Tiền ra: mồi, mua và nâng cần, đồ mặc, skin cần.
 - Cần câu là trục tiến trình: cần tốt mới giữ được cá to ở map khó; không có khoá map.
 - Đi nhanh miễn phí để tiền dồn vào nâng cần.
@@ -257,9 +257,9 @@ Người dùng duyệt làm trước phần nhà; kết hôn và con (NPC kịch
 ### 7.1 Mua và vào nhà
 
 - Mỗi người chơi có tối đa một nhà, mua ở cô Út Nội Thất (NPC mới ở Phố Cầu Son, cạnh dãy cửa hàng); giá cấp 1 là 15.000 xu.
-- Cửa vào nhà là cổng "Xóm Nhà" ở Bến Ông Ba (vật cổng gỗ có bảng tên, đặt cạnh lối chính, không chặn lối 90 ô); bước vào thì về nhà mình bằng màn xe buýt ngắn.
+- Cửa vào nhà là cổng "Xóm Nhà" ở Bến Cây Gạo (vật cổng gỗ có bảng tên, đặt cạnh lối chính, không chặn lối 90 ô); bước vào thì về nhà mình bằng màn xe buýt ngắn.
   Chưa có nhà thì bảng báo "Ghé cô Út ở Phố mua nhà nha".
-- Nhà là map lưới ô riêng `map/nha-cap-1`, `nha-cap-2`, `nha-cap-3` (nhà lá 480x320, nhà gạch 640x400, nhà lầu 800x480 ô), vẽ pixel như map ngoài, có cửa ra (cổng về Bến Ông Ba), sàn gỗ, tường, cửa sổ nhìn ra vườn.
+- Nhà là map lưới ô riêng `map/nha-cap-1`, `nha-cap-2`, `nha-cap-3` (nhà lá 480x320, nhà gạch 640x400, nhà lầu 800x480 ô), vẽ pixel như map ngoài, có cửa ra (cổng về Bến Cây Gạo), sàn gỗ, tường, cửa sổ nhìn ra vườn.
 - Trong nhà không câu cá; thú cưng, xe (đỗ ngoài cửa) và trang phục giữ nguyên.
 
 ### 7.2 Nội thất và trang trí

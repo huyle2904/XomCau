@@ -6,9 +6,9 @@
 import { DUONG } from './du-lieu.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const O_DO = ['toc', 'ao', 'quan', 'dep', 'non'];
-// bộ đồ từ máy chủ (người khác tự ghi): chỉ giữ ô đồ, giá trị là chuỗi
-const locTp = (tp) => Object.fromEntries(O_DO.filter((o) => typeof tp?.[o] === 'string').map((o) => [o, tp[o]]));
+const O_TP = ['toc', 'ao', 'quan', 'dep', 'non', 'mat'];
+// bộ đồ từ máy chủ (người khác tự ghi): chỉ giữ ô đồ và gương mặt, giá trị là chuỗi
+const locTp = (tp) => Object.fromEntries(O_TP.filter((o) => typeof tp?.[o] === 'string').map((o) => [o, tp[o]]));
 const icon = (ten, co = 24) => `<img class="px" src="${DUONG.icon}${ten}-${co}.png" data-icon="${ten}" data-co="${co}" alt="">`;
 
 const KQ_KET_BAN = {

@@ -1,6 +1,6 @@
 // Màn tải (#dang-tai trong index.html): hiện từ lúc trang mở tới khi choi.js gọi xongManTai() (vào màn chào hoặc màn xe buýt).
 // Nạp trước choi.js (module chạy theo thứ tự trong trang) nên bắt được mọi fetch của game.
-// - Nền: cảnh pixel cắt từ Bến Ông Ba (manTai của gui/du-lieu.json, gui/cong-cu/dung_man_tai.py), mỗi ô là n px thiết bị
+// - Nền: cảnh pixel cắt từ Bến Cây Gạo (manTai của gui/du-lieu.json, gui/cong-cu/dung_man_tai.py), mỗi ô là n px thiết bị
 //   nguyên, phủ kín màn, canh giữa (CSS vẽ trước bằng cover cho khỏi trống); phao nhấp nhô và vòng gợn bằng CSS steps.
 // - Chữ, thanh tải trong #noi-tai: zoom như #gui (gui-co.js), khung và chữ đúng kiểu GUI pixel.
 // - Tiến độ thật: request fetch (JSON, ảnh Pixi, rig) đã xong, cộng tài nguyên khác (script, css, ảnh) khi xong
@@ -33,7 +33,7 @@ po.observe({ type: 'resource', buffered: true });
 
 datCoGui();
 const KHOA_TONG = 'xom-cau:man-tai:tong';
-const TONG_DAU = 1000; // cỡ số tài nguyên của lần mở đầu (đo 2026-10: khoảng 1100, phần lớn là mảnh rig, ảnh cá)
+const TONG_DAU = 300; // cỡ số tài nguyên của lần mở đầu (đo 2026-10-05: khoảng 250-300, phần lớn là ảnh cá trong cảnh, atlas nhân vật pixel)
 const tongCu = Number(localStorage.getItem(KHOA_TONG)) || TONG_DAU;
 let hien = 0;
 function veTienDo() {

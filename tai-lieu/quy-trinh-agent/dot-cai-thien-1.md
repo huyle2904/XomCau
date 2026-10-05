@@ -43,7 +43,7 @@ Việc nối tiếp (sau chơi thử lần 2, 3; mỗi việc một terminal, xo
 | C2 | Lập trình | Sự kiện theo map giờ máy chủ, Thi câu Hồ Son, cá to nhất hôm nay | xong |
 | C3 | Lập trình | Bạn bè, chặn, báo cáo, chat qua máy chủ có giới hạn | xong |
 | C4 | Lập trình | Lưu tiến trình lên máy chủ, giữ tài khoản bằng email | đang làm |
-| D3 | Vẽ map | Làm đẹp Bến Ông Ba và Phố Cầu Son theo chỗ còn yếu | đang làm |
+| D3 | Vẽ map | Làm đẹp Bến Cây Gạo và Phố Cầu Son theo chỗ còn yếu | đang làm |
 | I2, I3 | Map 3 | Dựng đủ Đồi Thông, ghép vào game | xong |
 | I4 | Map 3 | Cá nhảy thác, thu mua cá ở Đồi, đo FPS; phác thảo Bãi Biển | đang làm |
 | J, J2 | Vẽ diễn viên | Đồ riêng 15 NPC, 14 món bán mới | xong |

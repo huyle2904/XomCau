@@ -3,7 +3,7 @@
 Mốc bố cục: map/pho-cau-son/nguon/pho-cau-son-duyet.webp (ảnh GPT mềm 1659x948 người dùng đã duyệt).
 Ảnh mềm chia 16 mảnh 512x341 ô chồng mép (cột 0, 382, 765, 1147; hàng 0, 202, 405, 607).
 Mỗi mảnh phóng x3 nearest, đưa GPT Image 2 vẽ lại thành pixel kèm 2 ảnh tham chiếu cùng tỉ lệ
-(sông Bến Ông Ba; sân làng Bến Ông Ba có thêm nhà ống cà phê của thư viện), lời nhắc ở `LOI_NHAC`.
+(sông Bến Cây Gạo; sân làng Bến Cây Gạo có thêm nhà ống cà phê của thư viện), lời nhắc ở `LOI_NHAC`.
 Ảnh AI bắt lưới đều 3 px mỗi ô, mỗi ô lấy màu đa số sau khi ánh xạ Lab về bảng màu chung, bỏ ô lẻ,
 lưu `nguon/pixel/o-<hàng>-<cột>.png` (ảnh màu chỉ số, 1 ô = 1 px); ghép 16 mảnh bằng đường nối ít khác nhất
 trong phần chồng mép (nối các mảnh trong hàng trước, rồi nối các hàng).

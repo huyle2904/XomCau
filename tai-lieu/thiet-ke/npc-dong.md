@@ -47,7 +47,7 @@ Nghiên cứu nguồn (câu cửa miệng, ngoại hình gợi ý, lưu ý pháp
 
 | NPC | Chu kỳ | Lệch theo map | Thời lượng tối đa |
 | --- | --- | --- | --- |
-| Anh Bảnh | 7 phút | Bến Ông Ba 1, Phố 3, Đồi 5 phút | 45 giây |
+| Anh Bảnh | 7 phút | Bến Cây Gạo 1, Phố 3, Đồi 5 phút | 45 giây |
 | 5 NPC đi bộ còn lại | mỗi người 17 phút, lệch nhau 3 phút | theo map | 60 giây |
 | Tư Chích | 13 phút | lệch 6 phút với Anh Bảnh | 90 giây |
 | Ba Chọi và công an | 11 phút | lệch 8 phút | 40 giây |
