@@ -33,6 +33,7 @@ MAU = {  # khoá: (màu, chú giải)
     "dat-do": ("#C9693F", "Đường đất đỏ bazan"),
     "cay-nho": ("#6DBE4B", "Cây bóng mát (liễu, sấu, thông lẻ)"),
     "lau": ("#CFD67E", "Lau sậy ven nước"),
+    "sen": ("#6FBF8E", "Sen, súng trên nước"),
     "nuoc": ("#5BC2EE", "Nước"),
     "sau": ("#2E8FD0", "Nước sâu"),
     "go": ("#A0703C", "Cầu, bến gỗ (đi được)"),

@@ -4,7 +4,7 @@
   "phuDe": "Phác thảo map 1: xóm nhỏ trên đồng cỏ, suối chảy qua cối xay nước lớn rồi đổ vào ao tròn. 2400x1400 ô. Chờ duyệt, chưa dựng map thật.",
   "co": [2400, 1400],
   "nen": "co",
-  "man": [1040, 170],
+  "man": [1060, 120],
   "spawn": [905, 1105],
   "hinh": [
     { "mau": "cay", "dagiac": [[0, 0], [2400, 0], [2400, 90], [1720, 80], [1560, 70], [1380, 95], [900, 70], [420, 100], [150, 120], [120, 400], [90, 760], [130, 1120], [170, 1300], [700, 1310], [1300, 1330], [1680, 1300], [2050, 1320], [2280, 1290], [2300, 760], [2400, 700], [2400, 1400], [0, 1400]], "nhan": "Rừng mép: sồi, thông, bạch dương, cây ăn quả (trộn, chặn mép)", "o": [700, 40] },
@@ -13,8 +13,16 @@
     { "mau": "co", "rect": [1880, 860, 2200, 900] },
     { "mau": "co", "rect": [1880, 1000, 2200, 1040] },
     { "mau": "hoa", "elip": [1720, 1130, 110, 60], "nhan": "Đồi hoa", "o": [1720, 1130] },
-    { "mau": "nuoc", "duong": [[1660, 0], [1620, 140], [1540, 300], [1500, 430], [1420, 590], [1360, 720], [1300, 820]], "rong": 70, "nhan": "Suối hiền (nông)", "o": [1640, 210] },
+    { "mau": "nuoc", "duong": [[1640, 225], [1620, 300], [1560, 390], [1500, 470], [1440, 600], [1400, 690], [1370, 760], [1300, 830]], "rong": 70, "nhan": "Suối hiền (nông)", "o": [1700, 330] },
+    { "mau": "nuoc", "elip": [1640, 150, 170, 72], "nhan": "Hồ đập thượng nguồn", "o": [1640, 130] },
+    { "mau": "go", "rect": [1590, 212, 1690, 232], "nhan": "Đập gỗ nhỏ (nước tràn)", "o": [1500, 225] },
+    { "mau": "nuoc", "duong": [[1430, 650], [1600, 720], [1830, 790], [2250, 800]], "rong": 32, "nhan": "Lạch nước qua ruộng", "o": [2080, 760] },
+    { "mau": "sau", "elip": [1470, 610, 80, 48], "dut": true },
+    { "mau": "vach", "rect": [1370, 700, 1440, 712] },
+    { "mau": "vach", "rect": [1355, 735, 1425, 747] },
+    { "mau": "vach", "rect": [1330, 772, 1400, 784] },
     { "mau": "nuoc", "elip": [1220, 960, 240, 175], "nhan": "Ao tròn", "o": [1150, 1010] },
+    { "mau": "sen", "elip": [1080, 900, 85, 60], "nhan": "Góc sen, súng", "o": [1080, 900] },
     { "mau": "sau", "elip": [1250, 975, 110, 75], "dut": true, "nhan": "Đáy ao: khe nứt đầu tiên (cốt truyện)", "o": [1250, 975] },
     { "mau": "nuoc", "duong": [[1430, 1040], [1560, 1130], [1660, 1260], [1720, 1400]], "rong": 60 },
     { "mau": "lau", "dagiac": [[1020, 1060], [1080, 1110], [1060, 1140], [990, 1100]] },
@@ -29,7 +37,7 @@
     { "mau": "dat", "rect": [1300, 300, 1470, 470], "bo": 20 },
     { "mau": "vach", "rect": [1330, 260, 1480, 420], "nhan": "Nhà cối xay đá và gỗ", "o": [1405, 280] },
     { "mau": "go", "elip": [1530, 380, 95, 95], "nhan": "BÁNH XE NƯỚC (quay)", "o": [1530, 380] },
-    { "mau": "go", "duong": [[1660, 170], [1600, 250], [1555, 290]], "rong": 26, "nhan": "Máng nước", "o": [1700, 170] },
+    { "mau": "go", "duong": [[1620, 230], [1590, 270], [1560, 300]], "rong": 26, "nhan": "Máng nước", "o": [1760, 270] },
     { "mau": "nha", "rect": [470, 450, 620, 560], "nhan": "Nhà gỗ", "o": [545, 505] },
     { "mau": "nha", "rect": [960, 430, 1100, 540], "nhan": "Nhà gỗ", "o": [1030, 485] },
     { "mau": "nha", "rect": [480, 760, 620, 870], "nhan": "Nhà gỗ", "o": [550, 815] },
@@ -40,31 +48,193 @@
     { "mau": "nha-phu", "rect": [700, 460, 760, 500], "nhan": "Bảng tin làng", "o": [730, 440] },
     { "mau": "ruong", "rect": [230, 1080, 500, 1240], "bo": 16, "nhan": "Vườn rau", "o": [365, 1160] },
     { "mau": "rao", "rect": [520, 1140, 640, 1240], "nhan": "Chuồng gà", "o": [580, 1190] },
-    { "mau": "cay-nho", "cay": [[300, 300, 40], [1000, 250, 45], [260, 900, 38], [1650, 900, 50], [1950, 380, 55], [2150, 440, 45], [1760, 1060, 30]] }
+    { "mau": "cay-nho", "cay": [[300, 300, 40], [1000, 250, 45], [260, 900, 38], [1650, 900, 50], [1950, 380, 55], [2150, 440, 45], [1760, 1060, 30]] },
+    { "mau": "nha-phu", "rect": [1770, 300, 1850, 360], "nhan": "Chòi nghỉ ven suối", "o": [1810, 280] },
+    { "mau": "rao", "rect": [1760, 380, 1780, 392] },
+    { "mau": "rao", "rect": [1860, 380, 1880, 392] },
+    { "mau": "cay-nho", "cay": [[1960, 260, 32], [2040, 340, 30], [1960, 420, 30], [2110, 250, 28]] },
+    { "mau": "nha-phu", "rect": [1405, 718, 1415, 722], "nhan": "Thác nhỏ bậc đá", "o": [1270, 735] },
+    { "mau": "nha-phu", "rect": [1468, 652, 1472, 654], "nhan": "Vũng sâu dưới cầu", "o": [1660, 660] },
+    { "mau": "nha-phu", "rect": [2038, 228, 2042, 230], "nhan": "Vườn táo", "o": [2040, 210] }
   ],
   "cau": [
-    { "kieu": "Ao tròn", "soCho": 26, "mau": "#2080D0", "nhom": "Cá ao hiền, nước nông; rác đời thường", "duong": [[[990, 900], [1000, 1000], [1060, 1110], [1200, 1140], [1360, 1110], [1450, 1000]], [[1440, 900], [1380, 800], [1290, 785]], [[1110, 800], [1020, 860]]] },
-    { "kieu": "Suối", "soCho": 22, "mau": "#20B0A0", "nhom": "Cá suối nhỏ, nhanh", "duong": [[[1610, 120], [1560, 260]], [[1460, 500], [1400, 640]], [[1370, 700], [1320, 790]], [[1460, 1060], [1580, 1160], [1660, 1290]]] },
-    { "kieu": "Chân cối xay", "soCho": 6, "mau": "#C0402C", "nhom": "Con hiếm (nước xoáy dưới bánh xe)", "duong": [[[1470, 470], [1600, 480]]] }
+    {
+      "kieu": "Ao tròn",
+      "soCho": 20,
+      "mau": "#2080D0",
+      "nhom": "cá ao hiền (người mới), rác đời thường",
+      "duong": [
+        [[990, 980], [1060, 1110], [1200, 1140], [1360, 1110], [1450, 1000]],
+        [[1440, 900], [1380, 800], [1290, 785]]
+      ]
+    },
+    {
+      "kieu": "Góc sen, súng",
+      "soCho": 8,
+      "mau": "#3FA060",
+      "nhom": "cá ẩn dưới lá sen, ếch, rùa nhỏ",
+      "duong": [
+        [[1110, 790], [1020, 850], [995, 940]]
+      ]
+    },
+    {
+      "kieu": "Suối",
+      "soCho": 14,
+      "mau": "#20B0A0",
+      "nhom": "cá suối nhỏ, nhanh",
+      "duong": [
+        [[1600, 320], [1540, 410]],
+        [[1460, 1060], [1580, 1160], [1660, 1290]]
+      ]
+    },
+    {
+      "kieu": "Hồ đập thượng nguồn",
+      "soCho": 10,
+      "mau": "#1060B0",
+      "nhom": "cá hồ lặng, to hơn ao",
+      "duong": [
+        [[1480, 130], [1500, 190], [1590, 215]],
+        [[1700, 215], [1790, 190], [1805, 130]]
+      ]
+    },
+    {
+      "kieu": "Chân cối xay",
+      "soCho": 6,
+      "mau": "#C0402C",
+      "nhom": "con hiếm (nước xoáy dưới bánh xe)",
+      "duong": [
+        [[1470, 470], [1580, 480]]
+      ]
+    },
+    {
+      "kieu": "Vũng sâu dưới cầu",
+      "soCho": 6,
+      "mau": "#5040A0",
+      "nhom": "cá nằm bóng râm, ăn đêm (ban ngày khó)",
+      "duong": [
+        [[1400, 540], [1430, 530]],
+        [[1560, 690], [1590, 680]]
+      ]
+    },
+    {
+      "kieu": "Thác nhỏ bậc đá",
+      "soCho": 6,
+      "mau": "#E08A20",
+      "nhom": "cá bơi ngược dòng, giật mạnh",
+      "duong": [
+        [[1330, 700], [1310, 780]],
+        [[1450, 720], [1430, 790]]
+      ]
+    },
+    {
+      "kieu": "Lạch qua ruộng",
+      "soCho": 10,
+      "mau": "#80B030",
+      "nhom": "cá đồng nhỏ, tép, rác nông trại",
+      "duong": [
+        [[1650, 700], [1830, 760]],
+        [[1900, 770], [2200, 775]]
+      ]
+    }
   ],
   "npc": [
-    { "ten": "Ông thợ câu (từng gác hải đăng)", "o": [905, 1100] },
-    { "ten": "Người bán mồi", "o": [1020, 850] },
-    { "ten": "Thợ xay", "o": [1300, 480] }
+    {
+      "ten": "Ông thợ câu (từng gác hải đăng)",
+      "o": [905, 1100]
+    },
+    {
+      "ten": "Người bán mồi",
+      "o": [1020, 850]
+    },
+    {
+      "ten": "Thợ xay",
+      "o": [1300, 480]
+    },
+    {
+      "ten": "Người giữ đập",
+      "o": [1560, 250]
+    }
   ],
   "song": [
-    { "ten": "Bánh xe nước quay", "o": [1530, 500] },
-    { "ten": "Gà trong chuồng", "o": [580, 1260] },
-    { "ten": "Vịt trên ao", "o": [1300, 1050] },
-    { "ten": "Bướm, cánh hoa bay", "o": [1720, 1200] }
+    {
+      "ten": "Bánh xe nước quay",
+      "o": [1530, 500]
+    },
+    {
+      "ten": "Gà trong chuồng",
+      "o": [580, 1260]
+    },
+    {
+      "ten": "Vịt trên ao",
+      "o": [1300, 1050]
+    },
+    {
+      "ten": "Bướm, cánh hoa bay",
+      "o": [1720, 1200]
+    },
+    {
+      "ten": "Nước tràn đập",
+      "o": [1640, 250]
+    },
+    {
+      "ten": "Ếch trên lá súng",
+      "o": [1050, 950]
+    }
   ],
   "cong": [
-    { "nhan": "Đường lớn: sang Thị Trấn Bên Sông (chưa mở)", "rect": [2355, 545, 2400, 695], "o": [2160, 500] }
+    {
+      "nhan": "Đường lớn: sang Thị Trấn Bên Sông (chưa mở)",
+      "rect": [2355, 545, 2400, 695],
+      "o": [2160, 500]
+    }
   ],
   "ghiChu": [
-    { "tieuDe": "1. Điểm nhấn: cối xay nước", "dong": ["Nhà cối xay đá và gỗ 150x160 ô, mái dốc.", "Bánh xe gỗ đường kính khoảng 190 ô, quay.", "Máng gỗ dẫn nước từ thượng nguồn xuống.", "Đứng ở quảng trường đã thấy cối xay.", "Khung thử 960x540: quanh cối xay, cầu, suối."] },
-    { "tieuDe": "2. Xóm và đường", "dong": ["Đường vòng đất nện 150 ô quanh xóm.", "Quảng trường cây cổ thụ ở giữa vòng.", "3 nhà gỗ, quầy mồi, giếng, bảng tin.", "Nhánh 150 ô qua cầu gỗ ra đường lớn.", "Vườn rau, chuồng gà góc tây nam."] },
-    { "tieuDe": "3. Nước câu (nông, yên, dạy chơi)", "dong": ["Ao tròn, bến câu gỗ; suối hai đoạn.", "Chân cối xay: vài chỗ, con hiếm.", "Đáy ao: khe nứt đầu tiên (chỉ cốt truyện).", "Mọi chỗ câu cách đường không quá 60 ô."] },
-    { "tieuDe": "4. Người mới", "dong": ["Xuất hiện cạnh nhà ông thợ câu.", "Ông dẫn ra bến ao câu con đầu tiên.", "Cổng đông sang Thị Trấn Bên Sông (chờ map 2).", "Kiểu chung, không yếu tố quốc gia."] }
+    {
+      "tieuDe": "1. Điểm nhấn: cối xay nước",
+      "dong": [
+        "Nhà cối xay đá và gỗ 150x160 ô, mái dốc.",
+        "Bánh xe gỗ đường kính khoảng 190 ô, quay.",
+        "Máng gỗ dẫn nước từ thượng nguồn xuống.",
+        "Đứng ở quảng trường đã thấy cối xay.",
+        "Khung thử 960x540: quanh cối xay, cầu, suối."
+      ]
+    },
+    {
+      "tieuDe": "2. Xóm và đường",
+      "dong": [
+        "Đường vòng đất nện 150 ô quanh xóm.",
+        "Quảng trường cây cổ thụ ở giữa vòng.",
+        "3 nhà gỗ, quầy mồi, giếng, bảng tin.",
+        "Nhánh 150 ô qua cầu gỗ ra đường lớn.",
+        "Vườn rau, chuồng gà góc tây nam."
+      ]
+    },
+    {
+      "tieuDe": "3. Nước câu: 8 loại, khoảng 80 chỗ",
+      "dong": [
+        "Ao 20, góc sen 8, suối 14, hồ đập 10.",
+        "Chân cối xay 6 (hiếm), vũng cầu 6.",
+        "Thác nhỏ bậc đá 6, lạch qua ruộng 10.",
+        "Mỗi loại nước một nhóm cá riêng.",
+        "Đáy ao: khe nứt đầu tiên (chỉ cốt truyện)."
+      ]
+    },
+    {
+      "tieuDe": "4. Nửa đông",
+      "dong": [
+        "Cụm nhỏ thoáng: chòi nghỉ ven suối,",
+        "vườn táo vài cây, ghế; ruộng, lạch nước,",
+        "đồi hoa; không thêm nhà để giữ khoảng trống."
+      ]
+    },
+    {
+      "tieuDe": "5. Người mới",
+      "dong": [
+        "Xuất hiện cạnh nhà ông thợ câu.",
+        "Ông dẫn ra bến ao câu con đầu tiên.",
+        "Cổng đông sang Thị Trấn Bên Sông (chờ map 2).",
+        "Kiểu chung, không yếu tố quốc gia."
+      ]
+    }
   ]
 }

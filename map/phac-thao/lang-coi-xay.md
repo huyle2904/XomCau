@@ -31,7 +31,9 @@ Kiểu vẽ theo `AGENTS.md` mục 3, 7: mềm nét, nhà và công trình chín
 | Ao tròn | Nam giữa, (1220, 960) | Bến câu gỗ đâm ra ao, lau sậy, vịt; đáy ao có khe nứt (chỉ cốt truyện) |
 | Nhà ông thợ câu | Nam ao, (920, 1205) | Ông từng gác hải đăng, người dẫn đường; chỗ xuất hiện người mới ngay trước nhà |
 | Vườn rau, chuồng gà | Góc tây nam | Luống rau, chuồng gà có rào |
-| Đồng ruộng, đồi hoa | Đông suối | Ruộng lúa mì, rau (cảnh), đồi hoa, bướm |
+| Đồng ruộng, đồi hoa | Đông suối | Ruộng lúa mì, rau (cảnh), lạch nước dọc mép ruộng, đồi hoa, bướm |
+| Hồ đập | Mép bắc, (1640, 150) | Hồ nhỏ sau đập gỗ thấp, nước tràn đập thành suối; người giữ đập |
+| Chòi nghỉ ven suối, vườn táo | Đông bắc, (1810, 330) | Cụm nhỏ thoáng: chòi nghỉ, vài cây táo, ghế; không thêm nhà để giữ khoảng trống |
 
 ## 4. Đường
 
@@ -39,15 +41,22 @@ Kiểu vẽ theo `AGENTS.md` mục 3, 7: mềm nét, nhà và công trình chín
 - Nhánh 150 ô từ vòng ra sân cối xay, nhánh 150 ô qua cầu gỗ thành đường lớn ra cổng đông.
 - Lối 110 ô từ vòng xuống nhà ông thợ câu.
 
-## 5. Nước câu (khoảng 54 chỗ, 3 kiểu)
+## 5. Nước câu: 8 loại, khoảng 80 chỗ
 
-| Kiểu nước | Số chỗ | Vị trí | Ghi chú |
+Người dùng duyệt phác thảo và dặn: map đầu vẫn phải đủ chỗ câu đa dạng, mỗi loại nước một nhóm cá riêng.
+
+| Kiểu nước | Số chỗ | Vị trí | Nhóm cá |
 | --- | --- | --- | --- |
-| Ao tròn (`ao`) | ~26 | Quanh ao, bến câu gỗ | Cá ao hiền, rác đời thường; nơi câu con đầu tiên |
-| Suối (`suoi`) | ~22 | Hai bờ suối, trên và dưới cầu, đoạn thoát nam | Cá suối nhỏ, nhanh |
+| Ao tròn (`ao`) | ~20 | Quanh ao, bến câu gỗ | Cá ao hiền cho người mới, rác đời thường |
+| Góc sen, súng (`ao-sen`) | ~8 | Góc tây bắc ao | Cá ẩn dưới lá sen, ếch, rùa nhỏ |
+| Suối (`suoi`) | ~14 | Đoạn trên cối xay, đoạn thoát nam | Cá suối nhỏ, nhanh |
+| Hồ đập thượng nguồn (`ho-dap`) | ~10 | Hai bờ hồ sau đập gỗ ở mép bắc | Cá hồ lặng, to hơn ao |
 | Chân cối xay (`coi-xay`) | ~6 | Nước xoáy dưới bánh xe | Con hiếm |
+| Vũng sâu dưới cầu (`vung-cau`) | ~6 | Hai đầu cầu gỗ | Cá nằm bóng râm |
+| Thác nhỏ bậc đá (`thac`) | ~6 | Khúc suối giữa cầu và ao, ba bậc đá | Cá bơi ngược dòng, giật mạnh |
+| Lạch qua ruộng (`lach`) | ~10 | Lạch nhỏ từ suối chạy dọc mép ruộng | Cá đồng nhỏ, tép, rác nông trại |
 
-Loài cá cụ thể chọn sau (sinh-vat/du-lieu.json), theo luật AGENTS.md mục 6.
+Loài cụ thể chọn sau (`sinh-vat/du-lieu.json`, `AGENTS.md` mục 6).
 
 ## 6. NPC
 
@@ -56,19 +65,24 @@ Loài cá cụ thể chọn sau (sinh-vat/du-lieu.json), theo luật AGENTS.md m
 | Ông thợ câu (từng gác hải đăng) | Trước nhà, (905, 1100) | Dẫn đường người mới, kể chuyện khe nứt |
 | Người bán mồi | Quầy mồi, (1020, 850) | Bán mồi, cần cơ bản |
 | Thợ xay | Sân cối xay, (1300, 480) | Việc ngày, đổi đồ |
+| Người giữ đập | Đập gỗ, (1560, 250) | Chỉ chỗ câu hồ đập |
 
 Tên NPC chờ người dùng chốt cách đặt tên (AGENTS.md mục 5).
 
 ## 7. Sự sống, chuyển động
 
-- Bánh xe nước quay, nước đổ từ máng, bọt ở chân bánh xe; suối có gợn trôi theo dòng.
-- Vịt bơi trên ao, gà trong chuồng, bướm và cánh hoa bay ở đồi hoa.
+- Bánh xe nước quay, nước đổ từ máng, bọt ở chân bánh xe; nước tràn đập; suối có gợn trôi theo dòng; bọt ở thác nhỏ.
+- Vịt bơi trên ao, ếch trên lá súng, gà trong chuồng, bướm và cánh hoa bay ở đồi hoa.
 
 ## 8. Khung thử 960x540 ô
 
-- Khung (1040, 170) tới (2000, 710): cối xay nước, máng, suối, cầu gỗ, một đoạn đường lớn và đường vòng; có nhân vật mềm đứng trên để duyệt kiểu vẽ, cỡ cối xay.
+- Khung (1060, 120) tới (2020, 660): đập và hồ đập, máng, cối xay nước, suối, phần lớn cầu gỗ, một đoạn đường lớn; có nhân vật mềm đứng trên để duyệt kiểu vẽ, cỡ cối xay.
 
-## 9. Câu hỏi cho người dùng duyệt
+## 9. Người dùng duyệt (2026-10-06)
+
+- Duyệt bố cục; thêm cụm nhỏ thoáng ở nửa đông và đủ loại nước câu (đã thêm ở mục 3, 5).
+
+## 10. Câu hỏi còn mở
 
 1. Bố cục: suối từ bắc qua cối xay xuống ao tròn, xóm quanh quảng trường cây cổ thụ, cổng đông sang Thị Trấn Bên Sông có đúng ý không?
 2. Cỡ cối xay (nhà 150x160 ô, bánh xe khoảng 190 ô, người cao 57 ô) đủ to chưa?
