@@ -22,7 +22,11 @@ export const TAY_KHONG = { rac: 0.4 };
 // Rác hiếm (rác có `hiemHon`, như Heo Đất, Điện Thoại Cục Gạch Vàng): mỗi con ra đúng phần này số lần câu ở chỗ nó có, bất
 // kể mồi và số loài rác khác (Cần Nam Châm nhân `racHiem`); loài `hiemHon` không phải rác thì nặng HIEM_HON lần con cùng bậc.
 export const RAC_HIEM = 0.02;
-const HIEM_HON = 0.15;
+export const HIEM_HON = 0.15;
+// Cỡ cá: cm = min + (max - min) x u^MU_CM (cá nhỏ ra nhiều hơn cá to); con nước, đồ uống đổi số mũ (cau-ca.js moc.muCm).
+export const MU_CM = 1.8;
+// Bậc cá (không kể rác) từ thấp tới cao, cho máy chủ (choi-chung/cong-cu/dong_bo_kinh_te.py).
+export { BAC_CA };
 
 // Trận kéo. Lực tính theo đơn vị của "Độ bền" cần (Cần Tre chịu 80):
 //   giữ nút: lực căng tiến về (lực cá + cuonLuc); thả: tiến về lực cá x tha; lên chậm (tauLen giây), xuống nhanh (tauXuong).

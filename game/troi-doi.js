@@ -72,6 +72,50 @@ export function locLoaiTroi(ds, { kieu = null, K = null, trongXoay = false, gapN
   return ra;
 }
 
+// Lượt trời đổi của ô thứ k (mỗi ô `oPhut` phút) của map, hàm thuần: cùng (map, ô) thì mọi máy ra cùng lượt. trangThaiSk(sk, t):
+// lượt sự kiện lớn của sk ở t ({ batDau, ketThuc }, như su-kien.js trangThai); null thì không tránh sự kiện lớn. Máy chủ dùng lịch
+// này qua choi-chung/cong-cu/dong_bo_kinh_te.py (bảng kt_troi_doi), không viết lại bằng SQL.
+export function luotTroiDoi(D, mapId, k, trangThaiSk = null) {
+  const TD = D.troiDoi;
+  const O = TD.oPhut * 60000, BAO = TD.baoTruocGiay * 1000, SANG = TD.sangLaiGiay * 1000;
+  if (!TD.map.includes(mapId)) return null;
+  const chonKieu = (r) => {
+    const ts = Object.entries(TD.kieu).map(([id, kk]) => [id, TD.theoMap?.[mapId]?.[id] ?? kk.tiLe ?? 0])
+      .filter(([id, w]) => w > 0 && (!TD.kieu[id].xoay || TD.xoay.nuoc[mapId]));
+    let x = r() * ts.reduce((s, [, w]) => s + w, 0);
+    for (const [id, w] of ts) if ((x -= w) < 0) return id;
+    return ts.at(-1)?.[0] ?? null;
+  };
+  // các lượt sự kiện lớn của map giao [a, b): [[đầu, cuối], ...]
+  const luotLon = (a, b) => {
+    const ra = [];
+    for (const sk of D.suKien || []) {
+      if (sk.map !== mapId || !TD.suKienLon.includes(sk.id) || !trangThaiSk) continue;
+      for (let t = a, i = 0; i < 50; i++) {
+        const tt = trangThaiSk(sk, t);
+        if (!tt || tt.batDau >= b) break;
+        ra.push([tt.batDau, tt.ketThuc]);
+        t = tt.ketThuc;
+      }
+    }
+    return ra;
+  };
+  const s = k * O;
+  const r = rngBam(`${mapId}:${k}`);
+  const gio = Math.floor((s / 3600000 + TD.muiGio) % 24);
+  const trong = TD.khungGio.some(([a, b]) => gio >= a && gio < b);
+  const kieu = r() < (trong ? TD.tiLeTrongKhung : TD.tiLeNgoaiKhung) ? chonKieu(r) : null;
+  if (!kieu) return null;
+  const [d0, d1] = TD.keoDaiGiay;
+  const dai = Math.round(d0 + r() * (d1 - d0)) * 1000;
+  const tu = s + BAO, den = s + O - dai - SANG;
+  const lon = luotLon(s, s + O);
+  const trung = (c) => lon.some(([a, b]) => c - BAO < b && c + dai + SANG > a);
+  const ung = [tu + Math.floor((r() * (den - tu)) / 1000) * 1000, ...lon.flatMap(([a, b]) => [b + BAO, a - dai - SANG])];
+  const batDau = ung.find((c) => c >= tu && c <= den && !trung(c));
+  return batDau == null ? null : { kieu, baoTruoc: batDau - BAO, batDau, ketThuc: batDau + dai };
+}
+
 export function taoTroiDoi({ D, G, canh, query, bayGio, daVao, suKien, conNuoc, amThanh, khopPixel, duongIcon }) {
   const TD = D.troiDoi;
   const O = TD.oPhut * 60000;
@@ -83,27 +127,6 @@ export function taoTroiDoi({ D, G, canh, query, bayGio, daVao, suKien, conNuoc, 
   const epDai = epKieu ? (Number(ep[2]) || 240) * 1000 : 0;
 
   // ---------- lịch ----------
-  function chonKieu(mapId, r) {
-    const ts = Object.entries(TD.kieu).map(([id, k]) => [id, TD.theoMap?.[mapId]?.[id] ?? k.tiLe ?? 0])
-      .filter(([id, w]) => w > 0 && (!TD.kieu[id].xoay || TD.xoay.nuoc[mapId]));
-    let x = r() * ts.reduce((s, [, w]) => s + w, 0);
-    for (const [id, w] of ts) if ((x -= w) < 0) return id;
-    return ts.at(-1)?.[0] ?? null;
-  }
-  // các lượt sự kiện lớn của map giao [a, b): [[đầu, cuối], ...]
-  function luotLon(mapId, a, b) {
-    const ra = [];
-    for (const sk of D.suKien || []) {
-      if (sk.map !== mapId || !TD.suKienLon.includes(sk.id) || !suKien) continue;
-      for (let t = a, i = 0; i < 50; i++) {
-        const tt = suKien.trangThai(sk.id, t);
-        if (!tt || tt.batDau >= b) break;
-        ra.push([tt.batDau, tt.ketThuc]);
-        t = tt.ketThuc;
-      }
-    }
-    return ra;
-  }
   const cache = new Map(); // `${map}:${ô}` -> lượt | null
   function luotO(mapId, k) {
     const khoa = `${mapId}:${k}`;
@@ -113,23 +136,7 @@ export function taoTroiDoi({ D, G, canh, query, bayGio, daVao, suKien, conNuoc, 
     if (epKieu) {
       const dau = k * (epDai + 45000);
       td = { kieu: epKieu, baoTruoc: dau, batDau: dau + 15000, ketThuc: dau + 15000 + epDai };
-    } else if (TD.map.includes(mapId)) {
-      const s = k * O;
-      const r = rngBam(khoa);
-      const gio = Math.floor((s / 3600000 + TD.muiGio) % 24);
-      const trong = TD.khungGio.some(([a, b]) => gio >= a && gio < b);
-      const kieu = r() < (trong ? TD.tiLeTrongKhung : TD.tiLeNgoaiKhung) ? chonKieu(mapId, r) : null;
-      if (kieu) {
-        const [d0, d1] = TD.keoDaiGiay;
-        const dai = Math.round(d0 + r() * (d1 - d0)) * 1000;
-        const tu = s + BAO, den = s + O - dai - SANG;
-        const lon = luotLon(mapId, s, s + O);
-        const trung = (c) => lon.some(([a, b]) => c - BAO < b && c + dai + SANG > a);
-        const ung = [tu + Math.floor((r() * (den - tu)) / 1000) * 1000, ...lon.flatMap(([a, b]) => [b + BAO, a - dai - SANG])];
-        const batDau = ung.find((c) => c >= tu && c <= den && !trung(c));
-        if (batDau != null) td = { kieu, baoTruoc: batDau - BAO, batDau, ketThuc: batDau + dai };
-      }
-    }
+    } else td = luotTroiDoi(D, mapId, k, suKien ? (sk, t) => suKien.trangThai(sk.id, t) : null);
     if (td) Object.assign(td, { map: mapId, id: `${mapId}:${td.batDau}`, xoay: null });
     cache.set(khoa, td);
     return td;
