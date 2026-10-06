@@ -434,7 +434,7 @@ export async function taoChoiChung(g) {
     const M = canh.T.M;
     if (!M) return;
     const el = $('#so-nguoi');
-    if (el) el.textContent = `${M.npcs.filter((n) => (n.gia || n.that) && !n.an && !n.roi).length + 1} người câu`;
+    if (el) el.textContent = `${M.npcs.filter((n) => (n.gia || n.that) && !n.an && !n.roi).length + 1} ${M.def?.nha ? 'người' : 'người câu'}`;
   }
 
   // ---------- trạng thái mạng (HUD) ----------

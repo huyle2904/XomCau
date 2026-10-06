@@ -175,7 +175,8 @@ Hai máy cùng tiêu một số xu thì xu sau gộp kẹp về 0 (không âm), 
 - `suKien`: lịch lặp theo `lechPhut + k*chuKyPhut`, giờ máy chủ `gio_may_chu`, chip đếm ngược và loa.
   Bến Cây Gạo có Đò cập bến tăng cá lòng tong trong vùng; Hồ Son có thi cá lớn; Đồi Thông có Cá hồi vượt thác (cá hồi vân gấp 3 ở vực, Thần Thác Bạc chỉ ra trong giờ).
   `caNhay` (tuỳ chọn, `{ loai, so }`) cùng `vat`: trong giờ sự kiện `so` con `loai` nhảy lên ở chân vật đó (cá hồi trên Thác Bạc, `game/su-kien.js`), chỉ là hình, không gửi qua mạng.
-  Thi theo vòng chung map, cân nặng `a*cm^b`, điểm trong presence/Broadcast; dùng cá giả khi không có người thật khác, chốt sau `chotGiay`, thưởng theo hạng.
+  Thi theo vòng chung map, cân nặng `a*cm^b`, điểm trong presence/Broadcast; danh sách dự thi chốt lúc mở vòng (mình và người câu giả của map thi lúc đó; người thật vào giữa vòng vẫn được tính), nên hạng đã hiện không bị xoá khi có người thật vào; hết giờ thì bảng ghi "Đang chốt" tới khi có Kết quả (sau `chotGiay`), thưởng theo hạng trên cùng bảng.
+  Bảng Thi câu bấm được: chưa có điểm của mình hoặc đang học câu, mở bảng (`#gui.tap-trung`) thì thu thành chip một dòng (tên, giờ), bấm để mở hay thu.
 - Cá to hôm nay dùng `ngay_vn`, `loai_ca`, `ghi_ca_to`, `ca_to_hom_nay`; trigger kiểm đúng loài/map/cỡ, RLS chỉ ghi kỷ lục của mình, pg_cron dọn ngày cũ.
 - `conNuoc` sông Bến Cây Gạo/Phố Cầu Son: chu kỳ 30 phút, lớn 15 phút, lệch 7; nước lớn ưu tiên cá hiếm/cỡ lớn, nước ròng nhiều rác; hồ/ao không đổi.
 - `loa_xom`: cá Huyền Thoại/Thần Thoại đủ cỡ đúng map, có chỗ; một người 1 loa/phút, 10/giờ, toàn khu 6/phút, tồn 7 ngày.

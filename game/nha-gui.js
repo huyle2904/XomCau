@@ -4,12 +4,11 @@
 // - Nút trong nhà mình (thay nút câu, mồi, xe; lớp #gui.trong-nha): Trang trí, Nhà (màn `nha`: quyền vào nhà, TV, mời bạn).
 // - Trang trí: bảng bên (kho nội thất), chọn món trong kho hoặc bấm món trong nhà để dời; bóng món theo chuột (máy tính) hoặc
 //   theo chỗ chạm (điện thoại: chạm lần nữa đúng chỗ hoặc nút Đặt), viền xanh là đặt được, đỏ kèm lý do; Lật, Cất kho, Thôi.
-import { DUONG } from './du-lieu.js';
+import { DUONG, anhIcon as ic } from './du-lieu.js';
 import { BUOC_DAT, QUYEN, hinhMon, hopChan, lopMon } from './nha.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const so = (n) => n.toLocaleString('vi-VN');
-const ic = (ten, co = 24) => `<img class="px" src="${DUONG.icon}${ten}-${co}.png" data-icon="${ten}" data-co="${co}" alt="">`;
 const anh = (id) => `<img class="anh-the" src="${DUONG.vatPham.the}${id}.webp" alt="" decoding="async">`;
 export const TEN_QUYEN = { 'ban-be': 'Bạn bè', 'moi-nguoi': 'Mọi người', khoa: 'Khoá cửa' };
 const TEN_NHOM = { giuong: 'Giường', ban: 'Bàn', ghe: 'Ghế', tu: 'Tủ, kệ', 'dien-tu': 'Đồ điện', 'trang-tri': 'Trang trí', tham: 'Thảm, chiếu', tranh: 'Treo tường' };
@@ -26,7 +25,7 @@ export function taoNhaGui({ G, S, nha, canh, khopPixel, chuHud }) {
     const dong = nha.CAP.map((n) => {
       const soMon = [...nha.MON.values()].filter((m) => m.capNha <= n.cap).length;
       let nut;
-      if (n.cap <= co) nut = `<span class="chip bat">${n.cap === co ? 'Nhà đang ở' : 'Đã qua'}</span>`;
+      if (n.cap <= co) nut = n.cap === co ? '<button class="chip bat" data-lam="nha-ve">Dẫn tới nhà</button>' : '<span class="chip bat">Đã qua</span>';
       else if (n.cap === co + 1) nut = `<button class="chip" data-lam="${co ? 'nha-nang' : 'nha-mua'}" ${S.xu < n.gia ? 'disabled' : ''}>${co ? 'Nâng cấp' : 'Mua'} · ${so(n.gia)} xu</button>`;
       else nut = `<span class="chip-thong-tin">Lên cấp ${n.cap - 1} trước</span>`;
       return `<div class="dong-hang ${n.cap === co ? 'bat' : ''}"><span class="khung-nho">${ic('nha', 40)}</span>
@@ -77,22 +76,23 @@ export function taoNhaGui({ G, S, nha, canh, khopPixel, chuHud }) {
     return G.hop({
       lop: 'nha', rong: 640, tieuDe: 'Nhà của bạn', icon: 'nha',
       phu: `<span class="chip-thong-tin">${esc(c.ten)} · cấp ${c.cap}</span>`,
-      than: `<div class="muc-nha"><div class="nhom-tieu-de">Ai được vào nhà</div>
+      than: `${t.tv ? '' : `<div class="muc-nha"><div class="nhom-tieu-de">Ai được vào nhà</div>
           <div class="hang-chip">${QUYEN.map((q) => `<button class="chip ${n.quyen === q ? 'bat' : ''}" data-lam="nha-quyen" data-q="${q}">${TEN_QUYEN[q]}</button>`).join('')}</div>
-          <p class="meme">${MO_QUYEN[n.quyen]} Tối đa 8 người trong nhà.</p></div>
+          <p class="meme">${MO_QUYEN[n.quyen]} Tối đa 8 người trong nhà.</p></div>`}
         <div class="muc-nha"><div class="nhom-tieu-de">${ic('tv')}TV YouTube</div>${tv}</div>`,
       chan: `<span class="phu">Mời bạn: mở <b>Bạn bè</b>, bấm <b>Mời qua nhà</b> cạnh bạn đang chơi.</span><div class="day-phai"><button class="nut-phu" data-mo="ban-be">Bạn bè</button>${trong ? '<button class="nut-chinh" data-lam="nha-trang-tri">Trang trí</button>' : ''}</div>`,
     });
   }
   const veLaiCho = (tham) => G.mo('cho', { ...tham, taiCho: true });
   G.themMan('nha', 'Nhà của bạn', veManNha, {
+    'nha-ve': () => { if (!S.nha || canh.T.chuyen) return; G.dong(); canh.batDauChuyen(nha.denNhaToi()); },
     'nha-mua': (el, tham) => { nha.muaNha(); veLaiCho(tham); },
     'nha-nang': (el, tham) => { nha.nangCap(); if (G.dangMo() === 'cho') veLaiCho(tham); },
     'nt-mua': (el, tham) => { nha.muaMon(el.dataset.id); veLaiCho(tham); },
     'nha-quyen': (el) => { nha.datQuyen(el.dataset.q); G.mo('nha'); },
     'nha-tv': () => {
       const ly = nha.datVideo($('#tv-link')?.value);
-      if (ly) return G.mo('nha', { loiTv: ly });
+      if (ly) return G.mo('nha', { tv: true, loiTv: ly });
       G.dong();
       chuHud('Đang mở TV...');
     },
@@ -116,7 +116,7 @@ export function taoNhaGui({ G, S, nha, canh, khopPixel, chuHud }) {
   nutNha.hidden = true;
   $('#nut').after(nutTrangTri, nutNha);
   khopPixel(nutNha);
-  nutTrangTri.addEventListener('click', () => { if (!G.dangMo()) (td.bat ? tatTrangTri() : batTrangTri()); });
+  nutTrangTri.addEventListener('click', () => { if (!G.dangMo()) (td.bat ? tatTrangTri() : ganTv() ? G.mo('nha', { tv: true }) : batTrangTri()); });
   nutNha.addEventListener('click', () => { if (!G.dangMo()) G.mo('nha'); });
   function datHud() {
     const n = nha.dangO();
@@ -125,6 +125,22 @@ export function taoNhaGui({ G, S, nha, canh, khopPixel, chuHud }) {
     nutNha.hidden = !n?.laChu;
     nutTrangTri.classList.toggle('bat', td.bat);
     if (td.bat && !n?.laChu) tatTrangTri();
+  }
+  function ganTv() {
+    if (td.bat || G.dangMo() || canh.T.chuyen || !nha.dangO()?.laChu) return false;
+    const t = nha.tiviDangDat();
+    if (!t) return false;
+    const v = nha.dangO().noiThat[t.q.khoa], m = nha.MON.get(v.id);
+    const x = Math.max(v.x - canh.nv.x, 0, canh.nv.x - v.x - m.kich[0]);
+    const y = Math.max(v.y - canh.nv.y, 0, canh.nv.y - v.y - m.kich[1]);
+    return Math.hypot(x, y) < 70;
+  }
+  function capNhat() {
+    const tv = ganTv();
+    const ten = tv ? 'Bật TV' : 'Trang trí';
+    if (nutTrangTri.textContent !== ten) nutTrangTri.textContent = ten;
+    nutTrangTri.classList.toggle('tv', tv);
+    nutTrangTri.dataset.chuThich = tv ? 'Mở TV YouTube' : 'Trang trí nhà';
   }
 
   // ---------- trang trí ----------
@@ -177,7 +193,7 @@ export function taoNhaGui({ G, S, nha, canh, khopPixel, chuHud }) {
     const tong = kho.reduce((s, [, n]) => s + n, 0);
     const c = td.chon;
     const m = c && nha.MON.get(c.id);
-    const goiY = !c ? '' : c.ly ? nha.LY[c.ly] : c.daDat ? (cham() ? 'Đặt được: chạm lần nữa hoặc bấm Đặt' : 'Đặt được: bấm để đặt') : cham() ? 'Chạm lên sàn để chọn chỗ' : 'Rê chuột lên sàn rồi bấm để đặt';
+    const goiY = !c ? '' : c.ly ? nha.LY[c.ly] : c.daDat ? (cham() ? 'Đặt được: chạm lần nữa hoặc bấm Đặt' : 'Đặt được: bấm để đặt') : cham() ? 'Bảng kho đóng, phòng dời lên cho dễ thấy. Chạm sàn đang thấy để chọn chỗ.' : 'Rê chuột lên sàn rồi bấm để đặt';
     const dangChon = c ? `<div class="dong-hang bat dong-chon"><span class="khung-nho">${anh(c.id)}</span>
         <span><b>${esc(m.ten)}</b><small class="${c.ly ? 'loi' : ''}">${goiY}</small></span></div>
         <div class="hang-chip">${cham() ? `<button class="chip bat" data-tt="dat" ${c.ly || !c.daDat ? 'disabled' : ''}>Đặt</button>` : ''}${m.xoay ? '<button class="chip" data-tt="lat">Lật</button>' : ''}${c.tu !== 'kho' ? '<button class="chip" data-tt="cat">Cất kho</button>' : ''}<button class="chip" data-tt="thoi">Thôi</button></div>`
@@ -256,6 +272,11 @@ export function taoNhaGui({ G, S, nha, canh, khopPixel, chuHud }) {
   // bấm cảnh lúc trang trí (canh khiBam): đang chọn thì đặt (máy tính) hoặc dời bóng (chạm; chạm lần nữa đúng chỗ là đặt);
   // chưa chọn mà bấm trúng món trong nhà thì nhấc món đó lên; bấm chỗ trống thì đi như thường
   function khiBam(x, y) {
+    if (!td.bat && nha.dangO()?.laChu) {
+      const i = nha.monTai(x, y);
+      const v = nha.dangO().noiThat[i];
+      if (nha.MON.get(v?.id)?.manHinh) { G.mo('nha', { tv: true }); return true; }
+    }
     if (!td.bat || !nha.dangO()?.laChu) return false;
     const c = td.chon;
     if (c) {
@@ -312,6 +333,7 @@ export function taoNhaGui({ G, S, nha, canh, khopPixel, chuHud }) {
 
   return {
     khiBam,
+    capNhat,
     dangTrangTri: () => td.bat,
     // Esc: đóng bảng trang trí (trả true nếu đã dùng phím)
     phim(e) {

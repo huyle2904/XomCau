@@ -31,6 +31,7 @@ const SO_VIEC_NGAY = 3;
 const TAT_CA = Object.entries(NPC).flatMap(([npc, n]) => (n.nhiemVu || []).map((v) => ({ ...v, npc })));
 export const CHUOI = TAT_CA.filter((v) => v.loai === 'nguoiMoi');
 export const CHUOI_KN = TAT_CA.filter((v) => v.loai === 'kheNut' && !v.an);
+export const CHUOI_DAU = TAT_CA.filter((v) => v.loai === 'buoiDau');
 const KHO_NGAY = TAT_CA.filter((v) => v.loai === 'ngay');
 const KHO_LE = TAT_CA.filter((v) => v.loai === 'le');
 export const viec = (id) => TAT_CA.find((v) => v.id === id);
@@ -57,6 +58,7 @@ export function datLich(o) {
 export function ket(o) {
   ({ S, bao, thuong } = o);
   if (o.banLuuCu) S.nguoiMoi = { buoc: CHUOI.length, dem: 0 };
+  S.buoiDau ||= { buoc: 0, dem: 0 };
   kiemNgay();
 }
 
@@ -72,6 +74,12 @@ export function buocHienTai() {
   if (!dangHuongDan()) return null;
   const v = CHUOI[S.nguoiMoi.buoc];
   return { v, dem: S.nguoiMoi.dem, so: soCan(v), chiSo: S.nguoiMoi.buoc, tong: CHUOI.length };
+}
+
+export function buocBuoiDau() {
+  if (!S || dangHuongDan() || !S.buoiDau || S.buoiDau.buoc >= CHUOI_DAU.length) return null;
+  const v = CHUOI_DAU[S.buoiDau.buoc];
+  return { v, dem: S.buoiDau.dem, so: soCan(v), chiSo: S.buoiDau.buoc, tong: CHUOI_DAU.length };
 }
 
 // Ngày của việc ngày: đổi lúc GIO_DOI giờ sáng giờ Việt Nam (UTC+7). Đặt lại lúc 0 giờ thì người chơi khuya mất việc giữa
@@ -106,11 +114,11 @@ function bocViec(ngay) {
   return chon.map((v) => ({ id: v.id, dem: 0, nhan: false }));
 }
 
-// Qua ngày thì bốc bộ việc mới (gọi khi có sự kiện, khi vẽ bảng và định kỳ); chỉ có việc ngày sau chuỗi người mới.
+// Việc ngày tính từ lúc tạo nhân vật, kể cả vòng hướng dẫn; bảng mở sau buổi tập.
 // Việc lễ gắn ngày lễ: qua 5 giờ sáng vẫn giữ việc lễ của ngày lễ đang có (không làm lại, không nhận hai lần); sang ngày lễ
 // khác lúc 0 giờ thì việc lễ đó làm lại từ đầu.
 export function kiemNgay() {
-  if (!S || dangHuongDan()) return false;
+  if (!S) return false;
   const n = ngayHienTai();
   const nl = ngayLe();
   let doi = false;
@@ -175,6 +183,15 @@ export const ngheSu = (f) => ngheSuDs.add(f); // van-hanh.js: thống kê câu �
 export function su(loai, du = {}) {
   for (const f of ngheSuDs) f(loai, du);
   if (!S) return;
+  kiemNgay();
+  for (const x of S.viecNgay.ds) {
+    const v = viec(x.id);
+    if (!v || x.dem >= soCan(v) || (v.loai === 'le' && (!dangLe || !dangLe(v.le, v.dip)))) continue;
+    const them = khop(v.dieuKien, loai, du);
+    if (!them) continue;
+    x.dem = Math.min(soCan(v), x.dem + them);
+    bao(!dangHuongDan() && x.dem >= soCan(v) ? 'viecXong' : 'tien', { v });
+  }
   const b = buocHienTai();
   if (b && b.v.dieuKien.su !== 'noiChuyen') {
     const them = khop(b.v.dieuKien, loai, du);
@@ -186,6 +203,18 @@ export function su(loai, du = {}) {
     return;
   }
   if (dangHuongDan()) return;
+  const dau = buocBuoiDau();
+  if (dau) {
+    const them = khop(dau.v.dieuKien, loai, du);
+    if (them) {
+      S.buoiDau.dem = Math.min(dau.so, S.buoiDau.dem + them);
+      if (S.buoiDau.dem >= dau.so) {
+        const tom = thuong(dau.v.thuong || {});
+        S.buoiDau = { buoc: S.buoiDau.buoc + 1, dem: 0 };
+        bao('buoc', { v: dau.v, tom });
+      } else bao('tien');
+    }
+  }
   const k = buocKheNut();
   if (k) {
     const them = khop(k.v.dieuKien, loai, du);
@@ -197,15 +226,6 @@ export function su(loai, du = {}) {
         bao('buoc', { v: k.v, tom });
       } else bao('tien');
     }
-  }
-  kiemNgay();
-  for (const x of S.viecNgay.ds) {
-    const v = viec(x.id);
-    if (!v || x.dem >= soCan(v) || (v.loai === 'le' && (!dangLe || !dangLe(v.le, v.dip)))) continue;
-    const them = khop(v.dieuKien, loai, du);
-    if (!them) continue;
-    x.dem = Math.min(soCan(v), x.dem + them);
-    bao(x.dem >= soCan(v) ? 'viecXong' : 'tien', { v });
   }
 }
 

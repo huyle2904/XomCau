@@ -53,15 +53,16 @@ Mọi con số (khung giờ, tỉ lệ, giá, số kỷ vật) là số đề xu
 
 | Nhóm | Là gì | Độ hiếm | Ra khi nào | Hình |
 | --- | --- | --- | --- | --- |
-| Thật | Loài có thật, tên thật, dáng thật | Thường tới Quý | Đúng map, đúng loại nước, mọi lúc (con nước, sự kiện vẫn đổi tỉ lệ như nay) | Như ngoài đời, không phụ kiện hài (`AGENTS.md` mục 6) |
-| Sinh vật khe nứt | Sinh vật kỳ lạ trồi lên từ khe nứt, có tích Việt (truyện cổ, thần thoại, lễ) | Quý, Huyền Thoại, Thần Thoại | Quý: đúng map, đúng loại nước, mọi lúc, lúc Trời đổi ra nhiều hơn. Huyền Thoại, Thần Thoại: chỉ lúc Trời đổi | Mắt to, nét huyền ảo (vảy ngọc, sừng, vương miện), không đồ hiện đại |
+| Thật | Loài có thật, tên thật, dáng thật | Thường tới Thần Thoại | Đúng map và nước; Thường tới Quý mọi lúc, Huyền Thoại và Thần Thoại theo luật Trời đổi như nhóm khe nứt | Như ngoài đời, không phụ kiện hài (`AGENTS.md` mục 6) |
+| Sinh vật khe nứt | Sinh vật bị nước xấu làm biến dạng hoặc đổi tính khí; bậc cao gắn tích và truyền thuyết Việt | Thường tới Thần Thoại | Thường, Khá, Hiếm, Quý mọi lúc; Huyền Thoại, Thần Thoại chủ yếu Nước xoáy theo luật hiện có | Mắt to, biểu cảm hài ở bậc thấp; nét huyền ảo và tích Việt ở bậc cao |
 
-- Luật cứng: mọi con Huyền Thoại, Thần Thoại là Sinh vật khe nứt.
-- Mỗi map đang mở có ít nhất một con khe nứt Quý và một con Huyền Thoại trở lên; map mới phải có đủ hai con này trước khi dựng.
-- Không câu những loài người làng thờ (ví dụ cá Ông ở vùng biển).
-- 13 con Tếu (cá có thật đeo đồ, có tật người) tạm gác: giữ nguyên dữ liệu, ảnh và cách ra trong game, không nằm trong nhóm nào; sau này xét lại từng con (sửa cho hài hơn, chuyển sang Thật bằng cách bỏ phụ kiện, hoặc bỏ).
-- Rác giữ như hiện nay, không thuộc nhóm nào.
-- Dữ liệu đề xuất trong `sinh-vat/du-lieu.json`: `nhom` (`that`, `khe-nut`; con Tếu chưa có khoá này), `troiDoi` (con khe nứt: `"chi"` là chỉ ra lúc Trời đổi, `"gap": N` là lúc đó ra gấp N lần; `"kieu": [...]` nếu chỉ hợp vài kiểu trời đổi), `kyVat` (id kỷ vật).
+- Chốt 2026-10-05: cả hai nhóm đều có đủ sáu bậc, không suy nhóm từ độ hiếm.
+- Mỗi map đang mở có 14 loài thật (4 Thường, 3 Khá, 3 Hiếm, 2 Quý, 1 Huyền Thoại, 1 Thần Thoại) và 9 con khe nứt (2 Thường, 2 Khá, 2 Hiếm, 1 Quý, 1 Huyền Thoại, 1 Thần Thoại).
+- 13 con Tếu chuyển thành `nhom: "khe-nut"` bậc Thường tới Hiếm, dùng lại ảnh và sửa câu chuyện; con ở map đang gác chuyển tới map đang mở.
+- Cá Ông ở map biển sau này được câu để chụp ảnh rồi thả, không bán và không vào giỏ; biển hiện chỉ thiết kế, chưa vẽ khi chưa duyệt map.
+- Rác không thuộc nhóm sinh vật; đợt mở rộng thêm 25 món Việt quen thuộc, hình không có thương hiệu thật.
+- Bảng đầy đủ loài mới, loài đổi, lý do, rác, tỉ lệ và thiết kế biển ở `sinh-vat-mo-rong.md`, thay các ô trái chốt mới trong bảng lịch sử mục 8.
+- Dữ liệu dùng `nhom` (`that`, `khe-nut`), `troiDoi` (`"chi"`, `{"gap": N}`, tuỳ chọn `"kieu": [...]`) và `kyVat` cho con có kỷ vật; không tự cấp kỷ vật cho mọi con bậc thấp.
 
 ## 3. Sinh vật khe nứt
 

@@ -254,9 +254,41 @@ def anh_xem() -> None:
     print(f"-> {ra.relative_to(SINH_VAT.parent)} {nen.size}")
 
 
+def anh_xem_mo_rong() -> None:
+    # Bảng duyệt dùng đúng ba bản game nạp: đợt 8 (mở rộng lần đầu), đợt 9 (đợt 2).
+    du_lieu = json.loads((SINH_VAT / "du-lieu.json").read_text(encoding="utf-8"))
+    ids = [ten for ten, v in du_lieu.items() if v["dot"] == 8]
+    ids_2 = [ten for ten, v in du_lieu.items() if v["dot"] == 9]
+    bang = [(ids, "mo-rong.png")]
+    if ids_2:
+        bang.append((ids_2, "mo-rong-dot-2.png"))
+    for chon, ten_anh in bang:
+        cot, ow, oh, dau = 4, 430, 270, 54
+        nen = Image.new("RGBA", (cot * (ow + 2) + 6, -(-len(chon) // cot) * (oh + 2) + dau + 4), (226, 206, 168, 255))
+        ImageDraw.Draw(nen).text((12, 12), f"Mở rộng: {len(chon)} mục - thẻ nét, x1 x3, ảnh cảnh", font=font(24), fill=CHU)
+        for i, ten in enumerate(chon):
+            o = Image.new("RGBA", (ow, oh), NEN + (255,))
+            the = Image.open(SINH_VAT / "anh" / "the" / f"{ten}.webp").convert("RGBA")
+            the.thumbnail((195, 180), Image.Resampling.LANCZOS)
+            o.alpha_composite(the, (8, 20))
+            x1 = Image.open(SINH_VAT / "anh" / "x1" / f"{ten}.png").convert("RGBA")
+            x1 = x1.resize((x1.width * 3, x1.height * 3), Image.Resampling.NEAREST)
+            o.alpha_composite(x1, (210, 35))
+            canh = Image.open(SINH_VAT / "anh" / "canh" / f"{ten}.png").convert("RGBA")
+            canh.thumbnail((150, 55), Image.Resampling.LANCZOS)
+            o.alpha_composite(canh, (220, 190))
+            ImageDraw.Draw(o).text((8, 235), du_lieu[ten]["ten"], fill=CHU, font=font(16))
+            nen.alpha_composite(o, (6 + i % cot * (ow + 2), dau + i // cot * (oh + 2)))
+        ra = SINH_VAT / "xem" / ten_anh
+        nen.convert("RGB").save(ra, optimize=True)
+        print(f"-> {ra.relative_to(SINH_VAT.parent)} {nen.size}")
+
+
 if __name__ == "__main__":
     if sys.argv[1:] == ["--xem"]:
         anh_xem()
+    elif sys.argv[1:] == ["--xem-mo-rong"]:
+        anh_xem_mo_rong()
     else:
         da = xuat(sys.argv[1:] or None)
         print(f"{len(da)} ảnh thẻ, {len(da)} bóng")

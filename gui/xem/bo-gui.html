@@ -30,10 +30,10 @@
   <!-- hộp thoại mẫu -->
   <section class="hop-thoai" style="position:absolute;left:40px;top:70px;width:560px" aria-label="Hộp thoại mẫu">
     <button class="nut-dong" aria-label="Đóng">×</button>
-    <h2 class="ruy"><img class="px" src="../anh/icon-px/gio-ca-40.png" alt=""><span class="tx-ruy">Giỏ cá</span></h2>
+    <h2 class="ruy"><img class="px min" src="../anh/icon/gio-ca.webp" width="40" height="40" alt=""><span class="tx-ruy">Giỏ cá</span></h2>
     <header class="dau-hop"><span class="phu"><b>8</b>/30 con · đầy giỏ là phải bán bớt</span><div class="hang-tab"><button class="chip bat">Cá và rác</button><button class="chip">Mồi</button><button class="chip">Vật liệu</button></div></header>
     <div class="danh-sach">
-      <div class="dong-hang bat"><span class="khung-nho"><img class="px" src="../anh/icon-px/moi-giun-40.png" alt=""></span><span><b>Giun đất</b> <span class="nhat">×22</span><small>Cá Thường, Khá hay ăn</small></span><span class="gia">5 xu</span><span class="chip bat">Đang dùng</span></div>
+      <div class="dong-hang bat"><span class="khung-nho"><img class="px min" src="../anh/icon/moi-giun.webp" width="40" height="40" alt=""></span><span><b>Giun đất</b> <span class="nhat">×22</span><small>Cá Thường, Khá hay ăn</small></span><span class="gia">5 xu</span><span class="chip bat">Đang dùng</span></div>
       <div class="dong-hang" style="--mau:var(--r-quy)"><span class="khung-nho"><img class="anh-the" src="../../sinh-vat/anh/the/ca-ro-dong.webp" alt=""></span><span><b>Cá Rô Đồng</b><small>18 cm · Thường</small></span><span class="gia">40 xu</span><button class="chip">Bán</button></div>
     </div>
     <footer class="chan-hop"><span class="phu">Cá <b>Hiếm</b> trở lên nên giữ lại để khoe.</span><div class="day-phai"><button class="nut-phu">Để sau</button><button class="nut-chinh">Ra chợ cá</button></div></footer>
@@ -54,12 +54,13 @@
   </div>
 
   <!-- nút tròn HUD -->
-  <div class="nhan-muc" style="left:1200px;top:40px">Nút tròn HUD (ảnh gấp đôi số pixel)</div>
+  <div class="nhan-muc" style="left:1200px;top:40px">Nút tròn HUD (ảnh gấp đôi số pixel, icon mịn)</div>
   <div class="dat" style="left:1200px;top:62px;width:380px;height:120px">
     <button class="nut-cau" style="left:0;top:0">Câu</button>
-    <button class="nut-cau" style="left:100px;top:0;background-image:url(../anh/icon-px/can-cau-40.png),url(../anh/khung/nut-cau-gap.png)">Giật!</button>
-    <button class="nut-cau" style="left:200px;top:0;background-image:url(../anh/icon-px/can-cau-40.png),url(../anh/khung/nut-cau-keo.png)">Kéo</button>
-    <button class="nut-tron-phu" style="left:300px;top:16px"><img class="px" src="../anh/icon-px/moi-giun-40.png" alt=""><span class="dem">22</span></button>
+    <button class="nut-cau" style="left:100px;top:0;background-image:url(../anh/khung/nut-cau-gap.png)">Giật!</button>
+    <!-- url() trong biến --icon-nut được trình duyệt tính theo game/gui-pixel.css (nơi dùng var), nên đường tính từ game/ -->
+    <button class="nut-cau" style="left:200px;top:0;background-image:url(../anh/khung/nut-cau.png);--icon-nut:url(../gui/anh/icon/noi-npc.webp)">Nói</button>
+    <button class="nut-tron-phu" style="left:300px;top:16px"><img class="px min" src="../anh/icon/moi-giun.webp" width="40" height="40" alt=""><span class="dem">22</span></button>
   </div>
 
   <!-- HUD mẫu -->
@@ -69,13 +70,13 @@
       <span class="anh-dai-dien"><i class="nhan-cap"><span class="tx-so">5</span></i></span>
       <span class="tt"><span class="dong-ten"><b class="tx-ten tx-vang">Ryan</b></span><small>Tay Câu Mới</small><span class="dong-kn"><span class="thanh"><i style="width:66%"></i></span><small>194/290</small></span></span>
     </button>
-    <div class="hang" style="position:absolute;left:0;top:112px"><button class="chip"><img class="px" src="../anh/icon-px/ban-do-24.png" alt="">Bến Cây Gạo <span class="nhat">5 người câu</span></button></div>
-    <button class="bang-viec bang-giay" style="left:0;top:150px"><img class="px" src="../anh/icon-px/viec-40.png" alt=""><span class="tt"><small>Ông Ba nhờ · 2/5</small><b>Câu 3 con</b></span><span class="so">1/3</span></button>
+    <div class="hang" style="position:absolute;left:0;top:112px"><button class="chip"><img class="px min" src="../anh/icon/ban-do.webp" width="24" height="24" alt="">Bến Cây Gạo <span class="nhat">5 người câu</span></button></div>
+    <button class="bang-viec bang-giay" style="left:0;top:150px"><img class="px min" src="../anh/icon/viec.webp" width="40" height="40" alt=""><span class="tt"><small>Ông Ba nhờ · 2/5</small><b>Câu 3 con</b></span><span class="so">1/3</span></button>
     <button class="nut-loa" style="left:280px;top:110px;transform:none"><img class="px" src="../anh/icon-px/loa-phuong-40.png" alt=""><span class="cham-do">2</span></button>
     <img class="mui-ten" src="../anh/khung/mui-ten-xuong.png" alt="" style="left:262px;top:196px;width:30px;height:36px;transform:none">
     <img class="mui-ten" src="../anh/khung/mui-ten-xuong-phai.png" alt="" style="left:302px;top:198px;width:32px;height:32px;transform:none">
     <nav class="bang-menu bang-giay" style="left:360px;right:auto;top:0">
-      <div class="tui-tien"><span class="tien"><img class="px" src="../anh/icon-px/xu-40.png" alt=""><b class="tx-so tx-vang">12.480</b></span><span class="tien"><img class="px" src="../anh/icon-px/moi-giun-40.png" alt=""><b class="tx-so">22</b></span></div>
+      <div class="tui-tien"><span class="tien"><img class="px" src="../anh/icon-px/xu-40.png" alt=""><b class="tx-so tx-vang">12.480</b></span><span class="tien"><img class="px min" src="../anh/icon/moi-giun.webp" width="40" height="40" alt=""><b class="tx-so">22</b></span></div>
       <div class="luoi-menu" id="luoi-menu"></div>
     </nav>
   </div>
@@ -93,14 +94,16 @@
   </div>
 
   <!-- icon -->
-  <div class="nhan-muc" style="left:640px;top:600px">Icon pixel (gui/anh/icon-px/&lt;tên&gt;-40.png, x1)</div>
+  <div class="nhan-muc" style="left:640px;top:600px">Icon trong game (pixel gui/anh/icon-px/&lt;tên&gt;-40.png x1; tên trong ICON_MIN: mịn gui/anh/icon/&lt;tên&gt;.webp)</div>
   <div class="dat hop luoi-icon" style="left:640px;top:622px;padding:4px 6px" id="luoi-icon"></div>
 </div>
-<script>
-  const TEN = ['xu', 'ngoc-trai', 'loa-phuong', 'gio-ca', 'so-ca', 'cho', 'can-cau', 'thung-da', 'cai-dat', 'chat', 'moi-giun', 'cup', 'tu-do', 'ban-do', 'moi-cam', 'moi-tep', 'moi-banh-mi', 'vay-ca', 'day-cuoc', 'phieu-giam-gia', 'ho-so', 'khoe', 'sao', 'thu', 'tui', 'viec'];
+<script type="module">
+  import { ICON_MIN } from '../../game/du-lieu.js';
+  const TEN = ['xu', 'loa-phuong', 'gio-ca', 'so-ca', 'cho', 'can-cau', 'cai-dat', 'chat', 'moi-giun', 'cup', 'tu-do', 'ban-do', 'moi-cam', 'moi-tep', 'moi-banh-mi', 'moi-dau', 'vay-ca', 'day-cuoc', 'phieu-giam-gia', 'ho-so', 'khoe', 'sao', 'tui', 'viec', 'thong-tin', 'xe'];
   const NUT = [['gio-ca', 'Giỏ cá'], ['can-cau', 'Cần câu'], ['tu-do', 'Tủ đồ'], ['so-ca', 'Sổ cá'], ['cho', 'Chợ cá'], ['ban-do', 'Bản đồ'], ['viec', 'Việc'], ['cai-dat', 'Cài đặt']];
-  document.getElementById('luoi-icon').innerHTML = TEN.map((t) => `<span><img class="px" src="../anh/icon-px/${t}-40.png" alt="">${t}</span>`).join('');
-  document.getElementById('luoi-menu').innerHTML = NUT.map(([t, ten]) => `<span class="nut-icon"><span class="o"><img class="px" src="../anh/icon-px/${t}-40.png" alt=""></span><span class="ten vien-chu">${ten}</span></span>`).join('');
+  const anh = (t) => (ICON_MIN.has(t) ? `<img class="px min" src="../anh/icon/${t}.webp" width="40" height="40" alt="">` : `<img class="px" src="../anh/icon-px/${t}-40.png" alt="">`);
+  document.getElementById('luoi-icon').innerHTML = TEN.map((t) => `<span>${anh(t)}${t}</span>`).join('');
+  document.getElementById('luoi-menu').innerHTML = NUT.map(([t, ten]) => `<span class="nut-icon"><span class="o">${anh(t)}</span><span class="ten vien-chu">${ten}</span></span>`).join('');
 </script>
 </body>
 </html>

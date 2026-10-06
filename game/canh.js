@@ -994,11 +994,11 @@ export async function taoCanh(tuyChon) {
   }
   // Góc nhìn cố định (người dùng chốt theo 1960x888 px thiết bị thấy 980x445 ô): khung 960x540 ô phủ kín màn,
   // sF = max(W / 960, H / 540, W / rộng map, H / cao map); sF cách số nguyên gần nhất dưới 6% thì lấy số nguyên đó (không co).
-  // Map nhà (def.nha): s nguyên lớn nhất mà cả nhà nằm trọn trong khung, trừ một nấc; ngoài nhà là nền MAU_NGOAI_NHA.
+  // Map nhà (def.nha): s nguyên lớn nhất mà cả nhà nằm trọn trong khung; ngoài nhà là nền MAU_NGOAI_NHA.
   // GUI che mép (bảng trang trí) không đổi s, chỉ dời camera (datCameraO) để đặt đồ không bị nhảy cỡ.
   function tinhS(M, dev) {
     if (M.def.nha) {
-      const s = Math.max(1, Math.floor(Math.min(dev.w / M.rong, dev.h / M.cao) + 1e-9) - 1);
+      const s = Math.max(1, Math.floor(Math.min(dev.w / M.rong, dev.h / M.cao) + 1e-9));
       return { s, sF: s };
     }
     const sMin = Math.max(dev.w / M.rong, dev.h / M.cao);
@@ -1295,8 +1295,28 @@ export async function taoCanh(tuyChon) {
     diToiDiem(x, y);
   }
 
+  // Đẩy thẳng vào mép vật (bụi hoa, giếng, góc chuồng): dò hai bên trong tầm 0,25 giây đi, bên gần có lối trống thông
+  // phía trước thì bước ngang về đó; tường dài không có lối thì vẫn đứng (không trôi dọc tường).
+  let benLach = 1;
+  function lach(ux, uy, s) {
+    const tam = (T.M.o ? HO.TOC_DO_O : TOC_DO) * 0.25, g = Math.max(1, s);
+    const tim = (dau) => {
+      for (let k = g; k <= tam; k += g) {
+        const x = nv.x - uy * dau * k, y = nv.y + ux * dau * k;
+        if (!xeVua(x, y)) return Infinity;
+        if (xeVua(x + ux * g * 2, y + uy * g * 2)) return k;
+      }
+      return Infinity;
+    };
+    const a = tim(benLach), c = tim(-benLach);
+    if (a === Infinity && c === Infinity) return null;
+    if (c < a) benLach = -benLach;
+    return buoc(-uy * benLach * s, ux * benLach * s);
+  }
+  let macCan = 0, henBaoCan = 0;
   function diChuyen(h) {
     const M = T.M;
+    henBaoCan = Math.max(0, henBaoCan - h);
     const toc = (M.o ? HO.TOC_DO_O : TOC_DO) * (T.xe?.toc ?? 1); // 126 ô/giây = 220 px/giây của map cũ; xe nhân hệ số tốc độ
     const co = phimGiu.filter((c) => PHIM[c]);
     nhipDi = 1;
@@ -1318,12 +1338,22 @@ export async function taoCanh(tuyChon) {
         o.khiDi?.();
         const d = Math.hypot(dx, dy);
         nv.datHuong(huongTheo8(dx, dy));
-        const b = buoc((dx / d) * toc * manh * h, (dy / d) * toc * manh * h);
+        const ux = dx / d, uy = dy / d, s = toc * manh * h;
+        const b = buoc(ux * s, uy * s) || lach(ux, uy, s);
+        if (!b) {
+          macCan += h;
+          // lời nhắc chỉ cho cần điều khiển (bàn phím không "kéo chéo"); đứng sát mép nước là tới chỗ câu rồi, không phải vướng
+          if (can && macCan >= 0.25 && !henBaoCan && !ganNuoc()) {
+            o.khiThongBao?.('Vướng vật cản rồi! Lùi một chút, kéo chéo để lách nha.');
+            henBaoCan = 2.5;
+          }
+        } else macCan = 0;
         if (b) nv.position.set(b[0], b[1]);
         nv.batDau(b ? 'di' : 'dung');
         return;
       }
     }
+    macCan = 0;
     if (T.duong.length) {
       let conLai = toc * h;
       while (conLai > 1e-6 && T.duong.length) {

@@ -133,14 +133,14 @@ export function taoTaiKhoan({ D, G, luuMay, thongBao, daVao }) {
         <label>Tên đăng nhập<input class="o-nhap" id="tk-ten" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="${TK.tenDaiNhat}" value="${esc(t.ten ?? (hh ? nguoi.tenDangNhap : ''))}" placeholder="Ví dụ: ut_mit"></label>
         <label>Mật khẩu<input class="o-nhap" id="tk-mat-khau" type="password" autocomplete="${dk ? 'new-password' : 'current-password'}" placeholder="Từ ${TK.matKhauNganNhat} ký tự"></label>
         ${dk ? '<label>Nhập lại mật khẩu<input class="o-nhap" id="tk-nhap-lai" type="password" autocomplete="new-password" placeholder="Gõ lại mật khẩu"></label>' : ''}
-        ${loi}<button class="nut-chinh" data-lam="cong-gui" data-chinh>${dk ? 'Đăng ký' : 'Đăng nhập'}</button>
+        ${loi}<button class="${dk ? 'nut-chinh' : 'nut-phu'}" data-lam="cong-gui" data-chinh>${dk ? 'Đăng ký' : 'Đăng nhập'}</button>
       </div>`;
     const ben = dk
       ? `<div class="cot-phu"><p>Tên gồm chữ không dấu, số hoặc dấu gạch dưới, từ ${TK.tenNganNhat} ký tự. Không cần email.</p>
         <button class="nut-phu" data-lam="cong-che" data-buoc="dang-nhap">Quay lại</button></div>`
-      : `<div class="cot-phu">${hh ? `<p>Phiên của <b>${esc(nguoi.tenDangNhap)}</b> đã hết hạn, đăng nhập lại nha.</p>` : '<p>Chưa có tài khoản?</p><button class="nut-phu" data-lam="cong-che" data-buoc="dang-ky">Đăng ký</button>'}
-        <p>Hoặc chơi thử, chưa cần đăng ký</p><button class="nut-xanh" data-lam="cong-choi-ngay">Chơi ngay</button></div>`;
-    return { tieuDe: dk ? 'Đăng ký' : 'Đăng nhập', than: form + ben };
+      : `<div class="cot-phu choi-ngay"><p>Vào xóm câu một mẻ nha!</p><button class="nut-chinh" data-lam="cong-choi-ngay">Chơi ngay</button>
+        <p>Chơi khách, đăng ký giữ tiến trình sau cũng được.</p>${hh ? `<p>Phiên của <b>${esc(nguoi.tenDangNhap)}</b> đã hết hạn, đăng nhập lại nha.</p>` : '<button class="chip" data-lam="cong-che" data-buoc="dang-ky">Đăng ký tài khoản</button>'}</div>`;
+    return { tieuDe: dk ? 'Đăng ký' : 'Vào xóm câu', than: form + ben };
   }
   async function guiCong(t) {
     if (dangLam) return;

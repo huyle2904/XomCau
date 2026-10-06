@@ -193,6 +193,20 @@ SHEET = {  # sheet sinh vật trong sinh-vat/nguon: (số cột, số hàng); ô
     # đợt 7: 2 con khe nứt mới (GPT Image 2, nền trắng đã xoá thành alpha như đợt 4)
     "sheet-sinh-vat-20.webp": (2, 1),  # Rùa Đá Sơn Tinh, Ốc Gạo Thần
     "sheet-le-hoi.webp": (3, 2),  # cá chép đỏ Tết, bao lì xì, bánh Trung Thu, đèn sao, bánh tro, lịch năm mới
+    # đợt 8: mở rộng đủ bậc cho loài thật, khe nứt và rác Việt
+    "sheet-mo-rong-1.webp": (4, 2),  # sấu, ô 1 đuối bỏ (sai đốm), tra dầu, chày; rô ba mắt, tép, ốc, cua
+    "sheet-mo-rong-2.webp": (4, 2),  # rô phi, trắm cỏ, măng, bông lau; diếc, anh vũ, chiên, tầm beluga
+    "sheet-mo-rong-3.webp": (4, 2),  # bống đuôi đèn, ô 1 bỏ (Năm Chèo sai dáng), rồng mây; 5 rác đầu
+    "sheet-mo-rong-4.webp": (4, 2),  # 8 rác
+    "sheet-mo-rong-5.webp": (4, 2),  # 8 rác
+    "sheet-mo-rong-6.webp": (2, 2),  # 4 rác cuối
+    "sheet-mo-rong-duoi.webp": (1, 1),  # đuối nâu xám đậm nhìn ngang chéo, thấy thân dày
+    "sheet-mo-rong-ngoc.webp": (3, 1),  # tép rõ râu, ốc mắt ngọc, cua hai mai tách màu (thay ô 5-7 sheet 1)
+    "sheet-mo-rong-nam-cheo.webp": (1, 1),  # cá sấu già thành tinh: rêu, ốc, sẹo, sống lưng to
+    "sheet-mo-rong-dot-2-that-1.webp": (4, 2),  # đồng, he, chốt, lươn; bống cát, tai tượng, sặc điệp, mè
+    "sheet-mo-rong-dot-2-that-2.webp": (2, 2),  # mại sọc, trôi Việt, lăng chấm, tỳ bà bướm
+    "sheet-mo-rong-dot-2-khe-1.webp": (4, 2),  # rô lá, chốt râu, ốc lúa, chép rêu; bống xu, sặc quạt, mương đuôi, tép thông
+    "sheet-mo-rong-dot-2-khe-2.webp": (1, 1),  # cua đá mắt sao
 }
 MIN_FRAC_SHEET_MOI = 0.05  # sheet AI mới có vài vệt nhiễu nhỏ ngoài vật; mảng dưới 5% mảng lớn nhất bị bỏ
 

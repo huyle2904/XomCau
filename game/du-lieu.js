@@ -18,6 +18,7 @@ export const TEN_MAP = {
 
 export const DUONG = {
   icon: url('../gui/anh/icon-px/'), // icon GUI pixel <tên>-24|40|64.png (gui/cong-cu/lam_icon_px.py)
+  iconMin: url('../gui/anh/icon/'), // icon GUI mịn <tên>.webp 160 px (gui/cong-cu/lam_icon.py), chỉ các tên trong ICON_MIN
   goc: url('../'), // gốc repo: đường ảnh trong JSON ghi từ gốc repo (như gui/anh/chuyen-map/chuyen-map.json) tính từ đây
   chuyenMap: url('../gui/anh/chuyen-map/chuyen-map.json'), // màn xe buýt khi chuyển map (choi.js xeBuyt)
   gui: url('../gui/du-lieu.json'), // mẹo và ảnh màn tải (man-tai.js)
@@ -41,6 +42,20 @@ export const DUONG = {
   vatCu: url('../map/vat-cu/atlas.json'), // thư viện vật của map cũ
   thuVien: url('../map/thu-vien/vat.json'), // thư viện vật chung (map/README.md mục 14.1): game lấy vật trang trí lễ từ đây
 };
+
+// Icon GUI: icon có tên ở đây hiện bản mịn (gui/anh/icon/<tên>.webp, thu mịn về đúng cỡ data-co, không pixelated) ở mọi chỗ trong
+// game; icon khác là icon pixel (gui/anh/icon-px, choi.js khopPixel chọn cỡ ảnh và phóng nguyên lần). Nút HUD, nút điện thoại,
+// chat, xe, mồi; cần câu và noi-npc trên nút câu là nền CSS (gui-pixel.css .nut-cau, gui-man.css #nut).
+export const ICON_MIN = new Set([
+  'gio-ca', 'can-cau', 'tu-do', 'so-ca', 'cho', 'ban-do', 'viec', 'cai-dat', 'thong-tin', 'chat', 'xe',
+  'moi-giun', 'moi-tep', 'moi-cam', 'moi-banh-mi', 'moi-dau',
+]);
+export const srcIcon = (ten, co) => (ICON_MIN.has(ten) ? `${DUONG.iconMin}${ten}.webp` : `${DUONG.icon}${ten}-${co}.png`);
+// <img> icon cỡ co px thiết kế (24 đi kèm chữ, 40 nút, dòng, tiêu đề, 64 ô lớn); khopPixel (choi.js) đặt lại cỡ theo thiết bị
+export function anhIcon(ten, co = 24) {
+  const min = ICON_MIN.has(ten);
+  return `<img class="px${min ? ' min' : ''}" src="${srcIcon(ten, co)}"${min ? ` width="${co}" height="${co}"` : ''} data-icon="${ten}" data-co="${co}" alt="">`;
+}
 
 // JSON luôn hỏi lại máy chủ (không dùng bản đệm kiểu đoán) vì dữ liệu hay được xuất lại
 async function docJson(tuGame) {

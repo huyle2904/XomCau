@@ -39,3 +39,15 @@
 .cham-than[data-hiem="quy"] { color: var(--r-quy); }
 .cham-than[data-hiem="huyen-thoai"] { color: var(--r-huyen-thoai); }
 .cham-than[data-hiem="than-thoai"] { color: var(--r-than-thoai); }
+
+.bang-keo > .ly-do { display: none; }
+.tin-cau { display: none; pointer-events: none; }
+.dien-thoai .tin-cau { position: absolute; display: grid; right: calc(var(--ap) + 92px); bottom: calc(var(--ad) + 18px); width: 162px; padding: 4px; text-align: center; }
+.tin-cau b { font: 900 20px/1.1 var(--font-tieu-de); color: var(--go-dam); }
+.tin-cau small { font: 700 12px/1.2 var(--font-chu); color: var(--go-dam); }
+.dien-thoai #the-gioi > .bang-keo { position: fixed; left: auto; top: auto; right: calc(var(--ap) + 92px); bottom: calc(var(--ad) + 8px); transform: none !important; }
+.dien-thoai .bang-keo .loi { position: static; padding: 2px; font-size: 23px; line-height: 1.1; }
+.dien-thoai .bang-keo > .ly-do { display: block; width: auto; text-align: center; margin: 0 0 4px; font-size: 12px; color: #fff; text-shadow: var(--tv1b); }
+.dien-thoai .bang-keo .khung { gap: 0; }
+/* tin câu và bảng kéo nằm đè chỗ nút mồi: lúc đang câu thì ẩn nút mồi cho khỏi lòi mép vàng dưới khung */
+.dien-thoai:has(.tin-cau:not([hidden]), #the-gioi > .bang-keo:not([hidden])) #nut-moi { visibility: hidden; }

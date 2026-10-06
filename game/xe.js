@@ -76,7 +76,7 @@ export function taoXe({ S, VP, canh, nv, bao, doi, dangCau }) {
     S.xu -= du.gia;
     t.co.push(id);
     t.dang = id;
-    bao(`Đã mua <b>${du.ten}</b>! Bấm <b>X</b> hoặc nút xe để lên xe.`);
+    bao(`Đã mua <b>${du.ten}</b>! ${window.matchMedia('(pointer: coarse)').matches ? 'Chạm <b>nút xe</b> trên màn' : 'Bấm <b>X</b> hoặc nút xe'} để lên xe.`);
     doi();
     return true;
   }

@@ -81,6 +81,11 @@ export function loaiTaiCho(loaiMap, nuocId) {
   return rac.length ? rac : loaiMap;
 }
 
+// Giờ đã đổi từ đồng hồ chung sang múi giờ game; khoảng gioCau gồm đầu, không gồm cuối.
+export function locLoaiGio(ds, gio) {
+  return ds.filter((l) => !l.gioCau || l.gioCau.some(([a, b]) => gio >= a && gio < b));
+}
+
 // Chọn loài ở chỗ phao. ds: các loài có thể ra ở đó (loaiTaiCho; mỗi loài có `hiem`, tuỳ chọn `nuoc`, `hiemHon`); moi: mồi
 // đang dùng (null = tay không); can: kết quả chiSoCan; dep: quăng đẹp. Trả id loài, ds rỗng thì null; không bao giờ ném lỗi.
 // Rác thường ra đúng tỉ lệ `rac` của mồi (không phụ thuộc số loài rác), mỗi con rác hiếm thêm RAC_HIEM; phần còn lại chọn bậc

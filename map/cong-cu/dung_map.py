@@ -608,7 +608,8 @@ DAN = [
 ]
 
 NPC = [
-    {"id": "ong-ba", "x": 880, "y": 398, "huong": "xuong", "viec": "rot-che"},
+    # trước góc trái chõng tre (chõng y 414 vẽ sau người đứng sau nó, từng che mặt Ông Ba), giữa ghế đẩu và chõng
+    {"id": "ong-ba", "x": 858, "y": 432, "huong": "xuong", "viec": "rot-che"},
     {"id": "chu-tu-luoi", "x": 205, "y": 566, "huong": "trai", "viec": "va-luoi"},
     {"id": "cu-tam", "x": 440, "y": 616, "huong": "phai", "viec": "danh-co"},
     {"id": "cu-chin", "x": 536, "y": 616, "huong": "trai", "viec": "danh-co"},

@@ -33,10 +33,13 @@ export function taoConNuoc({ D, G, canh, query, bayGio, daVao }) {
   function locLoai(mapId, nuocId, ds, pha = trangThai().pha) {
     if (!coSong(mapId, nuocId)) return ds;
     const h = C.pha[pha];
-    return ds.map((l) => {
+    const ra = [];
+    for (const l of ds) {
+      if (l.conNuoc && l.conNuoc !== pha) continue;
       const k = l.hiem === 'rac' ? h.rac : h.bac[l.hiem] ?? 1;
-      return k === 1 ? l : { ...l, heSo: (l.heSo ?? 1) * k };
-    });
+      ra.push(k === 1 ? l : { ...l, heSo: (l.heSo ?? 1) * k });
+    }
+    return ra;
   }
   const muCm = (mapId, nuocId, pha = trangThai().pha) => (coSong(mapId, nuocId) ? C.pha[pha].muCm : null);
 

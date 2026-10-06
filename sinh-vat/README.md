@@ -7,17 +7,18 @@ Vật phẩm (cần, skin cần, mèo mướp) nằm ở `vat-pham/`, không n�
 
 | Đường | Nội dung |
 | --- | --- |
-| `du-lieu.json` | Nguồn duy nhất của mọi sinh vật (73 con), game và script Python cùng đọc. |
+| `du-lieu.json` | Nguồn duy nhất của mọi sinh vật (138 mục: cá, con vật, rác), game và script Python cùng đọc. |
 | `anh/x1/<id>.png` | Bản GUI cỡ thật (sổ cá, chợ, giỏ, thẻ), viền 1 px `#2A1A14`, alpha 0 hoặc 255. |
 | `anh/bong/<id>.png` | Bóng một màu `#16262C` alpha 235 cho mục chưa mở. |
-| `anh/canh/<id>.png` | Bản trong cảnh (giơ trên đầu khi câu được, NPC câu), 73 con: diễn viên mềm cắt từ ô sheet như ảnh thẻ, dựng bởi `cong-cu/xuat_the.py`. |
+| `anh/canh/<id>.png` | Bản trong cảnh (giơ trên đầu khi câu được, NPC câu), đủ 138 mục: diễn viên mềm cắt từ ô sheet như ảnh thẻ, dựng bởi `cong-cu/xuat_the.py`. |
 | `anh/atlas/atlas.{png,json}` | Mọi x1 sinh vật gom một ảnh rộng 256 px, JSON kiểu TexturePacker "hash". |
 | `anh/dot-bien/<id>--<biến thể>.png` | Ảnh đột biến (gốc, vảy vàng, bạch tạng, phát sáng, nhiễm xạ, pha lê, đỏ Tết), hiện có cá rô đồng và cá chép. |
 | `nguon/sheet-ca-rac.webp`, `nguon/sheet-sinh-vat-<n>.webp` | Sheet AI gốc; lưới từng sheet khai ở `SHEET` trong `cong-cu-chung/xu_ly_sprite.py`. |
 | `cong-cu/xuat_sinh_vat.py` | Lệnh xuất x1, bóng, atlas; chứa `SUA_X1` và các hàm sửa tay. |
 | `cong-cu/dot_bien.py` | Đột biến bằng code (giữ viền, đổi dải màu theo độ sáng, quầng sáng). |
-| `xem/23-sinh-vat-xem.html` | Trang duyệt: bảng duyệt, cỡ thật x1 và x2, trong cảnh; lọc theo đợt (`?nhom=4` là 3 con Phố Cầu Son, `?nhom=5` là 10 con Đồi Thông Thác Bạc, `?nhom=6` 6 con lễ hội, `?nhom=7` 2 con khe nứt mới). |
-| `xem/the-net.png` | Ảnh thẻ nét cạnh x1 của mọi con (73) và vật phẩm, dựng bởi `cong-cu/xuat_the.py`. |
+| `xem/23-sinh-vat-xem.html` | Trang duyệt: bảng duyệt, cỡ thật x1 và x2, trong cảnh; lọc theo đợt (`?nhom=4` là 3 con Phố Cầu Son, `?nhom=5` là 10 con Đồi Thông Thác Bạc, `?nhom=6` 6 con lễ hội, `?nhom=7` 2 con khe nứt mới, `?nhom=8` mở rộng lần 1: 19 sinh vật và 25 rác, `?nhom=9` mở rộng lần 2: 12 loài thật và 9 khe nứt). |
+| `xem/the-net.png` | Ảnh thẻ nét cạnh x1 của mọi con (138) và vật phẩm, dựng bởi `cong-cu/xuat_the.py`. |
+| `xem/mo-rong.png`, `xem/mo-rong-dot-2.png` | Ảnh duyệt hai đợt mở rộng (đợt 8, đợt 9): thẻ nét, x1 phóng x3, ảnh cảnh; dựng lại: `python sinh-vat/cong-cu/xuat_the.py --xem-mo-rong`. Thiết kế ở `tai-lieu/thiet-ke/sinh-vat-mo-rong.md`. |
 | `xem/24-sinh-vat-that.png` | Ảnh duyệt chuẩn của 10 loài có thật (đợt 3), x4 cạnh x1. |
 | `xem/bang-dot-bien.png` | Bảng xem nhanh các biến thể đột biến. |
 

@@ -3,13 +3,12 @@
 // Tới chỗ bạn theo map chung (xe nếu khác map), không phòng hay sức chứa.
 // Nhà riêng (nha.js): bạn đang ở nhà mình ('nha-<uid bạn>') thì "Tới nhà bạn" (quyền nhà cho phép), đang ở nhà mình thì "Mời qua
 // nhà" (máy chủ moi_qua_nha gửi tin kb 'moi-nha' tới mọi tab của bạn, bên kia hiện hộp "Qua nhà").
-import { DUONG } from './du-lieu.js';
+import { anhIcon as icon } from './du-lieu.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const O_TP = ['toc', 'ao', 'quan', 'dep', 'non', 'mat'];
 // bộ đồ từ máy chủ (người khác tự ghi): chỉ giữ ô đồ và gương mặt, giá trị là chuỗi
 const locTp = (tp) => Object.fromEntries(O_TP.filter((o) => typeof tp?.[o] === 'string').map((o) => [o, tp[o]]));
-const icon = (ten, co = 24) => `<img class="px" src="${DUONG.icon}${ten}-${co}.png" data-icon="${ten}" data-co="${co}" alt="">`;
 
 const KQ_KET_BAN = {
   'da-gui': (t) => `Đã gửi lời mời kết bạn tới <b>${t}</b>, chờ bạn ấy đồng ý nha.`,

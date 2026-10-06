@@ -2,10 +2,13 @@
 
 /* ---------- trong nhà: nút Trang trí thay nút câu, nút Nhà thay nút mồi; không câu, xe đỗ ngoài cửa ---------- */
 #gui.trong-nha :is(#nut, #nut-moi, #nut-xe, #bang-moi) { display: none; }
+/* icon trên nút là ::before của .nut-cau (gui-pixel.css), ở đây icon pixel nên hiện pixelated */
 .nut-trang-tri { position: absolute; right: calc(var(--ap) + 18px); bottom: calc(var(--ad) + 12px); font-size: 13px;
-  background: url(../gui/anh/icon-px/trang-tri-40.png) center 10px / 40px 40px no-repeat, url(../gui/anh/khung/nut-cau.png) 0 0 / 88px 94px no-repeat; }
-.nut-trang-tri.bat { background-image: url(../gui/anh/icon-px/trang-tri-40.png), url(../gui/anh/khung/nut-cau-cho.png); transform: translateY(2px); }
+  --icon-nut: url(../gui/anh/icon-px/trang-tri-40.png); background: url(../gui/anh/khung/nut-cau.png) 0 0 / 88px 94px no-repeat; }
+.nut-trang-tri::before { image-rendering: pixelated; }
+.nut-trang-tri.bat { background-image: url(../gui/anh/khung/nut-cau-cho.png); transform: translateY(2px); }
 .dien-thoai .nut-trang-tri { right: calc(var(--ap) + 8px); bottom: calc(var(--ad) + 4px); }
+.nut-trang-tri.tv { --icon-nut: url(../gui/anh/icon-px/tv-40.png); }
 
 /* ---------- bảng trang trí (bảng bên khung gỗ như tủ đồ): món đang chọn, kho nội thất cuộn bên trong ---------- */
 .bang-trang-tri { grid-template-rows: auto auto auto minmax(0, 1fr); width: 360px; }

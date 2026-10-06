@@ -6,14 +6,13 @@
 // Giao ở màn "Đơn hàng" (nút trong hộp nói chuyện với bà Sáu): mỗi con trong đơn lấy con giá cao nhất cùng loài trong giỏ.
 // Lời bà Sáu khi mở hộp nhắc đơn (`loi.dat` lúc chưa giao con nào, `loi.con` còn thiếu, `loi.du` đã đủ); nhãn tên có "!" khi
 // đơn hôm nay chưa đủ. Trạng thái: S.donHang { ngay, ds: [{ id, heSo, giao }], du }.
-import { DUONG } from './du-lieu.js';
+import { DUONG, anhIcon as ic } from './du-lieu.js';
 import * as NV from './nhiem-vu.js';
 
 export function taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa }) {
   const NPC_DAT = Object.keys(NPC).filter((id) => NPC[id].datHang);
   const so = (n) => n.toLocaleString('vi-VN');
   const anhThe = (id) => `<img class="anh-the" src="${DUONG.sinhVat.the}${id}.webp" alt="" decoding="async">`;
-  const ic = (ten, co = 24) => `<img class="px" src="${DUONG.icon}${ten}-${co}.png" data-icon="${ten}" data-co="${co}" alt="">`;
 
   // bốc đơn mới cho ngày `ngay` (ngẫu nhiên theo máy; mỗi người một đơn)
   function bocDon(dh) {

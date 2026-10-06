@@ -85,8 +85,9 @@
       },
       {
         "id": "nm-cau", "loai": "nguoiMoi",
-        "ten": "Câu 3 con", "moTa": "Ra bến đá trước cây gạo câu 3 con. Phao chìm hẳn mới giật.",
+        "ten": "Câu 3 con", "moTa": "Con đầu là cá tập hiền. Phao chìm mới giật. Giữ khi dây xanh, nhả khi dây căng.",
         "dieuKien": {"su": "cauDuoc", "so": 3}, "dich": {"nuoc": true, "map": "ben-ong-ba", "diem": [805, 610]},
+        "caTap": {"loai": "ca-long-tong", "keo": {"luc": 22, "giay": 40, "ben": 5, "nhip": 2, "dai": 0.7, "cuaSo": 4, "ria": 0}},
         "xong": "Giỏi lắm! Toàn cá hiền. Bữa nào trời đổi thì canh mấy con lạ nghe. Đem cá lại quán, Ông mua cho.",
         "thuong": {"xu": 20}
       },
@@ -112,6 +113,24 @@
         "dieuKien": {"su": "moMan", "man": "so-ca"}, "dich": {"hud": "so-ca"},
         "xong": "Sổ ghi cả cá thường lẫn sinh vật khe nứt đó con. Mỗi ngày xóm có 3 việc nhỏ, bấm <b>Việc</b> để coi.",
         "thuong": {"xu": 50, "kn": 20}
+      },
+      {
+        "id": "dau-me-ca", "loai": "buoiDau", "ten": "Mẻ cá ra trò",
+        "moTa": "Câu thêm 8 con cá sau buổi tập. Ông tặng xu và giun, khỏi lo hết mồi.",
+        "dieuKien": {"su": "cauDuoc", "so": 8, "khongRac": true},
+        "thuong": {"xu": 100, "moi": {"giun": 10}}
+      },
+      {
+        "id": "dau-ban-ca", "loai": "buoiDau", "ten": "Tiền áo mới",
+        "moTa": "Bán cá lấy 300 xu. Xu bán cộng dồn, không cần một giỏ lớn.",
+        "dieuKien": {"su": "ban", "dem": "xu", "so": 300},
+        "thuong": {"xu": 150}
+      },
+      {
+        "id": "dau-tay-quen", "loai": "buoiDau", "ten": "Tay câu quen việc",
+        "moTa": "Câu thêm 10 con cá. Xong có xu sắm đồ và cám thử cá Khá.",
+        "dieuKien": {"su": "cauDuoc", "so": 10, "khongRac": true},
+        "thuong": {"xu": 250, "moi": {"cam": 5}}
       },
       {
         "id": "ngay-cau-5", "loai": "ngay",
@@ -146,7 +165,7 @@
       },
       {
         "id": "kn-khe", "loai": "kheNut",
-        "ten": "Gặp sinh vật khe nứt", "moTa": "Câu 1 sinh vật khe nứt bất kỳ, con Quý như Bạch Tuộc Con, Rùa Đá Sơn Tinh cũng được.",
+        "ten": "Gặp sinh vật khe nứt", "moTa": "Câu 1 sinh vật khe nứt bất kỳ, từ con Thường như Ếch Ộp Ca Sĩ tới con thần thoại đều được.",
         "dieuKien": {"su": "cauDuoc", "nhom": "khe-nut"},
         "xong": "Trời đất, con lạ dưới khe lên thiệt! Đem lại Ông coi, Ông trả giá cao lắm đó con.",
         "thuong": {"moi": {"banh-mi": 1}}
@@ -362,7 +381,7 @@
       "Xe về rồi em! Xe đạp mini, xe máy, xe điện mini, chạy đi câu khắp xóm.",
       "Chị lau xe từ sáng, bóng loáng luôn. Thích chiếc nào thì bấm Xem xe nha.",
       "Có xe rồi thì từ phố về Bến Cây Gạo nhanh như gió.",
-      "Lên xe, xuống xe bấm phím X nha em. Ra tới bờ cầm cần lên là tự xuống xe."
+      "Lên xe, xuống xe bấm {nutXe} nha em. Ra tới bờ cầm cần lên là tự xuống xe."
     ],
     "xe": {"nut": "Xem xe"}
   },

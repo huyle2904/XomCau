@@ -8,12 +8,11 @@
 // Chạy được ở mọi map: NPC nào có khoá thì có việc; ?npcThu=<id,id> (choi.js) gọi NPC đó tới cạnh chỗ xuất hiện để thử trước
 // khi map của họ vào game.
 import { HIEM } from './bac-hiem.js';
-import { DUONG } from './du-lieu.js';
+import { DUONG, anhIcon as ic } from './du-lieu.js';
 
 export function taoViecNpc({ G, S, NPC, VP, chuHud, luuNgay, chupCanh, amThanh }) {
   const so = (n) => n.toLocaleString('vi-VN');
   const thamSo = (o) => JSON.stringify(o).replace(/"/g, '&quot;');
-  const ic = (ten, co = 24) => `<img class="px" src="${DUONG.icon}${ten}-${co}.png" data-icon="${ten}" data-co="${co}" alt="">`;
   const anhThe = (id) => `<img class="anh-the" src="${DUONG.sinhVat.the}${id}.webp" alt="" decoding="async">`;
   const dauNpc = (n) => `<canvas data-tp="${thamSo(n.tp)}" data-cat="dau"></canvas>`;
   const tenMoi = (id) => VP.moi.find((m) => m.id === id);

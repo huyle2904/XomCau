@@ -97,6 +97,10 @@ export function gop(a, b, g, { tap, uuTien = 'moi', lucA = 0, lucB = 0 }) {
     const [ka, kb] = [xa(a.kheNut), xa(b.kheNut)];
     r.kheNut = (ka[0] - kb[0] || ka[1] - kb[1]) >= 0 ? a.kheNut ?? b.kheNut : b.kheNut;
   }
+  if ('buoiDau' in a || 'buoiDau' in b) {
+    const [da, db] = [xa(a.buoiDau), xa(b.buoiDau)];
+    r.buoiDau = (da[0] - db[0] || da[1] - db[1]) >= 0 ? a.buoiDau ?? b.buoiDau : b.buoiDau;
+  }
   if ('moDau' in a || 'moDau' in b) r.moDau = a.moDau || b.moDau || '';
   const va = obj(a.viecNgay), vb = obj(b.viecNgay);
   if ((va.ngay || '') !== (vb.ngay || '')) r.viecNgay = (va.ngay || '') > (vb.ngay || '') ? va : vb;

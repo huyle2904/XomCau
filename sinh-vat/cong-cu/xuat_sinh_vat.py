@@ -28,8 +28,24 @@ MAU_BONG = (22, 38, 44, 235)  # bóng một màu #16262C cho mục chưa mở tr
 BANG_DOT3 = 104  # số màu `pixelize` dùng cho sheet đợt 3; màu nối sau đó chỉ để sửa tay (môi hồng đậm cá hường)
 SHEET_BANG_DU = {"sheet-sinh-vat-11.webp", "sheet-sinh-vat-12.webp", "sheet-sinh-vat-13.webp", "sheet-sinh-vat-14.webp",
                  "sheet-sinh-vat-15.webp", "sheet-sinh-vat-16.webp", "sheet-sinh-vat-17.webp", "sheet-sinh-vat-18.webp",
-                 "sheet-sinh-vat-19.webp", "sheet-le-hoi.webp", "sheet-sinh-vat-20.webp"}
+                 "sheet-sinh-vat-19.webp", "sheet-le-hoi.webp", "sheet-sinh-vat-20.webp",
+                 *(f"sheet-mo-rong-{n}.webp" for n in range(1, 7)), "sheet-mo-rong-duoi.webp",
+                 "sheet-mo-rong-ngoc.webp", "sheet-mo-rong-nam-cheo.webp",
+                 *(f"sheet-mo-rong-dot-2-{nhom}-{n}.webp" for nhom in ("that", "khe") for n in (1, 2))}
 NGUON_KEO_DOC = {"ca-lim-kim": 1.15}  # kéo ảnh nguồn theo chiều đứng trước khi thu: thân lìm kìm đầy hơn một chút
+# làm mượt ảnh nguồn (Gauss trên màu đã nhân alpha, bán kính = hệ số x cỡ một ô x1) trước khi thu: sheet đợt 9 vẽ vảy
+# chi tiết, thu thẳng ra lốm đốm; mượt rồi thu thì giữ khối đổ bóng như cá mè vinh
+NGUON_MUOT = {i: 0.45 for i in ("ca-he-vang", "ca-tai-tuong", "ca-sac-diep", "ca-me-trang", "ca-mai-soc",
+                                "ca-troi-viet", "ca-chot", "ca-lang-cham", "tep-rau-thong")}
+
+
+def lam_muot(src: Image.Image, k: float) -> Image.Image:
+    a = np.array(src.convert("RGBA")).astype(np.float32)
+    al = a[..., 3:4] / 255
+    mau = ndimage.gaussian_filter(a[..., :3] * al, (k, k, 0))
+    am = ndimage.gaussian_filter(al, (k, k, 0))
+    rgb = np.where(am > 1e-3, mau / np.maximum(am, 1e-3), 0)
+    return Image.fromarray(np.concatenate([np.clip(rgb, 0, 255), a[..., 3:4]], -1).astype(np.uint8), "RGBA")
 
 
 # ---------- sửa tay trên lưới x1 (hoa văn, râu, môi đặt từng ô) ----------
@@ -846,6 +862,279 @@ def sua_dep_tong(l: LuoiX1) -> None:
 
 
 
+def sua_sau_xiem(l: LuoiX1) -> None:
+    # Ô trắng trong vòng đuôi là nền bị sheet giữ kín, không phải vệt trắng trên lưng.
+    yy, xx = l.luoi
+    rgb = l.a[..., :3].astype(np.int16)
+    trang = l.dac & (rgb.min(-1) > 185) & (rgb.max(-1) - rgb.min(-1) < 32)
+    l.a[trang & (xx < l.a.shape[1] * 0.4) & (yy < l.a.shape[0] * 0.5), 3] = 0
+    mat = l.dac & (xx > l.a.shape[1] * 0.8) & (yy < l.a.shape[0] * 0.6)
+    l.to_bac(l.dac & ~mat, [(61, 47, 32), (95, 121, 56), (154, 139, 76), (211, 184, 146)], sigma=0.65)
+    for x in range(18, 49, 5):
+        t0, _ = l.bien_cot()
+        y = max(0, int(t0[x])) + 3
+        l.to(l.duong([(x, y), (x + 2, y)]), (61, 47, 32))
+
+
+def sua_nam_cheo(l: LuoiX1) -> None:
+    # X1 giữ dáng sấu nặng, hai chân và mõm dài; bỏ texture ảnh gốc bị thu thành đốm.
+    l.mo_rong(duoi=max(0, 34 - l.a.shape[0]))
+    l.a.fill(0)
+    yy, xx = l.luoi
+    def vung(diem):
+        im = Image.new("1", (l.a.shape[1], l.a.shape[0]), 0)
+        ImageDraw.Draw(im).polygon(diem, fill=1)
+        return np.array(im, bool)
+    than = vung([(0, 20), (2, 15), (7, 12), (10, 14), (6, 16), (5, 19), (13, 22),
+                 (19, 15), (23, 10), (42, 9), (50, 11), (55, 12), (57, 13), (65, 13),
+                 (69, 15), (68, 19), (61, 21), (55, 22), (48, 25), (25, 26), (16, 27), (7, 25)])
+    l.them(than, (95, 121, 56))
+    l.to(than & (yy <= 15), (178, 165, 110))
+    l.to(than & (yy >= 23), (48, 69, 31))
+    for x in (23, 30, 37, 44, 50):
+        l.them(vung([(x - 2, 11), (x - 2, 5), (x, 1 if x == 37 else 3), (x + 2, 6), (x + 3, 11)]), (211, 184, 146))
+        l.to(l.duong([(x + 1, 6), (x + 2, 10)]), (111, 83, 58))
+    for x in (25, 47):
+        chan = vung([(x - 3, 22), (x + 1, 22), (x + 3, 28), (x + 6, 30),
+                     (x + 6, 32), (x - 1, 32), (x - 4, 29)])
+        l.them(chan, (48, 69, 31))
+        l.to(chan & (yy <= 27), (95, 121, 56))
+        for nx in (x, x + 3):
+            l.to(l.duong([(nx, 30), (nx + 1, 30)]), (211, 184, 146))
+    for diem in ([(20, 11), (27, 10), (30, 12), (26, 15), (19, 15)],
+                 [(38, 11), (46, 11), (49, 14), (45, 17), (39, 15)]):
+        l.to(vung(diem), (86, 154, 90))
+    l.to(l.duong([(55, 18), (61, 19), (67, 17)]), (42, 26, 20))
+    l.to(l.duong([(60, 20), (60, 24), (59, 27)]), (86, 154, 90))
+    l.to(l.duong([(64, 20), (64, 23), (63, 26)]), (86, 154, 90))
+    l.them(vung([(54, 13), (58, 13), (59, 14), (58, 16), (54, 16)]), (42, 26, 20))
+    l.to((xx >= 55) & (xx <= 57) & (yy >= 14) & (yy <= 15), (96, 200, 180))
+    l.to((xx == 57) & (yy == 14), (253, 230, 154))
+    for x in (31, 36, 41):
+        l.to(l.duong([(x, 19), (x + 2, 18), (x + 3, 20)]), (48, 69, 31))
+
+
+def sua_duoi_nuoc_ngot(l: LuoiX1) -> None:
+    rgb = l.a[..., :3].astype(np.float32)
+    yy, xx = l.luoi
+    mat = l.dac & (xx > l.a.shape[1] * 0.75) & ((rgb @ _LUM) < 48)
+    l.to_bac(l.dac & ~mat, [(61, 47, 32), (111, 83, 58), (174, 165, 154)], sigma=0.65)
+
+
+# Đợt 9 (main không duyệt lưới vảy, mảng trắng khối, thân bậc thang): nguồn làm mượt trước khi thu (NGUON_MUOT) để giữ
+# đổ bóng của sheet như cá mè vinh, cá linh; thân bạc ép 3-4 tông theo độ sáng, dọn điểm lẻ, râu và sợi vây vẽ lại 1 ô.
+def _bo_rau(l: LuoiX1) -> None:
+    """Bỏ hạt râu lấy mẫu dưới đầu (nửa phải, dưới bụng của phần đặc sau phép mở chữ thập) và mảng vụn dưới 5 ô."""
+    yy, xx = l.luoi
+    co = ndimage.binary_opening(l.dac, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool))
+    duoi = np.where(co.any(0), co.shape[0] - 1 - np.argmax(co[::-1], 0), -1)
+    l.a[(yy > duoi[xx]) & (xx > l.a.shape[1] * 0.55), 3] = 0
+    _bo_vun(l, 5)
+
+
+def _bo_vun(l: LuoiX1, nho: int) -> None:
+    nhan, n = ndimage.label(l.dac, structure=np.ones((3, 3), bool))
+    for k, so in enumerate(ndimage.sum(l.dac, nhan, range(1, n + 1)), 1):
+        if so < nho:
+            l.a[nhan == k, 3] = 0
+
+
+def _lap_lo(l: LuoiX1) -> None:
+    """Lỗ trong thân lấy màu ô đặc gần nhất."""
+    lo = ndimage.binary_fill_holes(l.dac) & ~l.dac
+    if lo.any():
+        iy, ix = ndimage.distance_transform_edt(~l.dac, return_distances=False, return_indices=True)
+        l.a[lo] = l.a[iy[lo], ix[lo]]
+
+
+def _bo_diem_le(l: LuoiX1) -> None:
+    """Ô khác màu cả 8 ô đặc kề thì lấy màu nhiều nhất trong các ô kề (bỏ chấm vụn, giữ nét 2 ô trở lên)."""
+    a, d = l.a, l.dac
+    h, w = d.shape
+    khoa = (a[..., 0].astype(np.int32) << 16) | (a[..., 1].astype(np.int32) << 8) | a[..., 2]
+    moi = a.copy()
+    for y, x in zip(*np.nonzero(d)):
+        ke = [(khoa[y + dy, x + dx], y + dy, x + dx) for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+              if (dy or dx) and 0 <= y + dy < h and 0 <= x + dx < w and d[y + dy, x + dx]]
+        if not ke or any(k == khoa[y, x] for k, _, _ in ke):
+            continue
+        nhieu = max(set(k for k, _, _ in ke), key=[k for k, _, _ in ke].count)
+        _, ky, kx = next(v for v in ke if v[0] == nhieu)
+        moi[y, x, :3] = a[ky, kx, :3]
+    l.a = moi
+
+
+def _ca_muot(l: LuoiX1, tong=None, ti_le=None, vay=None, vay_ti_le=None, mat: tuple[float, int] | None = None,
+             rau=None, them=None) -> None:
+    """Cá đợt 9: `tong`/`vay` ép thân/vây về các tông (tối -> sáng) theo độ sáng; `them(l, than, xt)` vẽ hoa văn;
+    `mat` (tỉ lệ độ cao, lùi từ mút mõm) vẽ lại mắt; `rau(l, xf, ye)` vẽ râu sau viền."""
+    if rau:
+        _bo_rau(l)
+    _lap_lo(l)
+    than, _, xt = _than_vay(l, 2)
+    if tong:
+        l.to_bac(than, tong, 0.5, ti_le)
+    if vay:
+        l.to_bac(l.dac & ~than, vay, 0.5, vay_ti_le)
+    if them:
+        them(l, than, xt)
+    for _ in range(2):
+        _bo_diem_le(l)
+    _, t0, t1 = _t_doc(than)
+    xf = int(np.nonzero(l.dac.any(0))[0].max())
+    ti, lui = mat or (0.32, 5)
+    ye = int(t0[xf - lui] + round(ti * (t1[xf - lui] - t0[xf - lui])))
+    if mat:
+        _ve_mat(l, xf - lui, ye, 2)
+    if rau:
+        rau(l, xf, ye)
+
+
+def _soi_bung(lui: int, dai: int, mau: tuple[int, int, int]):
+    """Hai sợi vây bụng (cá sặc, tai tượng): từ bụng, cách mút mõm `lui` cột, chạy ra sau `dai` cột."""
+    def ve(l: LuoiX1, xf: int, _ye: int) -> None:
+        _, duoi = l.bien_cot()
+        x = xf - lui
+        y = int(duoi[x])
+        l.mo_rong(duoi=max(0, y + 8 - l.a.shape[0]))
+        for ox, oy in ((0, 0), (2, 1)):
+            l.sau_vien(l.duong([(x - ox, y + 1 + oy), (x - 3 - ox, y + 4 + oy), (x - dai - ox, y + 6 + oy)]), mau)
+    return ve
+
+
+_BAC4 = [(69, 74, 62), (128, 134, 117), (174, 165, 154), (211, 208, 204)]
+_VAY_BAC = [(69, 74, 62), (128, 134, 117), (174, 165, 154)]
+
+
+def sua_ca_he_vang(l: LuoiX1) -> None:
+    _ca_muot(l)
+
+
+def sua_ca_mai_soc(l: LuoiX1) -> None:
+    _ca_muot(l)
+
+
+def sua_ca_troi_viet(l: LuoiX1) -> None:
+    _ca_muot(l, _BAC4, (2, 3, 3, 2), _VAY_BAC, mat=(0.32, 5))
+
+
+def sua_ca_me_trang(l: LuoiX1) -> None:
+    _ca_muot(l, _BAC4, (2, 3, 4, 4), _VAY_BAC, mat=(0.6, 6))
+
+
+def sua_ca_tai_tuong(l: LuoiX1) -> None:
+    _ca_muot(l, [(47, 51, 32), (69, 74, 62), (128, 134, 117), (174, 165, 154)], (2, 3, 3, 2),
+             [(47, 51, 32), (69, 74, 62), (128, 134, 117)], mat=(0.32, 5), rau=_soi_bung(16, 16, (127, 128, 61)))
+
+
+def sua_ca_sac_diep(l: LuoiX1) -> None:
+    _ca_muot(l, [(128, 134, 117), (174, 165, 154), (211, 208, 204)], (3, 4, 5), _VAY_BAC, (1, 2, 2),
+             mat=(0.32, 5), rau=_soi_bung(15, 15, (128, 134, 117)))
+
+
+def _rau_lien(l: LuoiX1, xf: int, y: int, dai: int) -> None:
+    # Giữ thân/vây; chỉ bỏ các hạt râu lấy mẫu phía dưới rồi nối lại bằng nét 1 ô.
+    yy, xx = l.luoi
+    co = ndimage.binary_opening(l.dac, structure=np.array([[0, 1, 0], [1, 1, 1], [0, 1, 0]], bool))
+    duoi = np.where(co.any(0), co.shape[0] - 1 - np.argmax(co[::-1], 0), -1)
+    l.a[(yy > duoi[xx] + 1) & (xx > l.a.shape[1] * 0.55), 3] = 0
+    y = max(y, int(duoi[min(xf, len(duoi) - 1)]))
+    l.mo_rong(duoi=max(0, y + 9 - l.a.shape[0]))
+    for dx, dy in ((0, 0), (2, 2)):
+        l.sau_vien(l.duong([(xf - 1 - dx, y + dy), (xf - 6 - dx, y + 4 + dy),
+                            (xf - dai, y + 6 + dy)]), (42, 26, 20))
+
+
+def sua_ca_chot(l: LuoiX1) -> None:
+    _ca_muot(l, rau=lambda l, xf, ye: _rau_lien(l, xf, ye + 4, 18))
+
+
+def _cham_lang(l: LuoiX1, than: np.ndarray, xt: int) -> None:
+    """Thân vàng nâu 3 tông, hai hàng đốm 2x2 so le."""
+    l.to_bac(than, [(111, 83, 58), (193, 139, 76), (239, 209, 155)], 1.0, (2, 3, 2))
+    _, t0, t1 = _t_doc(than)
+    for ty, dx in ((0.3, 0), (0.58, 3)):
+        for x in range(xt + 3 + dx, l.a.shape[1] - 11, 6):
+            if than[:, x].any():
+                y = int(round(t0[x] + ty * (t1[x] - t0[x])))
+                l.to(_hinh(l, ["XX", "XX"], x, y) & than, (73, 50, 34))
+
+
+def sua_ca_lang_cham(l: LuoiX1) -> None:
+    _ca_muot(l, them=_cham_lang, rau=lambda l, xf, ye: _rau_lien(l, xf, ye + 4, 20))
+
+
+def _canh_thong(l: LuoiX1, diem: list[tuple[int, int]]) -> None:
+    """Râu cành thông sau viền: cuống 1 ô xanh rêu, lá kim 1 ô hai bên mỗi 2 ô."""
+    cuong = l.duong(diem)
+    h, w = cuong.shape
+    la = np.zeros_like(cuong)
+    k = 0
+    for (x0, y0), (x1, y1) in zip(diem, diem[1:]):
+        n = max(abs(x1 - x0), abs(y1 - y0))
+        for i in range(n):
+            k += 1
+            if k < 4 or k % 2:
+                continue
+            x, y = round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n)
+            for s in (-1, 1):
+                ox, oy = (0, s) if abs(x1 - x0) >= abs(y1 - y0) else (s, 0)
+                if 0 <= x + ox < w and 0 <= y + oy < h:
+                    la[y + oy, x + ox] = True
+    l.sau_vien(cuong & ~l.dac, (48, 69, 31))
+    l.sau_vien(la & ~cuong & ~l.dac, (119, 201, 71))
+
+
+def sua_tep_rau_thong(l: LuoiX1) -> None:
+    """Bỏ râu xanh của sheet (thu nhỏ thành mảng tối), thân cam 4 tông có vạch đốt, chân nâu, mắt to viền sáng, hai
+    râu cành thông vẽ lại sau viền."""
+    rgb = l.a[..., :3].astype(int)
+    xanh = l.dac & (rgb[..., 1] > rgb[..., 0] + 5)
+    l.a[ndimage.binary_dilation(xanh) & l.dac & (rgb[..., 0] <= 150), 3] = 0
+    _bo_vun(l, 6)
+    _lap_lo(l)
+    y, x = np.mgrid[-2:3, -2:3]
+    than = ndimage.binary_opening(np.pad(l.dac, 3), structure=x * x + y * y <= 5)[3:-3, 3:-3]
+    nhan, n = ndimage.label(than)
+    than = nhan == 1 + int(np.argmax(ndimage.sum(than, nhan, range(1, n + 1))))
+    l.to_bac(than, [(176, 91, 49), (234, 123, 81), (239, 175, 95), (253, 230, 154)], 1.0, (2, 4, 3, 1))
+    l.to_bac(l.dac & ~than, [(104, 51, 33), (176, 91, 49)], 0.6)
+    cot = np.nonzero(than.any(0))[0]
+    x0, xf = int(cot.min()), int(cot.max())
+    _, t0, t1 = _t_doc(than)
+    for xs in range(x0 + 9, xf - 12, 5):
+        l.to(l.duong([(xs, int(t0[xs]) + 1), (xs - 1, int(t0[xs] + 0.75 * (t1[xs] - t0[xs])))]) & than, (176, 91, 49))
+    _mat_dau(l, 5, 0.25, 2, (252, 248, 232))
+    t = int(t0[xf - 6])
+    _canh_thong(l, [(xf - 2, t), (xf + 1, t - 5), (xf + 2, t - 9), (xf - 1, t - 12), (xf - 8, t - 13),
+                    (xf - 15, t - 12), (xf - 21, t - 10)])
+    _canh_thong(l, [(xf, t + 1), (xf + 5, t - 2), (xf + 8, t - 7), (xf + 7, t - 12), (xf + 4, t - 15)])
+
+
+def sua_cua_da_mat_sao(l: LuoiX1) -> None:
+    def phan_loai(rgb):
+        r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+        return np.where((r > 170) & (g > 0.74 * r) & (b < 130), 2,
+                        np.where((g > r - 2) & (b > r - 8), 1, 0))
+    phan = _lop_nguon(l, phan_loai, 3)
+    mai = (phan[..., 1] > 0.35) & l.dac
+    yy, xx = l.luoi
+    h, w = l.a.shape[:2]
+    # Chỉ mắt trên mai; phần càng vàng không phải mắt.
+    mat = (phan[..., 2] > 0.2) & l.dac & (xx > 0.3 * w) & (xx < 0.7 * w) & (yy > 0.25 * h) & (yy < 0.5 * h)
+    nhan, n = ndimage.label(mat)
+    ids = sorted(range(1, n + 1), key=lambda i: int((nhan == i).sum()), reverse=True)[:2]
+    tam = ndimage.center_of_mass(mat, nhan, ids)
+    l.to_bac(l.dac & ~mai, [(104, 51, 33), (176, 91, 49), (239, 175, 95)])
+    l.to_bac(mai, [(79, 94, 99), (119, 134, 139), (174, 165, 154)])
+    for y, x in sorted(tam, key=lambda p: p[1]):
+        x, y = round(x), round(y)
+        sao = _hinh(l, ["..X..", ".XXX.", "XXXXX", ".XXX.", "X...X"], x, y)
+        l.to(ndimage.binary_dilation(sao), (42, 26, 20))
+        l.to(sao, (255, 214, 64))
+        l.to(_hinh(l, ["X"], x, y - 1), (252, 248, 232))
+
+
 SUA_X1 = {  # sinh vật cần đặt tay hoa văn, râu, môi trên lưới x1
     "ba-ba": sua_ba_ba,
     "ca-chach-lau": sua_chach_lau,
@@ -867,6 +1156,19 @@ SUA_X1 = {  # sinh vật cần đặt tay hoa văn, râu, môi trên lưới x1
     "ca-tram-den": sua_tram_den,
     "ca-chinh-hoa": sua_chinh_hoa,
     "dep-tong-lac-trai": sua_dep_tong,
+    "ca-sau-xiem": sua_sau_xiem,
+    "ong-nam-cheo": sua_nam_cheo,
+    "ca-duoi-nuoc-ngot": sua_duoi_nuoc_ngot,
+    "ca-he-vang": sua_ca_he_vang,
+    "ca-troi-viet": sua_ca_troi_viet,
+    "ca-me-trang": sua_ca_me_trang,
+    "ca-mai-soc": sua_ca_mai_soc,
+    "ca-tai-tuong": sua_ca_tai_tuong,
+    "ca-sac-diep": sua_ca_sac_diep,
+    "ca-chot": sua_ca_chot,
+    "ca-lang-cham": sua_ca_lang_cham,
+    "tep-rau-thong": sua_tep_rau_thong,
+    "cua-da-mat-sao": sua_cua_da_mat_sao,
 }
 
 
@@ -900,6 +1202,8 @@ def xuat_sinh_vat(ten_xuat: list[str] | None = None) -> dict[str, Image.Image]:
             raise ValueError(f"{sheet} ô {o} ({ten}) trống")
         if ten in NGUON_KEO_DOC:
             src = src.resize((src.width, round(src.height * NGUON_KEO_DOC[ten])), Image.Resampling.BICUBIC)
+        if ten in NGUON_MUOT:
+            src = lam_muot(src, NGUON_MUOT[ten] * src.width / (rong - 2))
         b = bang[:BANG_DOT3] if sheet in SHEET_BANG_DU else bang[:BANG_CU]
         if ten in SUA_X1:
             luoi = LuoiX1(np.array(pixelize(src, rong - 2, b, outline=False)), bang, src)

@@ -116,7 +116,8 @@
   "nguoiMoi": {
     "do": ["toc-ngan", "toc-duoi-ngua", "ao-ba-lo-trang", "quan-dui-xanh", "dep-lao-xanh", "non-la"],
     "can": "can-tre",
-    "moi": "giun"
+    "moi": "giun",
+    "mucTieu": [{"nhom": "do", "id": "ao-ba-lo-soc"}, {"nhom": "do", "id": "ao-dai-do"}, {"nhom": "can", "id": "can-may"}]
   },
   "beCa": {
     "bac": [{"sucChua": 4}, {"sucChua": 6, "xu": 600}, {"sucChua": 9, "xu": 1800}, {"sucChua": 12, "xu": 4000}, {"sucChua": 16, "xu": 8000}]
@@ -131,17 +132,25 @@
   "thuongSoCa": {
     "ben-ong-ba": [
       {"so": 5, "thuong": {"moi": {"giun": 10}}},
-      {"so": "het", "thuong": {"xu": 400, "kn": 30, "moi": {"cam": 15}, "vatLieu": {"vay-ca": 3}}, "danhHieu": "trum-ao-ong-ba"}
+      {"so": 10, "thuong": {"kn": 20, "moi": {"cam": 5}}},
+      {"so": 20, "thuong": {"xu": 400, "kn": 30, "vatLieu": {"vay-ca": 3}}},
+      {"so": 30, "thuong": {"xu": 800, "kn": 50, "vatLieu": {"vay-ca": 4}}},
+      {"so": "het", "thuong": {"xu": 1500, "kn": 80, "moi": {"cam": 15}, "vatLieu": {"vay-ca": 5}}, "danhHieu": "trum-ao-ong-ba"}
     ],
     "pho-cau-son": [
       {"so": 5, "thuong": {"moi": {"cam": 5}}},
       {"so": 10, "thuong": {"kn": 20, "moi": {"tep": 3}}},
       {"so": 15, "thuong": {"xu": 600, "kn": 40, "vatLieu": {"vay-ca": 5}}},
-      {"so": "het", "thuong": {"xu": 1500, "kn": 80, "moi": {"banh-mi": 5}}, "danhHieu": "chua-ho-son"}
+      {"so": 25, "thuong": {"xu": 900, "kn": 50, "moi": {"banh-mi": 3}}},
+      {"so": 35, "thuong": {"xu": 1200, "kn": 60, "vatLieu": {"vay-ca": 5}}},
+      {"so": "het", "thuong": {"xu": 2000, "kn": 100, "moi": {"banh-mi": 5}}, "danhHieu": "chua-ho-son"}
     ],
     "doi-thong-thac-bac": [
       {"so": 5, "thuong": {"xu": 200, "moi": {"dau": 5}}},
-      {"so": "het", "thuong": {"xu": 1500, "kn": 80, "moi": {"dau": 10}, "vatLieu": {"vay-ca": 5}}}
+      {"so": 10, "thuong": {"kn": 20, "moi": {"dau": 3}}},
+      {"so": 20, "thuong": {"xu": 600, "kn": 40, "vatLieu": {"vay-ca": 4}}},
+      {"so": 30, "thuong": {"xu": 1000, "kn": 60, "vatLieu": {"vay-ca": 5}}},
+      {"so": "het", "thuong": {"xu": 2000, "kn": 100, "moi": {"dau": 10}, "vatLieu": {"vay-ca": 5}}}
     ]
   },
   "danhHieu": [
