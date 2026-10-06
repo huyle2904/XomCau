@@ -41,6 +41,9 @@ export const DUONG = {
   // map nhà riêng theo cấp (`nha[].map` của vat-pham/du-lieu.json, map lưới ô ở map/<id>/): không nằm trong `maps` (không ở Bản đồ,
   // không link mời, không đọc NPC); choi.js ghép vào map của cảnh
   mapNha: (id) => ({ json: url(`../map/${id}/${id}.json`), vat: url(`../map/${id}/vat.json`) }),
+  // map thử chỉ mở trong ?mem=1 (choi.js MAP_THU): không ở Bản đồ, không link mời, không đọc NPC; `ca`: chưa có cá biển nên mượn
+  // cá của map:loại nước này (như ?caMap)
+  mapThuMem: { 'bai-bien-thu': { json: url('../map/bai-bien-thu/bai-bien-thu.json'), vat: url('../map/bai-bien-thu/vat.json'), ca: 'pho-cau-son:song' } },
   vatCu: url('../map/vat-cu/atlas.json'), // thư viện vật của map cũ
   thuVien: url('../map/thu-vien/vat.json'), // thư viện vật chung (map/README.md mục 14.1): game lấy vật trang trí lễ từ đây
 };

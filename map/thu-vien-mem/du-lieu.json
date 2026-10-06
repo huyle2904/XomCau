@@ -1,0 +1,16 @@
+{
+  "ghiChu": "Thư viện vật mềm nét dùng chung (bản thử, chưa chốt): mỗi vật một ảnh GPT Image 2 riêng ở nguon/<id>.webp, dựng bằng map/cong-cu/thu_vien_mem.py ra vat-mem.webp + vat.json (k=2 px ảnh mỗi ô). cao hoặc rong: cỡ đích theo ô của hộp ảnh; chan: hộp chặn [x0, y0, x1, y1] ô tính từ neo; neoDay: neo cách đáy hình bao nhiêu ô; bong: bóng bake vào nền (chieu: chiếu bóng hình xuống phải dưới; elip: [rx, ry] ô).",
+  "vat": [
+    { "id": "dua", "cao": 172, "chan": [-6, -5, 6, 1], "mo": true, "neoDay": 3, "bong": { "kieu": "chieu" } },
+    { "id": "phi-lao", "cao": 178, "chan": [-9, -6, 9, 1], "mo": true, "neoDay": 3, "bong": { "kieu": "chieu" } },
+    { "id": "thuyen-go", "rong": 150, "chan": null, "mo": false, "neoDay": 14, "noi": true, "bong": { "kieu": "elip", "r": [64, 13], "dx": 8 } },
+    { "id": "thung-noi", "rong": 48, "chan": null, "mo": false, "neoDay": 8, "noi": true, "bong": { "kieu": "elip", "r": [22, 8], "dx": 4 } },
+    { "id": "thung-up", "rong": 52, "chan": [-23, -14, 23, 1], "mo": false, "neoDay": 3, "bong": { "kieu": "elip", "r": [25, 9], "dx": 4 } },
+    { "id": "gian-luoi", "rong": 124, "chan": [-58, -9, 58, 1], "mo": true, "neoDay": 3, "bong": { "kieu": "chieu", "dai": 0.45 } },
+    { "id": "choi-la", "cao": 104, "chan": [-7, -6, 7, 1], "mo": true, "neoDay": 3, "bong": { "kieu": "chieu", "dai": 0.5 } },
+    { "id": "ghe-bo", "rong": 40, "chan": [-20, -11, 20, 1], "mo": false, "neoDay": 3, "bong": { "kieu": "elip", "r": [22, 7], "dx": 4 } },
+    { "id": "ro-ca", "rong": 46, "chan": [-19, -11, 19, 1], "mo": false, "neoDay": 3, "bong": { "kieu": "elip", "r": [21, 7], "dx": 4 } },
+    { "id": "phao-cuu-sinh", "cao": 54, "chan": [-9, -6, 9, 1], "mo": false, "neoDay": 3, "bong": { "kieu": "chieu", "dai": 0.5 } },
+    { "id": "da-ghenh", "rong": 112, "chan": null, "mo": false, "neoDay": 10, "noi": true, "bong": { "kieu": "elip", "r": [52, 12], "dx": 6 } }
+  ]
+}

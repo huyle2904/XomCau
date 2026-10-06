@@ -1,0 +1,106 @@
+{
+  "id": "bai-bien-thu",
+  "ten": "Bãi Biển (khung thử mềm)",
+  "ghiChu": "Khung thử 960x540 ô kiểu mềm nét, lấy từ vùng gốc kè của map/phac-thao/bai-bien.json (x 430-1390, y 160-700) rồi rút kè ngắn lại để sân hải đăng lọt khung. Nguồn duy nhất của khung thử; dựng bằng map/cong-cu/dung_bien_thu.py.",
+  "kichThuoc": {
+    "w": 960,
+    "h": 540
+  },
+  "k": 2,
+  "spawn": {
+    "x": 430,
+    "y": 340,
+    "huong": "phai"
+  },
+  "bo": [[0, 0], [586, 0], [597, 55], [606, 112], [607, 168], [599, 214], [592, 262], [588, 330], [578, 384], [560, 436], [540, 484], [524, 540], [0, 540]],
+  "co": {
+    "x": 128,
+    "gon": 26
+  },
+  "camDi": {
+    "trai": 60,
+    "tren": 6,
+    "duoi": 6
+  },
+  "cauDa": {
+    "ke": [[512, 292], [760, 292], [760, 378], [512, 378]],
+    "keDoc": [512, 604],
+    "san": {
+      "tam": [850, 316],
+      "rx": 116,
+      "ry": 100,
+      "mu": 4
+    },
+    "matKe": 20,
+    "matSan": 26,
+    "phuCat": 34
+  },
+  "catUot": 36,
+  "nuoc": [
+    {
+      "loai": "ghenh-da",
+      "vung": "bac"
+    },
+    {
+      "loai": "song-bo",
+      "vung": "nam"
+    }
+  ],
+  "vatRieng": [
+    {
+      "id": "hai-dang",
+      "cao": 192,
+      "chan": [-24, -14, 24, 2],
+      "mo": true,
+      "neoDay": 4,
+      "bong": {
+        "kieu": "chieu",
+        "dai": 0.42
+      }
+    }
+  ],
+  "vat": [
+    { "id": "hai-dang", "x": 852, "y": 300 },
+    { "id": "phi-lao", "x": 34, "y": 118 },
+    { "id": "phi-lao", "x": 70, "y": 300, "lat": true },
+    { "id": "phi-lao", "x": 26, "y": 470 },
+    { "id": "dua", "x": 168, "y": 104 },
+    { "id": "dua", "x": 196, "y": 404, "lat": true },
+    { "id": "dua", "x": 112, "y": 528 },
+    { "id": "choi-la", "x": 300, "y": 150 },
+    { "id": "ghe-bo", "x": 360, "y": 170 },
+    { "id": "ghe-bo", "x": 386, "y": 182 },
+    { "id": "gian-luoi", "x": 300, "y": 470 },
+    { "id": "thung-up", "x": 456, "y": 468 },
+    { "id": "ro-ca", "x": 410, "y": 482 },
+    { "id": "phao-cuu-sinh", "x": 742, "y": 290 },
+    { "id": "da-ghenh", "x": 640, "y": 236 },
+    { "id": "thuyen-go", "x": 704, "y": 146, "noi": true },
+    { "id": "thung-noi", "x": 646, "y": 490, "noi": true },
+    { "id": "thung-noi", "x": 776, "y": 514, "noi": true, "lat": true }
+  ],
+  "decal": {
+    "catKho": {
+      "vo-so": 9,
+      "sao-bien": 3,
+      "da-cuoi": 6,
+      "chan": 14
+    },
+    "catUot": {
+      "vo-so": 6,
+      "rong": 5,
+      "chan": 10
+    },
+    "co": {
+      "hoa-muong": 8
+    },
+    "da": {
+      "reu": 10
+    }
+  },
+  "loiTrong": [
+    [[300, 290], [470, 290], [470, 390], [300, 390]],
+    [[380, 390], [470, 390], [470, 540], [380, 540]]
+  ],
+  "gon": [[704, 150, 1.4], [646, 494, 0.9], [776, 518, 0.9], [640, 240, 1.1]]
+}

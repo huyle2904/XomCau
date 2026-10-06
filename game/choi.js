@@ -65,7 +65,8 @@ const NGUOI = Math.max(0, Math.min(80, Math.floor(Number(query.get('nguoi')) || 
 const NPC_THU = (query.get('npcThu') || '').split(',').filter((id) => NPC[id]);
 // ?caMap=<map>[:<loại nước>]: câu ở map nào cũng ra cá của map đó (và loại nước đó), để thử mồi, cá của map khác hay map chưa vào
 // game (vd ?caMap=doi-thong-thac-bac:vuc-thac cho mồi dâu với cá hồi vân, cá tầm)
-const CA_EP = /^([a-z0-9-]+)(?::([a-z0-9-]+))?$/.exec(query.get('caMap') || '');
+// map thử ?mem=1&map=bai-bien-thu chưa có cá biển: mượn cá theo `ca` của DUONG.mapThuMem khi không có ?caMap
+const CA_EP = /^([a-z0-9-]+)(?::([a-z0-9-]+))?$/.exec(query.get('caMap') || (query.get('mem') === '1' && DUONG.mapThuMem[query.get('map')]?.ca) || '');
 // ?nha=1: vào thẳng nhà riêng của mình (có nhà rồi) thay vì map đã lưu
 const VAO_NHA = query.get('nha') === '1';
 // ?than=meowa: chỉ để thử, người chơi dùng bộ thân Meowa (nhan-vat/anh/pixel/meowa/: đứng 5 hướng, đi trái, xuống-trái), người khác
@@ -147,11 +148,14 @@ if (MEM && !luu) {
   for (const k of Object.keys(S.soMoi)) S.soMoi[k] = 99;
   luu = {}; // như bản lưu cũ đã qua chuỗi người mới: vào thẳng map bằng màn xe buýt
 }
-if (MEM && S.map !== 'pho-cau-son') Object.assign(S, { map: 'pho-cau-son', viTri: null }); // bản thử luôn mở ở Phố
+// ?mem=1&map=bai-bien-thu: mở map thử mềm nét (DUONG.mapThuMem) thay cho Phố
+const MAP_THU = MEM && DUONG.mapThuMem[query.get('map')] ? query.get('map') : null;
+const MAP_MEM = MAP_THU || 'pho-cau-son';
+if (MEM && S.map !== MAP_MEM) Object.assign(S, { map: MAP_MEM, viTri: null }); // bản thử luôn mở ở Phố hoặc map thử
 // ?xu=N chỉ khi chạy máy làm game (localhost): đặt xu để thử mua đồ, xe, nhà
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && query.has('xu')) S.xu = Math.max(0, Math.floor(Number(query.get('xu')) || 0));
 // map của bản lưu không còn trong game (Ao Làng, Bờ Sông tạm gác): về spawn Bến Cây Gạo, xu, cá, đồ giữ nguyên; 'nha' là nhà riêng
-if (!DUONG.maps[S.map] && S.map !== 'nha') Object.assign(S, { map: 'ben-ong-ba', viTri: null });
+if (!DUONG.maps[S.map] && S.map !== 'nha' && S.map !== MAP_THU) Object.assign(S, { map: 'ben-ong-ba', viTri: null });
 if (!GOC_NHIN.some(([v]) => v === S.caiDat.gocNhin)) S.caiDat.gocNhin = GOC_MAC_DINH;
 
 // ---------- GUI: cỡ do gui-co.js quyết định ----------
@@ -477,7 +481,7 @@ const canh = await taoCanh({
   san: $('#san'),
   lopNhan,
   phu: $('#phu'),
-  maps: { ...DUONG.maps, ...MAP_NHA },
+  maps: { ...DUONG.maps, ...MAP_NHA, ...(MAP_THU && DUONG.mapThuMem) },
   // cổng Xóm Nhà ở Bến Cây Gạo tới map ảo 'nha': nhà mình theo cấp (nha.js giaiDich), chưa có nhà thì báo
   mapAo: new Set(['nha']),
   giaiDich: (den) => nha?.giaiDich(den) ?? null,
