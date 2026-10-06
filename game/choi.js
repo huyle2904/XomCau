@@ -1098,7 +1098,7 @@ G.ket({
 G.ketKinhTe(kinhTe); // mua, bán, thả, nâng cần gửi lệnh máy chủ khi khu đã bật
 kinhTe.batHien();
 // ket nhiệm vụ có thể báo ngayMoi ngay khi nạp bản lưu hôm trước; GUI phải có móc trước đó.
-NV.ket({ S, bao: baoViec, thuong: G.nhanThuong, banLuuCu: !!luu && !('nguoiMoi' in luu) });
+NV.ket({ S, bao: baoViec, thuong: G.nhanThuong, banLuuCu: !!luu && !('nguoiMoi' in luu), kt: kinhTe });
 moDau = taoMoDau({ canh, nv, G, S, NV, NPC, anMung, khopPixel, chuHud, amThanh });
 moDau.ket(); // bản lưu đã qua bước chào Ông Ba: không ép xem màn mở đầu
 // tủ đồ, mặt: mặc đúng bộ đã lưu
@@ -1280,7 +1280,7 @@ async function khoiDongChoiChung() {
 }
 // tài khoản: chỉ cần lưu mây (không chờ chơi chung) để trang đăng nhập có ngay khi hết màn tải
 if (luuMay) taiKhoan = taoTaiKhoan({ D: luuMay.duLieu, G, luuMay, thongBao, daVao: () => daVao });
-const quaTang = luuMay ? taoQuaTang({ D: luuMay.duLieu, G, S, VP, luuNgay, thongBao }) : null;
+const quaTang = luuMay ? taoQuaTang({ D: luuMay.duLieu, G, S, VP, luuNgay, thongBao, kt: kinhTe }) : null;
 Object.assign(xomCau, { beCa, luuMay, taiKhoan, quanNuoc, donHang, thuCung, thuCungCanh, xe, nha, tv, moDau, anMung, goiBong, quaTang, kinhTe });
 khoiDongChoiChung().catch((e) => ghiLoi(`chơi chung: ${e?.message || e}`));
 

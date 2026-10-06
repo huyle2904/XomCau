@@ -350,7 +350,7 @@ let tham = {};
 export function ket(r) {
   R = r;
   if (!S.trangPhuc) S.trangPhuc = { ...r.nv.trangPhuc };
-  DH.ket({ S, loai: LOAI, vungMo: VUNG_MO, thuong: nhanThuong, bao: baoDanhHieu });
+  DH.ket({ S, loai: LOAI, vungMo: VUNG_MO, thuong: nhanThuong, bao: baoDanhHieu, kt: () => KT, tom: chuThuong });
   lop.addEventListener('click', bamTrongHop);
   // màn chào: Enter trong ô nhập bấm nút chính (Đăng nhập, Đăng ký, Vào xóm câu)
   lop.addEventListener('keydown', (e) => {
@@ -917,6 +917,7 @@ function nhanSoCa(map, khoa) {
   const m = mocSoCa(map).find((x) => x.khoa === khoa);
   if (!m || !m.dat || m.daNhan) return;
   S.soCaNhan = { ...S.soCaNhan, [map]: [...(S.soCaNhan[map] || []), khoa] };
+  gui('nhan_so_ca', { p_map: map, p_moc: khoa }); // máy chủ kiểm số loài đã mở, ảnh trả về sửa nếu từ chối
   const tom = nhanThuong(m.thuong);
   amThanh.phat('duoc');
   R.goi.chuHud(`Quà sổ cá ${VUNG.find((v) => v.id === map)?.ten || ''}: ${tom}`);

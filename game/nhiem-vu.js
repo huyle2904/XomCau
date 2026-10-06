@@ -45,6 +45,83 @@ let dangLe = null;
 let ngayLe = () => null; // ngày lễ 'YYYY-MM-DD' (le-hoi.js lich.ngay, đổi lúc 0 giờ)
 const viecLe = () => dangLe ? KHO_LE.filter((v) => dangLe(v.le, v.dip)) : [];
 
+// Kinh tế máy chủ (kinh-te.js, khu đã bật): máy vẫn cộng thưởng trước để hiện ngay rồi gửi nhan_viec; máy chủ đếm lại tiến độ từ
+// nhật ký câu, bán, mua và giữ bước của chuỗi, việc ngày đã nhận. Ảnh trả về (khoá CHUOI_KHOA, viecNgay) trộn vào S: bước, đã
+// nhận theo máy chủ; tiến độ dem giữ ở máy. Bước làm xong lúc máy chủ chưa bật (người mới chưa có phiên) thì gửi bù khi có ảnh.
+let kt = null;
+const CHUOI_KHOA = { nguoiMoi: CHUOI, buoiDau: CHUOI_DAU, kheNut: CHUOI_KN };
+const svCuoi = {}; // giá trị máy chủ mới nhất của mỗi khoá
+const tuChoi = new Set(); // id bước máy chủ đã từ chối: không gửi bù nữa, theo bước của máy chủ
+const demSv = {}; // id: tiến độ máy chủ đếm được lúc từ chối
+let choNhan = 0; // lệnh nhận đang chờ: chưa trộn kẻo bước lùi giữa chừng
+let dangBu = false;
+
+// Gửi lệnh (nhan_viec, bo_qua_huong_dan); null khi máy chủ chưa bật. id: bước hay việc, bị từ chối thì ghi lại.
+function guiLenh(ten, thamSo, id = null) {
+  if (!kt?.bat) return null;
+  if (id) tuChoi.delete(id);
+  choNhan += 1;
+  // gửi sau lệnh của chính sự kiện (bán, mua gọi NV.su trước gui) để nhật ký máy chủ đã có lần bán, mua đó
+  return new Promise((ok) => setTimeout(ok, 0)).then(() => kt.lenh(ten, { p_khu: kt.khu, ...thamSo })).then((kq) => {
+    choNhan -= 1;
+    if (id && kq?.ok === false && kq.loi) {
+      tuChoi.add(id);
+      if (typeof kq.dem === 'number') demSv[id] = kq.dem;
+    }
+    for (const k of [...Object.keys(CHUOI_KHOA), 'viecNgay']) if (kq?.s && k in kq.s) svCuoi[k] = kq.s[k];
+    if (!kq?.mang && !choNhan) tronHet();
+    return kq;
+  });
+}
+const nhanSv = (loai, id) => guiLenh('nhan_viec', { p_loai: loai, p_id: id }, id);
+
+function tronChuoi(k) {
+  const v = svCuoi[k];
+  if (!S || !v || choNhan || dangBu) return;
+  const ds = CHUOI_KHOA[k];
+  const sv = Math.max(0, Number(v.buoc) || 0);
+  const s = S[k] || { buoc: 0, dem: 0 };
+  if (s.buoc > sv && ds[sv] && !tuChoi.has(ds[sv].id)) {
+    guiBu(k, sv, Math.min(s.buoc, ds.length));
+    return;
+  }
+  if (s.buoc === sv) return;
+  const id = ds[sv]?.id;
+  S[k] = { buoc: sv, dem: id ? Math.min(demSv[id] || 0, soCan(ds[sv])) : 0 };
+  delete demSv[id];
+}
+async function guiBu(k, tu, den) {
+  dangBu = true;
+  let mang = false;
+  try {
+    for (let i = tu; i < den; i++) {
+      const kq = await nhanSv(k, CHUOI_KHOA[k][i].id);
+      mang = !!kq?.mang || !kq;
+      if (!kq?.ok) break;
+    }
+  } finally {
+    dangBu = false;
+  }
+  if (!mang) tronHet();
+}
+// việc ngày: đã nhận theo máy chủ (việc lễ theo ngày lễ, việc thường theo ngày việc)
+function tronNgay() {
+  const v = svCuoi.viecNgay;
+  if (!S || !v || choNhan) return;
+  const ds = Array.isArray(v.ds) ? v.ds : [];
+  for (const x of S.viecNgay.ds) {
+    x.nhan = ds.some((e) => e.id === x.id && (x.le ? e.le === x.le : !e.le && v.ngay === S.viecNgay.ngay));
+    if (!x.nhan && x.id in demSv) {
+      x.dem = Math.min(x.dem, demSv[x.id]);
+      delete demSv[x.id];
+    }
+  }
+}
+function tronHet() {
+  for (const k of Object.keys(CHUOI_KHOA)) tronChuoi(k);
+  tronNgay();
+}
+
 // Nối lịch sau khi dữ liệu thế giới về, giữ nguyên tiến độ việc cùng ngày và thêm việc lễ còn thiếu.
 export function datLich(o) {
   ngayHienTai = o.ngay;
@@ -54,12 +131,22 @@ export function datLich(o) {
 }
 
 // S: trạng thái người chơi; bao, thuong: móc của game. banLuuCu: bản lưu có từ trước khi có chuỗi người mới (đã có cần,
-// đã câu) thì coi như xong chuỗi.
+// đã câu) thì coi như xong chuỗi. kt: kinh tế máy chủ (kinh-te.js) hoặc null.
 export function ket(o) {
   ({ S, bao, thuong } = o);
   if (o.banLuuCu) S.nguoiMoi = { buoc: CHUOI.length, dem: 0 };
   S.buoiDau ||= { buoc: 0, dem: 0 };
   kiemNgay();
+  kt = o.kt || null;
+  if (!kt) return;
+  for (const k of [...Object.keys(CHUOI_KHOA), 'viecNgay']) {
+    kt.gop(k, (v) => {
+      svCuoi[k] = v;
+      if (k === 'viecNgay') tronNgay();
+      else tronChuoi(k);
+    });
+  }
+  kt.apLai();
 }
 
 export const dangHuongDan = () => !!S && S.nguoiMoi.buoc < CHUOI.length;
@@ -171,6 +258,7 @@ function xongBuoc() {
   const b = buocHienTai();
   const tom = thuong(b.v.thuong || {});
   S.nguoiMoi = { buoc: S.nguoiMoi.buoc + 1, dem: 0 };
+  nhanSv('nguoiMoi', b.v.id);
   bao('buoc', { v: b.v, tom });
   if (!dangHuongDan()) {
     kiemNgay();
@@ -211,6 +299,7 @@ export function su(loai, du = {}) {
       if (S.buoiDau.dem >= dau.so) {
         const tom = thuong(dau.v.thuong || {});
         S.buoiDau = { buoc: S.buoiDau.buoc + 1, dem: 0 };
+        nhanSv('buoiDau', dau.v.id);
         bao('buoc', { v: dau.v, tom });
       } else bao('tien');
     }
@@ -223,6 +312,7 @@ export function su(loai, du = {}) {
       if (S.kheNut.dem >= k.so) {
         const tom = thuong(k.v.thuong || {});
         S.kheNut = { buoc: S.kheNut.buoc + 1, dem: 0 };
+        nhanSv('kheNut', k.v.id);
         bao('buoc', { v: k.v, tom });
       } else bao('tien');
     }
@@ -245,6 +335,7 @@ export function boQua() {
     for (const [id, n] of Object.entries(v.thuong?.moi || {})) gop.moi[id] = (gop.moi[id] || 0) + n;
   }
   S.nguoiMoi = { buoc: CHUOI.length, dem: 0 };
+  guiLenh('bo_qua_huong_dan', {});
   const tom = thuong(gop);
   kiemNgay();
   return tom;
@@ -257,6 +348,7 @@ export function nhan(id) {
   const v = viec(id);
   if (!x || !v || x.nhan || x.dem < soCan(v) || (v.loai === 'le' && (!dangLe || !dangLe(v.le, v.dip)))) return null;
   x.nhan = true;
+  nhanSv(v.loai, id);
   if (v.danhHieuDem) S.demDanhHieu[v.danhHieuDem] = (S.demDanhHieu[v.danhHieuDem] || 0) + 1;
   return thuong(v.thuong || {});
 }

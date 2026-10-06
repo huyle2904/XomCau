@@ -286,6 +286,18 @@ Khi khu `that` đã bật, máy bỏ các khoá kinh tế khỏi `ban_luu` (`kin
 - `tha_be`, `ra_gio` chuyển `kt_ca.cho` giữa giỏ và bể (không rác, loài có ảnh, bể chưa đầy theo `beCa.bac[].sucChua`, giỏ chưa đầy); `nang_be` trừ `beCa.bac[].xu`.
 - `don_hom_nay` bốc đơn bà Sáu một lần mỗi ngày việc (`kt_hom_nay`): loài của map trong `kinhTe.mapMo` đã tới (`du.mapDaDen`) hoặc đang có ghế, có ảnh, không chỉ ra trong sự kiện, theo `datHang`.
   `giao_don(khu, npc, viTri, ca)`: con cá của mình đúng loài, món chưa giao, đơn đúng ngày; trả giá chợ nhân `heSo` tròn 5 xu, đủ đơn lần đầu thì cộng `thuongDu`.
+- Việc (`nhan_viec(khu, loai, id)`, `20261006160000_kinh_te_viec.sql`): máy chủ đếm tiến độ từ `kt_nhat_ky` thành công của người đó (`cau` kq `duoc` cho `cauDuoc`, `ban`, `muaMoi`, lượt câu có kéo cho `buoc` keo) theo đúng bộ lọc `dieuKien` như `khop` của `game/nhiem-vu.js`, đủ thì cộng `thuong` (`rieng.kt_thuong`, như `nhanThuong`).
+  Chuỗi `nguoiMoi`, `buoiDau`, `kheNut` (`du.<chuỗi> = { buoc, tu }`): `id` phải là bước đang làm, đếm từ `tu` (lúc nhận bước trước); xong chuỗi người mới thì buổi đầu, khe nứt bắt đầu đếm.
+  Việc ngày: `id` phải nằm trong `kt_boc_viec(kt_hom_nay())` (cùng thuật toán `bocViec`, đổi lúc 5 giờ VN), đếm từ đầu ngày việc; việc lễ chỉ khi lễ đang có, đếm từ đầu ngày làng; `du.viecNgay = { ngay, ds: [{ id, le? }] }` là việc đã nhận, mỗi việc mỗi ngày (việc lễ mỗi ngày lễ) một lần.
+  Việc chỉ ở giao diện (`noiChuyen`, `moMan`, `dungKyVat`) máy chủ tin máy, mỗi bước một lần.
+  Từ chối: `chua-xong` (kèm `dem`, `so` máy chủ đếm), `sai-buoc`, `nhan-roi`, `viec-sai`, `khong-phai-hom-nay`, `het-le`, `chua-xong-huong-dan`.
+  `bo_qua_huong_dan(khu)` cộng cần và mồi của các bước người mới còn lại.
+  Thứ tự việc, giờ đổi ngày lấy từ khoá `viec` của `kt_du_lieu` (`dong_bo_kinh_te.py` đọc `npc/du-lieu.json` theo thứ tự file và hằng số của `nhiem-vu.js`).
+- Danh hiệu: `rieng.kt_luu` gọi `kt_xet_danh_hieu` trước khi ghi, nên sau mỗi lệnh máy chủ xét mọi danh hiệu chưa có theo `vp.danhHieu` (như `danh-hieu.js`), đạt thì ghi `danhHieuCo`, cộng `thuong`, ghi nhật ký `danhHieu` (khoảng 5 ms mỗi lệnh).
+  Nơi gọi phải dùng dòng trả về (`r := rieng.kt_luu(r)`): ghi lại bằng `r` cũ thì danh hiệu vừa đạt bị thưởng lần nữa.
+- Map đã đến (`du.mapDaDen`): trigger `kt_den_map` trên `cho_ngoi` (vào map) và `kt_luu` (chỗ đang ngồi còn hạn) thêm map có trong `nuocMap`.
+- Mốc sổ cá `nhan_so_ca(khu, map, moc)`: số loài của map trong `daMo` đủ mốc (`het` là đủ hết loài), mỗi mốc một lần (`du.soCaNhan`).
+- Quà quản trị ở khu đã bật: `nhan_qua(khu)` ghi `qua_da_nhan` như `nhan_qua()` rồi cộng xu (tối đa 1.000.000), mồi, vật liệu (mỗi món tối đa 9.999, id có trong dữ liệu), đồ phát hành vào `kt_nguoi`, ghi nhật ký `qua`; máy chỉ báo, đổi tên vẫn ở máy.
 - Nhập bản lưu cũ: lần đầu `kt_vao` ở một khu đọc `ban_luu` của người đó một lần, kẹp trần (`kinhTe.nhap`: xu tối đa `xuGoc + xuMoiGio` x giờ câu, không quá `xuToiDa`; mồi, vật liệu tối đa `soToiDa`; chỉ id có trong dữ liệu); tài khoản quản trị không trần xu, cấp.
 - Thi câu (`kt_thi_cau`, mỗi người mỗi vòng một dòng giữ con nặng nhất): `xong_cau` ghi khi con cá đúng `thi.loai`, `thi.nuoc`, map thi, lúc vòng đang mở (cân nặng `a*cm^b`).
   `bang_thi_cau(khu, map, vong)` chỉ đọc: người thật cộng `thi.nguoiGia.so` người câu giả, mỗi người 0 tới `caToiDa` con cá thi, lúc câu và cm băm từ khu, sự kiện, vòng (cm như `layCa`, mũ `MU_CM`), chỉ hiện con đã câu tới lúc xem; nặng hơn đứng trên, bằng thì ai câu trước.
@@ -342,6 +354,7 @@ Mọi thứ dưới đây tắt lúc `?mang=0` (`choi.js` chỉ gọi `batVanHan
   `cau_duoc`, `ban` lấy từ móc `ngheSu` của `game/nhiem-vu.js`; còn lại theo dõi `S` mỗi 2 giây.
 - Quà, công tắc, khoá (`game/qua-tang.js`): lúc vào game và mỗi 5 phút đọc bảng `cau_hinh` (ai cũng đọc) và gọi `nhan_qua()`.
   `nhan_qua` ghi `rieng.qua_da_nhan` (khoá chính quà + uid) rồi trả quà mới, nên mỗi quà một lần dù nhiều máy; game cộng xu, mồi, vật liệu (`nhanThuong`), đồ (`doCo`), đổi `S.ten` (`doiTen`), lưu ngay và báo "Quà từ Xóm Câu".
+  Khu đã bật kinh tế máy chủ thì game gọi `nhan_qua(khu)` qua `kinhTe.lenh`: máy chủ cộng quà, game chỉ báo (mục Kinh tế máy chủ).
   `cau_hinh`: `nuoc_xoay { map, tu, den }` (`datXoayQt` trong `troi-doi.js` ép lượt kiểu xoáy), `nhan_xu_ban { he_so, den }` (`ketHeSoBanQt` trong `gui-man.js`, chỉ khi bán cho NPC), `bao_tri { tin, den }` (thông báo và bảng tin).
 - Khoá (`rieng.khoa`): `tai_khoan_xu_ly` trả `bi-khoa` kèm lý do, hạn sau khi đúng mật khẩu (đăng nhập) hoặc đúng phiên (làm mới), Edge Function trả 403 `{ loi: 'bi-khoa', lyDo, denLuc }`; `kiem_tin_chat`, `kiem_loa_xom` từ chối `bi khoa`.
   Game: đăng nhập báo lý do; làm mới bị khoá thì `may-chu.js` coi như phiên hết hạn (`phienHetHan().khoa`) và báo khoá, vẫn chơi trên máy; chat báo "Tài khoản đang bị khoá chat"; `nhan_qua` trả `khoa` để báo cả khách bị khoá.

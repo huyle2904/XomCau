@@ -27,12 +27,18 @@ let thuong = () => ''; // (thuong) cộng thưởng vào S, trả chữ tóm t�
 let bao = () => {}; // (d, tom): vừa đạt danh hiệu d, tom là chữ tóm tắt thưởng
 let dangChay = false; // chỉ xét sau khi vào game (màn chào chưa tính)
 let dangXet = false;
+// Kinh tế máy chủ (kinh-te.js bật): máy chủ tự xét và thưởng trong mỗi lệnh (kt_luu); máy chỉ báo danh hiệu mới thấy trong ảnh.
+let kt = () => null;
+let tom = () => '';
+let biet = null; // id đã có lúc có ảnh máy chủ đầu tiên (không báo lại)
 
-// o: { S, loai: bảng loài, vungMo: map đang mở, thuong, bao }
+// o: { S, loai: bảng loài, vungMo: map đang mở, thuong, bao, kt: () => kinh tế máy chủ, tom: (thuong) => chữ tóm tắt }
 export function ket(o) {
   ({ S, thuong, bao } = o);
   LOAI = o.loai;
   VUNG_MO = o.vungMo;
+  if (o.kt) kt = o.kt;
+  if (o.tom) tom = o.tom;
 }
 
 const coMap = (id) => VUNG_MO.some((v) => v.id === id);
@@ -83,6 +89,17 @@ const datDuoc = (d) => {
 // capNhatHud); không chạy trước khi vào game.
 export function xet() {
   if (!dangChay || dangXet) return;
+  const k = kt();
+  if (k?.bat) {
+    if (!k.sanSang) return;
+    if (!biet) biet = new Set(S.danhHieuCo);
+    for (const d of DS) {
+      if (!daCo(d) || biet.has(d.id)) continue;
+      biet.add(d.id);
+      bao(d, d.thuong ? tom(d.thuong) : '');
+    }
+    return;
+  }
   dangXet = true;
   try {
     for (const d of DS) {

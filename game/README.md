@@ -757,6 +757,12 @@ Thiết kế đã duyệt và luật nhại người thật: `tai-lieu/thiet-ke/
   - Thi câu Hồ Son (`su-kien.js`): `xong_cau` ghi điểm từ con cá có thật; bảng đọc `bang_thi_cau` (4 giây một lần lúc bảng hiện, ngay sau mỗi con cá thi, khi người cùng map báo `tc`), người câu giả của bảng do máy chủ sinh, tên đặt theo băm vòng (`ten-nguoi-gia.js`) nên mọi máy cùng tên.
     Hết vòng thì máy có điểm gửi `nhan_thuong_thi`, máy chủ xếp hạng, trả thưởng một lần, `S.thiCau` theo ảnh; điểm presence và người câu giả trên máy không tính.
   - Cá to hôm nay (`ca-to.js`) do `xong_cau` ghi, máy không gọi `ghi_ca_to`; loa toàn xóm (`loa-xom.js`) gửi sau khi lệnh đang xếp xong (`kinhTe.xongHang()`), vì máy chủ đòi vé câu được đúng con đó.
+  - Việc, danh hiệu, sổ cá, quà (`nhiem-vu.js`, `danh-hieu.js`, `gui-man.js` `nhanSoCa`, `qua-tang.js`): xong bước, nhận việc ngày, bỏ qua hướng dẫn, nhận mốc sổ cá tính trước rồi gửi `nhan_viec`, `bo_qua_huong_dan`, `nhan_so_ca` (lệnh nhận gửi sau lệnh bán, mua của chính sự kiện đó); máy chủ đếm lại từ nhật ký.
+    Ảnh trả về: `nguoiMoi`, `buoiDau`, `kheNut`, `viecNgay` do `nhiem-vu.js` tự trộn (`kinhTe.gop`): bước và việc đã nhận theo máy chủ, tiến độ `dem` giữ ở máy, bị từ chối `chua-xong` thì `dem` về số máy chủ đếm.
+    Bước xong lúc máy chủ chưa bật (người mới chưa có phiên) thì gửi bù khi có ảnh; máy chủ từ chối thì theo bước của máy chủ.
+    Danh hiệu do máy chủ xét sau mỗi lệnh; máy không tự trao, chỉ báo danh hiệu mới thấy trong `danhHieuCo` của ảnh.
+    `mapDaDen` máy chủ ghi khi vào map (ghế `cho_ngoi`).
+    Quà quản trị gọi `nhan_qua(khu)`, máy chủ cộng, máy chỉ báo.
   - Mất mạng: quăng câu báo "Mất mạng, chưa câu được", lệnh khác báo lỗi và số về theo ảnh của máy chủ lần sau; không xếp hàng lệnh.
   - `xomCau.kinhTe`: `bat`, `sanSang`, `vao()`, `lenh(tên, tham số)`, `doc(tên, tham số)` (đọc không xếp hàng), `xongHang()`, `thongKe()` (thời gian 50 lệnh gần nhất); `?xu=N` chỉ còn khi máy tự tính.
 - Tài khoản (`tai-khoan.js`, chi tiết và an toàn mật khẩu ở `choi-chung/README.md` mục Tài khoản): người mới thấy trang Đăng nhập trước (mục 6, Màn tải và cổng vào), "Chơi ngay" là chơi khách không cần đăng ký; Cài đặt, dòng **Tài khoản**, nút **Đăng ký / Đăng nhập** mở màn đăng ký tên (3-24 ký tự `a-z 0-9 _`) + mật khẩu (từ 8 ký tự), không email; đăng ký giữ nguyên UID nên tiến trình, bạn bè, bể cá giữ nguyên; máy khác đăng nhập bằng tên đó, tiến trình khách trên máy đó gộp vào tài khoản; **Đăng xuất** lưu lên máy chủ trước rồi về trang đăng nhập.

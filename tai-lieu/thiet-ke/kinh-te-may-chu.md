@@ -41,7 +41,7 @@ Sau khi `that` đã bật ổn định thì xoá đường "máy tự tính khi 
 | Thả cá ra vảy cá | `gui-man.js` `tha` | `tha_ca(khu, ids)` |
 | Mua mồi, cần, skin, đồ | `gui-man.js` `mua-moi`, `mua-can`, `mua-do` | `mua_moi`, `mua_can`, `mua_do` |
 | Nâng cần (có tỉ lệ hỏng) | `gui-man.js` `chot-nang-cap` | `nang_can(khu, can)`, máy chủ gieo |
-| Việc người mới, buổi đầu, khe nứt, việc ngày, việc lễ | `nhiem-vu.js` | `nhan_viec(khu, loai, id)`: đếm từ nhật ký câu, bán, mua của máy chủ |
+| Việc người mới, buổi đầu, khe nứt, việc ngày, việc lễ, bỏ qua hướng dẫn | `nhiem-vu.js` | `nhan_viec(khu, loai, id)`: đếm từ nhật ký câu, bán, mua của máy chủ; `bo_qua_huong_dan(khu)` |
 | Danh hiệu có thưởng | `danh-hieu.js` `xet` | máy chủ tự xét sau mỗi lệnh |
 | Mốc sổ cá | `gui-man.js` `nhanSoCa` | `nhan_so_ca(khu, map, khoa)` |
 | Đơn bà Sáu | `don-hang.js` | `don_hom_nay`, `giao_don` (máy chủ bốc đơn) |
@@ -54,7 +54,7 @@ Sau khi `that` đã bật ổn định thì xoá đường "máy tự tính khi 
 | Thi câu | `su-kien.js` `ghiDiem`, `chot` | điểm ghi trong `xong_cau`; `bang_thi_cau`, `nhan_thuong_thi` |
 | Cá to hôm nay | `ca-to.js` | ghi trong `xong_cau`, bỏ `ghi_ca_to` từ máy ở khu đã bật |
 | Loa toàn xóm | `loa-xom.js` | trigger `kiem_loa_xom` đòi con cá có thật trong `kt_ca` ở khu đã bật |
-| Quà quản trị | `qua-tang.js` | `nhan_qua` cộng thẳng vào kinh tế máy chủ ở khu đã bật |
+| Quà quản trị | `qua-tang.js` | `nhan_qua(khu)` cộng thẳng vào kinh tế máy chủ ở khu đã bật |
 | Cấp, kinh nghiệm | `gui-man.js` `congKn` | máy chủ cộng trong `xong_cau`, `nhan_viec` |
 | `?xu=N` ở localhost | `choi.js` | chỉ còn ở chế độ ngoại tuyến |
 

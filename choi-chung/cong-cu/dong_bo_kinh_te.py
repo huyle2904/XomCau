@@ -10,6 +10,7 @@ Chạy: python choi-chung/cong-cu/dong_bo_kinh_te.py
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -36,6 +37,22 @@ def jsonb(v) -> str:
     s = json.dumps(v, ensure_ascii=False, separators=(",", ":"))
     assert "$kt$" not in s
     return f"$kt${s}$kt$::jsonb"
+
+
+def hang_js(ten: str, ma: str) -> int:
+    """Số nguyên `const TEN = n;` trong mã JS (giờ đổi ngày việc của game/nhiem-vu.js), để máy chủ không chép tay."""
+    m = re.search(rf"^const {ten} = (\d+);", ma, re.M)
+    assert m, ten
+    return int(m.group(1))
+
+
+def viec(npc: dict) -> dict:
+    """Mọi việc của npc/du-lieu.json đúng thứ tự file (nhiem-vu.js TAT_CA): bốc việc ngày và thứ tự chuỗi cần thứ tự này, mà
+    jsonb của khoá 'npc' không giữ thứ tự khoá. Kèm giờ đổi ngày việc, số việc mỗi ngày."""
+    ma = (Path(__file__).resolve().parents[2] / "game" / "nhiem-vu.js").read_text(encoding="utf-8")
+    ds = [gon({"id": v["id"], "npc": k, **{a: v.get(a) for a in ("loai", "dieuKien", "thuong", "an", "le", "dip", "danhHieuDem")}})
+          for k, n in npc.items() for v in n.get("nhiemVu", [])]
+    return {"ds": ds, "gioVn": hang_js("GIO_VN", ma), "gioDoi": hang_js("GIO_DOI", ma), "soNgay": hang_js("SO_VIEC_NGAY", ma)}
 
 
 def main() -> None:
@@ -67,6 +84,7 @@ def main() -> None:
         "npc": {k: {a: b for a, b in v.items() if a not in BO_NPC} for k, v in npc.items()},
         "nuocMap": nuoc_map,
         "npcMap": npc_map,
+        "viec": viec(npc),
         "hang": luat["hang"],
         **{f"vp.{k}": v for k, v in vp.items()},
         **{k: cc[k] for k in ("suKien", "conNuoc", "troiDoi", "leHoi", "kinhTe")},

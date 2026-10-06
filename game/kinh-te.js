@@ -11,6 +11,8 @@ const KHOA_NHO = 'xom-cau:kt'; // { khu: bật lần trước } để lúc mở 
 export const KHOA_NGOAI_TUYEN = 'xom-cau:choi:ngoai-tuyen';
 const TAP = ['doCo', 'daMo', 'moiMo', 'canCo', 'skinCo', 'mapDaDen', 'danhHieuCo'];
 const GOP_NONG = ['beCa', 'thuCung', 'xe', 'nha']; // máy chủ giữ một phần, phần còn lại (đang dẫn, bày nội thất...) ở máy
+// việc (nhiem-vu.js): máy chủ giữ bước, việc đã nhận; tiến độ đếm ở máy nên module việc tự trộn (gop), chưa đăng ký thì bỏ qua
+const RIENG = ['nguoiMoi', 'buoiDau', 'kheNut', 'viecNgay'];
 const LOI = {
   'thieu-xu': 'Không đủ xu rồi!',
   'thieu-vay': 'Chưa đủ vảy cá!',
@@ -49,6 +51,15 @@ const LOI = {
   'khong-co-diem': 'Vòng thi này bạn chưa có cá thi.',
   'chua-chot': 'Vòng thi đang chốt điểm, chờ chút nha.',
   'da-nhan': 'Thưởng vòng thi này nhận rồi.',
+  'nhan-roi': 'Phần thưởng này nhận rồi.',
+  'chua-xong': 'Máy chủ chưa thấy đủ tiến độ, làm tiếp rồi nhận nha.',
+  'sai-buoc': 'Bước việc đã đổi, mở lại bảng Việc nha.',
+  'chua-xong-huong-dan': 'Xong hướng dẫn của Ông Ba trước nha.',
+  'khong-phai-hom-nay': 'Việc này không phải việc hôm nay.',
+  'het-le': 'Lễ đã qua, việc lễ không nhận được nữa.',
+  'viec-sai': 'Không có việc này.',
+  'moc-sai': 'Không có mốc sổ cá này.',
+  'da-xong': 'Đã xong hướng dẫn rồi.',
 };
 export const chuLoi = (loi) => LOI[loi] || (loi ? `Máy chủ từ chối (${loi}).` : 'Mất mạng, chưa ghi được. Có mạng lại thử nha.');
 
@@ -63,6 +74,7 @@ export function taoKinhTe({ D, S, G, khu, tat = false, thongBao = () => {}, khiA
   let khuBat = [];
   let hien = false; // GUI đã nối (choi.js gọi batHien sau G.ket): trước đó chỉ ghi S
   const doDo = []; // ms của 50 lệnh gần nhất: [tên, ms]
+  const gopRieng = {}; // khoá RIENG: hàm trộn của module việc
   try {
     bat = !tat && !!JSON.parse(localStorage.getItem(KHOA_NHO) || '{}')[khu];
   } catch { /* localStorage hỏng: coi như chưa bật */ }
@@ -79,6 +91,10 @@ export function taoKinhTe({ D, S, G, khu, tat = false, thongBao = () => {}, khiA
     if (!s) return;
     anhCuoi = s;
     for (const [k, v] of Object.entries(s)) {
+      if (RIENG.includes(k)) {
+        gopRieng[k]?.(v);
+        continue;
+      }
       if (TAP.includes(k)) S[k] = new Set(Array.isArray(v) ? v : []);
       else if (GOP_NONG.includes(k) && v && typeof v === 'object' && S[k] && typeof S[k] === 'object') S[k] = { ...S[k], ...v };
       else if (k === 'nha' && !v) S.nha = null;
@@ -158,10 +174,12 @@ export function taoKinhTe({ D, S, G, khu, tat = false, thongBao = () => {}, khiA
     xongHang: () => hang.then(() => {}),
     // chép lại ảnh cuối (sau khi bản lưu gộp từ máy khác nạp đè S)
     apLai: () => anhCuoi && ap(anhCuoi),
+    // khoá RIENG: f(giá trị của máy chủ) trộn vào S; đăng ký xong gọi apLai
+    gop: (k, f) => { gopRieng[k] = f; },
     batHien: () => { hien = true; },
     // khoá kinh tế (ảnh cuối của máy chủ) bỏ khỏi ban_luu: chỉ khi cả khu that đã bật (ban_luu dùng chung mọi khu; bỏ sớm thì
     // bản main ở khu that thấy mất xu, cá của tài khoản vừa thử khu thu). Khoá trộn (GOP_NONG) giữ lại: trong đó có phần chỉ máy giữ.
-    boKhoa: () => (bat && khuBat.includes('that') && anhCuoi ? Object.keys(anhCuoi).filter((k) => !GOP_NONG.includes(k)) : []),
+    boKhoa: () => (bat && khuBat.includes('that') && anhCuoi ? Object.keys(anhCuoi).filter((k) => !GOP_NONG.includes(k) && !RIENG.includes(k)) : []),
     // kiểm tra tự động: thời gian các lệnh gần nhất
     thongKe: () => {
       const ms = doDo.map(([, m]) => m).sort((a, b) => a - b);

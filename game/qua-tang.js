@@ -1,6 +1,7 @@
 // Quà, công tắc sự kiện và thông báo khoá từ trang quản trị (quan-tri/README.md): lúc vào game và mỗi `vanHanh.quaPhut` phút đọc
 // bảng cau_hinh (nuoc_xoay, nhan_xu_ban, bao_tri) và gọi nhan_qua() (máy chủ ghi qua_da_nhan nên mỗi quà chỉ nhận một lần dù
-// nhiều máy). Quà cộng vào S rồi lưu ngay; tiến trình vẫn do máy giữ như mọi thưởng khác.
+// nhiều máy). Quà cộng vào S rồi lưu ngay. Kinh tế máy chủ bật (kt.bat): gọi nhan_qua(p_khu), máy chủ cộng xu, mồi, vật liệu, đồ
+// vào kinh tế của khu, máy chỉ báo (ảnh trả về mang số mới); đổi tên vẫn ở máy.
 import { TEN_GAME } from './du-lieu.js';
 import { layMayChu, layPhien } from './may-chu.js';
 import { datXoayQt } from './troi-doi.js';
@@ -9,7 +10,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const soNguyen = (v, max) => Math.max(0, Math.min(max, Math.floor(Number(v) || 0)));
 const gio = (ms) => new Date(ms).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
 
-export function taoQuaTang({ D, G, S, VP, luuNgay, thongBao }) {
+export function taoQuaTang({ D, G, S, VP, luuNgay, thongBao, kt = null }) {
   let sb = null;
   let heSo = { so: 1, den: 0 };
   let daBaoTri = '';
@@ -23,13 +24,14 @@ export function taoQuaTang({ D, G, S, VP, luuNgay, thongBao }) {
     for (const [id, n] of Object.entries(o || {})) if (ds.some((x) => x.id === id) && soNguyen(n, 9999)) r[id] = soNguyen(n, 9999);
     return r;
   }
-  function apQua(q) {
+  // mayChu: máy chủ đã cộng, chỉ dựng chữ báo
+  function apQua(q, mayChu = false) {
     const n = q.noi_dung || {};
     const chu = [];
     const th = { xu: soNguyen(n.xu, 1e6), moi: locSo(n.moi, VP.moi), vatLieu: locSo(n.vatLieu, VP.vatLieu) };
-    if (th.xu || Object.keys(th.moi).length || Object.keys(th.vatLieu).length) chu.push(G.nhanThuong(th));
-    const doMoi = (Array.isArray(n.do) ? n.do : []).filter((id) => VP.do[id] && VP.do[id].phatHanh !== false && !S.doCo.has(id)); // đồ riêng NPC không tặng
-    for (const id of doMoi) S.doCo.add(id);
+    if (th.xu || Object.keys(th.moi).length || Object.keys(th.vatLieu).length) chu.push(mayChu ? G.chuThuong(th) : G.nhanThuong(th));
+    const doMoi = (Array.isArray(n.do) ? n.do : []).filter((id) => VP.do[id] && VP.do[id].phatHanh !== false && (mayChu || !S.doCo.has(id))); // đồ riêng NPC không tặng
+    if (!mayChu) for (const id of doMoi) S.doCo.add(id);
     if (doMoi.length) chu.push(`+${doMoi.length} món đồ mới trong Tủ đồ`);
     if (typeof n.doiTen === 'string' && n.doiTen.trim()) {
       S.ten = n.doiTen.trim().slice(0, 16);
@@ -73,9 +75,10 @@ export function taoQuaTang({ D, G, S, VP, luuNgay, thongBao }) {
       let phien = null;
       try { phien = await layPhien(D); } catch { /* phiên hết hạn */ }
       if (!phien) return;
-      const { data: kq, error } = await sb.rpc('nhan_qua');
-      if (error || !kq) return;
-      for (const q of kq.qua || []) apQua(q);
+      const mayChu = !!kt?.bat;
+      const kq = mayChu ? await kt.lenh('nhan_qua', { p_khu: kt.khu }, { baoLoi: false }) : (await sb.rpc('nhan_qua')).data;
+      if (!kq || kq.ok === false) return;
+      for (const q of kq.qua || []) apQua(q, mayChu);
       if (kq.qua?.length) { G.capNhatHud(); luuNgay(); }
       if (kq.khoa && !daBaoKhoa) {
         daBaoKhoa = true;
