@@ -104,7 +104,10 @@ canvas[data-tp], #anh-dai-dien { image-rendering: auto; }
 
 /* ---------- HUD: trên phải (túi tiền + 8 nút icon) ---------- */
 .bang-menu { position: absolute; right: calc(var(--ap) + 12px); top: calc(var(--atr) + 10px); width: 300px; padding: 2px 2px 4px; display: grid; gap: 8px; }
-.tui-tien { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+/* ô xu rộng hơn ô mồi: xu tới 9 chữ số (100.000.000) vẫn đọc trọn; ô mồi chỉ cần 3-4 chữ số */
+.tui-tien { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 6px; }
+.tien b { min-width: 0; white-space: nowrap; }
+.tien b.dai { font-size: .82em; letter-spacing: -.02em; }
 .tien { position: relative; display: flex; align-items: center; justify-content: flex-start; gap: 6px; height: 44px; padding: 0 8px 0 2px; }
 .tien img.px { margin: -10px 0; }
 button.tien:hover { filter: brightness(1.15); }
@@ -198,6 +201,7 @@ button.tien:hover { filter: brightness(1.15); }
 
 /* ---------- chú thích khi rê chuột (không zoom, cỡ cố định) ---------- */
 .chu-thich { position: fixed; z-index: 50; transform: translate(-50%, calc(-100% - 8px)); max-width: 280px; padding: 0 4px; font: 600 12px/1.35 var(--font-chu); pointer-events: none; }
+.chu-thich.duoi { transform: translate(-50%, 8px); }
 .chu-thich b { font-weight: 700; color: var(--vang); }
 
 /* ---------- hộp thoại (khung tre, tiêu đề ruy băng đỏ) ---------- */
