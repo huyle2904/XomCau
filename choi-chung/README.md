@@ -88,7 +88,7 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 | Tin | Nội dung |
 | --- | --- |
 | presence (`hs`) | `ten`, `dh`, `cap`, `tp`, `mat`, `can`, `ca`, `x`, `y`, `h`, `v`; thêm `tc` điểm thi, `be` tối đa 16 cá và `bs` sức chứa bể, `thu` thú cưng, `xe` xe đang cưỡi. |
-| `tt` | `i` phiên, đích `x,y`, hướng `h`, bước câu `b`, điểm phao `p`, loài/cỡ/số thứ tự `c,cm,n`; luôn là trạng thái đầy đủ. |
+| `tt` | `i` phiên, đích `x,y`, hướng `h`, bước câu `b`, điểm phao `p`, loài/cỡ/số thứ tự `c,cm,n`, `o` chỗ đứng thật lúc gửi (DO kiểm tốc độ, client cũ không có); luôn là trạng thái đầy đủ. |
 | `bc` | `i`, `e` biểu cảm, `toi` người được vẫy nếu có. |
 | `sk` | `i`, `k='tc'`, `v` mốc vòng, `g` gam, `cm`, `t` giờ câu. |
 | `chat` | Máy chủ đặt `i` theo chỗ đang đứng và `t` tối đa 80 ký tự. |
@@ -145,8 +145,17 @@ flowchart LR
 - Giới hạn mỗi socket (`thoiGianThuc`): tin tối đa 2 KB; token bucket `[tin/giây, dồn]` `hs` 1/8 giây dồn 3, `tt` 2/giây dồn 4, `bc` 1/1,5 giây dồn 2, `sk`, `nha` 1/giây dồn 3; `nha` chỉ chủ nhà gửi được; trường lạ hoặc sai kiểu bị bỏ.
   Mỗi tin vượt nhịp, sai kiểu, sai JSON cộng 1 điểm (quá cỡ cộng 5), điểm giảm dần theo 10 giây; quá 30 điểm thì đóng 4429.
   Alarm mỗi `quetGiay` (60 giây, chỉ khi còn socket) đóng 4408 socket không ping quá `imLangGiay` (75 giây) và báo rời.
+- Kiểm tốc độ `tt` (`thoiGianThuc.chongDichChuyen`, `diDuoc` trong `kenh.js`): `x,y` của `tt` là đích đi (bấm xa, nút Chợ đi tới NPC cuối map) nên không đo được tốc độ, client gửi thêm `o` là chỗ đứng thật lúc gửi.
+  Chỉ `o` đổi thì client không gửi lại `tt`, nên không thêm tin.
+  DO giữ mỗi phiên chỗ đã nhận gần nhất và đồng hồ `tv` kiểu GCRA: quãng thẳng d tốn d / (`TOC_DO_O` 126 ô/giây x `tocDo` của xe trong hồ sơ x `heSo` 1,3) giây.
+  `tv` vượt giờ hiện tại quá `treGiay` (1,5 giây, bù trễ mạng) thì bỏ tin, cộng 1 điểm vi phạm và không dời mốc; đứng yên hay đi thưa tin (bấm đi xa chỉ gửi một `tt` lúc bắt đầu) được dồn tối đa `donGiay` (20 giây).
+  Tốc độ trần: đi bộ 164 ô/giây, Siêu xe Bò Tót 410 ô/giây; tốc độ xe lấy hồ sơ hiện tại và lúc nhận `tt` trước (vừa xuống xe); client gửi hồ sơ ngay khi lên, xuống xe (vẫn theo nhịp `hs` của DO) thay vì chờ 8 giây.
+  Nhận không kiểm: `tt` đầu của phiên trong kênh (vào map, qua cổng, đi nhanh, vào nhà đều mở socket mới), và chỗ mới cách người khác trong kênh (chỗ thật, đích, chỗ trong hồ sơ) không quá `canNguoi` (250 ô) như Tới chỗ bạn cùng map.
+  Nối lại cùng phiên giữ mốc cũ nên nối lại không thành lối dịch chuyển; thời gian rớt mạng vẫn được dồn.
+  Lỡ có lần nhảy hợp lệ chưa lường thì sau tối đa 20 giây tin lại qua (phần dồn 3.280 ô đi bộ, hơn đường chéo map lớn nhất khoảng 2.000 ô).
+  `tt` không có `o` (client cũ, bản đang chạy trước thay đổi này) thì cho qua; khi mọi máy đã dùng client mới thì đặt `batBuoc: true` rồi deploy Worker lại để bỏ `tt` thiếu `o`.
 - Client (`kenh-cf.js`): rớt mạng tự nối lại sau 0,5, 1, 2, 5, 10 giây (nhiễu ±20%), lấy token mới mỗi lần; trong lúc nối lại chip "Đang nối..." và giữ người khác `giuNguoiGiay` (8 giây); hết lượt, 4403, 4429 thì `mang.js` xếp lại chỗ (`vao_map`) rồi vào lại (5 tới 60 giây); 4401 thì lấy token mới rồi thử lại.
-  Nhịp gửi `tt`: chỉ khi đổi, cách ít nhất `ttCachMs` (0,5 giây, tối đa 2 tin/giây); đi bằng phím chỉ đổi điểm đón trước thì mỗi `viTriCachMs` (1 giây); vừa câu được cá thì gửi ngay; presence khi hồ sơ đổi, cách ít nhất 8 giây.
+  Nhịp gửi `tt`: chỉ khi đổi, cách ít nhất `ttCachMs` (0,5 giây, tối đa 2 tin/giây); đi bằng phím chỉ đổi điểm đón trước thì mỗi `viTriCachMs` (1 giây); vừa câu được cá thì gửi ngay; presence khi hồ sơ đổi, cách ít nhất 8 giây (đổi xe thì gửi ngay nếu còn nhịp `hs`).
 - Loa: game vẫn chèn `loa_xom` (trigger kiểm cá Huyền Thoại trở lên, đúng map, cỡ, nhịp người và khu như cũ); `phat_loa_xom` phát vào Supabase Realtime và POST `/loa?khu=` sang Worker bằng `pg_net` với khoá `LOA_KHOA` (Vault `rt_loa_khoa`, `rt_url`), Worker chuyển cho DO `<khu>:loa` phát tới mọi người của khu.
   Loa admin (`qt_loa`) đi cùng đường. Client không gửi gì vào DO loa (gửi là bị tính vi phạm).
 - Migration `20261006100000_cloudflare_realtime.sql`: hàm `co_cho_kenh`, extension `pg_net`, `phat_loa_xom` mới.
@@ -161,6 +170,8 @@ Số đo 2026-10-06 (máy làm game, Worker thật, DO ở `apac`):
 | Xả 50 tin/giây | bị bỏ tin rồi đóng 4429 sau khoảng 40 tin (0,8 giây); người khác cùng kênh vẫn nối, nhận `ra` |
 | Token sai, không có chỗ, phiên của người khác, sai Origin | 4401, 4403, 4403, HTTP 403 |
 | Loa từ trigger tới máy khác | khoảng 0,7 giây |
+| Kiểm tốc độ `tt` (wrangler dev, script WebSocket tạm, hai khách ẩn danh khu `thu`) | đi bộ 126 ô/giây, cưỡi Siêu xe 300 ô/giây, bấm đi xa 1.000 ô với hai `tt` cách 8 giây, `tt` đầu, Tới chỗ bạn cách chỗ cũ khoảng 1.170 ô, `tt` client cũ: đều phát; nhảy 1.200 ô sau 0,6 giây, chạy liên tục 3 lần đi bộ (qua 1 tin rồi bỏ), xuống xe vẫn chạy 2,25 lần đi bộ (bỏ ở tin thứ 7), nối lại cùng phiên rồi nhảy 1.300 ô, `o` sai dạng: bỏ |
+| Hai tab game thật `?rt=dev` (cùng map) | bấm đi, phím WASD, lên Siêu xe đi rồi xuống, Tới chỗ bạn cách khoảng 960 ô: tab kia nhận đủ 32/32 `tt`, không tin nào bị bỏ |
 
 Hạn mức gói Workers Free (đặt lại 00:00 UTC): 100.000 request DO mỗi ngày, 13.000 GB-giây mỗi ngày.
 Tin WebSocket vào tính 20 tin một request, tin ra miễn phí, mở socket 1 request, alarm 1 request.
@@ -316,6 +327,8 @@ Mọi thứ dưới đây tắt lúc `?mang=0` (`choi.js` chỉ gọi `batVanHan
 
 Bản lưu/hồ sơ/điểm thi vẫn do máy tự khai, chưa có máy chủ mô phỏng câu để chống sửa xu/cá.
 Đường Cloudflare: chỗ trong map chỉ kiểm lúc mở socket; khách bị chủ nhà đổi quyền vẫn ở kênh tới khi máy họ thấy `giu_cho` trả false (như RLS Realtime cũ), DO chưa tự đuổi.
+Kiểm tốc độ `tt` chỉ chặn hết khi bật `batBuoc` (trước đó client sửa bỏ `o` vẫn qua như client cũ); `o` do máy tự khai nên chỉ chặn dịch chuyển, chạy nhanh lộ liễu, không chặn khai chỗ giả đi đúng tốc độ.
+Phần dồn 20 giây cho phép đứng yên rồi nhảy một lần tới khoảng 3.280 ô (đi bộ), tốc độ trung bình dài hạn vẫn không quá 1,3 lần đi bộ (hay xe); DO không có bản đồ va chạm nên đi xuyên tường, nước đúng tốc độ không bị bắt; `xe` trong hồ sơ không kiểm người đó có xe; `x,y` trong hồ sơ không kiểm (người nhận chỉ dùng trước `tt` đầu).
 JWT đi trong query của URL WebSocket (log Worker, `wrangler tail` thấy được; JWT sống tối đa 1 giờ); người bị chặn vẫn lọc tại máy nhận, DO chưa bỏ tin theo danh sách chặn.
 Hai đường truyền không thấy nhau: lỡ để một phần người chơi `?rt=sb` thì họ ở kênh riêng.
 Loa trên Cloudflare phụ thuộc Vault `rt_url`, `rt_loa_khoa` khớp secret `LOA_KHOA`; lệch thì Worker trả 401 và chỉ người `?rt=sb` nghe loa.

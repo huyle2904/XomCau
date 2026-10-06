@@ -21,7 +21,8 @@
     "ttCachMs": 500,
     "viTriCachMs": 1000,
     "gioiHan": { "hs": [0.125, 3], "tt": [2, 4], "bc": [0.67, 2], "sk": [1, 3], "nha": [1, 3] },
-    "xaTin": { "diem": 30, "giay": 10, "quaCo": 5 }
+    "xaTin": { "diem": 30, "giay": 10, "quaCo": 5 },
+    "chongDichChuyen": { "heSo": 1.3, "treGiay": 1.5, "donGiay": 20, "canNguoi": 250, "batBuoc": false }
   },
   "nganSach": {
     "suKienMoiPhutMotMap": 4200,

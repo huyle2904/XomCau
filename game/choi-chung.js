@@ -666,7 +666,8 @@ export async function taoChoiChung(g) {
         break;
       }
     }
-    return { x: Math.round(x), y: Math.round(y), h: nv.huong, b: toi.b, p: BUOC_CAU.has(toi.b) ? toi.p : null, c: toi.c, cm: toi.cm, n: toi.n };
+    // o: chỗ đứng thật lúc gửi (x, y là đích), DO đo tốc độ theo o; mang.js không gửi lại chỉ vì o đổi
+    return { x: Math.round(x), y: Math.round(y), h: nv.huong, b: toi.b, p: BUOC_CAU.has(toi.b) ? toi.p : null, c: toi.c, cm: toi.cm, n: toi.n, o: [Math.round(nv.x), Math.round(nv.y)] };
   }
   function hoSoToi() {
     return {

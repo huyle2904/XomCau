@@ -39,6 +39,8 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
   let hoSo = null;
   let hoSoDaGui = '';
   let tHoSo = -1e9;
+  let xeDaGui = null; // xe trong hồ sơ đã gửi: đường cf đổi xe thì gửi ngay (DO lấy tốc độ xe từ hồ sơ để kiểm tt)
+  let tokenHs = T.gioiHan.hs[1]; // bản sao nhịp hs của DO, để gửi ngay lúc đổi xe không bị DO bỏ
   let tt = null;
   let ttDaGui = '';
   let ttGap = false;
@@ -245,6 +247,7 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
           datKetNoi('truc-tuyen');
           hoSoDaGui = '';
           tHoSo = -1e9;
+          tokenHs = T.gioiHan.hs[1];
           ttDaGui = '';
           ttTruoc = null;
           guiHoSo();
@@ -380,9 +383,13 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     const json = JSON.stringify(hoSo);
     if (json === hoSoDaGui) return;
     const now = performance.now();
-    if (now - tHoSo < NS.hoSoCachGiay * 1000) return;
+    if (duong === 'cf' && tokenHs < 1) return;
+    const doiXe = duong === 'cf' && (hoSo.xe ?? null) !== xeDaGui;
+    if (now - tHoSo < NS.hoSoCachGiay * 1000 && !doiXe) return;
     if (!kenh.track(hoSo)) return;
     tHoSo = now;
+    xeDaGui = hoSo.xe ?? null;
+    tokenHs -= 1;
     hoSoDaGui = json;
     thongKe.gui.hoSo++;
   }
@@ -398,10 +405,11 @@ export function taoMang({ duLieu, khu, nghe = {}, ghi = () => {} }) {
     tNhip = now;
     if (duong === 'cf') token = Math.min(T.gioiHan.tt[1], token + T.gioiHan.tt[0] * dt);
     else token = Math.min(NS.donToiDa, token + (tocDo() / 60) * dt);
+    tokenHs = Math.min(T.gioiHan.hs[1], tokenHs + T.gioiHan.hs[0] * dt);
     if (ketNoi !== 'truc-tuyen') return;
     guiHoSo();
     if (!tt) return;
-    const json = JSON.stringify(tt);
+    const json = JSON.stringify({ ...tt, o: undefined }); // chỉ đổi chỗ đứng thật (o) thì không gửi lại
     if (json === ttDaGui) return;
     if (duong === 'cf') {
       const cach = ttGap ? 0 : diPhim && !doiTrangThai(tt, ttTruoc) ? T.viTriCachMs : T.ttCachMs;

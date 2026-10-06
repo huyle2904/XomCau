@@ -3,18 +3,22 @@
 // chỉ trong bộ nhớ (DO đang nhận tin thì không ngủ). Phát ngay trong webSocketMessage, không vòng tick; alarm chỉ quét socket câm.
 // Client -> DO: { t, d } với t = hs (hồ sơ/presence) | tt | bc | sk | nha; ping '{"t":"p"}' do runtime tự trả '{"t":"po"}'.
 // DO -> client: { t: 'chao', i, ds: [[i, hs, tt]] } lúc vào; { t, i, d } tin của người i (hs lần đầu là người vào); { t: 'ra', i };
-// loa: { t: 'loa', d }.
+// loa: { t: 'loa', d }. tt có `o` (chỗ đứng thật) thì qua kiểm tốc độ (diDuoc), không qua thì bỏ và tính vi phạm.
 import { DurableObject } from 'cloudflare:workers';
 import D from '../../du-lieu.json';
+import VP from '../../../vat-pham/du-lieu.json';
+import { TOC_DO_O } from '../../../game/hinh-hoc-o.js';
 
 const T = D.thoiGianThuc;
+const CD = T.chongDichChuyen;
+const TOC_XE = new Map((VP.xe || []).map((x) => [x.id, x.tocDo])); // id xe -> lần tốc độ đi bộ
 const PING = '{"t":"p"}';
 const PONG = '{"t":"po"}';
 
 // Kiểu từng trường được nhận (s chuỗi ≤ 64, n số hữu hạn, o object, a mảng, z null, b boolean); trường lạ hay sai kiểu bị bỏ.
 const KIEU = {
   hs: { ten: 's', dh: 's', cap: 'n', tp: 'o', mat: 's', can: 'soz', ca: 'az', x: 'n', y: 'n', h: 's', v: 'n', tc: 'az', be: 'az', bs: 'nz', thu: 'oz', xe: 'sz' },
-  tt: { x: 'n', y: 'n', h: 's', b: 's', p: 'az', c: 'sz', cm: 'nz', n: 'n' },
+  tt: { x: 'n', y: 'n', h: 's', b: 's', p: 'az', c: 'sz', cm: 'nz', n: 'n', o: 'a' },
   bc: { e: 's', toi: 'sz' },
   sk: { k: 's', v: 'snz', g: 'nz', cm: 'nz', t: 'nz' },
   nha: { k: 's' },
@@ -124,8 +128,9 @@ export class KenhChoi extends KenhCoBan {
       return new Response(null, { status: 101, webSocket: c });
     }
     this.ctx.acceptWebSocket(s);
-    // cùng phiên nối lại (mạng chập chờn): giữ hồ sơ, tt cũ để người khác không thấy rời rồi vào lại
-    s.serializeAttachment({ i, u, chu: kenh.startsWith('nha:') && kenh.slice(4) === u, vl: Date.now(), hs: b?.hs || null, tt: b?.tt || null });
+    // cùng phiên nối lại (mạng chập chờn): giữ hồ sơ, tt cũ để người khác không thấy rời rồi vào lại; giữ cả mốc kiểm tốc độ
+    // `vt` để nối lại không thành lối dịch chuyển (lúc rớt mạng vẫn được dồn quãng đi)
+    s.serializeAttachment({ i, u, chu: kenh.startsWith('nha:') && kenh.slice(4) === u, vl: Date.now(), hs: b?.hs || null, tt: b?.tt || null, vt: b?.vt || null });
     this.ds.set(i, s);
     if (cu) try { cu.close(4000, 'thay'); } catch {}
     const ds = [];
@@ -149,11 +154,47 @@ export class KenhChoi extends KenhCoBan {
     if (!this.cho(ws, loai)) return this.viPham(ws);
     const d = loc(loai, m.d);
     if (!d) return this.viPham(ws);
+    if (loai === 'tt' && !this.diDuoc(a, d)) return this.viPham(ws);
     if (loai === 'hs' || loai === 'tt') {
       a[loai] = d;
       ws.serializeAttachment(a);
     }
     this.phat(ws, JSON.stringify({ t: loai, i: a.i, d }));
+  }
+  // Kiểm tốc độ theo `o` (chỗ đứng thật lúc gửi, x/y của tt là đích nên không đo được): quãng thẳng từ chỗ đã nhận trước tốn
+  // d / (TOC_DO_O x tốc độ xe x heSo) giây trên đồng hồ tv (GCRA), dồn tối đa donGiay khi đứng hay đi thưa tin, cho vượt
+  // treGiay (trễ mạng); nên đi liền tin cũng không cộng dồn phần bù trễ. Tốc độ xe lấy hồ sơ hiện tại và lúc nhận tin trước
+  // (vừa xuống xe). Tin đầu của phiên trong kênh hoặc chỗ mới cách người khác trong kênh không quá canNguoi (Tới chỗ bạn)
+  // thì nhận và đặt lại mốc. Không có `o` (client cũ) thì cho qua, trừ khi batBuoc. a.vt = { x, y, tv, k }.
+  diDuoc(a, d) {
+    const o = d.o;
+    if (o === undefined) return !CD.batBuoc;
+    if (o.length !== 2 || !o.every(Number.isFinite)) return false;
+    const now = Date.now() / 1000;
+    const k = TOC_XE.get(a.hs?.xe) ?? 1;
+    const vt = a.vt;
+    if (vt) {
+      const v = TOC_DO_O * Math.max(k, vt.k) * CD.heSo;
+      const tv = Math.max(vt.tv, now - CD.donGiay) + Math.hypot(o[0] - vt.x, o[1] - vt.y) / v;
+      if (tv <= now + CD.treGiay) {
+        a.vt = { x: o[0], y: o[1], tv, k };
+        return true;
+      }
+      if (!this.ganNguoi(a.i, o)) return false;
+    }
+    a.vt = { x: o[0], y: o[1], tv: now, k };
+    return true;
+  }
+  // o cách người khác trong kênh (chỗ thật, đích tt, chỗ trong hồ sơ) không quá canNguoi ô
+  ganNguoi(i, o) {
+    for (const [pi, ws] of this.ds) {
+      if (pi === i) continue;
+      const b = ws.deserializeAttachment();
+      for (const p of [b?.vt, b?.tt, b?.hs]) {
+        if (p && Number.isFinite(p.x) && Number.isFinite(p.y) && Math.hypot(p.x - o[0], p.y - o[1]) <= CD.canNguoi) return true;
+      }
+    }
+    return false;
   }
   roi(ws) {
     const a = ws.deserializeAttachment();
