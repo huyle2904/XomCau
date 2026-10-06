@@ -49,7 +49,7 @@ python -m http.server 8765 --bind 127.0.0.1
 | `?nha=1` | Vào thẳng nhà riêng của mình (đã có nhà) thay vì map đã lưu (mục 6, Nhà riêng). |
 | `?than=meowa` | Chỉ để thử: nhân vật người chơi dùng bộ thân Meowa (`nhan-vat/anh/pixel/meowa/`, `nhan-vat/README.md` mục Biến thể thử thân Meowa); người khác, ảnh GUI và bản lưu giữ bộ chuẩn. |
 | `?troiDoi=<kiểu>[:giây]` | Thử Trời đổi (`troi-doi.js`): kiểu `xoay` (đang bật), hoặc `sam`, `mua`, `suong`, `giong` (đang tắt bằng dữ liệu, vẫn ép được), dài `giây`, lặp mỗi `giây + 45` giây (báo trước 15 giây), mọi map, mọi tab cùng tham số cùng lịch (mục 6, Khe nứt và Trời đổi). |
-| `?mem=1&map=bai-bien-thu` | Bản thử mềm (`rig-mem.js`) ở khung thử Bãi Biển mềm nét 960x540 ô (`map/README.md` mục 17): map lưới ô có `mem` (nền, vật 2 px ảnh mỗi ô, lọc tuyến tính), nước động `nuocMem`; chưa có cá biển nên mượn cá `pho-cau-son:song` (`DUONG.mapThuMem[...].ca`, `?caMap` ghi đè). Chỉ mở bằng tham số này, không ở Bản đồ, không link mời. |
+| `?mem=1&map=bai-bien` | Bản thử mềm (`rig-mem.js`) ở Bãi Biển mềm nét 2400x1400 ô (`map/README.md` mục 17): map lưới ô có `mem` (nền, vật 2 px ảnh mỗi ô, lọc tuyến tính, mảnh nền và mảnh bọt nạp dần theo camera như map cũ), nước động `nuocMem`; chưa có cá biển nên mượn cá `pho-cau-son:song` (`DUONG.mapThuMem[...].ca`, `?caMap` ghi đè); cổng Cầu Phố sang Phố mềm. Chỉ mở bằng tham số này, không ở Bản đồ, không link mời. |
 
 Các tham số ghép được: `?dev=1&nguoi=25`.
 Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ mặc đồ đã phát hành (`vat-pham/du-lieu.json`), không mặc đồ riêng của NPC hay đồ có bản quyền.

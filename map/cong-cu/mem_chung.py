@@ -201,18 +201,23 @@ def tach_nen(a, nguong=(0.10, 0.22), giu_cum=0.02):
     return np.concatenate([sach, al[..., None]], -1).astype(np.float32), nen
 
 
-def thu_nho(rgba, w, h, net=0.35):
-    """Thu RGBA về w x h bằng lọc diện tích trên ảnh nhân alpha, rồi làm nét nhẹ (unsharp) phần màu."""
-    pm = rgba.copy()
+def thu_nho(rgba, w, h, net=0.3):
+    """Thu RGBA về w x h trên ảnh nhân alpha: lọc diện tích về 2 lần cỡ đích (chống răng cưa khi thu mạnh) rồi Lanczos về
+    cỡ đích (giữ nét). Làm nét nhẹ chỉ phần màu, không động tới alpha: làm nét alpha làm mép cứng lại thành bậc thang
+    (nguyên nhân viền hải đăng răng cưa ở khung thử)."""
+    pm = rgba.astype(np.float32).copy()
     pm[..., :3] *= pm[..., 3:]
-    s = cv2.resize(pm, (w, h), interpolation=cv2.INTER_AREA)
-    if net:
-        mo = cv2.GaussianBlur(s, (0, 0), 0.8)
-        s = np.clip(s + (s - mo) * net, 0, 1)
-        s[..., :3] = np.minimum(s[..., :3], s[..., 3:])
+    if pm.shape[1] > 2 * w and pm.shape[0] > 2 * h:
+        pm = cv2.resize(pm, (2 * w, 2 * h), interpolation=cv2.INTER_AREA)
+    s = np.clip(cv2.resize(pm, (w, h), interpolation=cv2.INTER_LANCZOS4), 0, 1)
     al = s[..., 3:]
-    c = np.where(al > 1e-4, s[..., :3] / np.maximum(al, 1e-4), 0)
-    return np.concatenate([np.clip(c, 0, 1), al], -1).astype(np.float32)
+    c = np.where(al > 1e-3, s[..., :3] / np.maximum(al, 1e-3), 0)
+    c = np.clip(c, 0, 1)
+    if net:
+        mo = cv2.GaussianBlur(c, (0, 0), 0.8)
+        trong = np.clip((al - 0.9) * 10, 0, 1)  # chỉ trong phần đặc, mép giữ màu gốc
+        c = np.clip(c + (c - mo) * net * trong, 0, 1)
+    return np.concatenate([c, al], -1).astype(np.float32)
 
 
 def don_alpha(rgba, nho=0.06):
@@ -264,11 +269,15 @@ def bo_den(rgba):
 
 
 def kiem_vat(rgba, nen=None):
-    """Số đo tự động của một vật đã tách: số cụm đặc, số điểm mờ lẻ, tỉ lệ điểm mép còn ánh màu nền (quầng)."""
+    """Số đo tự động của một vật đã tách: số cụm đặc, số điểm mờ lẻ, tỉ lệ điểm mép còn ánh màu nền (quầng), độ mềm mép
+    (số điểm alpha lưng chừng trên mỗi điểm biên của phần đặc: mép khử răng cưa 1 px cho khoảng 0,8-1,5; dưới 0,6 là răng cưa)."""
     al = rgba[..., 3]
-    _, n = ndi.label(al > 0.5)
+    dac = al > 0.5
+    _, n = ndi.label(dac)
     mo = (al > 0) & (al < 0.5)
-    le = mo & ~ndi.binary_dilation(al >= 0.5, iterations=2)
+    le = mo & ~ndi.binary_dilation(dac, iterations=2)
+    bien = dac & ~ndi.binary_erosion(dac)
+    mem = float(((al > 0.1) & (al < 0.9)).sum() / max(1, bien.sum()))
     quang = 0.0
     if nen is not None:
         mepv = (al > 0.05) & (al < 0.95)
@@ -276,4 +285,4 @@ def kiem_vat(rgba, nen=None):
             L = lab(rgba[..., :3][mepv])
             Ln = lab(np.array(nen, np.float32)[None, None])[0, 0]
             quang = float((np.sqrt(((L - Ln) ** 2).sum(-1)) < 18).mean())
-    return {"cum": int(n), "vun": int(le.sum()), "quang": round(quang, 3)}
+    return {"cum": int(n), "vun": int(le.sum()), "quang": round(quang, 3), "mem": round(mem, 2)}

@@ -19,7 +19,7 @@ map/
   nha-cap-1/, nha-cap-2/, nha-cap-3/   3 map nhà riêng (mục 16): nha-cap-<n>.json, vat.json rỗng, nen/, xem/ (nha-mau-x2.png là bày thử nội thất)
   thu-vien/                thư viện vật dùng chung mọi map (mục 14.1): vat.png, vat.json
   thu-vien-mem/            thư viện vật mềm nét (bản thử, mục 17): du-lieu.json (cỡ, neo, hộp chặn, bóng), nguon/ (ảnh GPT từng vật, lời nhắc), vat-mem.webp, vat.json, xem/thu-vien-mem.png
-  bai-bien-thu/            khung thử Bãi Biển mềm nét 960x540 ô (mục 17): du-lieu.json (nguồn), nguon/ (vân, decal, hải đăng GPT, lời nhắc), bai-bien-thu.json, vat.json, vat-rieng.webp, nen/, nuoc/, xem/
+  bai-bien/                Bãi Biển mềm nét 2400x1400 ô (mục 17): du-lieu.json (nguồn), nguon/ (vân, decal, vật riêng GPT, lời nhắc), bai-bien.json, vat.json, vat-rieng.webp, nen/, nuoc/, xem/
   ao-lang/, bo-song/       map cũ tạm, đóng băng: <id>.json, nen/<id>-<cột>-<hàng>.webp
   vat-cu/                  thư viện vật của map cũ: atlas.json, atlas-0.webp
   cong-cu/                 script dựng map v2 (mục 3); ve_phac_thao.py vẽ sơ đồ phác thảo
@@ -493,47 +493,51 @@ Thiết kế ở `tai-lieu/thiet-ke/thiet-ke-game.md` mục 7; nội thất ở 
 - Gỗ ghép nhà lầu và gạch bông vẫn khá dày hoa văn khi phòng trống; cầu thang nhà lầu chỉ là cảnh, chưa lên lầu được.
 - Cửa sổ chưa có hoạt ảnh (lá rung, mây trôi); vệt nắng cố định một hướng.
 
-## 17. Bãi Biển mềm nét: khung thử (`bai-bien-thu/`, `thu-vien-mem/`)
+## 17. Bãi Biển mềm nét (`bai-bien/`, `thu-vien-mem/`)
 
-Bản thử hướng "game mềm" (người dùng đang cân nhắc bỏ pixel cho map), làm theo `tai-lieu/tham-khao/map-ve-mem/bao-cao.md` mục 5; luật pixel ở `AGENTS.md` mục 3, 7 tạm không áp cho khung này, các luật khác vẫn áp.
-Chưa chốt: người dùng duyệt khung này rồi mới dựng cả Bãi Biển.
+Hướng "game mềm" (người dùng đang cân nhắc bỏ pixel cho map), làm theo `tai-lieu/tham-khao/map-ve-mem/bao-cao.md` mục 5; luật pixel ở `AGENTS.md` mục 3, 7 không áp cho map này, các luật khác vẫn áp.
+Khung thử 960x540 ô được người dùng duyệt (êm, đẹp, gần đạt) ngày 2026-10-06 rồi dựng cả map; bản khung thử đã bỏ (còn trong git, commit `e1e8b1b`).
+Người dùng chốt thêm: vật vẽ chung chung, không mang nét Việt Nam hay quốc gia nào (lời nhắc cố định có "Generic, no specific country or culture"); map rộng khoảng 2400x1400 ô, đường chính 150 ô cong mềm thành vòng cho xe, vật gom cụm, thoáng.
 
 ### 17.1 Cách dựng
 
 ```sh
-python map/cong-cu/thu_vien_mem.py    # thư viện vật mềm (khoảng 10 giây)
-python map/cong-cu/dung_bien_thu.py   # nền, nước động, JSON map (khoảng 40 giây)
+python map/cong-cu/thu_vien_mem.py    # thư viện vật mềm (khoảng 20 giây)
+python map/cong-cu/dung_bai_bien.py   # nền, nước động, JSON map (khoảng 6 phút, cần khoảng 4 GB RAM)
 ```
 
-- Khung 960x540 ô lấy từ vùng gốc kè của phác thảo `phac-thao/bai-bien.json`: đất, phi lao, dừa bên trái, bãi cát giữa, bờ cong, kè đá ra sân hải đăng bên phải; kè rút ngắn để sân hải đăng lọt khung và hạ xuống dưới khối nút HUD trên phải.
-- `bai-bien-thu/du-lieu.json` là nguồn duy nhất: đa giác bờ (`bo`), mép cỏ (`co`), kè và sân (`cauDa`: mặt trên, độ dốc gốc kè, cao mặt đứng, đoạn cát phủ gốc), dải cát ướt, loại nước theo phía kè, vật và chỗ đặt (`vat`, `noi` là nổi trên nước), số decal theo vùng, lối giữ trống, gợn quanh vật nổi; vùng đi được, nước, mảnh nền đều sinh từ đây nên hình và va chạm luôn khớp.
-- Độ phân giải k=2 (2 px ảnh mỗi ô): nền 1920x1080 px, cắt mảnh tối đa 1024 px (512 ô), webp chất lượng 92; ở s=2 (máy tính 1080p, laptop 125%) mỗi px ảnh trùng một px thiết bị nên nét tuyệt đối, điện thoại 844x390 DPR 3 phóng 1,32 lần vẫn nét.
-- Vân lặp: 7 ảnh GPT Image 2 (`nguon/van-*.webp`: cát khô, cát ướt, cỏ ven biển, đá lát mặt kè, đá hộc mặt đứng, nước nông, nước sâu; lời nhắc ở `nguon/loi-nhac-dot-1.json`), lấy phần giữa (ảnh GPT hay loang mép), kéo trung bình Lab về màu đích và dịu độ lệch (`VAN` đầu script), làm liền mép: vân ngẫu nhiên trộn với chính nó dời nửa cạnh từng trục một, vân có khối (đá) ghép bằng đường cắt chi phí nhỏ nhất (image quilting) nên không có bóng ma hai lớp đá; cộng biến đổi tần số thấp 4-6% để lần lặp không giống nhau.
-- Mép: mặt nạ từ đa giác, khoảng cách có dấu cộng nhiễu rồi cắt ngưỡng hẹp (`mep`, khử răng cưa trong 1-2 px): bờ cát, mép cỏ (có viền cỏ sẫm và bóng mảnh trên cát), dải cát ướt có vệt nước lên cao nhất; nước nông sang sâu theo khoảng cách tới bờ, thấy cát đáy sát bờ, dải nước sáng và viền bọt mảnh tĩnh sát bờ.
-- Kè và sân: mặt trên (đá lát), mặt đứng phía nam cao 20 ô (sân 26 ô; gốc kè dốc dần từ 0) bằng đá hộc tối dần xuống chân và có rêu, viền nâu `#3F2E2B` quanh khối và nét gờ giữa mặt trên và mặt đứng, bóng khối đổ xuống phải dưới trên nước; đoạn gốc trên bãi vùi trong cát (cát phủ mép gợn, đi được như cát).
-- Decal: tờ 16 món GPT (`nguon/decal-bai-bien.webp`: vỏ sò, sao biển, nhum, đồng xu biển, rong, đá cuội, muống biển, rêu) cắt theo ô lưới 4x4, rải Poisson trên cát khô, cát ướt, cỏ, rêu trên mặt kè, tránh `loiTrong`; dấu chân trần vẽ code.
-- Bóng vật bake vào nền, không do AI vẽ: vật cao chiếu bóng hình xuống phải dưới (`chieu`, chiếu ở lưới mịn 4 lần rồi thu về nên mép không bậc thang), vật thấp, vật nổi bóng elip; các bóng gộp lấy lớn nhất (không chồng đen), nhân màu ấm `MAU_BONG`; vật đứng trên sân in bóng lên mặt đá.
-- Ra: `bai-bien-thu.json` (định dạng mục 6, thêm `mem: {k}` và `nuocMem`), `vat.json` (vật thư viện trỏ `../thu-vien-mem/vat-mem.webp`, vật riêng `vat-rieng.webp`), `nen/`, `nuoc/`, `xem/khung-thu.png` (nền cộng vật ở k=2 x1); ảnh soi va chạm `<TEMP>/xomcau-bien/va-cham.png` ngoài repo.
+- Bố cục giữ tinh thần phác thảo `phac-thao/bai-bien.json` nhưng nới rộng: đất trái (rừng mép trái trộn phi lao, bàng biển, dừa; dải cây mép trên, dưới), đường vòng 150 ô cong mềm (Catmull-Rom) quanh sân cỏ trống, xóm hai nhà và trạm đổi rác, quán hải sản; quảng trường tròn bán kính 175 ô ở mép đông vòng, đường nhánh 150 ô ra kè; bãi cát rộng khoảng 350 ô; biển phải.
+- Kè đá 140 ô từ bãi cát (x 1220) ra sân hải đăng bo góc (x 1850-2200); ghềnh đá phía bắc gốc kè có rạn san hô, bến gỗ phía nam có đường nhánh 150 ô; cổng Cầu Phố ở mép trên (x 280-420) sang Phố Cầu Son (chưa có cổng chiều về, chưa mở trong game thật).
+- `bai-bien/du-lieu.json` là nguồn duy nhất: đa giác bờ (`bo`), cỏ (`co`), rừng (`cay`), đường (`duong`: điểm, rộng, `vong` là vòng kín), `quangTruong`, nước sâu (`sau`), khối có mặt đứng (`khoi`: kè, ghềnh, bến: hình, cao mặt đứng, dốc gốc, đoạn cát phủ gốc, phần đi được), loại nước theo vùng (`nuocVung`, còn lại `nuocMacDinh`), rạn san hô, cổng, vật riêng, vật đặt tay (`vat`), vật rải (`rai`: Poisson trong vùng, cách đường 30 ô, cách vật đặt tay 50 ô), số decal; vùng đi được, nước, mảnh nền đều sinh từ đây nên hình và va chạm luôn khớp.
+- Script báo vật nào có hộp chặn nằm trên đường (`! ... chặn đường`).
+- Độ phân giải k=2 (2 px ảnh mỗi ô): nền 4800x2800 px, cắt 60 mảnh 512 px (256 ô), webp chất lượng 92; ở s=2 (máy tính 1080p, laptop 125%) mỗi px ảnh trùng một px thiết bị, điện thoại 844x390 DPR 3 phóng 1,32 lần.
+- Vân lặp: 10 ảnh GPT Image 2 (`nguon/van-*.webp`: cát khô, cát ướt, cỏ, đá lát mặt kè, đá hộc mặt đứng, mặt ghềnh, đá cuội đường, ván gỗ, nước nông, nước sâu; lời nhắc ở `nguon/loi-nhac-dot-*.json`), lấy phần giữa (ảnh GPT hay loang mép), kéo trung bình Lab về màu đích (`VAN` đầu script); vân ngẫu nhiên làm liền mép bằng trộn với chính nó dời nửa cạnh từng trục, vân có khối (đá, gỗ, đường) ghép bằng đường cắt chi phí nhỏ nhất (image quilting) nên không có bóng ma; cộng biến đổi tần số thấp 4-6%.
+- Mép: mặt nạ từ đa giác, khoảng cách có dấu cộng nhiễu rồi cắt ngưỡng hẹp (khử răng cưa 1-2 px): bờ cát, mép cỏ có viền sẫm và bóng mảnh, nền rừng sẫm, đường có viền sẫm và bóng mảnh, quảng trường có hai vòng đá sẫm; dải cát ướt có vệt nước lên cao nhất; nước nông sang sâu theo khoảng cách bờ và vùng `sau` (làm mềm 70 ô), cát đáy sát bờ, dải nước sáng và viền bọt mảnh tĩnh.
+- Khối (`khoi`): mặt trên (vân `tren`), mặt đứng phía nam (vân `mat`, tối dần xuống chân, rêu; bến gỗ có cột cọc sáng), viền nâu `#3F2E2B`, nét gờ, bóng khối đổ xuống phải dưới; gốc khối trên bãi dốc dần từ 0 và vùi trong cát (cát phủ mép gợn, có bóng mảnh, đi được) nên không thành mảng chữ nhật gắt.
+- Decal: tờ 16 món (`decal-bai-bien.webp`) và tờ 12 món rạn san hô (`decal-ran-san-ho.webp`) cắt theo lưới; rải Poisson trên cát khô, cát ướt, cỏ, rêu trên mặt đá; san hô nhuộm nửa màu nước, nhoè 0,6 px, trong 60% để trông chìm; dấu chân vẽ code.
+- Bóng vật bake vào nền: vật cao chiếu bóng hình xuống phải dưới (chiếu ở lưới mịn 4 lần), vật thấp, vật nổi bóng elip; gộp lấy lớn nhất (không chồng đen), nhân màu ấm; vật trên sân in bóng lên mặt đá.
+- Nước tính cả ô dưới mặt đứng của khối, nên đứng mép kè, sân, bến vẫn trong 30 ô câu được.
+- Ra: `bai-bien.json` (định dạng mục 6, thêm `mem: {k}`, `nuocMem`, `taiNguyen.baoTruoc`), `vat.json` (vật thư viện trỏ `../thu-vien-mem/vat-mem.webp`), `vat-rieng.webp` (hải đăng, quán hải sản), `nen/`, `nuoc/`, `xem/map-toan-canh.png` (1 px mỗi ô); ảnh soi ngoài repo `<TEMP>/xomcau-bien/va-cham.png` (xanh lá đi được, viền nước màu theo loại, khung tím cổng), `nen-k2.png`.
 
 ### 17.2 Thư viện vật mềm (`thu-vien-mem/`)
 
-- Mỗi vật một ảnh GPT Image 2 riêng, sinh to (1024-1536 px), tham chiếu ảnh nền gốc và Luffy mềm, khối lời nhắc cố định (viền nâu đậm đều, 2-3 tông, sáng trên trái, góc nhìn cao 3/4, không bóng, không nền đất, nền magenta phẳng); lời nhắc lưu ở `nguon/loi-nhac-dot-*.json`.
-- Hậu kỳ chung (`thu_vien_mem.py`, `mem_chung.py`): tách nền theo khoảng cách màu tới nền đo ở mép ảnh và gỡ màu nền khỏi điểm mép (ảnh đã trong suốt thì giữ alpha), bỏ cụm rời dưới 2% cụm lớn nhất và mọi điểm mờ không sát vật, cắt sát, thu về cỡ đích x2 bằng lọc diện tích trên ảnh nhân alpha rồi làm nét nhẹ, dọn alpha (vụn dưới 6% bỏ, trong đặc), kéo nét mép về màu viền chung, điểm rất tối về nâu than; đệm 2 px trong suốt trong atlas.
-- Kiểm tự động mỗi lần dựng (in ra): số cụm đặc (phải là 1), số điểm vụn mờ lẻ (phải 0), tỉ lệ điểm mép còn ánh màu nền (quầng, phải dưới 0,08); lần dựng hiện tại mọi vật 1 cụm, 0 vụn, quầng 0.
-- `du-lieu.json`: `cao` hoặc `rong` (ô), `chan` (hộp chặn ô tính từ neo), `mo`, `neoDay` (neo cách đáy hình, ô), `noi`, `bong`; neo x là giữa phần đặc ở 6% đáy hình (gốc dừa nghiêng, chân giàn).
-- `vat.json` theo mục 6 thêm `k: 2` (px ảnh mỗi ô của khung); `neo`, `chan` tính bằng ô; game co sprite 1/k, lọc tuyến tính.
-- 11 vật: dừa 124x174, phi lao 84x180, ghe gỗ 152x90 (nổi), thúng chai nổi 50x40, thúng úp 54x42, giàn phơi lưới 126x46, chòi lá 98x106, ghế bố 42x46, rổ cá và thùng xốp 48x34, phao cứu sinh 44x56, ghềnh đá 114x62 (nổi); vật riêng hải đăng 86x194 ô ở `bai-bien-thu/`.
+- Mỗi vật một ảnh GPT Image 2 riêng, sinh to (1024-1536 px), tham chiếu ảnh nền gốc, Luffy mềm và ảnh khung thử đã duyệt, khối lời nhắc cố định (viền nâu đậm đều, 2-3 tông, sáng trên trái, góc nhìn cao 3/4, không bóng, không nền đất, nền phẳng, "Generic, no specific country or culture"); lời nhắc lưu ở `nguon/loi-nhac-dot-*.json`.
+- Hậu kỳ chung (`thu_vien_mem.py`, `mem_chung.py`): tách nền theo khoảng cách màu tới nền đo ở mép ảnh và gỡ màu nền khỏi điểm mép (ảnh đã trong suốt thì giữ alpha), bỏ cụm rời dưới 2% cụm lớn nhất và điểm mờ không sát vật, cắt sát; thu nhỏ trên ảnh nhân alpha: lọc diện tích về 2 lần cỡ đích rồi Lanczos về cỡ đích, làm nét nhẹ chỉ phần màu trong vật; dọn alpha (vụn dưới 6% bỏ, mép 1 px giữ), kéo nét mép về màu viền chung, điểm rất tối về nâu than; đệm 2 px trong suốt trong atlas.
+- Viền hải đăng răng cưa ở khung thử: ảnh GPT vẽ viền bậc thang 2-3 px (kiểu pixel phóng to) mà hải đăng chỉ thu 0,44 lần nên bậc còn thấy, cộng bước làm nét cũ làm nét cả kênh alpha (mép cứng lại); đã sinh lại hải đăng to kín khung (thu 0,27), bỏ làm nét alpha, thu nhỏ hai bước như trên.
+- Kiểm tự động mỗi lần dựng (in ra từng vật): tỉ lệ thu (`thu`, trên 0,35 thì cảnh báo sinh lại to hơn), số cụm đặc (phải 1), điểm vụn mờ lẻ (phải 0), quầng màu nền ở mép (dưới 0,08), độ mềm mép (điểm alpha lưng chừng trên mỗi điểm biên, dưới 0,5 là răng cưa).
+- `du-lieu.json`: `cao` hoặc `rong` (ô), `chan` (hộp hoặc mảng hộp chặn, ô tính từ neo), `mo`, `neoDay`, `noi` (nổi: bập bềnh, có vòng gợn), `bong`; neo x là giữa phần đặc ở 6% đáy hình.
+- `vat.json` theo mục 6 thêm `k: 2`; `neo`, `chan` tính bằng ô; game co sprite 1/k, lọc tuyến tính.
+- 32 vật chung: dừa, phi lao, bàng biển, thuyền chèo, thuyền buồm, phao nổi, thuyền úp, giàn phơi lưới, chòi lá, ghế bố, rổ cá, phao cứu sinh, ghềnh nhỏ, hai nhà bãi biển, trạm đổi rác, chòi cứu hộ, quầy mồi, cổng Cầu Phố, bụi muống biển, dứa dại, tetrapod, ghế đá, cột đèn, biển báo, xe đẩy, đụn cát, cụm đá lớn, chòi nghỉ, thùng gỗ, hộp đồ câu, cọc buộc thuyền; vật riêng của Bãi Biển: hải đăng 84x198 ô, quán hải sản 162x118 ô. Ghe mắt thuyền và thúng chai của khung thử đã thay bằng thuyền chung.
+- Tờ duyệt `thu-vien-mem/xem/thu-vien-mem.png`: mọi vật trên cát cạnh Luffy 57 ô, chữ thập đỏ là neo.
 
 ### 17.3 Trong game
 
-- `?mem=1&map=bai-bien-thu` (`game/README.md` mục 1); nước động là Sprite và TilingSprite rẻ trong `canh.js` (`dungNuocMem`): hai lớp lấp lánh lặp 512 px trượt ngược chiều, sáng tối so le, chỉ trong đa giác nước (mặt nạ stencil); 4 dải bọt bake sẵn (bờ: thở 4,6 giây, trượt ra vào 4 ô, hai bản lệch pha; chân kè: thở 3,2 giây); vòng gợn nở quanh ghe, thúng, ghềnh; vật `noi` bập bềnh 0,9 ô.
-- Bộ nhớ GPU ước tính của map: nền 7,9 MB, nước động 5,5 MB, atlas vật 2,6 + 0,3 MB, tổng khoảng 16,2 MB (chưa mipmap); rig Luffy mềm thêm 17,5 MB. Tải về: nền 0,24 MB, nước 0,02 MB, vật 0,39 MB.
-- Đo trình duyệt ẩn (CDP `Emulation.setDeviceMetricsOverride`): 844x390 DPR 3 cảm ứng 116 fps, 1568x712 DPR 1,25 111 fps (`requestAnimationFrame` 5 giây đứng yên, 5 người câu giả); không lỗi JS, không request 4xx; đi 4 hướng, câu đủ vòng ở mép cát (quăng, chờ, cắn, kéo).
-- Ảnh duyệt `bai-bien-thu/xem/`: `game-1920x970.png` (DPR 1), `game-1568x712.png` (DPR 1,25), `soi-200.png` (vùng Luffy, ghềnh, gốc kè phóng 200% từ ảnh 1920), `khung-thu.png`; tờ thư viện `thu-vien-mem/xem/thu-vien-mem.png` (vật cạnh Luffy 57 ô, chữ thập đỏ là neo).
+- `?mem=1&map=bai-bien` (`game/README.md` mục 1); chưa có cá biển nên mượn cá sông của Phố Cầu Son; cổng Cầu Phố sang Phố mềm.
+- Mảnh nền (512 px) và mảnh bọt (256 px) nạp dần theo camera như map cũ (`canh.js` `manhNap`, `capNhatManh`, `taiNguyen.baoTruoc` 128 ô), ra khỏi vùng 3 giây thì bỏ khỏi bộ nhớ; chỉ vân lấp lánh và atlas vật nạp khi vào map.
+- Nước động là Sprite và TilingSprite rẻ (`dungNuocMem`): hai lớp lấp lánh lặp trượt ngược chiều, chỉ trong đa giác nước (mặt nạ stencil); dải bọt bờ thở 4,6 giây, trượt ra vào 4 ô, hai bản lệch pha; bọt chân khối một lớp thở 3,2 giây; vòng gợn quanh vật nổi; vật `noi` bập bềnh 0,9 ô.
 
 ### 17.4 Chỗ còn yếu
 
-- Ảnh đá lát của GPT có mép loang trong suốt nên chỉ dùng 70% giữa; đá lát và đá hộc ghép bằng đường cắt vẫn có vài viên bị cắt dở ở đường ghép.
-- Mặt bắc của kè, sân chỉ có nét viền mảnh (góc nhìn 3/4 không thấy mặt đứng phía bắc); chỗ mặt đứng kè gặp mặt đứng sân có bậc nhỏ.
-- Chưa có cá biển: câu ở khung thử ra cá sông của Phố Cầu Son; chưa có NPC, cổng, con vật (hải âu, dã tràng), cờ, đèn hải đăng quay.
-- Bọt sóng là ảnh bake thở và trượt, chưa uốn theo bờ bằng MeshRope; ở điện thoại yếu chưa đo trên máy thật.
+- Đá lát, đá hộc ghép bằng đường cắt vẫn có vài viên bị cắt dở ở đường ghép; mặt bắc khối chỉ có nét viền mảnh.
+- Chưa có cá biển, NPC, con vật (hải âu, dã tràng), cờ phất, đèn hải đăng quay; Phố Cầu Son chưa có cổng về Bãi Biển.
+- Bọt sóng là ảnh bake thở và trượt, chưa uốn theo bờ bằng MeshRope; chưa đo trên điện thoại thật.

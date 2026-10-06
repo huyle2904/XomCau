@@ -52,7 +52,7 @@ def dung_vat(c, nguon):
     chan = ys >= day - max(2, 0.06 * (day - ys.min()))
     nx = float(xs[chan].mean())
     ny = float(day + 1 - c.get("neoDay", 3) * K)
-    so = mc.kiem_vat(s, nen)
+    so = {**mc.kiem_vat(s, nen), "thu": tl}
     return s, (nx, ny), so
 
 
@@ -84,9 +84,9 @@ def dung_bo(cfg, nguon, file_atlas):
         s, neo, so = dung_vat(c, nguon)
         anh[c["id"]] = (s, neo)
         h, w = s.shape[:2]
-        print(f"  {c['id']:14s} {w / K:5.0f}x{h / K:4.0f} ô  cụm {so['cum']}  vụn {so['vun']}  quầng {so['quang']:.3f}")
-        if so["cum"] > 3 or so["vun"] > 0 or so["quang"] > 0.08:
-            print(f"    ! {c['id']}: kiểm lại tách nền")
+        print(f"  {c['id']:14s} {w / K:5.0f}x{h / K:4.0f} ô  thu {so['thu']:.2f}  cụm {so['cum']}  vụn {so['vun']}  quầng {so['quang']:.3f}  mềm mép {so['mem']:.2f}")
+        if so["cum"] > 3 or so["vun"] > 0 or so["quang"] > 0.08 or so["mem"] < 0.5 or so["thu"] > 0.35:
+            print(f"    ! {c['id']}: kiểm lại (tách nền, mép răng cưa, hoặc ảnh gốc nhỏ: thu > 0,35 thì sinh lại to hơn: ảnh GPT hay có viền bậc thang 2-3 px, thu ít thì bậc còn thấy)")
     at, vi = xep([(i, a) for i, (a, _) in anh.items()])
     for c in cfg:
         s, (nx, ny) = anh[c["id"]]

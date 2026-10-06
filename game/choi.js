@@ -65,7 +65,7 @@ const NGUOI = Math.max(0, Math.min(80, Math.floor(Number(query.get('nguoi')) || 
 const NPC_THU = (query.get('npcThu') || '').split(',').filter((id) => NPC[id]);
 // ?caMap=<map>[:<loại nước>]: câu ở map nào cũng ra cá của map đó (và loại nước đó), để thử mồi, cá của map khác hay map chưa vào
 // game (vd ?caMap=doi-thong-thac-bac:vuc-thac cho mồi dâu với cá hồi vân, cá tầm)
-// map thử ?mem=1&map=bai-bien-thu chưa có cá biển: mượn cá theo `ca` của DUONG.mapThuMem khi không có ?caMap
+// map thử ?mem=1&map=bai-bien chưa có cá biển: mượn cá theo `ca` của DUONG.mapThuMem khi không có ?caMap
 const CA_EP = /^([a-z0-9-]+)(?::([a-z0-9-]+))?$/.exec(query.get('caMap') || (query.get('mem') === '1' && DUONG.mapThuMem[query.get('map')]?.ca) || '');
 // ?nha=1: vào thẳng nhà riêng của mình (có nhà rồi) thay vì map đã lưu
 const VAO_NHA = query.get('nha') === '1';
@@ -148,7 +148,7 @@ if (MEM && !luu) {
   for (const k of Object.keys(S.soMoi)) S.soMoi[k] = 99;
   luu = {}; // như bản lưu cũ đã qua chuỗi người mới: vào thẳng map bằng màn xe buýt
 }
-// ?mem=1&map=bai-bien-thu: mở map thử mềm nét (DUONG.mapThuMem) thay cho Phố
+// ?mem=1&map=bai-bien: mở map mềm nét Bãi Biển (DUONG.mapThuMem) thay cho Phố
 const MAP_THU = MEM && DUONG.mapThuMem[query.get('map')] ? query.get('map') : null;
 const MAP_MEM = MAP_THU || 'pho-cau-son';
 if (MEM && S.map !== MAP_MEM) Object.assign(S, { map: MAP_MEM, viTri: null }); // bản thử luôn mở ở Phố hoặc map thử

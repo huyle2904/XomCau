@@ -414,11 +414,13 @@ export async function taoCanh(tuyChon) {
     }
     const urlChe = [...new Set((def._che || []).map((c) => c.file))];
     const dsFile = [...new Set(Object.values(thuVien).map((d) => d.file))];
-    const urlNen = (def.nen || []).map((d) => new URL(d.file, def.goc).href);
+    // map mềm nét (def.mem: map/bai-bien) lớn: mảnh nền và mảnh bọt sóng nạp dần theo camera (capNhatManh, như map cũ), chỉ nạp
+    // trước vân lấp lánh; các map lưới ô khác nạp đủ mảnh nền khi dựng
+    const lazy = !!def.mem;
+    const urlNen = lazy ? [] : (def.nen || []).map((d) => new URL(d.file, def.goc).href);
     const urlVat = dsFile.map((f) => new URL(f, gocVat).href);
-    // map mềm nét (def.mem: map/bai-bien-thu): lớp nước động là ảnh riêng (lấp lánh lặp, dải bọt), nạp cùng map
     const nm = def.nuocMem;
-    const urlNuoc = nm ? [nm.lapLanh.file, ...nm.bot.map((b) => b.file)].map((f) => new URL(f, def.goc).href) : [];
+    const urlNuoc = nm ? [new URL(nm.lapLanh.file, def.goc).href] : [];
     const [nen, texChe, texNuoc, ...bangAnh] = await Promise.all([Promise.all(urlNen.map(taiTex)), Promise.all(urlChe.map(taiTex)), Promise.all(urlNuoc.map(taiTex)), ...urlVat.map(taiTex)]);
     if (mem) {
       for (const t of [...nen, ...texChe]) {
@@ -429,16 +431,16 @@ export async function taoCanh(tuyChon) {
       for (const c of def._che) c.tex = new Texture({ source: nguonChe.get(c.file), frame: new Rectangle(...c.khung) });
     }
     const bang = new Map(dsFile.map((f, i) => [f, bangAnh[i]]));
-    // nền và vật mềm nét k px ảnh mỗi ô (vat.json `k`): lọc tuyến tính, không mipmap (góc nhìn cố định, ảnh hiện gần 1:1 px thiết bị)
-    if (def.mem) for (const t of [...nen, ...texNuoc]) t.source.scaleMode = 'linear';
+    // vật mềm nét k px ảnh mỗi ô (vat.json `k`): lọc tuyến tính, không mipmap (góc nhìn cố định, ảnh hiện gần 1:1 px thiết bị)
     for (const d of Object.values(thuVien)) if (d.k > 1) bang.get(d.file).source.scaleMode = 'linear';
     if (nm) {
+      texNuoc[0].source.scaleMode = 'linear';
       texNuoc[0].source.addressMode = 'repeat';
-      def._nuocMem = { lap: texNuoc[0], bot: texNuoc.slice(1) };
+      def._nuocMem = { lap: texNuoc[0] };
     }
     const nho = new Map();
     def._tex = { nen };
-    def._urls = [...urlNen, ...urlChe, ...urlNuoc, ...urlVat]; // ảnh của map, bỏ khỏi bộ nhớ khi rời map (boAnhMap)
+    def._urls = [...urlNen, ...urlChe, ...urlNuoc, ...urlVat]; // ảnh của map, bỏ khỏi bộ nhớ khi rời map (boAnhMap); mảnh nạp dần tự bỏ
     def._vat = (vid) => {
       if (!nho.has(vid)) {
         const d = thuVien[vid];
@@ -544,12 +546,24 @@ export async function taoCanh(tuyChon) {
     return def._ras;
   }
 
-  // Nước động rẻ của map mềm nét (def.nuocMem, map/cong-cu/dung_bien_thu.py), nằm trên nền, dưới vật và người:
+  // Mảnh ảnh nạp dần theo camera (capNhatManh): sprite rỗng tới khi vào vùng khung nhìn + baoTruoc thì tải, ra ngoài 3 giây thì bỏ
+  function manhNap(M, d, cha) {
+    const sp = new Sprite(Texture.EMPTY);
+    sp.position.set(d.x, d.y);
+    sp.visible = false;
+    cha.addChild(sp);
+    const m = { d, sp, tex: null, dangTai: false, tAn: 0, url: new URL(d.file, M.def.goc).href, hop: hopTuXYWH(d.x, d.y, d.w, d.h) };
+    M.tiles.push(m);
+    return m;
+  }
+
+  // Nước động rẻ của map mềm nét (def.nuocMem, map/cong-cu/dung_bai_bien.py), nằm trên nền, dưới vật và người:
   // - lấp lánh: hai lớp vân lặp trượt ngược chiều, sáng tối so le, chỉ trong đa giác nước (mặt nạ stencil);
-  // - bọt: dải bọt bake sẵn (bờ cát, chân kè) thở theo nhịp `chuKy` giây, dải bờ trượt ra vào theo `dich` ô, cặp lệch pha;
-  // - gợn: vòng elip nở dần quanh thuyền, thúng, ghềnh ([x, y, cỡ]).
+  // - bọt: mảnh dải bọt bake sẵn (bờ cát, chân khối) nạp dần theo camera, thở theo nhịp `chuKy` giây, dải bờ trượt ra vào theo
+  //   `dich` ô, cặp lệch pha;
+  // - gợn: vòng elip nở dần quanh thuyền, phao, ghềnh ([x, y, cỡ]).
   let texVongGon = null;
-  function dungNuocMem(def) {
+  function dungNuocMem(def, M) {
     const nm = def.nuocMem;
     const t = def._nuocMem;
     const W = def.kichThuoc.w, H = def.kichThuoc.h;
@@ -567,14 +581,7 @@ export async function taoCanh(tuyChon) {
       return s;
     });
     lop.addChild(lapLop);
-    const bot = nm.bot.map((b, i) => {
-      const s = new Sprite(t.bot[i]);
-      s.position.set(b.x, b.y);
-      s.width = b.w;
-      s.height = b.h;
-      lop.addChild(s);
-      return { b, s };
-    });
+    const bot = nm.bot.map((b) => ({ b, s: manhNap(M, b, lop).sp }));
     if (!texVongGon) {
       const c = document.createElement('canvas');
       c.width = 256;
@@ -633,14 +640,15 @@ export async function taoCanh(tuyChon) {
     lopNen.addChild(mau);
     M.nenMau = mau;
     (def.nen || []).forEach((d, i) => {
+      if (def.mem) return manhNap(M, d, lopNen); // map mềm nét: nạp dần theo camera
       const sp = new Sprite(def._tex.nen[i]);
       sp.position.set(d.x, d.y);
-      sp.width = d.w; // nền mềm: ảnh 2 px mỗi ô
+      sp.width = d.w;
       sp.height = d.h;
       lopNen.addChild(sp);
       M.tiles.push({ d, sp, tex: null });
     });
-    if (def._nuocMem) M.nuocMem = dungNuocMem(def);
+    if (def._nuocMem) M.nuocMem = dungNuocMem(def, M);
     for (const v of def.vat || []) {
       const kv = def._vat(v.id);
       if (!kv) continue;
@@ -1013,7 +1021,7 @@ export async function taoCanh(tuyChon) {
 
   // Tải mảnh nền giao khung nhìn mở rộng; hủy mảnh đã ra ngoài quá 3 giây.
   function capNhatManh(M, dt, bao) {
-    if (M.o) return; // map lưới ô nạp đủ mảnh nền khi dựng
+    if (M.o && !M.def.mem) return; // map lưới ô nạp đủ mảnh nền khi dựng; map mềm nét nạp dần (toạ độ ô)
     const k = kh();
     const mo = [k.trai - bao, k.tren - bao, k.phai + bao, k.duoi + bao];
     for (const m of M.tiles) {
@@ -1029,6 +1037,7 @@ export async function taoCanh(tuyChon) {
             }
             m.tex = t;
             m.sp.texture = t;
+            if (M.def.mem) t.source.scaleMode = 'linear';
             m.sp.width = m.d.w;
             m.sp.height = m.d.h;
           }, () => { m.dangTai = false; m.loi = true; });
@@ -1939,8 +1948,10 @@ export async function taoCanh(tuyChon) {
     }
     if (T.camDi) T.camDi.t += dt;
     datCamera();
-    if (M.o) capNhatO(M, dt);
-    else {
+    if (M.o) {
+      capNhatO(M, dt);
+      if (M.def.mem) capNhatManh(M, dt, M.def.taiNguyen?.baoTruoc ?? 400);
+    } else {
       const k = kh();
       // cull vật, mờ vật cao khi đi ra sau
       const than = [nv.x - 14, nv.y - 110, nv.x + 14, nv.y];
