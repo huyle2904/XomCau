@@ -1,0 +1,21 @@
+// Worker thời gian thực của Xóm Câu: choi-chung/README.md mục "Đường truyền Cloudflare".
+// Số liệu (giới hạn tin, nguồn được vào, máy chủ Supabase) đọc từ choi-chung/du-lieu.json lúc dựng, không đặt ở đây.
+// Bí mật LOA_KHOA đặt bằng choi-chung/cong-cu/dat_khoa_rt.py (wrangler secret put), không vào repo.
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "xom-cau-realtime",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  "account_id": "6006d4c8ac2def0489c5ebc79ab83001",
+  "workers_dev": true,
+  "preview_urls": false,
+  "durable_objects": {
+    "bindings": [
+      { "name": "KENH", "class_name": "KenhChoi" },
+      { "name": "LOA", "class_name": "LoaXom" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["KenhChoi", "LoaXom"] }
+  ]
+}

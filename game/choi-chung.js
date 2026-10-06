@@ -700,7 +700,7 @@ export async function taoChoiChung(g) {
       for (const [id, hs] of mang.dsNguoi()) if (!ds.has(id)) themNguoi(id, hs);
     }
     if (tMau < 0.1) return;
-    mang.datTrangThai(ttToi(tMau));
+    mang.datTrangThai(ttToi(tMau), false, !canh.T.duong.length && canh.dangDiPhim());
     const dichuyen = Math.hypot(nv.x - truoc.x, nv.y - truoc.y) > 1e-3;
     truoc = { x: nv.x, y: nv.y };
     dungYen = dichuyen ? 0 : dungYen + tMau;

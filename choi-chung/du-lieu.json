@@ -7,6 +7,22 @@
     "giuChoGiay": 45,
     "roiKhiAnPhut": 5
   },
+  "thoiGianThuc": {
+    "duong": "cf",
+    "url": "wss://xom-cau-realtime.xom-cau.workers.dev",
+    "urlDev": "ws://127.0.0.1:8787",
+    "nguon": ["https://xom-cau.vercel.app"],
+    "tinToiDa": 2048,
+    "pingGiay": 20,
+    "imLangGiay": 75,
+    "quetGiay": 60,
+    "noiLaiGiay": [0.5, 1, 2, 5, 10],
+    "giuNguoiGiay": 8,
+    "ttCachMs": 500,
+    "viTriCachMs": 1000,
+    "gioiHan": { "hs": [0.125, 3], "tt": [2, 4], "bc": [0.67, 2], "sk": [1, 3], "nha": [1, 3] },
+    "xaTin": { "diem": 30, "giay": 10, "quaCo": 5 }
+  },
   "nganSach": {
     "suKienMoiPhutMotMap": 4200,
     "guiToiDaMoiPhut": 60,

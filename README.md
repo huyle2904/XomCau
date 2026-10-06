@@ -38,7 +38,7 @@ Sau khi đổi ảnh hoặc dữ liệu, bấm Ctrl+F5 một lần để bỏ b�
 | `vat-pham/` | Cần câu, skin, mồi, vật liệu, giá trang phục, thú cưng và xe (pixel B, 8 hướng), nội thất |
 | `map/` | Map: Bến Cây Gạo, Phố Cầu Son, Đồi Thông Thác Bạc, thư viện vật chung `map/thu-vien/`, phác thảo layout, công cụ dựng; Ao Làng, Bờ Sông bản cũ đang ẩn |
 | `gui/` | Khung, nút, icon, thẻ share, script dựng GUI |
-| `choi-chung/` | Chơi nhiều người qua Supabase Realtime: số liệu phòng, chat, biểu cảm, báo lỗi, thống kê; script sao lưu, cấp quyền quản trị; migration máy chủ ở `supabase/migrations/` |
+| `choi-chung/` | Chơi nhiều người: Worker Cloudflare thời gian thực (`cloudflare/`), số liệu kênh, chat, biểu cảm, báo lỗi, thống kê; script sao lưu, cấp quyền quản trị; migration máy chủ ở `supabase/migrations/` |
 | `quan-tri/` | Trang quản trị `/quan-tri/`: người chơi, khoá, tặng quà, loa toàn server, công tắc sự kiện, lỗi JS, thống kê |
 | `cong-cu-chung/` | Hàm Python dùng chung (đường dẫn, tách sprite, pixel hoá, bảng màu chung, gọi Management API của Supabase) |
 | `tai-lieu/` | Ảnh chuẩn, thiết kế game, tham khảo, quy trình làm việc bằng omp và Orca |

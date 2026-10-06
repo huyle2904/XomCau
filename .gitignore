@@ -5,3 +5,5 @@ __pycache__/
 .vercel
 # trạng thái máy của Supabase CLI (project đang liên kết, phiên bản CLI)
 supabase/.temp/
+# trạng thái máy của wrangler (dev cục bộ, gói tạm)
+.wrangler/

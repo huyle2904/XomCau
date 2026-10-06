@@ -8,6 +8,7 @@ tai-lieu/tham-khao/
 tai-lieu/quy-trinh-agent/
 map/phac-thao/
 supabase/
+choi-chung/cloudflare/
 *.py
 *.npy
 *.md

@@ -10,11 +10,13 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 
 | Đường | Việc |
 | --- | --- |
-| `du-lieu.json` | Máy chủ publishable, thế giới, ngân sách tin, chat, bạn bè, biểu cảm, lịch sự kiện, con nước, lưu và giới hạn tên/mật khẩu. |
+| `du-lieu.json` | Máy chủ publishable, thế giới, đường truyền thời gian thực (`thoiGianThuc`), ngân sách tin Supabase (`nganSach`), chat, bạn bè, biểu cảm, lịch sự kiện, con nước, lưu và giới hạn tên/mật khẩu. |
 | `game/may-chu.js` | Một client dữ liệu/Realtime với JWT hiện tại; client GoTrue riêng chỉ quản lý khách; đăng ký, đăng nhập, làm mới và đăng xuất. |
 | `game/tai-khoan.js` | Trang Đăng nhập, Đăng ký, Chơi ngay của cổng vào (người mới, trước bước tạo nhân vật; `game/README.md` mục Màn tải và cổng vào) và màn Tài khoản trong Cài đặt: đăng ký tên/mật khẩu, nhập lại mật khẩu, đăng nhập và đăng xuất. |
 | `game/luu-may.js` | Bản lưu máy chủ, gộp ba chiều, đồng bộ thưa, khoá ghi trong lúc đổi tài khoản. |
-| `game/mang.js` | Presence/Broadcast private theo map, chat máy chủ, loa toàn xóm, nhịp gửi, nối lại. |
+| `game/mang.js` | Đăng ký chỗ trong map, kênh người chơi (Cloudflare mặc định, `?rt=sb` Supabase Presence/Broadcast), chat máy chủ, loa toàn xóm, nhịp gửi, nối lại. |
+| `game/kenh-cf.js` | WebSocket tới Worker Cloudflare: ping, tự nối lại có lùi dần, mã đóng của Worker, ảnh chụp người trong kênh. |
+| `cloudflare/` | Worker `xom-cau-realtime` (`src/index.js`: kiểm Origin, JWT, chỗ; `src/kenh.js`: Durable Object kênh và loa), `wrangler.jsonc`. |
 | `game/choi-chung.js` | Người chơi thật trên cảnh, bước câu, cá giơ tay, chat, thẻ người, biểu cảm, trạng thái mạng, link đến map chung. |
 | `game/ban-be.js` | Kết bạn hai chiều, lời mời, danh sách bạn đang chơi theo map, tới chỗ bạn, chặn và báo cáo. |
 | `game/loc-chat.js` | Lọc tiếng Việt, link, số điện thoại và lời rủ ra ngoài ở máy gửi lẫn máy nhận. |
@@ -24,6 +26,7 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 | `supabase/functions/tai-khoan/index.ts` | Xác thực tên/mật khẩu phía máy chủ, phát JWT và phiên làm mới, không trả băm mật khẩu hay khoá quản trị. |
 | `supabase/migrations/` | RLS, thành viên map, chat/bạn bè/báo cáo, bản lưu, bảng riêng thông tin đăng nhập và giới hạn tốc độ, lỗi JS, quản trị, thống kê. |
 | `cong-cu/dong_bo_loai_ca.py` | Chép loài/cỡ/bậc hiếm từ `sinh-vat/du-lieu.json` vào máy chủ để kiểm kỷ lục và loa. |
+| `cong-cu/dat_khoa_rt.py` | Sinh khoá chung trigger loa và Worker: secret `LOA_KHOA` của Worker, Vault `rt_loa_khoa`, `rt_url`. |
 | `game/van-hanh.js`, `game/qua-tang.js` | Báo lỗi JS và sự kiện thống kê gửi gộp; nhận quà, công tắc sự kiện, thông báo khoá từ trang quản trị. |
 | `cong-cu/sao_luu.py`, `cong-cu/dat_lich_sao_luu.ps1` | Sao lưu dữ liệu người chơi hằng ngày ra ngoài repo, khôi phục; đặt lịch Windows 3h sáng. |
 | `cong-cu/them_quan_tri.py` | Cấp, thu, liệt kê quyền trang quản trị (`quan-tri/`). |
@@ -66,15 +69,15 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 
 ## Thế giới chung và giao thức
 
-- Kênh người chơi `map:<khu>:<map>` (private): presence, `tt`, `bc`, `sk`.
-- Kênh máy chủ `mc:<khu>:<map>` (private, client chỉ nhận): `chat`, `kb`.
-- Kênh loa toàn xóm `loa:<khu>` chỉ nhận, giữ qua mọi lần đổi map.
+- Kênh người chơi `map:<khu>:<map>` (nhà: `nha:<khu>:<uid>`): presence, `tt`, `bc`, `sk`, `nha`; mỗi kênh là một Durable Object trên Cloudflare (mục Đường truyền Cloudflare), `?rt=sb` dùng kênh private Supabase cùng tên.
+- Kênh máy chủ `mc:<khu>:<map>` (Supabase Realtime private, client chỉ nhận): `chat`, `kb`.
+- Kênh loa toàn xóm `loa:<khu>` chỉ nhận, giữ qua mọi lần đổi map (Durable Object loa; `?rt=sb` kênh Supabase).
 - `khu=that` cho game thật; `thu` cho máy phát triển, `?khu=that` cho phép máy phát triển vào môi trường thật.
   Đây là tách môi trường dữ liệu, không phải phòng hay shard trong game.
 - `vao_map(p_phien,p_khu,p_map)` đăng ký thành viên, không sức chứa và không số phòng.
   Mỗi tab một phiên; tối đa 4 tab mỗi UID, gọi `giu_cho` mỗi 45 giây, hết hạn sau 150 giây không giữ.
   `roi_map` nhả khi đổi map/đóng tab; tab ẩn hơn 5 phút nhả, hiện lại tự vào map đó.
-- RLS `co_cho_trong_kenh` chỉ cho người có chỗ chưa hết hạn trong map đó vào kênh người chơi.
+- Chỉ người có chỗ chưa hết hạn trong map đó vào được kênh người chơi: Worker gọi `co_cho_kenh(p_phien,p_kenh)` bằng JWT người vào (đúng phiên, đúng kênh); đường Supabase dùng RLS `co_cho_trong_kenh`.
   Client không gửi được vào kênh máy chủ; chat do trigger phát sau kiểm tốc độ.
   Các hàm cũ `vao_phong`, `ds_phong`, số phòng trong `cho_ngoi` và `loa_xom` bị xoá qua migration cutover.
 - Link/mã QR `?map=<id>&moi=<tên hiển thị>`, không nhận số phòng.
@@ -84,7 +87,7 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 
 | Tin | Nội dung |
 | --- | --- |
-| presence | `ten`, `dh`, `cap`, `tp`, `mat`, `can`, `ca`, `x`, `y`, `h`, `v`; thêm `tc` điểm thi, `be` tối đa 16 cá và `bs` sức chứa bể. |
+| presence (`hs`) | `ten`, `dh`, `cap`, `tp`, `mat`, `can`, `ca`, `x`, `y`, `h`, `v`; thêm `tc` điểm thi, `be` tối đa 16 cá và `bs` sức chứa bể, `thu` thú cưng, `xe` xe đang cưỡi. |
 | `tt` | `i` phiên, đích `x,y`, hướng `h`, bước câu `b`, điểm phao `p`, loài/cỡ/số thứ tự `c,cm,n`; luôn là trạng thái đầy đủ. |
 | `bc` | `i`, `e` biểu cảm, `toi` người được vẫy nếu có. |
 | `sk` | `i`, `k='tc'`, `v` mốc vòng, `g` gam, `cm`, `t` giờ câu. |
@@ -93,6 +96,7 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 | `loa` | `i`, `ten`, `loai`, `cm`, `map`, không số phòng. |
 | `nha` | Chỉ trên kênh nhà: `i`, `k='doi'` (chủ vừa ghi bảng nhà: khách đọc lại). |
 
+`i` là phiên của người gửi: đường Cloudflare do Worker đóng dấu từ chỗ đã kiểm, đường Supabase do máy gửi tự khai.
 Nhận dùng A* của map, tốc độ nhân vật thật, phao và rig có sẵn; mỗi trạng thái mới sửa trạng thái cũ nếu tin trễ/mất.
 Mỗi người thật thay một người câu giả (ẩn người giả xa mình nhất), người thật rời thì hiện người giả lại.
 Bể cá, cần, đồ của người khác chỉ chấp nhận id hợp lệ có ảnh trong dữ liệu game.
@@ -109,15 +113,80 @@ Câu cùng bạn đo khoảng cách người thật tại máy, không gửi th�
   Bảng Bạn bè: bạn đang ở nhà mình (`map = 'nha-<uid bạn>'`) có "Tới nhà bạn" (quyền đọc từ bảng `nha`; khoá thì chip "Nhà khoá cửa"); mình đang ở nhà mình thì bạn đang chơi có "Mời qua nhà".
 - TV: mọi máy phát cùng chỗ theo `batDau` và giờ chung (`su-kien.js` `bayGio`), lệch quá 3 giây thì tua; đo thử hai tab cùng video lệch dưới 0,1 giây.
 
-## Ngân sách tin và gói Free
+## Đường truyền Cloudflare
 
+Người dùng chốt 2026-10-06: kênh người chơi, nhà, loa chạy trên Cloudflare Durable Objects để 20 người cùng map đi mượt, không chia phòng, không trần 100 sự kiện/giây của Supabase Free.
+Supabase giữ nguyên tài khoản, chỗ ngồi (`cho_ngoi`), bản lưu, bạn bè, báo cáo, nhà (bảng), chat và tin bạn bè (`mc:`, ít tin, trigger kiểm tốc độ), quản trị.
+
+```mermaid
+flowchart LR
+  G["Game (mang.js, kenh-cf.js)"]
+  W["Worker xom-cau-realtime<br/>Origin, JWT ES256, co_cho_kenh"]
+  K["DO KenhChoi<br/>khu:map:id, khu:nha:uid"]
+  L["DO LoaXom<br/>khu:loa"]
+  SB[("Supabase<br/>cho_ngoi, tin_chat, loa_xom")]
+  G -- "WebSocket /ws" --> W
+  W --> K
+  W --> L
+  W -- "RPC co_cho_kenh (JWT người vào)" --> SB
+  G -- "vao_map, giu_cho, tin_chat, loa_xom" --> SB
+  SB -- "pg_net POST /loa (LOA_KHOA)" --> W
+  SB -- "Realtime mc: chat, kb" --> G
+```
+
+- Worker `xom-cau-realtime`, URL `wss://xom-cau-realtime.xom-cau.workers.dev` (`thoiGianThuc.url`), tài khoản Cloudflare `6006d4c8ac2def0489c5ebc79ab83001`, một Worker cho cả `khu=thu` và `khu=that`.
+- Vào kênh: `/ws?khu=<thu|that>&kenh=<map:<map>|nha:<uid>|loa>&phien=<phiên>&token=<JWT Supabase>`.
+  Worker kiểm Origin (`thoiGianThuc.nguon`, cộng `http://127.0.0.1:*`, `http://localhost:*`), JWT ES256 qua JWKS công khai của project (cache 10 phút, kid lạ thì nạp lại, `sub` là UID, `role=authenticated`, đúng `iss`), rồi gọi `co_cho_kenh` bằng chính JWT đó (một lần lúc vào).
+  Từ chối thì vẫn nhận WebSocket rồi đóng với mã: 4400 sai tham số, 4401 token, 4403 không có chỗ, 4409 phiên của UID khác, 4503 Supabase lỗi; sai Origin thì HTTP 403.
+- Mỗi kênh một Durable Object (SQLite, có ở gói Free) tên `<khu>:<kenh>`, gợi ý vị trí `apac`, WebSocket Hibernation API: không vòng tick, phát ngay trong `webSocketMessage`, trạng thái người (phiên, UID, hồ sơ, `tt` mới nhất) nằm trong attachment của socket nên còn sau khi DO ngủ.
+- Giao thức trên dây (JSON): client gửi `{ t, d }` với `t` là `hs` (presence), `tt`, `bc`, `sk`, `nha`; ping `{"t":"p"}` mỗi `pingGiay` do runtime tự trả `{"t":"po"}` (không đánh thức DO).
+  DO gửi `{ t: 'chao', i, ds: [[phiên, hs, tt]] }` lúc vào (ảnh chụp mọi người đã có hồ sơ và `tt` mới nhất), `{ t, i, d }` tin của người `i` (`hs` lần đầu là người vào), `{ t: 'ra', i }` khi rời, rớt mạng hay bị đóng; DO loa gửi `{ t: 'chao', ds: [] }` lúc vào (client bắt đầu ping) rồi `{ t: 'loa', d }`.
+  Cùng phiên mở socket mới (nối lại) thì socket cũ đóng 4000, hồ sơ và `tt` giữ nguyên nên người khác không thấy rời rồi vào lại.
+- Giới hạn mỗi socket (`thoiGianThuc`): tin tối đa 2 KB; token bucket `[tin/giây, dồn]` `hs` 1/8 giây dồn 3, `tt` 2/giây dồn 4, `bc` 1/1,5 giây dồn 2, `sk`, `nha` 1/giây dồn 3; `nha` chỉ chủ nhà gửi được; trường lạ hoặc sai kiểu bị bỏ.
+  Mỗi tin vượt nhịp, sai kiểu, sai JSON cộng 1 điểm (quá cỡ cộng 5), điểm giảm dần theo 10 giây; quá 30 điểm thì đóng 4429.
+  Alarm mỗi `quetGiay` (60 giây, chỉ khi còn socket) đóng 4408 socket không ping quá `imLangGiay` (75 giây) và báo rời.
+- Client (`kenh-cf.js`): rớt mạng tự nối lại sau 0,5, 1, 2, 5, 10 giây (nhiễu ±20%), lấy token mới mỗi lần; trong lúc nối lại chip "Đang nối..." và giữ người khác `giuNguoiGiay` (8 giây); hết lượt, 4403, 4429 thì `mang.js` xếp lại chỗ (`vao_map`) rồi vào lại (5 tới 60 giây); 4401 thì lấy token mới rồi thử lại.
+  Nhịp gửi `tt`: chỉ khi đổi, cách ít nhất `ttCachMs` (0,5 giây, tối đa 2 tin/giây); đi bằng phím chỉ đổi điểm đón trước thì mỗi `viTriCachMs` (1 giây); vừa câu được cá thì gửi ngay; presence khi hồ sơ đổi, cách ít nhất 8 giây.
+- Loa: game vẫn chèn `loa_xom` (trigger kiểm cá Huyền Thoại trở lên, đúng map, cỡ, nhịp người và khu như cũ); `phat_loa_xom` phát vào Supabase Realtime và POST `/loa?khu=` sang Worker bằng `pg_net` với khoá `LOA_KHOA` (Vault `rt_loa_khoa`, `rt_url`), Worker chuyển cho DO `<khu>:loa` phát tới mọi người của khu.
+  Loa admin (`qt_loa`) đi cùng đường. Client không gửi gì vào DO loa (gửi là bị tính vi phạm).
+- Migration `20261006100000_cloudflare_realtime.sql`: hàm `co_cho_kenh`, extension `pg_net`, `phat_loa_xom` mới.
+
+Số đo 2026-10-06 (máy làm game, Worker thật, DO ở `apac`):
+
+| Đo | Kết quả |
+| --- | --- |
+| Thử tải: 25 socket một kênh, mỗi socket gửi `tt` mỗi 0,5-1 giây trong 3 phút (5.982 tin gửi, 143.568 lần nhận) | mất 0 tin, trễ client tới client p50 107 ms, p95 165 ms, p99 301 ms, lớn nhất 1,5 giây; vào kênh 0,4-1,9 giây khi 25 socket vào cùng lúc |
+| Analytics DO lúc thử tải | 6.114 lần gọi DO (tin vào, mở socket, alarm), thời gian chạy khoảng 2,85 giây mỗi phút cho cả kênh, CPU khoảng 1,4 giây mỗi phút |
+| Một người câu liên tục 2 phút (tab thật) | 48 `tt` và 2 presence: khoảng 25 tin/phút |
+| Xả 50 tin/giây | bị bỏ tin rồi đóng 4429 sau khoảng 40 tin (0,8 giây); người khác cùng kênh vẫn nối, nhận `ra` |
+| Token sai, không có chỗ, phiên của người khác, sai Origin | 4401, 4403, 4403, HTTP 403 |
+| Loa từ trigger tới máy khác | khoảng 0,7 giây |
+
+Hạn mức gói Workers Free (đặt lại 00:00 UTC): 100.000 request DO mỗi ngày, 13.000 GB-giây mỗi ngày.
+Tin WebSocket vào tính 20 tin một request, tin ra miễn phí, mở socket 1 request, alarm 1 request.
+Ước theo số đo [suy luận]: người chơi câu bình thường khoảng 25 tin/phút là khoảng 1.800 request mỗi ngày nếu online suốt ngày; mỗi kênh có người thêm khoảng 1.440 alarm mỗi ngày.
+Vậy trung bình khoảng 50 người online cùng lúc (cả ngày, vài map) thì chạm 100.000 request/ngày; nếu ai cũng đi liên tục như thử tải (1,3 tin/giây) thì khoảng 16 người.
+GB-giây không phải giới hạn: kênh 25 người gửi dồn chạy khoảng 2,85 giây mỗi phút, khoảng 4.100 giây x 128 MB = 525 GB-giây mỗi ngày.
+Vượt hạn mức Free thì Worker trả lỗi tới 00:00 UTC (game rơi về Ngoại tuyến, chơi một mình); lên gói Workers Paid $5/tháng (1 triệu request, 400.000 GB-giây mỗi tháng, rồi $0,15 mỗi triệu request).
+
+### Triển khai Worker
+
+- Chạy thử: `cd choi-chung/cloudflare && npx --yes wrangler@latest dev --port 8787` rồi mở game với `?rt=dev` (chỉ ở localhost, nối `thoiGianThuc.urlDev`).
+- Triển khai: `cd choi-chung/cloudflare && npx --yes wrangler@latest deploy` (wrangler đăng nhập đúng tài khoản trên); số liệu trong `du-lieu.json` được đóng gói lúc deploy, đổi `thoiGianThuc` thì deploy lại.
+  Đo 2026-10-06: socket đang mở giữ qua 4 lần deploy (không rớt); tài liệu Cloudflare nói deploy có thể khởi động lại DO và đóng socket, khi đó client tự nối lại (socket rớt đo được nối lại sau khoảng 1,3 giây).
+- Khoá loa: `python choi-chung/cong-cu/dat_khoa_rt.py` (đặt `LOA_KHOA` bằng `wrangler secret put` và ghi Vault); đổi URL Worker thì sửa `thoiGianThuc.url` rồi chạy lại.
+- Xem: `npx --yes wrangler@latest tail xom-cau-realtime` (URL có token: chỉ người quản trị tài khoản xem), dashboard Workers & Pages, GraphQL `durableObjectsPeriodicGroups`.
+- Quay về Supabase: một tab thì `?rt=sb`; cả game thì đặt `thoiGianThuc.duong` thành `"sb"` rồi deploy game.
+  Hai đường không thấy nhau (khác kênh), nên đổi cho mọi người cùng lúc; code Supabase giữ tới khi bỏ hẳn.
+
+## Ngân sách tin Supabase (`?rt=sb`)
+
+Chỉ dùng khi quay về đường Supabase.
 Mỗi tin Broadcast trong map N người tốn khoảng N sự kiện (một gửi và N-1 nhận).
 Mỗi người có token bucket `suKienMoiPhutMotMap / N²`, kẹp `guiToiThieuMoiPhut..guiToiDaMoiPhut`; chỉ giữ trạng thái mới nhất đang chờ.
 Dữ liệu hiện tại: 4.200 sự kiện trạng thái/phút/map, tối đa 60 tin/người/phút, sàn 6, dồn/nợ tối đa 3.
 20 người cùng map không bị chia phòng: khi tất cả liên tục đổi trạng thái thì mỗi người khoảng 10,5 lần/phút, khoảng 5,7 giây/lần.
 Free có trần khoảng 100 sự kiện/giây toàn project và 2 triệu sự kiện/tháng: 20 người liên tục di chuyển tiêu gần 4.200/phút riêng trạng thái, chưa kể chat/presence/loa.
-Không thể hứa 20 người gửi 1 Hz liên tục trên Free (riêng Broadcast đã khoảng 400 sự kiện/giây); cần gói cao hơn/đường truyền khác nếu yêu cầu đó.
-Các map cộng ngân sách chung project; nhiều map đông đồng thời vẫn có thể chạm trần, không tự chia người sang shard để né giới hạn.
 Presence chỉ track khi hồ sơ đổi và cách ít nhất 8 giây; chat/biểu cảm/cá vừa câu được được nợ token để phản hồi nhanh.
 
 ## Chat, bạn bè và báo cáo
@@ -191,7 +260,7 @@ Hai máy cùng tiêu một số xu thì xu sau gộp kẹp về 0 (không âm), 
 ## Máy chủ và vận hành
 
 Project `xom-cau`, ref `ydsochspzftcoofghezz`, Singapore; khoá publishable trong JSON là công khai, service/JWK/token quản trị không vào repo.
-Migration `20261003140000_tai_khoan_ten.sql` thêm credentials/sessions/rate limit, `20261003141000_the_gioi_chung.sql` cắt phòng, `20261004100000_tach_nhip_lam_moi.sql` tách khoá đếm làm mới/đăng xuất, `20261005100000_loi_js.sql` báo lỗi JS, `20261005110000_quan_tri.sql` quản trị (khoá, quà, công tắc, loa admin), `20261005120000_thong_ke.sql` sự kiện chơi và `tk_*`; migration cũ là lịch sử triển khai, không sửa lại.
+Migration `20261003140000_tai_khoan_ten.sql` thêm credentials/sessions/rate limit, `20261003141000_the_gioi_chung.sql` cắt phòng, `20261004100000_tach_nhip_lam_moi.sql` tách khoá đếm làm mới/đăng xuất, `20261005100000_loi_js.sql` báo lỗi JS, `20261005110000_quan_tri.sql` quản trị (khoá, quà, công tắc, loa admin), `20261005120000_thong_ke.sql` sự kiện chơi và `tk_*`, `20261006100000_cloudflare_realtime.sql` kiểm chỗ cho Worker và loa qua `pg_net`; migration cũ là lịch sử triển khai, không sửa lại.
 Đẩy: `npx supabase@latest db push --linked`, migration mới phải xếp sau mốc remote mới nhất.
 Function: `npx supabase@latest functions deploy tai-khoan --project-ref ydsochspzftcoofghezz --no-verify-jwt --use-api`.
 Gateway verification tắt chỉ cho function này vì login/refresh chưa có JWT; đăng ký tự kiểm token khách và mọi thao tác kiểm credentials/refresh trong máy chủ.
@@ -218,7 +287,7 @@ Mọi thứ dưới đây tắt lúc `?mang=0` (`choi.js` chỉ gọi `batVanHan
   `cau_hinh`: `nuoc_xoay { map, tu, den }` (`datXoayQt` trong `troi-doi.js` ép lượt kiểu xoáy), `nhan_xu_ban { he_so, den }` (`ketHeSoBanQt` trong `gui-man.js`, chỉ khi bán cho NPC), `bao_tri { tin, den }` (thông báo và bảng tin).
 - Khoá (`rieng.khoa`): `tai_khoan_xu_ly` trả `bi-khoa` kèm lý do, hạn sau khi đúng mật khẩu (đăng nhập) hoặc đúng phiên (làm mới), Edge Function trả 403 `{ loi: 'bi-khoa', lyDo, denLuc }`; `kiem_tin_chat`, `kiem_loa_xom` từ chối `bi khoa`.
   Game: đăng nhập báo lý do; làm mới bị khoá thì `may-chu.js` coi như phiên hết hạn (`phienHetHan().khoa`) và báo khoá, vẫn chơi trên máy; chat báo "Tài khoản đang bị khoá chat"; `nhan_qua` trả `khoa` để báo cả khách bị khoá.
-- Loa admin: `loa_xom` thêm cột `qt`, `tin` (client không có quyền ghi); `qt_loa` chèn dòng `qt`, trigger bỏ giới hạn nhịp, phát `{ qt: true, t }` vào `loa:<khu>`; `loa-xom.js` đọc "Loa xóm: ..." viền vàng mọi map.
+- Loa admin: `loa_xom` thêm cột `qt`, `tin` (client không có quyền ghi); `qt_loa` chèn dòng `qt`, trigger bỏ giới hạn nhịp, phát `{ qt: true, t }` vào `loa:<khu>` (Supabase và DO loa); `loa-xom.js` đọc "Loa xóm: ..." viền vàng mọi map.
 - Trang quản trị và các RPC `qt_*`, `tk_*`: `quan-tri/README.md`.
 
 ## Sao lưu và khôi phục
@@ -236,8 +305,9 @@ Mọi thứ dưới đây tắt lúc `?mang=0` (`choi.js` chỉ gọi `batVanHan
 ## Gỡ lỗi và kiểm tra tích hợp
 
 - `?mang=0`: ngoại tuyến; `?khu=that`: môi trường thật ở localhost; `?map=id&moi=ten`: link map chung.
+- `?rt=sb`: kênh người chơi qua Supabase Realtime; `?rt=dev` (chỉ localhost): Worker chạy bằng `wrangler dev` ở `thoiGianThuc.urlDev`.
 - `?suKien=id:giây`, `?conNuoc=lon|rong`: thử lịch/pha nước ở máy phát triển.
-- `xomCau.choiChung.nguoiThat()`, `.denMap({map,ten})`, `.mang.map`, `.mang.thongKe()`.
+- `xomCau.choiChung.nguoiThat()`, `.denMap({map,ten})`, `.mang.map`, `.mang.thongKe()` (`duong` là `cf` hay `sb`).
 - `xomCau.taiKhoan.nguoi()` -> `{id,tenDangNhap,anDanh}`, `.capNhat()`.
 - `xomCau.luuMay.trangThai()`, `.day(lyDo)`; `gop` trong `luu-may.js` là hàm thuần.
 - Kiểm cuối cùng do coordinator chạy: chơi khách rồi đăng ký UID không đổi, logout/login máy khác lấy đúng tiến trình, sai mật khẩu và tên không tồn tại cùng lỗi, trùng tên không ghi đè, save người khác bị RLS chặn, 20 client cùng map cùng presence.
@@ -245,7 +315,12 @@ Mọi thứ dưới đây tắt lúc `?mang=0` (`choi.js` chỉ gọi `batVanHan
 ## Chỗ còn yếu
 
 Bản lưu/hồ sơ/điểm thi vẫn do máy tự khai, chưa có máy chủ mô phỏng câu để chống sửa xu/cá.
-RLS Realtime kiểm lúc vào kênh/token đổi, không giới hạn mỗi Broadcast từ client sửa code; chat đã có giới hạn thật tại máy chủ.
+Đường Cloudflare: chỗ trong map chỉ kiểm lúc mở socket; khách bị chủ nhà đổi quyền vẫn ở kênh tới khi máy họ thấy `giu_cho` trả false (như RLS Realtime cũ), DO chưa tự đuổi.
+JWT đi trong query của URL WebSocket (log Worker, `wrangler tail` thấy được; JWT sống tối đa 1 giờ); người bị chặn vẫn lọc tại máy nhận, DO chưa bỏ tin theo danh sách chặn.
+Hai đường truyền không thấy nhau: lỡ để một phần người chơi `?rt=sb` thì họ ở kênh riêng.
+Loa trên Cloudflare phụ thuộc Vault `rt_url`, `rt_loa_khoa` khớp secret `LOA_KHOA`; lệch thì Worker trả 401 và chỉ người `?rt=sb` nghe loa.
+Gói Workers Free hết 100.000 request trong ngày thì kênh người chơi lỗi tới 00:00 UTC (game chơi một mình); chưa có cảnh báo tự động.
+Đường Supabase (`?rt=sb`): RLS Realtime kiểm lúc vào kênh/token đổi, không giới hạn mỗi Broadcast từ client sửa code; chat có giới hạn thật tại máy chủ ở cả hai đường.
 Chưa có CAPTCHA, lấy lại mật khẩu, đổi mật khẩu hoặc xoá tài khoản.
 Lịch sao lưu 3h sáng chưa đặt trên máy làm game (2026-10-05): terminal agent không có quyền quản trị, cần chạy `dat_lich_sao_luu.ps1` một lần bằng PowerShell quản trị.
 Refresh token trong localStorage cần giữ XSS-free; không có cookie HttpOnly vì game tĩnh dùng trực tiếp JWT cho Supabase.
