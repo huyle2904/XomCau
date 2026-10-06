@@ -1,0 +1,326 @@
+{
+ "banh-xe-nuoc": {
+  "file": "vat-rieng.webp",
+  "khung": [
+   [
+    476,
+    0,
+    396,
+    396
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   102.03,
+   188.0
+  ],
+  "chan": null,
+  "mo": false,
+  "xoay": 32,
+  "nguon": "nguon/banh-xe-nuoc.webp"
+ },
+ "banh-xe-nuoc-nuoc": {
+  "file": "nuoc-truoc-0.webp",
+  "khung": [
+   [
+    0,
+    0,
+    416,
+    64
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   107.0,
+   25.5
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "cắt từ nền dưới banh-xe-nuoc"
+ },
+ "cay-soi": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    256,
+    677,
+    405,
+    404
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   101.16,
+   197.0
+  ],
+  "chan": [
+   -12,
+   -8,
+   12,
+   1
+  ],
+  "mo": true,
+  "nguon": "thư viện mềm: nguon/cay-soi.webp"
+ },
+ "cay-tao": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    661,
+    677,
+    225,
+    240
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   43.77,
+   108.5
+  ],
+  "chan": [
+   -8,
+   -6,
+   8,
+   1
+  ],
+  "mo": true,
+  "nguon": "thư viện mềm: nguon/cay-tao.webp"
+ },
+ "cay-thong": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    0,
+    677,
+    256,
+    424
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   62.86,
+   207.5
+  ],
+  "chan": [
+   -10,
+   -7,
+   10,
+   1
+  ],
+  "mo": true,
+  "nguon": "thư viện mềm: nguon/cay-thong.webp"
+ },
+ "choi-nghi": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    0,
+    360,
+    237,
+    196
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   58.98,
+   93.0
+  ],
+  "chan": [
+   [
+    -58,
+    -30,
+    -46,
+    0
+   ],
+   [
+    46,
+    -30,
+    58,
+    0
+   ]
+  ],
+  "mo": true,
+  "nguon": "thư viện mềm: nguon/choi-nghi.webp"
+ },
+ "cot-den": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    993,
+    360,
+    67,
+    156
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   9.48,
+   75.0
+  ],
+  "chan": [
+   -4,
+   -3,
+   4,
+   1
+  ],
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/cot-den.webp"
+ },
+ "dap-go": {
+  "file": "vat-rieng.webp",
+  "khung": [
+   [
+    1380,
+    0,
+    332,
+    66
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   82.93,
+   25.5
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "nguon/dap-go.webp"
+ },
+ "ghe-da": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    1807,
+    556,
+    116,
+    47
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   29.09,
+   19.5
+  ],
+  "chan": [
+   -26,
+   -8,
+   26,
+   1
+  ],
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/ghe-da.webp"
+ },
+ "lan-can-go": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    886,
+    677,
+    404,
+    112
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   101.21,
+   52.5
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/lan-can-go.webp"
+ },
+ "mang-nuoc": {
+  "file": "vat-rieng.webp",
+  "khung": [
+   [
+    872,
+    0,
+    508,
+    114
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   126.03,
+   52.5
+  ],
+  "chan": [
+   [
+    -122,
+    -6,
+    -110,
+    1
+   ],
+   [
+    110,
+    -6,
+    122,
+    1
+   ]
+  ],
+  "mo": false,
+  "nguon": "nguon/mang-nuoc.webp"
+ },
+ "nha-coi-xay": {
+  "file": "vat-rieng.webp",
+  "khung": [
+   [
+    0,
+    0,
+    476,
+    422
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   113.51,
+   203.5
+  ],
+  "chan": [
+   [
+    -108,
+    -60,
+    108,
+    0
+   ]
+  ],
+  "mo": true,
+  "nguon": "nguon/nha-coi-xay.webp"
+ },
+ "thung-go": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    1186,
+    556,
+    188,
+    79
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   46.82,
+   35.5
+  ],
+  "chan": [
+   -44,
+   -12,
+   44,
+   1
+  ],
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/thung-go.webp"
+ }
+}

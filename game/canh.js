@@ -658,8 +658,14 @@ export async function taoCanh(tuyChon) {
       const sp = new Sprite(kv.khung[0]);
       datSpriteO(sp, kv.d, v.x, v.y, v.lat);
       lopY.addChild(sp);
-      // noi: vật nổi trên nước (thuyền, thúng) bập bềnh lên xuống quanh chỗ đặt (y0)
-      const q = { id: v.id, x: v.x, y: v.y, sp, d: kv.d, khung: kv.khung, mo: !!kv.d.mo, anh: g.anh, pha: Math.random() * 10, ...(v.noi && { noi: true, y0: sp.y }) };
+      // noi: vật nổi trên nước (thuyền, thúng) bập bềnh lên xuống quanh chỗ đặt (y0); xoay (vat.json, độ mỗi giây): bánh xe
+      // nước quay quanh tâm hình, vẫn xếp theo y của neo
+      if (kv.d.xoay) {
+        const k = kv.d.k || 1;
+        sp.anchor.set(0.5);
+        sp.position.set(Math.round(v.x) - kv.d.neo[0] + kv.d.khung[0][2] / k / 2, Math.round(v.y) - kv.d.neo[1] + kv.d.khung[0][3] / k / 2);
+      }
+      const q = { id: v.id, x: v.x, y: v.y, sp, d: kv.d, khung: kv.khung, mo: !!kv.d.mo, anh: g.anh, pha: Math.random() * 10, ...(v.noi && { noi: true, y0: sp.y }), ...(kv.d.xoay && { xoay: (kv.d.xoay * Math.PI) / 180 }) };
       M.vats.push(q);
       if (kv.khung.length > 1 && kv.d.fps) M.dongHo.push(q);
     }
@@ -936,7 +942,10 @@ export async function taoCanh(tuyChon) {
   function capNhatO(M, dt) {
     M.tg += dt;
     for (const v of M.dongHo) v.sp.texture = v.khung[Math.floor((M.tg + v.pha) * v.d.fps) % v.khung.length];
-    for (const v of M.vats) if (v.noi) v.sp.y = v.y0 + Math.sin(M.tg * 1.7 + v.pha) * 0.9;
+    for (const v of M.vats) {
+      if (v.noi) v.sp.y = v.y0 + Math.sin(M.tg * 1.7 + v.pha) * 0.9;
+      if (v.xoay) v.sp.rotation += v.xoay * dt;
+    }
     if (M.nuocMem) M.nuocMem.capNhat(M.tg, dt);
     // Mờ vật khi người đứng sau (chân người cao hơn neo vật, thân người chồng lên hình vật): vật cao (`mo` trong vat.json: nhà,
     // quán, cây) mờ khi chồng bất kỳ phần nào; vật khác (chõng tre, ghế, kẻng, bụi) mờ khi che từ một phần ba thân người trở lên,

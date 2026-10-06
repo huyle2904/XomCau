@@ -958,5 +958,113 @@
    "dx": 2
   },
   "nguon": "nguon/coc-go.webp"
+ },
+ "cay-soi": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    256,
+    677,
+    405,
+    404
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   101.16,
+   197.0
+  ],
+  "chan": [
+   -12,
+   -8,
+   12,
+   1
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "chieu",
+   "dai": 0.5
+  },
+  "nguon": "nguon/cay-soi.webp"
+ },
+ "cay-thong": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    0,
+    677,
+    256,
+    424
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   62.86,
+   207.5
+  ],
+  "chan": [
+   -10,
+   -7,
+   10,
+   1
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "chieu",
+   "dai": 0.5
+  },
+  "nguon": "nguon/cay-thong.webp"
+ },
+ "cay-tao": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    661,
+    677,
+    225,
+    240
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   43.77,
+   108.5
+  ],
+  "chan": [
+   -8,
+   -6,
+   8,
+   1
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "chieu",
+   "dai": 0.5
+  },
+  "nguon": "nguon/cay-tao.webp"
+ },
+ "lan-can-go": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    886,
+    677,
+    404,
+    112
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   101.21,
+   52.5
+  ],
+  "chan": null,
+  "mo": false,
+  "bong": null,
+  "nguon": "nguon/lan-can-go.webp"
  }
 }

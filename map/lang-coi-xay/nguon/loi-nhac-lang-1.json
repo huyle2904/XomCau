@@ -1,0 +1,99 @@
+[
+ {
+  "ten": "nha-coi-xay",
+  "subject": "A big charming watermill house, the landmark of a meadow village: two storeys, lower half of rounded grey fieldstone, upper half of warm wooden planks, tall steep gable roof of red-brown wooden shingles with the ridge running left-right, a small dormer window, a wooden double door with a lantern, two shuttered windows, flour sacks by the door. The right side wall has a round wooden axle hub where a water wheel will be attached (do NOT draw the wheel).",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. Match the outline weight, shading and palette of the approved objects in Image 3 and the map in Image 4.",
+  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "banh-xe-nuoc",
+  "subject": "A large wooden water wheel seen perfectly face-on as a full circle (we look straight at its side): thick wooden rim, 12 straight spokes from a round iron-banded hub, 16 wooden paddles evenly spaced around the rim, a few drops of water on the paddles, radially symmetric so it can be rotated in place. Only the wheel, no axle support, no water, no house.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Match the outline weight, shading and palette of the approved objects in Image 3 and the map in Image 4.",
+  "composition": "Single object only, centered, fully inside the frame with a small even margin (the object fills about 85% of the image) on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "mang-nuoc",
+  "subject": "A long wooden water flume (chute) seen straight from the front: a horizontal wooden trough on three wooden trestle supports, clear blue water flowing inside it and spilling over its right end in a short white-blue waterfall.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. Match the outline weight, shading and palette of the approved objects in Image 3 and the map in Image 4.",
+  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1536x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "dap-go",
+  "subject": "A small wooden weir (low dam) across a stream seen straight from the front: a horizontal row of thick wooden planks between stone end blocks, clear water spilling evenly over the top edge as a thin shiny sheet with white foam at the bottom, wide and low.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. Match the outline weight, shading and palette of the approved objects in Image 3 and the map in Image 4.",
+  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1536x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "van-co-dong",
+  "subject": "Lush meadow grass: soft fresh green grass (around #77C947) drawn as small rounded cel-shaded tufts with lighter tips, a few tiny clover leaves, even coverage, calm low contrast so objects stand out.",
+  "style": "Hand-painted cel-shaded ground texture for a cute chibi casual mobile game (Avatar TeaMobi style), same warm bright sunny palette and drawing manner as Image 1 but high-resolution clean illustration with crisp details, NOT pixel art, no pixel grid, no dithering, not photographic, no text. Generic, no specific country or culture. Match the ground textures of the approved map in Image 2.",
+  "composition": "Seamless tileable texture, seen straight from above (orthographic top-down), fills the whole square edge to edge with even density, no focal point, no objects, no cast shadows, no border, no vignette, no lighting gradient across the image.",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "van-dat",
+  "subject": "Packed earth village road: warm light brown dirt (around #C9A06A) with tiny pebbles, faint wheel ruts running horizontally, a few darker patches, even coverage, calm low contrast.",
+  "style": "Hand-painted cel-shaded ground texture for a cute chibi casual mobile game (Avatar TeaMobi style), same warm bright sunny palette and drawing manner as Image 1 but high-resolution clean illustration with crisp details, NOT pixel art, no pixel grid, no dithering, not photographic, no text. Generic, no specific country or culture. Match the ground textures of the approved map in Image 2.",
+  "composition": "Seamless tileable texture, seen straight from above (orthographic top-down), fills the whole square edge to edge with even density, no focal point, no objects, no cast shadows, no border, no vignette, no lighting gradient across the image.",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "van-nuoc-ngot",
+  "subject": "Clear shallow fresh water of a calm pond and stream: bright clean turquoise-blue water (around #45B8E0) with soft light caustic net patterns and a hint of sandy pebble bed, a few short white ripple dashes, calm.",
+  "style": "Hand-painted cel-shaded ground texture for a cute chibi casual mobile game (Avatar TeaMobi style), same warm bright sunny palette and drawing manner as Image 1 but high-resolution clean illustration with crisp details, NOT pixel art, no pixel grid, no dithering, not photographic, no text. Generic, no specific country or culture. Match the ground textures of the approved map in Image 2.",
+  "composition": "Seamless tileable texture, seen straight from above (orthographic top-down), fills the whole square edge to edge with even density, no focal point, no objects, no cast shadows, no border, no vignette, no lighting gradient across the image.",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "decal-ao-suoi",
+  "subject": "A sheet of 16 separate small pond and stream decals seen from directly above, laid out in a 4x4 grid with wide empty gaps: row 1 four lily pad groups (round green pads, one with a pink water lily flower, one with a white flower); row 2 four clumps of tall green reeds and cattails seen from above; row 3 four groups of smooth grey river stones and pebbles of different sizes; row 4 small patches of wildflowers (white daisies, yellow buttercups, purple clover) and one small mushroom group. Each item flat, thin dark-brown outline, 2-3 tone cel shading.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture.",
+  "composition": "Top-down view, items separated by wide empty gaps, no cast shadows, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png"
+  ]
+ }
+]

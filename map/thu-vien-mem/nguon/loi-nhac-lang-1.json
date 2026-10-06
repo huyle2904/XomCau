@@ -1,0 +1,54 @@
+[
+ {
+  "ten": "lan-can-go",
+  "subject": "A long wooden bridge railing segment seen straight from the front: horizontal top rail and middle rail on evenly spaced square posts, warm brown wood, perfectly straight and horizontal, wide and low.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. Match the outline weight, shading and palette of the approved objects in Image 3 and the map in Image 4.",
+  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1536x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "cay-soi",
+  "subject": "A big round leafy oak tree: sturdy trunk with a few roots, wide fluffy crown of layered green leaf clusters with lighter tops, seen at 3/4 from above.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Match the outline weight, shading and palette of the approved objects in Image 3 and the map in Image 4.",
+  "composition": "Single object only, centered, fully inside the frame with a small even margin (the object fills about 85% of the image) on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1024x1536",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "cay-thong",
+  "subject": "A tall conical pine tree: straight brown trunk, layered dark green needle tiers forming a cone with lighter green highlights, seen at 3/4 from above.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Match the outline weight, shading and palette of the approved objects in Image 3 and the map in Image 4.",
+  "composition": "Single object only, centered, fully inside the frame with a small even margin (the object fills about 85% of the image) on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1024x1536",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "cay-tao",
+  "subject": "A small apple tree: short trunk, round green crown dotted with shiny red apples, a few apples fallen at its foot, seen at 3/4 from above.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Match the outline weight, shading and palette of the approved objects in Image 3 and the map in Image 4.",
+  "composition": "Single object only, centered, fully inside the frame with a small even margin (the object fills about 85% of the image) on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ }
+]

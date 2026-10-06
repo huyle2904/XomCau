@@ -22,16 +22,14 @@ from duong_dan import MAP  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mem_chung as mc  # noqa: E402
+from map_mem import (CHAT_NEN, K, MANH, MANH_BOT, MAU_BONG, MAU_BOT, VIEN, bien_doi_thap, chieu_bong, da_giac_tu_ras, dan_max, dan_rgba, dau_chan,  # noqa: E402
+                     duong_cong, hinh_khoi, poisson, smooth, to_vien)
 import thu_vien_mem as tvm  # noqa: E402
 
 THU = MAP / "bai-bien"
 NGUON = THU / "nguon"
 TV = MAP / "thu-vien-mem"
 SOI = Path(tempfile.gettempdir()) / "xomcau-bien"
-K = 2
-MANH = 512
-MANH_BOT = 256
-CHAT_NEN = 92  # webp có mất của mảnh nền
 
 # Vân: file nguồn, màu đích (Lab trung bình), độ lệch giữ lại, cỡ lặp (px ảnh một lần lặp), phần giữa giữ lại (ảnh GPT hay
 # loang mép: đá lát mép mờ trong suốt nên chỉ lấy 70% giữa)
@@ -48,15 +46,7 @@ VAN = {
     "nuoc-sau": ("van-nuoc-sau", "#3AA6E4", 0.85, 1024, 0.92),
 }
 VAN_KHOI = {"da-lat", "da-mat", "da-ghenh", "duong", "go"}  # vân có khối: ghép mép bằng đường cắt, không trộn mờ
-MAU_BOT = mc.hex_f("#F6F2E8")
-MAU_BONG = np.array([0.60, 0.62, 0.76], np.float32)  # nhân màu khi bóng đặc (ấm, không xám đen)
-VIEN = np.array(mc.VIEN, np.float32) / 255
 _van = {}
-
-
-def smooth(a, b, x):
-    t = np.clip((x - a) / (b - a), 0, 1)
-    return t * t * (3 - 2 * t)
 
 
 def doc_van(ten, PW, PH):
@@ -74,125 +64,6 @@ def doc_van(ten, PW, PH):
             a = mc.lien_mep(a)
         _van[ten] = a
     return mc.lap(_van[ten], PW, PH)
-
-
-def bien_doi_thap(img, seed, bien=0.05):
-    """Biến đổi tần số thấp (sáng tối +-bien) để lần lặp vân không giống nhau."""
-    n = mc.nhieu(img.shape[0], img.shape[1], 300, seed, 2)
-    return np.clip(img * (1 + (n[..., None] - 0.5) * 2 * bien), 0, 1)
-
-
-def to_vien(img, m, day):
-    """Tô viền nâu trong mặt nạ m, sát mép, dày `day` px, khử răng cưa."""
-    d = cv2.distanceTransform(m.astype(np.uint8), cv2.DIST_L2, 5)
-    a = np.clip(day + 0.5 - d, 0, 1) * m
-    return mc.tron(img, VIEN, a)
-
-
-def duong_cong(diem, vong=False, n=24):
-    """Đường cong Catmull-Rom đi qua mọi điểm (ô), mỗi đoạn n điểm; vòng kín thì nối điểm cuối về điểm đầu."""
-    P = np.array(diem, np.float64)
-    if len(P) < 3:
-        return P
-    if vong:
-        Q = np.vstack([P[-1:], P, P[:2]])
-    else:
-        Q = np.vstack([P[:1] * 2 - P[1:2], P, P[-1:] * 2 - P[-2:-1]])
-    t = np.linspace(0, 1, n, endpoint=False)[:, None]
-    out = []
-    for i in range(1, len(Q) - 2):
-        p0, p1, p2, p3 = Q[i - 1], Q[i], Q[i + 1], Q[i + 2]
-        out.append(0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t ** 2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
-    if not vong:
-        out.append(P[-1:])
-    return np.vstack(out)
-
-
-def hinh_khoi(h, PH, PW):
-    """Mặt nạ bool của một hình trong khối: poly, rect, rect bo góc (`bo` ô)."""
-    if "poly" in h:
-        return mc.da_giac(PH, PW, h["poly"], K)
-    x0, y0, x1, y1 = h["rect"]
-    r = h.get("bo", 0)
-    if not r:
-        return mc.da_giac(PH, PW, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], K)
-    m = np.zeros((PH * 4, PW * 4), np.uint8)
-    s = 4 * K
-    cv2.rectangle(m, (int((x0 + r) * s), int(y0 * s)), (int((x1 - r) * s), int(y1 * s)), 1, -1)
-    cv2.rectangle(m, (int(x0 * s), int((y0 + r) * s)), (int(x1 * s), int((y1 - r) * s)), 1, -1)
-    for cx, cy in ((x0 + r, y0 + r), (x1 - r, y0 + r), (x0 + r, y1 - r), (x1 - r, y1 - r)):
-        cv2.circle(m, (int(cx * s), int(cy * s)), int(r * s), 1, -1)
-    return cv2.resize(m.astype(np.float32), (PW, PH), interpolation=cv2.INTER_AREA) >= 0.5
-
-
-def da_giac_tu_ras(ras, lo=True, eps=0.8):
-    """Raster ô -> đa giác [(ngoài, [lỗ])] cho JSON map."""
-    cs, hier = cv2.findContours(ras.astype(np.uint8), cv2.RETR_CCOMP if lo else cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
-    out = []
-    if not cs:
-        return out
-    hier = hier[0]
-    for i, c in enumerate(cs):
-        if (lo and hier[i][3] != -1) or cv2.contourArea(c) < 40:
-            continue
-        p = cv2.approxPolyDP(c, eps, True)[:, 0].tolist()
-        lo_ = []
-        if lo:
-            j = hier[i][2]
-            while j != -1:
-                if cv2.contourArea(cs[j]) >= 20:
-                    lo_.append(cv2.approxPolyDP(cs[j], eps, True)[:, 0].tolist())
-                j = hier[j][0]
-        out.append((p, lo_))
-    return out
-
-
-def chieu_bong(a, neo, dai, ss=4):
-    """Bóng chiếu của vật cao (cây) xuống đất, đổ gần thẳng xuống dưới như nhà chính diện: điểm cao v trên neo rơi về
-    (x + v*dai*0.3, neo + v*dai*0.45). Chiếu ở lưới mịn ss lần rồi thu về để mép bóng không bậc thang; trả alpha bóng cùng
-    gốc toạ độ với ảnh vật."""
-    al = (cv2.resize(a[..., 3], None, fx=ss, fy=ss, interpolation=cv2.INTER_LINEAR) > 0.5).astype(np.float32)
-    ny = neo[1] * ss
-    sx, sy = dai * 0.3, dai * 0.45
-    h, w = al.shape
-    W = int(w + h * sx + 4 * ss) // ss * ss
-    H = int(ny + (ny + 4) * sy + 4 * ss) // ss * ss
-    M = np.float32([[1, -sx, sx * ny], [0, -sy, (1 + sy) * ny]])
-    b = cv2.warpAffine(al, M, (W, H), flags=cv2.INTER_NEAREST)
-    b[: int(ny) - 2 * ss] = 0  # bóng chỉ nằm từ chân trở xuống
-    return cv2.resize(b, (W // ss, H // ss), interpolation=cv2.INTER_AREA)
-
-
-def dan_max(dst, src, x, y):
-    h, w = src.shape[:2]
-    H, W = dst.shape[:2]
-    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
-    if x1 > x0 and y1 > y0:
-        dst[y0:y1, x0:x1] = np.maximum(dst[y0:y1, x0:x1], src[y0 - y:y1 - y, x0 - x:x1 - x])
-
-
-def dan_rgba(dst, src, x, y, alpha=1.0):
-    h, w = src.shape[:2]
-    H, W = dst.shape[:2]
-    x0, y0, x1, y1 = max(0, x), max(0, y), min(W, x + w), min(H, y + h)
-    if x1 > x0 and y1 > y0:
-        s = src[y0 - y:y1 - y, x0 - x:x1 - x]
-        a = s[..., 3:] * alpha
-        dst[y0:y1, x0:x1, :3] = dst[y0:y1, x0:x1, :3] * (1 - a) + s[..., :3] * a
-
-
-def poisson(mask, n, r, rng):
-    """Tối đa n điểm (px) trong mặt nạ, cách nhau từ r px."""
-    ys, xs = np.nonzero(mask)
-    pts = []
-    for _ in range(n * 80):
-        if len(pts) >= n or not len(ys):
-            break
-        i = rng.integers(len(ys))
-        p = (int(xs[i]), int(ys[i]))
-        if all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 >= r * r for q in pts):
-            pts.append(p)
-    return pts
 
 
 # ---------- vật ----------
@@ -259,33 +130,6 @@ def cat_sheet(ten, luoi, ten_o, co, giu=0.0):
         m = mc.don_alpha(mc.thu_nho(m, max(2, round(m.shape[1] * c / s)), max(2, round(m.shape[0] * c / s)), 0.25))
         out.setdefault(loai, []).append(m)
     return out
-
-
-def dau_chan(img, m, so, rng):
-    """Một vệt dấu chân trần trên vùng m: lõm cát sẫm một bậc, mép sáng phía dưới."""
-    ys, xs = np.nonzero(m)
-    if not len(ys):
-        return
-    i = rng.integers(len(ys))
-    x, y = float(xs[i]), float(ys[i])
-    goc = rng.uniform(0, 2 * np.pi)
-    r = int(7 * K)
-    yy, xx = np.mgrid[-r:r + 1, -r:r + 1].astype(np.float32)
-    for j in range(so):
-        dx, dy = np.cos(goc), np.sin(goc)
-        lech = (1 if j % 2 else -1) * 3.5 * K
-        cx, cy = int(x - dy * lech), int(y + dx * lech)
-        if r <= cx < m.shape[1] - r - 1 and r <= cy < m.shape[0] - r - 1 and m[cy, cx]:
-            u = (xx * dx + yy * dy) / (3.4 * K)
-            v = (-xx * dy + yy * dx) / (1.9 * K)
-            a = mc.mep((np.sqrt(u * u + v * v) - 1) * 1.9 * K, 0.8)
-            hl = mc.mep((np.sqrt((u - 0.15) ** 2 + (v + 0.25) ** 2) - 1) * 1.9 * K, 0.8) * (1 - a)
-            o = img[cy - r:cy + r + 1, cx - r:cx + r + 1]
-            o *= 1 - 0.13 * a[..., None]
-            o += (1 - o) * 0.10 * hl[..., None]
-        x += dx * 9 * K + rng.normal(0, 0.6)
-        y += dy * 9 * K + rng.normal(0, 0.6)
-        goc += rng.normal(0, 0.12)
 
 
 def main():

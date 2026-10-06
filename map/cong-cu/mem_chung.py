@@ -54,7 +54,7 @@ def khop_mau(a, dich, co_lech=0.85, w=None):
     """Kéo trung bình Lab của ảnh về màu đích (hex), độ lệch chuẩn nhân co_lech (vân dịu để vật nổi, FFF-320)."""
     L = lab(a[..., :3])
     m = L.reshape(-1, 3) if w is None else L[w > 0.5]
-    tb, lc = m.mean(0), m.std(0) + 1e-6
+    tb = m.mean(0)
     d = lab(hex_f(dich)[None, None])[0, 0]
     L = (L - tb) * co_lech + d
     out = rgb(L)
@@ -198,6 +198,14 @@ def tach_nen(a, nguong=(0.10, 0.22), giu_cum=0.02):
     a_ = np.maximum(al, 1e-3)[..., None]
     sach = np.clip((c - (1 - a_) * nen) / a_, 0, 1)
     sach = np.where(al[..., None] > 0.98, c, sach)
+    if nen[1] < min(nen[0], nen[2]) - 0.3:
+        # nền magenta: dải 3 px sát mép còn ánh hồng tím (khử răng cưa của AI pha với nền) -> cắt phần R, B vượt G
+        gan = ~ndi.binary_erosion(al > 0.5, iterations=3) & (al > 0)
+        m = np.minimum(sach[..., 0], sach[..., 2])
+        du = np.clip(m - sach[..., 1], 0, None) * gan
+        sach = sach.copy()
+        sach[..., 0] -= du
+        sach[..., 2] -= du
     return np.concatenate([sach, al[..., None]], -1).astype(np.float32), nen
 
 

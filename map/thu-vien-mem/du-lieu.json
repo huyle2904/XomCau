@@ -32,6 +32,10 @@
     {"id": "choi-nghi", "cao": 96, "chan": [[-58, -30, -46, 0], [46, -30, 58, 0]], "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 9}},
     {"id": "thung-go", "rong": 92, "chan": [-44, -12, 44, 1], "mo": false, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 5}},
     {"id": "hop-do-cau", "rong": 80, "chan": [-38, -10, 38, 1], "mo": false, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 5}},
-    {"id": "coc-go", "cao": 34, "chan": [-6, -4, 6, 1], "mo": false, "neoDay": 2, "bong": {"kieu": "elip", "r": [8, 4], "dx": 2}}
+    {"id": "coc-go", "cao": 34, "chan": [-6, -4, 6, 1], "mo": false, "neoDay": 2, "bong": {"kieu": "elip", "r": [8, 4], "dx": 2}},
+    {"id": "cay-soi", "cao": 200, "chan": [-12, -8, 12, 1], "mo": true, "neoDay": 4, "bong": {"kieu": "chieu", "dai": 0.5}},
+    {"id": "cay-thong", "cao": 210, "chan": [-10, -7, 10, 1], "mo": true, "neoDay": 3, "bong": {"kieu": "chieu", "dai": 0.5}},
+    {"id": "cay-tao", "cao": 118, "chan": [-8, -6, 8, 1], "mo": true, "neoDay": 10, "bong": {"kieu": "chieu", "dai": 0.5}},
+    {"id": "lan-can-go", "rong": 200, "chan": null, "mo": false, "neoDay": 2, "bong": null}
   ]
 }

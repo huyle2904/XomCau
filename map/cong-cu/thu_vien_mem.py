@@ -36,6 +36,15 @@ def dung_vat(c, nguon):
     rgba = mc.bo_cum_roi(rgba)
     ys, xs = np.nonzero(rgba[..., 3] > 0.02)
     rgba = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    if c.get("tron"):
+        # vật xoay (bánh xe nước): khung vuông có tâm ở trọng tâm phần đặc để quay tại chỗ không lắc
+        ys, xs = np.nonzero(rgba[..., 3] > 0.5)
+        cy, cx = ys.mean(), xs.mean()
+        r = int(np.ceil(max(cy, rgba.shape[0] - cy, cx, rgba.shape[1] - cx)))
+        sq = np.zeros((2 * r, 2 * r, 4), np.float32)
+        oy, ox = int(round(r - cy)), int(round(r - cx))
+        sq[oy:oy + rgba.shape[0], ox:ox + rgba.shape[1]] = rgba[:2 * r - oy, :2 * r - ox]
+        rgba = sq
     h, w = rgba.shape[:2]
     tl = (c["cao"] * K / h) if "cao" in c else (c["rong"] * K / w)
     W, H = max(1, round(w * tl)), max(1, round(h * tl))
@@ -56,20 +65,22 @@ def dung_vat(c, nguon):
     return s, (nx, ny), so
 
 
-def xep(ds):
-    """Xếp kệ: ds [(id, rgba)] -> (atlas, {id: [x, y, w, h]}) cao giảm dần, rộng tối đa RONG_ATLAS."""
-    thu_tu = sorted(ds, key=lambda t: -t[1].shape[0])
-    rong = min(RONG_ATLAS, int(np.ceil(sum(a.shape[1] for _, a in ds) / 4) * 4))  # ít vật thì atlas hẹp lại
-    x = y = cao_ke = 0
-    vi = {}
-    for i, a in thu_tu:
+def xep(ds, cu=None):
+    """Xếp kệ: ds [(id, rgba)] -> (atlas, {id: [x, y, w, h]}), rộng tối đa RONG_ATLAS. `cu` (khung lần dựng trước): vật cũ
+    cùng cỡ giữ nguyên chỗ, vật mới hoặc đổi cỡ xếp tiếp bên dưới, để vat.json của các map đã chép khung không bị lệch."""
+    cu = cu or {}
+    vi = {i: cu[i] for i, a in ds if i in cu and cu[i][2:] == [a.shape[1], a.shape[0]]}
+    rong = max([RONG_ATLAS if vi else 0] + [x + w for x, _, w, _ in vi.values()]) or \
+        min(RONG_ATLAS, int(np.ceil(sum(a.shape[1] for _, a in ds) / 4) * 4))  # lần đầu ít vật thì atlas hẹp lại
+    x, y, cao_ke = 0, max([0] + [yy + h for _, yy, _, h in vi.values()]), 0
+    for i, a in sorted(((i, a) for i, a in ds if i not in vi), key=lambda t: -t[1].shape[0]):
         h, w = a.shape[:2]
         if x + w > rong:
             x, y, cao_ke = 0, y + cao_ke, 0
         vi[i] = [x, y, w, h]
         x += w
         cao_ke = max(cao_ke, h)
-    H = int(np.ceil((y + cao_ke) / 4) * 4)
+    H = int(np.ceil(max(yy + h for _, yy, _, h in vi.values()) / 4) * 4)
     at = np.zeros((H, rong, 4), np.float32)
     for i, a in ds:
         x, y, w, h = vi[i]
@@ -77,8 +88,8 @@ def xep(ds):
     return at, vi
 
 
-def dung_bo(cfg, nguon, file_atlas):
-    """Dựng một bộ vật -> (atlas, mục vat.json {id: {...}}, ảnh từng vật {id: (rgba, neo)})."""
+def dung_bo(cfg, nguon, file_atlas, cu=None):
+    """Dựng một bộ vật -> (atlas, mục vat.json {id: {...}}, ảnh từng vật {id: (rgba, neo)}); `cu`: vat.json lần trước."""
     anh, muc = {}, {}
     for c in cfg:
         s, neo, so = dung_vat(c, nguon)
@@ -87,7 +98,7 @@ def dung_bo(cfg, nguon, file_atlas):
         print(f"  {c['id']:14s} {w / K:5.0f}x{h / K:4.0f} ô  thu {so['thu']:.2f}  cụm {so['cum']}  vụn {so['vun']}  quầng {so['quang']:.3f}  mềm mép {so['mem']:.2f}")
         if so["cum"] > 3 or so["vun"] > 0 or so["quang"] > 0.08 or so["mem"] < 0.4 or so["thu"] > 0.35:
             print(f"    ! {c['id']}: kiểm lại (tách nền, mép răng cưa, hoặc ảnh gốc nhỏ: thu > 0,35 thì sinh lại to hơn: ảnh GPT hay có viền bậc thang 2-3 px, thu ít thì bậc còn thấy)")
-    at, vi = xep([(i, a) for i, (a, _) in anh.items()])
+    at, vi = xep([(i, a) for i, (a, _) in anh.items()], {i: m["khung"][0] for i, m in (cu or {}).items()})
     for c in cfg:
         s, (nx, ny) = anh[c["id"]]
         x, y, w, h = vi[c["id"]]
@@ -95,7 +106,7 @@ def dung_bo(cfg, nguon, file_atlas):
         muc[c["id"]] = {
             "file": file_atlas, "khung": [[x, y, w, h]], "k": K, "fps": 0,
             "neo": [round(nx / K, 2), round(ny / K, 2)], "chan": c.get("chan"), "mo": bool(c.get("mo")),
-            **({"noi": True} if c.get("noi") else {}), "bong": c.get("bong"), "nguon": f"nguon/{c['id']}.webp",
+            **({"noi": True} if c.get("noi") else {}), **({"xoay": c["xoay"]} if c.get("xoay") else {}), "bong": c.get("bong"), "nguon": f"nguon/{c['id']}.webp",
         }
     return at, muc, anh
 
@@ -136,7 +147,8 @@ def to_duyet(anh, ra):
 def main():
     cfg = json.loads((TV / "du-lieu.json").read_text(encoding="utf-8"))["vat"]
     print("thư viện vật mềm:")
-    at, muc, anh = dung_bo(cfg, TV / "nguon", "vat-mem.webp")
+    cu = json.loads((TV / "vat.json").read_text(encoding="utf-8")) if (TV / "vat.json").exists() else None
+    at, muc, anh = dung_bo(cfg, TV / "nguon", "vat-mem.webp", cu)
     mc.ghi(TV / "vat-mem.webp", at)
     (TV / "vat.json").write_text(json.dumps(muc, ensure_ascii=False, indent=1), encoding="utf-8")
     to_duyet(anh, TV / "xem" / "thu-vien-mem.png")
