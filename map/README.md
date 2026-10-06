@@ -535,6 +535,10 @@ python map/cong-cu/dung_bai_bien.py   # nền, nước động, JSON map (khoả
 - `?mem=1&map=bai-bien` (`game/README.md` mục 1); chưa có cá biển nên mượn cá sông của Phố Cầu Son; cổng Cầu Phố sang Phố mềm.
 - Mảnh nền (512 px) và mảnh bọt (256 px) nạp dần theo camera như map cũ (`canh.js` `manhNap`, `capNhatManh`, `taiNguyen.baoTruoc` 128 ô), ra khỏi vùng 3 giây thì bỏ khỏi bộ nhớ; chỉ vân lấp lánh và atlas vật nạp khi vào map.
 - Nước động là Sprite và TilingSprite rẻ (`dungNuocMem`): hai lớp lấp lánh lặp trượt ngược chiều, chỉ trong đa giác nước (mặt nạ stencil); dải bọt bờ thở 4,6 giây, trượt ra vào 4 ô, hai bản lệch pha; bọt chân khối một lớp thở 3,2 giây; vòng gợn quanh vật nổi; vật `noi` bập bềnh 0,9 ô.
+- Kiểm bằng trình duyệt ẩn (CDP `Emulation.setDeviceMetricsOverride`): mua siêu xe (hộp va chạm lớn nhất, 66 ô ngang) rồi lái bằng phím mũi tên qua 20 điểm cách nhau 140 ô hết đường vòng (2713 ô) không kẹt; lái tiếp ra quảng trường, hết kè, quanh sân hải đăng, về bến gỗ không kẹt; đi bộ 4 hướng; câu được ở mép bãi, mép kè (bắc và nam), mép sân, mép bến; cổng Cầu Phố chuyển sang Phố mềm; không lỗi JS, không request 4xx.
+- Bộ nhớ GPU mảnh nạp dần (nền và bọt đang giữ, đứng yên 5 giây): 1920x970 DPR 1 32,5 MB (58 mảnh), 1568x712 DPR 1,25 22 MB, 844x390 DPR 3 cảm ứng 26,8 MB; cộng atlas vật 5,5 + 0,5 MB, vân lấp lánh 1 MB, rig Luffy mềm 17,5 MB. Cả map nếu nạp hết là 51 MB nền.
+- FPS (`requestAnimationFrame` 5 giây đứng yên, 5 người câu giả, trình duyệt ẩn): 1920x970 143, 1568x712 115, 844x390 DPR 3 84.
+- Ảnh duyệt `bai-bien/xem/`: `map-toan-canh.png`, `game-1920x970.png`, `game-1568x712.png`, `game-dt-844x390.png`, `soi-200-hai-dang.png` (hải đăng phóng 200% từ ảnh 1920, viền mềm không bậc thang).
 
 ### 17.4 Chỗ còn yếu
 
