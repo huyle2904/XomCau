@@ -17,7 +17,8 @@ Lý do chọn Postgres thay Worker Cloudflare:
 Không chép tay số liệu hai nơi: `choi-chung/cong-cu/dong_bo_kinh_te.py` đọc `sinh-vat/du-lieu.json`, `vat-pham/du-lieu.json`, `npc/du-lieu.json`, `choi-chung/du-lieu.json` và hằng số của `game/luat-cau.js`, `game/bac-hiem.js` (chạy bằng node), rồi ghi vào bảng `kt_du_lieu` (jsonb).
 Lịch Trời đổi (băm FNV, mulberry32, tránh sự kiện lớn) không viết lại bằng SQL: script chạy chính hàm JS `luotTroiDoi` của `game/troi-doi.js` và ghi sẵn lịch 2 năm vào `kt_troi_doi`.
 Chỉ phần thuật toán chọn loài (`chonLoai`, lọc theo nước, giờ, lễ, sự kiện, con nước, trời đổi) có hai bản: JS cho máy diễn (người câu giả, ngoại tuyến), plpgsql cho máy chủ.
-`choi-chung/cong-cu/thu_kinh_te.mjs` so phân bố loài của hai bản trên cùng ngữ cảnh; chạy lại sau khi sửa một trong hai.
+`python choi-chung/cong-cu/thu_kinh_te.py [N] [lọc]` so phân bố loài của hai bản trên cùng ngữ cảnh (độ lệch theo độ lệch chuẩn bốc mẫu) và gieo thử mọi map, mọi loại nước; chạy lại sau khi sửa một trong hai.
+Đo 2026-10-06: 41 ngữ cảnh, N = 8.000 và N = 40.000 cho suối Đồi Thông, mọi loài lệch dưới 3 độ lệch chuẩn.
 Dữ liệu đổi thì chạy lại `dong_bo_kinh_te.py`.
 
 ## 2. Bật theo khu
@@ -100,7 +101,9 @@ Việc có gieo (loài, cm, nâng cần, đổi rác, đơn, thú nhặt đồ):
 ## 7. Chuyển dữ liệu cũ
 
 Lần đầu `kt_vao` ở một khu: đọc `ban_luu.du` của người đó, nhập một lần với trần, ghi `nhap` (bản gốc và bản đã nhập) và một dòng nhật ký `nhap`.
-Trần: xu tối đa 1.000 + 4.000 x giờ câu (`giayCau`), không quá 200.000; mồi, vật liệu tối đa 999 mỗi loại; cá trong giỏ tối đa sức chứa, chỉ loài có thật, cm kẹp trong khoảng của loài; đồ, cần, skin, xe, thú, nội thất chỉ id có trong dữ liệu và đang bán; cấp cần không quá `toiDa`; danh hiệu, sổ cá chỉ giữ khi điều kiện đúng với dữ liệu đã nhập.
+Trần: xu tối đa 1.000 + 4.000 x giờ câu, không quá 200.000; giờ câu là `giayCau` của bản lưu nhưng không quá 1/3 tuổi tài khoản (`auth.users.created_at`), vì `giayCau` do máy tự khai; cấp tối đa 1 + 0,2 x phút câu; mồi, vật liệu tối đa 999 mỗi loại; cá trong giỏ tối đa sức chứa, chỉ loài có thật, cm kẹp trong khoảng của loài; đồ, cần, skin, xe, thú, nội thất chỉ id có trong dữ liệu; cấp cần không quá `toiDa`.
+Mỗi người mỗi khu chỉ nhập một lần (`kt_da_nhap`, còn lại sau khi chơi lại): không sửa `ban_luu` rồi chơi lại để nhập lại.
+Chơi lại từ đầu (`kt_choi_lai`) xoá kinh tế của mình ở khu, lần vào sau là người mới.
 Tài khoản quản trị (`rieng.quan_tri`, như `admin2904`) nhập không trần.
 Trang Quản trị xem bảng nhập.
 
@@ -118,7 +121,7 @@ Câu ngoại tuyến không có vé hợp lệ (vé chỉ máy chủ phát), nê
 
 ## 10. Rủi ro
 
-- Thuật toán chọn loài có hai bản (JS, plpgsql): lệch là sai luật; `thu_kinh_te.mjs` so phân bố, chạy sau mỗi lần sửa.
+- Thuật toán chọn loài có hai bản (JS, plpgsql): lệch là sai luật; `thu_kinh_te.py` so phân bố, chạy sau mỗi lần sửa.
 - Ngữ cảnh tự khai (điểm phao trong vùng sự kiện, trong vòng xoáy, quăng đẹp, loại nước) chỉ kiểm hợp lệ, không kiểm vị trí thật: người sửa JS chọn được điều kiện tốt nhất đang có thật, không tạo ra cá ngoài luật.
 - Thấy loài ngay lúc phao rơi: bỏ vé để chọn lại loài bị chặn bởi giới hạn tốc độ và hiện trên trang Quản trị, chưa phạt tự động.
 - Đồ uống, thú no tính theo giờ máy chủ thay vì giây đang chơi.
