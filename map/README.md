@@ -14,7 +14,7 @@ map/
     vat.png, vat.json      atlas vật của map (vật riêng cộng vật lấy từ thu-vien/) và bảng kê
     nen/nen-<cột>-<hàng>.png   nền cắt mảnh tối đa 512x512 ô
     xem/                   ảnh duyệt: map-toan-canh.png (x1), map-goc-x2.png (khung 960x540 quanh quán nước, x2), map-va-cham.png (soi dữ liệu)
-  pho-cau-son/             map v2 Phố Cầu Son 1659x948 ô: du-lieu.json (bố cục), nguon/ (ảnh pixel, mảnh AI bắt lưới, ảnh mềm đã duyệt làm mốc), pho-cau-son.json, vat.png, vat.json, nen/, xem/ (mục 14)
+  pho-cau-son/             map v2 Phố Cầu Son 1659x948 ô: du-lieu.json (bố cục), nguon/ (ảnh pixel, mảnh AI bắt lưới, ảnh mềm đã duyệt làm mốc), pho-cau-son.json, vat.png, vat.json, nen/, nen-mem/ (bản mềm thử, mục 14.7), xem/ (mục 14)
   doi-thong-thac-bac/      map v2 Đồi Thông Thác Bạc (mục 15), cùng cấu trúc: doi-thong-thac-bac.json, vat.png, vat.json, nen/, xem/ (map-goc-x2.png là khung quanh thác)
   nha-cap-1/, nha-cap-2/, nha-cap-3/   3 map nhà riêng (mục 16): nha-cap-<n>.json, vat.json rỗng, nen/, xem/ (nha-mau-x2.png là bày thử nội thất)
   thu-vien/                thư viện vật dùng chung mọi map (mục 14.1): vat.png, vat.json
@@ -378,6 +378,20 @@ Atlas Bến Cây Gạo có 55 vật: 5 vật riêng (cây gạo, quán nước, 
 - Đa giác nước của `du-lieu.json` (elip đo tay trên ảnh xem) lệch mép nước của chính ảnh duyệt khoảng p90 8 ô ở bờ hồ; ảnh pixel lệch đa giác ngang ảnh mềm, chưa sửa vì không đổi bố cục.
 - Mảnh xoá do AI nối nền: nhìn gần vài chỗ đá lát vòng hồ, cỏ dưới chỗ liễu cũ lệch nhịp viên đá một chút; xe khách có vài chấm xanh đỏ AI để lại ở thân dưới.
 - Gợn nước là gạch trắng tĩnh vẽ vào nền, chưa có gợn động như Bến Cây Gạo.
+
+### 14.7 Phố Cầu Son: bản mềm thử (`nen-mem/`)
+
+- Đây là bản thử chưa chốt: nền dùng thẳng ảnh mềm đã duyệt `nguon/pho-cau-son-duyet.webp` thay cho nền pixel, để người dùng so hai kiểu.
+- `pho-cau-son/nen-mem/` do `cong-cu/dung_pho_mem.py` dựng, không sửa tay; lệnh: `python map/cong-cu/dung_pho_mem.py` (khoảng 3 phút).
+- Ảnh mềm phóng x2 bằng Lanczos (2 px ảnh mỗi ô), cắt 8 mảnh `nen-<cột>-<hàng>.webp` tối đa 1024x1024 px (512x512 ô), webp không mất; script tự kiểm mảnh ghép lại đúng từng px ảnh x2.
+- Ở bản mềm, các vật pixel `vat` của `pho-cau-son.json` bị ẩn vì ảnh mềm đã có cây, đèn, xe của riêng nó (liễu thay bằng lăng, đèn xanh thay đèn son).
+- Lớp che cắt từ chính ảnh mềm x2 vào atlas `che.webp` (RGBA, cách nhau 2 px trong suốt): tháp, xe bánh mì, xe khách, 22 cột đèn, 7 liễu, 6 cây tán tròn, nhà chờ xe buýt, mái che bãi xe, nhà bến tàu, cặp xe máy trong bãi.
+- Mỗi vật tách bằng GrabCut trong hộp tay, gieo thêm hộp chắc chắn (thân cây, cột đèn, bánh xe) và hộp nền; cây bỏ mảng cỏ trơn và khe nền ở dải dưới tán; điểm hai vật cùng nhận thuộc vật có neo lớn hơn.
+- Mép mặt nạ mềm vào trong 1-2 px, không lấn ra nền nên không có quầng màu đất.
+- `mem.json`: `{"tiLe": 2, "nen": [{file, x, y, w, h}], "che": [{id, file, khung, x, y, w, h, neo, mo}]}`; `x, y, w, h, neo` tính bằng ô, `khung` là px trong atlas, đường dẫn tính từ `nen-mem/`; người có chân y nhỏ hơn `neo` đứng sau vật.
+- Script ghi đè tại chỗ qua file tạm, `mem.json` thay cuối cùng, nên game đang chạy không gặp thư mục rỗng.
+- Ảnh soi `<TEMP>/xomcau-mem/che-pho.png`: ảnh mềm x1, mỗi lớp che tô màu nửa trong, vạch neo đỏ; ảnh này để ngoài repo.
+- Chỗ còn yếu: chân vài liễu (`cay-liu-4`, `cay-liu-5`, `cay-liu-trai-2`) còn dính ít cỏ hoặc gạch tối giữa các cành sát gốc; ghế, thùng rác, chậu hoa, rào sông, cột Cầu Phố, xe máy và ô tô phố trên không có lớp che vì thấp hoặc không có chỗ đứng phía sau.
 
 
 ## 15. Đồi Thông Thác Bạc

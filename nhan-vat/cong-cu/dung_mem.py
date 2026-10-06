@@ -312,16 +312,26 @@ def luffy(rig: dict, anh: dict) -> None:
             nen[y:y + ib.shape[0], x:x + ib.shape[1]] = ib
             q = chia_lop(M, G[..., :3])
             khac = M & ~q
-            # chỗ bị che (dưới tay, đùi dưới quần): lấp từ điểm cùng lớp thấy được gần nhất, trừ chỗ quần đang phủ
+            # chỗ bị che (dưới tay, dưới vạt): lấp theo dáng mảnh nền bằng màu điểm sáng (không viền) thấy được gần nhất rồi làm
+            # mịn, lớp theo điểm nguồn (vải áo nối vải áo, vải quần nối vải quần). Chân: chỉ lấy nguồn da, vải không phải quần (đùi
+            # dưới ống quần ra da, khỏi lòi gấu trắng khi bước).
             lap = nen & ~M
-            lop_khac = G.copy()
-            if khac.any():
-                _, (jy, jx) = ndimage.distance_transform_edt(~khac, return_indices=True)
-                lop_khac[lap] = G[jy[lap], jx[lap]]
-                lop_khac[lap, 3] = 255
-            lop_khac[~(khac | lap), 3] = 0
-            lop_q = G.copy()
-            lop_q[~q, 3] = 0
+            sang = G[..., :3].astype(int).sum(-1) >= 300
+            nguon = (khac if t.startswith("chan") else M) & sang
+            if not nguon.any():
+                nguon = khac if khac.any() else M
+            _, (jy, jx) = ndimage.distance_transform_edt(~nguon, return_indices=True)
+            mau = G.astype(np.float32)
+            mau[lap] = G[jy[lap], jx[lap]]
+            min_ = np.stack([ndimage.gaussian_filter(mau[..., c], 1.6) for c in range(3)], -1)
+            mau[lap, :3] = min_[lap]
+            mau[lap, 3] = 255
+            mau = mau.astype(np.uint8)
+            q_lap = lap & q[jy, jx]
+            lop_khac = mau.copy()
+            lop_khac[~(khac | (lap & ~q_lap)), 3] = 0
+            lop_q = mau.copy()
+            lop_q[~(q | q_lap), 3] = 0
             o_khac = "dep" if t.startswith("chan") else "ao"
             for o, lop in ((o_khac, lop_khac), ("quan", lop_q)):
                 if lop[..., 3].max() < 40 or (lop[..., 3] > 40).sum() < 30:
@@ -351,7 +361,8 @@ def luffy(rig: dict, anh: dict) -> None:
         w = lambda u, v: [round((u - AX) * tl, 3), round((v - AY) * tl, 3)]  # noqa: E731
         day = [w(x, np.nonzero(am[:, x])[0].max() - 2) for x in range(x0, x1) if am[:, x].any()]
         do["non"]["dau"] = {"anh": khoa, "x": round((x0 - AX) * tl, 4), "y": round((y0 - AY) * tl, 4)}
-        do["non"]["tocHien"] = [w(x0 - 60, H), w(x0 - 60, -40), w(x0 - 1, -40), *day, w(x1, -40), w(x1 + 60, -40), w(x1 + 60, H)]
+        # ngoài bề ngang mũ: tóc cũng chỉ hiện dưới mép vành ở cột rìa (khỏi lòi chỏm tóc cạnh vành)
+        do["non"]["tocHien"] = [w(x0 - 60, H), w(x0 - 60, day[0][1] / tl + AY), *day, w(x1 + 60, day[-1][1] / tl + AY), w(x1 + 60, H)]
         do["non"]["dinh"] = round((y0 - AY) * tl, 4)
         # áo, dép thay hẳn thân, tay, chân nền: mảnh vẽ lại đã có da (chỗ khuất đã lấp theo dáng mảnh nền)
         do["ao"]["anNen"] = [t for t in do["ao"] if t in h["xuong"]]

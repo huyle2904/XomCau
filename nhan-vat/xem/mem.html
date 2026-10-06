@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Bản thử nhân vật mềm: 4 hướng x tư thế</title>
+<style>
+  body { margin: 0; background: #77c947; font: 14px sans-serif; color: #3f2e2b; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<!-- Trang soát rig mềm (?mem=1): hàng là hướng (xuống, trái, phải, lên), cột là tư thế, phóng K lần (?k=3), bộ đồ ?bo=luffy|macdinh.
+     ?t=<giây> đặt thời điểm trong tư thế. Dùng để chụp ảnh duyệt và soi khớp vai, hông. -->
+<script type="module">
+import { Application, Container, Text } from '../../game/vendor/pixi-8.21.0.min.js';
+import { NhanVatMem, taiRigMem } from '../../game/rig-mem.js';
+import { THOI_QUANG } from '../../game/rig-nhan-vat.js';
+
+const q = new URLSearchParams(location.search);
+const K = Number(q.get('k')) || 3;
+const rig = await taiRigMem('../anh/mem/rig-mem.json');
+const tp = q.get('bo') === 'macdinh' ? rig.macDinh.nam : rig.luffy;
+const HUONG = ['xuong', 'trai', 'phai', 'len'];
+// [nhãn, trạng thái, giây đã qua, thêm]
+const TU_THE = [
+  ['đứng', 'dung', 0.5],
+  ['đi 1', 'di', 0.12], ['đi 2', 'di', 0.36], ['đi 3', 'di', 0.6],
+  ['lấy đà', 'nap', THOI_QUANG.vung + 0.05],
+  ['quăng', 'quang', THOI_QUANG.vung + THOI_QUANG.tha],
+  ['chờ', 'cho', 0.5],
+  ['cắn', 'can', 0.21],
+  ['kéo', 'keo', 0.3, (n) => { n.dangKeo = true; n.cangDay = 1.0; }],
+  ['giơ cá', 'gioCa', 0.8],
+];
+const O = { w: 150, h: 170 }; // ô mỗi tư thế, đơn vị rig
+const app = new Application();
+await app.init({ width: (TU_THE.length * O.w + 40) * K, height: (HUONG.length * O.h + 20) * K, background: '#77c947', antialias: true, resolution: 1, preserveDrawingBuffer: true });
+window.app = app;
+document.body.appendChild(app.canvas);
+const goc = new Container();
+goc.scale.set(K);
+app.stage.addChild(goc);
+TU_THE.forEach(([nhan], j) => {
+  const t = new Text({ text: nhan, style: { fontSize: 12, fill: 0x3f2e2b, fontWeight: '700' } });
+  t.position.set(40 + j * O.w + O.w / 2 - t.width / 2, 2);
+  goc.addChild(t);
+});
+HUONG.forEach((hg, i) => {
+  const t = new Text({ text: hg, style: { fontSize: 12, fill: 0x3f2e2b, fontWeight: '700' } });
+  t.position.set(2, 20 + i * O.h + O.h / 2);
+  goc.addChild(t);
+  TU_THE.forEach(([, tt, giay, them], j) => {
+    const n = new NhanVatMem(rig, tp);
+    n.datHuong(hg);
+    n.batDau(tt);
+    them?.(n);
+    n.position.set(40 + j * O.w + O.w / 2, 20 + i * O.h + O.h - 20);
+    // chạy tới đúng giây (bước nhỏ để nhịp đi, cú quăng đúng như trong game)
+    const dt = 1 / 60;
+    for (let s = 0; s < giay; s += dt) n.capNhat(dt, { x: n.x - 400, y: n.y + 300 });
+    goc.addChild(n);
+  });
+});
+app.render();
+window.xong = true;
+</script>
+</body>
+</html>
