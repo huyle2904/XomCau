@@ -65,7 +65,7 @@
   ],
   "nuoc": {
     "hinh": [
-      { "duong": [[1640, 225], [1620, 300], [1560, 390], [1500, 470], [1440, 600], [1400, 690], [1370, 760], [1300, 830]], "rong": 70 },
+      { "duong": [[1640, 225], [1620, 300], [1570, 390], [1548, 470], [1490, 550], [1440, 620], [1400, 690], [1370, 760], [1300, 830]], "rong": 70 },
       { "elip": [1640, 150, 170, 72] },
       { "duong": [[1385, 725], [1600, 745], [1830, 790], [2250, 800]], "rong": 32 },
       { "elip": [1220, 960, 240, 175] },
@@ -75,7 +75,7 @@
       { "elip": [1470, 610, 80, 48] },
       { "elip": [1250, 975, 110, 75] },
       { "elip": [1640, 140, 110, 40] },
-      { "elip": [1530, 472, 60, 22] }
+      { "elip": [1548, 478, 60, 22] }
     ]
   },
   "khoi": [
@@ -86,7 +86,7 @@
       "toiMat": 0.62,
       "cot": 26,
       "hinh": [
-        { "rect": [1385, 529, 1505, 679] }
+        { "rect": [1402, 529, 1538, 679] }
       ],
       "cao": 8,
       "diDuoc": true
@@ -106,7 +106,7 @@
   ],
   "nuocVung": [
     { "loai": "coi-xay", "poly": [[1470, 420], [1610, 420], [1610, 505], [1470, 505]] },
-    { "loai": "vung-cau", "poly": [[1370, 515], [1525, 515], [1525, 700], [1370, 700]] },
+    { "loai": "vung-cau", "poly": [[1380, 515], [1560, 515], [1560, 700], [1380, 700]] },
     { "loai": "thac", "poly": [[1320, 700], [1450, 700], [1450, 810], [1320, 810]] },
     { "loai": "ao-sen", "poly": [[990, 835], [1170, 835], [1170, 965], [990, 965]] },
     { "loai": "ao", "poly": [[970, 780], [1470, 780], [1470, 1145], [970, 1145]] },
@@ -134,7 +134,7 @@
     },
     {
       "hinh": [
-        { "elip": [1530, 478, 70, 14] }
+        { "elip": [1548, 482, 62, 13] }
       ],
       "rong": 10
     },
@@ -166,11 +166,30 @@
       }
     }
   ],
+  "thayTam": {
+    "nha-go-1": "nha-bien-1",
+    "nha-go-2": "nha-bien-2",
+    "nha-go-3": "nha-bien-1",
+    "nha-tho-cau": "nha-bien-2",
+    "quay-moi-lang": "quay-moi",
+    "bang-tin": "bien-bao",
+    "chuong-ga": "thung-go",
+    "cay-co-thu": "cay-soi",
+    "cay-bach-duong": "cay-thong",
+    "luong-rau": "bui-muong-bien",
+    "hang-rao": "lan-can-go",
+    "dong-rom": "dun-cat",
+    "xe-cut-kit": "xe-day",
+    "bui-hoa": "bui-dua-dai",
+    "da-suoi": "da-tang-lon",
+    "ghe-go": "ghe-da",
+    "gieng-da": "thung-go"
+  },
   "vatRieng": [
     {
       "id": "nha-coi-xay",
-      "rong": 200,
-      "chan": [[-80, -30, 80, 0]],
+      "rong": 166,
+      "chan": [[-66, -30, 66, 0]],
       "mo": true,
       "neoDay": 6,
       "bong": {
@@ -179,8 +198,8 @@
       },
       "khopBien": true
     },
-    { "id": "banh-xe-nuoc", "cao": 190, "tron": true, "xoay": 32, "chan": null, "mo": false, "neoDay": 0, "nuocTruoc": 22, "khopBien": true },
-    { "id": "truc-banh-xe", "rong": 104, "chan": null, "mo": false, "neoDay": -40, "khopBien": true },
+    { "id": "banh-xe-nuoc", "cao": 176, "tron": true, "xoay": 32, "chan": null, "mo": false, "neoDay": 0, "nuocTruoc": 22, "khopBien": true },
+    { "id": "truc-banh-xe", "rong": 92, "chan": null, "mo": false, "neoDay": -40, "khopBien": true },
     {
       "id": "mang-nuoc",
       "rong": 142,
@@ -209,13 +228,13 @@
     { "id": "bac-da-thac", "rong": 110, "chan": null, "mo": false, "neoDay": 6, "khopBien": true }
   ],
   "vat": [
-    { "id": "nha-coi-xay", "x": 1330, "y": 420 },
-    { "id": "truc-banh-xe", "x": 1482, "y": 440 },
-    { "id": "banh-xe-nuoc", "x": 1530, "y": 475 },
-    { "id": "mang-nuoc", "x": 1600, "y": 312, "lat": true },
+    { "id": "nha-coi-xay", "x": 1372, "y": 420 },
+    { "id": "truc-banh-xe", "x": 1490, "y": 444 },
+    { "id": "banh-xe-nuoc", "x": 1550, "y": 478 },
+    { "id": "mang-nuoc", "x": 1612, "y": 322, "lat": true },
     { "id": "dap-go", "x": 1640, "y": 240 },
-    { "id": "lan-can-go", "x": 1445, "y": 531 },
-    { "id": "lan-can-go", "x": 1445, "y": 681 },
+    { "id": "lan-can-go", "x": 1470, "y": 531 },
+    { "id": "lan-can-go", "x": 1470, "y": 681 },
     { "id": "bac-da-thac", "x": 1390, "y": 792 },
     { "id": "nha-go-1", "x": 545, "y": 560 },
     { "id": "nha-go-2", "x": 1030, "y": 540 },
@@ -234,7 +253,7 @@
     { "id": "hang-rao", "x": 300, "y": 1258 },
     { "id": "hang-rao", "x": 430, "y": 1258 },
     { "id": "chuong-ga", "x": 580, "y": 1240 },
-    { "id": "xe-cut-kit", "x": 520, "y": 1110 },
+    { "id": "xe-cut-kit", "x": 250, "y": 1066 },
     { "id": "coc-go", "x": 1072, "y": 958 },
     { "id": "coc-go", "x": 1108, "y": 958 },
     { "id": "choi-nghi", "x": 1810, "y": 362 },
@@ -255,7 +274,7 @@
     { "id": "bui-hoa", "x": 1775, "y": 1150, "lat": true },
     { "id": "dong-rom", "x": 1860, "y": 806 },
     { "id": "dong-rom", "x": 2230, "y": 1196, "lat": true },
-    { "id": "da-suoi", "x": 1600, "y": 440 },
+    { "id": "da-suoi", "x": 1640, "y": 470 },
     { "id": "da-suoi", "x": 1350, "y": 840, "lat": true },
     { "id": "da-suoi", "x": 1610, "y": 1190 },
     { "id": "bien-bao", "x": 2300, "y": 530 },

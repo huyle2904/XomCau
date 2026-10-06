@@ -229,7 +229,29 @@ def main(id_):
 
     # ---------- vật: bóng ----------
     cam_rai = (cv2.distanceTransform((duong_a <= 0.01).astype(np.uint8), cv2.DIST_L2, 5) < 30 * K) | (nuoc_a > 0.01) | (TF_a_tat > 0.01)
-    ds_vat = [v for v in D["vat"] + rai_vat(D, cam_rai, rng, PH, PW) if v["id"] in muc or print(f"  ! thiếu vật {v['id']}")]
+    # vật chưa có ảnh nguồn: dùng tạm vật thư viện cùng vai (`thayTam`), có ảnh thì dựng lại là tự thay
+    tam = D.get("thayTam", {})
+
+    def hop_anh(v):
+        m = muc.get(v["id"]) or muc.get(tam.get(v["id"]))
+        if not m:
+            return None
+        w_, h_ = m["khung"][0][2] / K, m["khung"][0][3] / K
+        nx = (w_ - m["neo"][0]) if v.get("lat") else m["neo"][0]
+        return (v["x"] - nx, v["y"] - m["neo"][1], v["x"] - nx + w_, v["y"] - m["neo"][1] + h_)
+    # vật rải (cây rừng mép) không được che vật đặt tay: bỏ cây có hình chồng lên hình vật đặt tay
+    dat = [b_ for b_ in map(hop_anh, D["vat"]) if b_]
+    rai = [v for v in rai_vat(D, cam_rai, rng, PH, PW)
+           if not any((h := hop_anh(v)) and h[0] < q[2] - 6 and q[0] + 6 < h[2] and h[1] < q[3] and q[1] < h[3] - 20 for q in dat)]
+    ds_vat = []
+    for v in D["vat"] + rai:
+        if v["id"] not in muc and tam.get(v["id"]) in muc:
+            print(f"  ! tạm dùng {tam[v['id']]} thay {v['id']}")
+            v = {**v, "id": tam[v["id"]], "goc": v["id"]}
+        if v["id"] in muc:
+            ds_vat.append(v)
+        else:
+            print(f"  ! thiếu vật {v['id']}")
     for vv in ds_vat:
         ch = muc[vv["id"]].get("chan")
         for b in ([] if not ch else ch if isinstance(ch[0], list) else [ch]):
@@ -431,7 +453,7 @@ def doi_chieu(D, THU, o_nuoc, duong_o, ds_vat, muc, anh):
         cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
         cv2.drawContours(out, cs, -1, mau, 2)
     for dc in D.get("doiChieu", []):
-        v = next((q for q in ds_vat if q["id"] == dc["vat"]), None)
+        v = next((q for q in ds_vat if q.get("goc", q["id"]) == dc["vat"]), None)
         if not v:
             continue
         m = muc[v["id"]]

@@ -4,16 +4,16 @@
   "khung": [
    [
     0,
-    0,
-    384,
-    384
+    80,
+    356,
+    356
    ]
   ],
   "k": 2,
   "fps": 0,
   "neo": [
-   97.48,
-   187.0
+   90.26,
+   173.5
   ],
   "chan": null,
   "mo": false,
@@ -26,14 +26,14 @@
    [
     0,
     0,
-    404,
+    376,
     60
    ]
   ],
   "k": 2,
   "fps": 0,
   "neo": [
-   102.5,
+   95.5,
    23.5
   ],
   "chan": null,
@@ -64,6 +64,51 @@
   ],
   "mo": false,
   "nguon": "thư viện mềm: nguon/bien-bao.webp"
+ },
+ "bui-dua-dai": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    1476,
+    360,
+    137,
+    128
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   32.33,
+   60.0
+  ],
+  "chan": [
+   -14,
+   -8,
+   14,
+   1
+  ],
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/bui-dua-dai.webp"
+ },
+ "bui-muong-bien": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    1679,
+    556,
+    128,
+    56
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   46.92,
+   23.0
+  ],
+  "chan": null,
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/bui-muong-bien.webp"
  },
  "cay-soi": {
   "file": "../thu-vien-mem/vat-mem.webp",
@@ -223,6 +268,31 @@
   "mo": false,
   "nguon": "thư viện mềm: nguon/cot-den.webp"
  },
+ "da-tang-lon": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    729,
+    360,
+    264,
+    159
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   47.81,
+   70.5
+  ],
+  "chan": [
+   -58,
+   -26,
+   58,
+   0
+  ],
+  "mo": true,
+  "nguon": "thư viện mềm: nguon/da-tang-lon.webp"
+ },
  "dap-go": {
   "file": "vat-rieng.webp",
   "khung": [
@@ -242,6 +312,56 @@
   "chan": null,
   "mo": false,
   "nguon": "nguon/dap-go.webp"
+ },
+ "dun-cat": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    1060,
+    360,
+    228,
+    146
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   53.1,
+   66.0
+  ],
+  "chan": [
+   -48,
+   -20,
+   48,
+   0
+  ],
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/dun-cat.webp"
+ },
+ "ghe-da": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    1807,
+    556,
+    116,
+    47
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   29.09,
+   19.5
+  ],
+  "chan": [
+   -26,
+   -8,
+   26,
+   1
+  ],
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/ghe-da.webp"
  },
  "lan-can-go": {
   "file": "../thu-vien-mem/vat-mem.webp",
@@ -296,51 +416,176 @@
   "mo": false,
   "nguon": "nguon/mang-nuoc.webp"
  },
- "nha-coi-xay": {
-  "file": "vat-rieng.webp",
+ "nha-bien-1": {
+  "file": "../thu-vien-mem/vat-mem.webp",
   "khung": [
    [
-    384,
-    0,
-    404,
-    342
+    237,
+    360,
+    264,
+    192
    ]
   ],
   "k": 2,
   "fps": 0,
   "neo": [
-   100.71,
-   163.5
+   61.29,
+   91.0
+  ],
+  "chan": [
+   -55,
+   -36,
+   55,
+   0
+  ],
+  "mo": true,
+  "nguon": "thư viện mềm: nguon/nha-bien-1.webp"
+ },
+ "nha-bien-2": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    1751,
+    0,
+    248,
+    200
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   61.75,
+   95.0
+  ],
+  "chan": [
+   -52,
+   -34,
+   52,
+   0
+  ],
+  "mo": true,
+  "nguon": "thư viện mềm: nguon/nha-bien-2.webp"
+ },
+ "nha-coi-xay": {
+  "file": "vat-rieng.webp",
+  "khung": [
+   [
+    356,
+    80,
+    336,
+    285
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   83.77,
+   135.0
   ],
   "chan": [
    [
-    -92,
-    -50,
-    92,
+    -66,
+    -30,
+    66,
     0
    ]
   ],
   "mo": true,
   "nguon": "nguon/nha-coi-xay.webp"
  },
- "truc-banh-xe": {
-  "file": "vat-rieng.webp",
+ "quay-moi": {
+  "file": "../thu-vien-mem/vat-mem.webp",
   "khung": [
    [
-    1320,
-    0,
-    212,
-    56
+    132,
+    556,
+    172,
+    116
    ]
   ],
   "k": 2,
   "fps": 0,
   "neo": [
-   52.75,
-   67.0
+   44.06,
+   54.0
+  ],
+  "chan": [
+   -38,
+   -18,
+   38,
+   0
+  ],
+  "mo": true,
+  "nguon": "thư viện mềm: nguon/quay-moi.webp"
+ },
+ "thung-go": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    1186,
+    556,
+    188,
+    79
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   46.82,
+   35.5
+  ],
+  "chan": [
+   -44,
+   -12,
+   44,
+   1
+  ],
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/thung-go.webp"
+ },
+ "truc-banh-xe": {
+  "file": "vat-rieng.webp",
+  "khung": [
+   [
+    692,
+    80,
+    188,
+    50
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   46.75,
+   64.0
   ],
   "chan": null,
   "mo": false,
   "nguon": "nguon/truc-banh-xe.webp"
+ },
+ "xe-day": {
+  "file": "../thu-vien-mem/vat-mem.webp",
+  "khung": [
+   [
+    1845,
+    360,
+    136,
+    126
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   33.85,
+   59.0
+  ],
+  "chan": [
+   -28,
+   -12,
+   28,
+   1
+  ],
+  "mo": false,
+  "nguon": "thư viện mềm: nguon/xe-day.webp"
  }
 }
