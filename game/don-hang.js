@@ -6,10 +6,11 @@
 // Giao ở màn "Đơn hàng" (nút trong hộp nói chuyện với bà Sáu): mỗi con trong đơn lấy con giá cao nhất cùng loài trong giỏ.
 // Lời bà Sáu khi mở hộp nhắc đơn (`loi.dat` lúc chưa giao con nào, `loi.con` còn thiếu, `loi.du` đã đủ); nhãn tên có "!" khi
 // đơn hôm nay chưa đủ. Trạng thái: S.donHang { ngay, ds: [{ id, heSo, giao }], du }.
+// Kinh tế máy chủ (mayChu()): máy chủ bốc đơn (don_hom_nay), giao gửi giao_don (máy chủ trả xu, thưởng đủ đơn một lần).
 import { DUONG, anhIcon as ic } from './du-lieu.js';
 import * as NV from './nhiem-vu.js';
 
-export function taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa }) {
+export function taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa, mayChu = () => false }) {
   const NPC_DAT = Object.keys(NPC).filter((id) => NPC[id].datHang);
   const so = (n) => n.toLocaleString('vi-VN');
   const anhThe = (id) => `<img class="anh-the" src="${DUONG.sinhVat.the}${id}.webp" alt="" decoding="async">`;
@@ -30,11 +31,24 @@ export function taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa }) {
     }
     return chon;
   }
-  // đơn hôm nay của NPC (một NPC đặt hàng: bà Sáu); qua ngày thì bốc lại
+  // đơn hôm nay của NPC (một NPC đặt hàng: bà Sáu); qua ngày thì bốc lại. Kinh tế máy chủ: hỏi máy chủ (nhiều nhất 30 giây một
+  // lần), trong lúc chờ trả đơn rỗng có cho: true.
+  let hoiLuc = -1e9;
   function donHomNay() {
     const npc = NPC_DAT[0];
     if (!npc) return null;
     const ngay = NV.homNay();
+    if (S.donHang?.ngay !== ngay && mayChu()) {
+      if (performance.now() - hoiLuc > 30000) {
+        hoiLuc = performance.now();
+        G.gui('don_hom_nay', {})?.then((kq) => {
+          if (!kq?.ok || !kq.don) return;
+          S.donHang = kq.don;
+          if (G.dangMo() === 'don-hang') G.mo('don-hang', {});
+        });
+      }
+      return { npc, dh: NPC[npc].datHang, don: { ngay, ds: [], du: false }, cho: true };
+    }
     if (S.donHang?.ngay !== ngay) {
       S.donHang = { ngay, ds: bocDon(NPC[npc].datHang), du: false };
       luuNgay();
@@ -61,7 +75,7 @@ export function taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa }) {
           : '<span class="nhat">Chưa có trong giỏ</span>';
       return `<div class="dong-hang ${c.giao ? 'bat' : ''}" style="--mau: var(--r-${l.hiem})"><span class="khung-nho">${anhThe(c.id)}</span>
         <span><b>${l.ten}</b><small>${G.VUNG.find((v) => v.id === l.vung)?.ten || ''} · trả gấp <b>${String(c.heSo).replace('.', ',')}</b> giá chợ</small></span><span></span>${nut}</div>`;
-    }).join('') || '<p class="meme">Hôm nay Bà chưa cần gì, mai ghé lại nha con.</p>';
+    }).join('') || `<p class="meme">${x.cho ? 'Bà đang lựa đơn, chờ chút nha con.' : 'Hôm nay Bà chưa cần gì, mai ghé lại nha con.'}</p>`;
     return G.hop({
       lop: 'don-hang', rong: 720, tieuDe: dh.tieuDe, icon: 'gio-ca',
       phu: `<span class="loi-chu">${don.du ? dh.loi.du : `Đủ đơn được thêm <b>${G.chuThuong(dh.thuongDu)}</b>. Đơn mới mỗi sáng 5 giờ.`}</span>`,
@@ -75,8 +89,11 @@ export function taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa }) {
     if (!c || c.giao) return;
     const i = conTotNhat(c.id);
     if (i < 0) return chuHud('Trong giỏ chưa có con này');
-    const xu = giaGiao(S.gio[i], c);
+    const ca = S.gio[i];
+    const xu = giaGiao(ca, c);
     S.gio.splice(i, 1);
+    // kinh tế máy chủ: k là id con cá ở máy chủ; từ chối thì ảnh máy chủ đưa số về, vẽ lại màn
+    if (ca.k) G.gui('giao_don', { p_npc: x.npc, p_vi_tri: j, p_ca: ca.k })?.then((kq) => { if (kq && !kq.ok && G.dangMo() === 'don-hang') G.mo('don-hang', {}); });
     S.xu += xu;
     c.giao = true;
     let chu = x.dh.loi.giao.replace('{xu}', so(xu));

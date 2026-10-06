@@ -748,6 +748,11 @@ Thiết kế đã duyệt và luật nhại người thật: `tai-lieu/thiet-ke/
     Mèo xin cá gửi `thu_xin_ca` để máy chủ bỏ đúng con đó khỏi giỏ.
     Thú nhặt đồ (chó, gà, vịt): tới lượt thì gửi `thu_nhat`, máy chủ tính số lượt theo giờ thật từ lần nhặt trước (tối đa `kinhTe.thuNhat.toiDa`), gieo món rồi máy mới báo.
   - Đổi rác (`viec-npc.js`): gửi `doi_rac`, chờ máy chủ bốc quà rồi mới hiện kết quả.
+  - Nhà, nội thất (`nha.js`): mua nhà, nâng nhà, mua món tính trước rồi gửi `mua_nha`, `nang_nha`, `mua_noi_that` (NPC của chợ đang mở); đang ở nhà mà nâng thì chờ máy chủ nhận mới dọn sang nhà mới.
+    Máy chủ giữ `nha.cap` và `noiThatCo` (số món đã mua); kho ở máy là đã mua trừ đang bày, tính lại sau mỗi ảnh (`khiAp` gọi `nha.apKinhTe`), món bày quá số đã mua thì bỏ.
+    Bày, cất, TV, quyền vẫn ở máy; bảng nhà ghi qua `ghi_nha` để máy chủ chặn bày món chưa mua.
+  - Bể cá (`be-ca.js`): thả, đem ra, nâng bể tính trước rồi gửi `tha_be`, `ra_gio`, `nang_be` theo `k` của con cá.
+  - Đơn bà Sáu (`don-hang.js`): máy chủ bốc đơn (`don_hom_nay`, màn hiện "Bà đang lựa đơn" lúc chờ); giao tính trước rồi gửi `giao_don`, máy chủ trả xu và thưởng đủ đơn một lần.
   - Mất mạng: quăng câu báo "Mất mạng, chưa câu được", lệnh khác báo lỗi và số về theo ảnh của máy chủ lần sau; không xếp hàng lệnh.
   - `xomCau.kinhTe`: `bat`, `sanSang`, `vao()`, `lenh(tên, tham số)`, `thongKe()` (thời gian 50 lệnh gần nhất); `?xu=N` chỉ còn khi máy tự tính.
 - Tài khoản (`tai-khoan.js`, chi tiết và an toàn mật khẩu ở `choi-chung/README.md` mục Tài khoản): người mới thấy trang Đăng nhập trước (mục 6, Màn tải và cổng vào), "Chơi ngay" là chơi khách không cần đăng ký; Cài đặt, dòng **Tài khoản**, nút **Đăng ký / Đăng nhập** mở màn đăng ký tên (3-24 ký tự `a-z 0-9 _`) + mật khẩu (từ 8 ký tự), không email; đăng ký giữ nguyên UID nên tiến trình, bạn bè, bể cá giữ nguyên; máy khác đăng nhập bằng tên đó, tiến trình khách trên máy đó gộp vào tài khoản; **Đăng xuất** lưu lên máy chủ trước rồi về trang đăng nhập.

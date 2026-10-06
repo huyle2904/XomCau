@@ -141,7 +141,8 @@ const luuMay = NGOAI_TUYEN ? null : await taoLuuMay({ G, S, khoaLuu: KHOA_LUU })
 });
 if (luuMay) batVanHanh({ D: luuMay.duLieu, S, G, layMap: () => canh.T.M?.id || S.map });
 // kinh tế máy chủ (kinh-te.js): khu đã bật thì xu, cá, đồ do máy chủ giữ; hỏi song song với lúc đọc bản lưu
-const kinhTe = taoKinhTe({ D: luuMay?.duLieu, S, G, khu: layKhu(query), tat: !luuMay, thongBao: (c) => thongBao(c) });
+// khiAp: sau mỗi lần chép ảnh máy chủ (nhà: dựng lại kho nội thất = đã mua - đang bày)
+const kinhTe = taoKinhTe({ D: luuMay?.duLieu, S, G, khu: layKhu(query), tat: !luuMay, thongBao: (c) => thongBao(c), khiAp: () => nha?.apKinhTe() });
 const ktHua = luuMay ? kinhTe.vao() : null;
 if (luuMay) luu = await luuMay.lucDau(luu);
 if (luu) G.napS(luu);
@@ -1112,7 +1113,7 @@ G.capNhatHud();
 beCa = taoBeCa({ G, S, VP, rig, chuHud, luuNgay });
 taoViecNpc({ G, S, NPC, VP, chuHud, luuNgay, chupCanh, amThanh }); // đổi rác (bác Lâm), chụp ảnh check-in (chị Thảo)
 quanNuoc = taoQuanNuoc({ G, S, NPC, VP, chuHud, luuNgay, khopPixel, amThanh, daVao: () => daVao, mayChu: () => kinhTe.bat }); // quán nước chú Bảy
-donHang = taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa: (l) => !!rig.ca[l.id] }); // đơn hàng bà Sáu
+donHang = taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa: (l) => !!rig.ca[l.id], mayChu: () => kinhTe.bat }); // đơn hàng bà Sáu
 // ---------- thú cưng ----------
 // Thú của mình chạy nết ở máy này (thu-cung.js); thú của người câu giả và người thật chỉ là diễn viên (thu-cung-canh.js).
 // Tên thú lọc như tên người chơi (loc-chat.js, từ cấm của choi-chung/du-lieu.json).
@@ -1226,7 +1227,7 @@ nutXe.addEventListener('click', doiXe);
 const bayGioChung = () => suKien?.bayGio() ?? Date.now();
 tv = taoTv({ canh, bayGio: bayGioChung, amLuong: () => amTv(S.caiDat.nhac), bao: (chu) => thongBao(chu), khiLoi: () => nha?.videoLoi() });
 nha = taoNha({
-  S, VP, canh, nv, xe, tv, bayGio: bayGioChung, ghiLoi,
+  S, VP, canh, nv, xe, tv, bayGio: bayGioChung, ghiLoi, gui: G.gui, mayChu: () => kinhTe.bat,
   bao: (chu) => thongBao(chu),
   doi: () => {
     G.capNhatHud();

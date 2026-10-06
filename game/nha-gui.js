@@ -86,9 +86,9 @@ export function taoNhaGui({ G, S, nha, canh, khopPixel, chuHud }) {
   const veLaiCho = (tham) => G.mo('cho', { ...tham, taiCho: true });
   G.themMan('nha', 'Nhà của bạn', veManNha, {
     'nha-ve': () => { if (!S.nha || canh.T.chuyen) return; G.dong(); canh.batDauChuyen(nha.denNhaToi()); },
-    'nha-mua': (el, tham) => { nha.muaNha(); veLaiCho(tham); },
-    'nha-nang': (el, tham) => { nha.nangCap(); if (G.dangMo() === 'cho') veLaiCho(tham); },
-    'nt-mua': (el, tham) => { nha.muaMon(el.dataset.id); veLaiCho(tham); },
+    'nha-mua': (el, tham) => { nha.muaNha(tham?.npc); veLaiCho(tham); },
+    'nha-nang': (el, tham) => { nha.nangCap(tham?.npc); if (G.dangMo() === 'cho') veLaiCho(tham); },
+    'nt-mua': (el, tham) => { nha.muaMon(el.dataset.id, tham?.npc); veLaiCho(tham); },
     'nha-quyen': (el) => { nha.datQuyen(el.dataset.q); G.mo('nha'); },
     'nha-tv': () => {
       const ly = nha.datVideo($('#tv-link')?.value);

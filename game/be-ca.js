@@ -6,7 +6,8 @@
 // gui-co.js); cá là ảnh trong cảnh mềm (sinh-vat/anh/canh/, texture đã nạp của rig) vẽ mịn ở độ phân giải thiết bị, lật theo hướng
 // bơi, nghiêng theo hướng lên xuống; cá to bơi chậm; cá Hiếm trở lên có lấp lánh pixel màu bậc (--r-* của tokens.css); bọt khí
 // pixel. Bấm cá hiện tên, cm, bậc.
-// Sức chứa và giá nâng: `beCa.bac` của vat-pham/du-lieu.json; trạng thái người chơi S.beCa { bac, ca: [{ id, cm, luc }] }.
+// Sức chứa và giá nâng: `beCa.bac` của vat-pham/du-lieu.json; trạng thái người chơi S.beCa { bac, ca: [{ k, id, cm, luc }] } (k: id
+// con cá ở máy chủ). Kinh tế máy chủ: thả, đem ra, nâng gửi tha_be, ra_gio, nang_be; ảnh máy chủ trả về đè S.beCa.
 import { HIEM } from './bac-hiem.js';
 import { DUONG } from './du-lieu.js';
 import { heSoGui, trangThaiCoGui } from './gui-co.js';
@@ -193,13 +194,17 @@ export function taoBeCa({ G, S, VP, rig, chuHud, luuNgay }) {
   // cá thả bể được: có trong bảng loài, có ảnh trong cảnh, không phải rác
   const vaoDuoc = (c) => !!rig.ca[c?.id] && !!G.loai(c.id) && G.loai(c.id).hiem !== 'rac';
 
+  // lệnh máy chủ bị từ chối: ảnh máy chủ đã đưa số về đúng, vẽ lại màn bể đang mở
+  const baoLai = (hua) => hua?.then((kq) => { if (kq && !kq.ok && G.dangMo() === 'be-ca') G.mo('be-ca', {}); });
+
   // ---------- thả, đem ra, nâng ----------
   function tha(i, tuGio) {
     const c = S.gio[i];
     if (!vaoDuoc(c)) return chuHud('Rác không thả vào bể được');
     if (S.beCa.ca.length >= sucChua()) return chuHud('Bể đầy rồi! Nâng bể hoặc đem bớt cá ra giỏ.');
     S.gio.splice(i, 1);
-    S.beCa.ca.push({ id: c.id, cm: c.cm ?? null, luc: c.luc || '' });
+    S.beCa.ca.push({ ...(c.k && { k: c.k }), id: c.id, cm: c.cm ?? null, luc: c.luc || '' });
+    if (c.k) baoLai(G.gui('tha_be', { p_id: c.k })); // k: id con cá ở máy chủ (kinh-te.js)
     G.capNhatHud();
     luuNgay();
     chuHud(`Thả <b>${G.loai(c.id).ten}</b> vào bể`);
@@ -211,7 +216,8 @@ export function taoBeCa({ G, S, VP, rig, chuHud, luuNgay }) {
     if (!c) return;
     if (S.gio.length >= S.gioToiDa) return chuHud('Giỏ đầy rồi! Bán bớt cá rồi hãy đem ra.');
     S.beCa.ca.splice(i, 1);
-    S.gio.unshift({ id: c.id, cm: c.cm, luc: c.luc });
+    S.gio.unshift({ ...(c.k && { k: c.k }), id: c.id, cm: c.cm, luc: c.luc });
+    if (c.k) baoLai(G.gui('ra_gio', { p_id: c.k }));
     G.capNhatHud();
     luuNgay();
     G.mo('be-ca', {});
@@ -222,6 +228,7 @@ export function taoBeCa({ G, S, VP, rig, chuHud, luuNgay }) {
     if (S.xu < ke.xu) return chuHud('Không đủ xu rồi!');
     S.xu -= ke.xu;
     S.beCa.bac += 1;
+    baoLai(G.gui('nang_be', {}));
     G.capNhatHud();
     luuNgay();
     chuHud(`Bể rộng ra, chứa được <b>${ke.sucChua}</b> con`);

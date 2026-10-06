@@ -53,7 +53,8 @@ const LY = {
   de: 'Đè lên món khác rồi', nguoi: 'Có người đang đứng đó', cap: 'Cần nhà cấp cao hơn',
 };
 
-export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
+// gui(tên hàm, tham số): lệnh kinh tế máy chủ (gui-man.js gui), null khi máy tự tính; mayChu(): khu đang do máy chủ quyết kinh tế.
+export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi, gui = () => null, mayChu = () => false }) {
   const MON = new Map((VP.noiThat || []).map((m) => [m.id, m]));
   const CAP = [...(VP.nha || [])].sort((a, b) => a.cap - b.cap);
   const capNha = (c) => CAP.find((n) => n.cap === c) || null;
@@ -76,7 +77,29 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
     const k = S.khoNoiThat && typeof S.khoNoiThat === 'object' ? S.khoNoiThat : {};
     S.khoNoiThat = Object.fromEntries(Object.entries(k).filter(([id, v]) => MON.has(id) && Number(v) > 0).map(([id, v]) => [id, Math.floor(Number(v))]));
   }
+  // Kinh tế máy chủ: máy chủ giữ S.nha.cap và S.noiThatCo { id: số món đã mua }; kho = đã mua - đang bày, món bày quá số đã mua
+  // thì bỏ (bản lưu sửa tay). Trả true nếu nhà hay kho đổi.
+  function theoMayChu() {
+    if (!mayChu() || !S.noiThatCo) return false;
+    const truoc = JSON.stringify([S.nha, S.khoNoiThat]);
+    const co = S.noiThatCo;
+    const bay = {};
+    if (S.nha) S.nha.noiThat = S.nha.noiThat.filter((v) => (bay[v.id] = (bay[v.id] || 0) + 1) <= (co[v.id] || 0));
+    S.khoNoiThat = Object.fromEntries(Object.entries(co).map(([id, n]) => [id, n - Math.min(n, bay[id] || 0)]).filter(([id, n]) => n > 0 && MON.has(id)));
+    return JSON.stringify([S.nha, S.khoNoiThat]) !== truoc;
+  }
   chuan();
+  theoMayChu();
+  // kinh-te.js vừa chép ảnh máy chủ (nhà, nội thất đã mua): dựng lại kho, ghi bảng nếu đổi; đang ở nhà mình mà nhà, kho đổi hay
+  // cấp khác map đang đứng (máy chủ từ chối nâng cấp) thì dựng lại
+  function apKinhTe() {
+    chuan();
+    const doiKho = theoMayChu();
+    const M = canh.T.M;
+    if (!doiKho && !(M?.nha?.laChu && M.nha.cap !== S.nha?.cap)) return;
+    if (doiKho) daDoi();
+    sauNap();
+  }
   function daDoi({ luu = true, bang = true } = {}) {
     if (luu) doi();
     if (bang) ghiBang();
@@ -84,7 +107,7 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
   }
 
   // ---------- mua, nâng cấp, mua đồ ----------
-  function muaNha() {
+  function muaNha(npc) {
     if (S.nha || !CAP.length) return false;
     const n = CAP[0];
     if (S.xu < n.gia) {
@@ -93,11 +116,13 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
     }
     S.xu -= n.gia;
     S.nha = { cap: n.cap, noiThat: [], tv: null, quyen: 'ban-be' };
+    const hua = gui('mua_nha', { p_npc: npc || null });
     bao(`Đã mua <b>${esc(n.ten)}</b>! Vào cổng <b>Xóm Nhà</b> ở Bến Cây Gạo để về nhà.`);
-    daDoi();
+    daDoi({ bang: !hua });
+    hua?.then((kq) => kq?.ok && ghiBang(true)); // bảng nhà kiểm theo nhà máy chủ đã ghi
     return true;
   }
-  function nangCap() {
+  function nangCap(npc) {
     const n = S.nha && capNha(S.nha.cap + 1);
     if (!n) return false;
     if (S.xu < n.gia) {
@@ -106,13 +131,16 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
     }
     S.xu -= n.gia;
     S.nha.cap = n.cap;
+    const hua = gui('nang_nha', { p_npc: npc || null });
     bao(`Nhà đã lên <b>${esc(n.ten)}</b>! Đồ đạc giữ nguyên, món nào không vừa chỗ thì về kho.`);
-    daDoi();
-    // đang ở trong nhà mình: dọn sang nhà mới ngay
-    if (canh.T.M?.nha?.laChu && !canh.T.chuyen) canh.batDauChuyen(denNhaToi());
+    daDoi({ bang: !hua });
+    // đang ở trong nhà mình: dọn sang nhà mới ngay (kinh tế máy chủ: khi máy chủ nhận)
+    const don = () => canh.T.M?.nha?.laChu && !canh.T.chuyen && S.nha?.cap === n.cap && canh.batDauChuyen(denNhaToi());
+    if (hua) hua.then((kq) => kq?.ok && (ghiBang(true), don()));
+    else don();
     return true;
   }
-  function muaMon(id) {
+  function muaMon(id, npc) {
     const m = MON.get(id);
     if (!m) return false;
     if (!S.nha) {
@@ -129,6 +157,8 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
     }
     S.xu -= m.gia;
     S.khoNoiThat[id] = (S.khoNoiThat[id] || 0) + 1;
+    if (mayChu()) S.noiThatCo = { ...S.noiThatCo, [id]: (S.noiThatCo?.[id] || 0) + 1 };
+    gui('mua_noi_that', { p_npc: npc || null, p_id: id });
     bao(`Đã mua <b>${esc(m.ten)}</b>, cất trong kho. Về nhà bấm <b>Trang trí</b> để đặt.`);
     daDoi({ bang: false });
     return true;
@@ -421,9 +451,12 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
       const uid = await mang.layUid();
       if (!uid) return;
       const n = S.nha;
-      const { error } = n
-        ? await mang.ghiDe('nha', { uid, cap: n.cap, noi_that: n.noiThat, tv: n.tv, quyen: n.quyen })
-        : await mang.xoaDong('nha', { uid });
+      // kinh tế máy chủ: ghi qua ghi_nha để kiem_nha so với nhà, nội thất đã mua ở khu này
+      const { error } = !n
+        ? await mang.xoaDong('nha', { uid })
+        : mayChu()
+          ? await mang.rpc('ghi_nha', { p_khu: mang.khu, p_cap: n.cap, p_noi_that: n.noiThat, p_tv: n.tv, p_quyen: n.quyen })
+          : await mang.ghiDe('nha', { uid, cap: n.cap, noi_that: n.noiThat, tv: n.tv, quyen: n.quyen });
       if (error) {
         ghiLoi(`nhà: chưa ghi được bảng nhà (${error.message})`);
         return;
@@ -503,6 +536,7 @@ export function taoNha({ S, VP, canh, nv, xe, tv, bayGio, bao, doi, ghiLoi }) {
     datQuyen, datVideo, tatVideo, videoLoi, idVideo, tiviDangDat, ketChoiChung,
     zMon: (v) => vatCanh(canh.T.M, v, -1).z, // lớp vẽ của món v nếu đặt (đèn trên giường vẽ trên giường): bóng lúc trang trí
     sauNap,
+    apKinhTe, // kinh-te.js khiAp
     // nhà đang đứng (M.nha) hoặc null; laChu: đang ở nhà mình
     dangO: () => canh.T.M?.nha || null,
     nghe: (f) => {

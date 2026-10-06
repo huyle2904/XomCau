@@ -49,7 +49,7 @@ Sau khi `that` đã bật ổn định thì xoá đường "máy tự tính khi 
 | Quán nước | `quan-nuoc.js` | `goi_nuoc(khu, npc, id)` (hết hạn theo giờ máy chủ) |
 | Thú cưng: mua, hạt, cho ăn, nhặt đồ, xin cá | `thu-cung.js` | `mua_thu`, `mua_hat`, `cho_an`, `thu_nhat`, `thu_xin_ca` |
 | Xe | `xe.js` | `mua_xe` |
-| Nhà, nâng nhà, nội thất | `nha.js` | `mua_nha`, `nang_nha`, `mua_noi_that`; trigger `kiem_nha` chặn đặt món chưa có |
+| Nhà, nâng nhà, nội thất | `nha.js` | `mua_nha`, `nang_nha`, `mua_noi_that`; bảng nhà ghi qua `ghi_nha(khu)`, trigger `kiem_nha` chặn bày món chưa mua, sai cấp nhà |
 | Bể cá | `be-ca.js` | `tha_be`, `ra_gio`, `nang_be` |
 | Thi câu | `su-kien.js` `ghiDiem`, `chot` | điểm ghi trong `xong_cau`; `bang_thi_cau`, `nhan_thuong_thi` |
 | Cá to hôm nay | `ca-to.js` | ghi trong `xong_cau`, bỏ `ghi_ca_to` từ máy ở khu đã bật |

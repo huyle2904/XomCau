@@ -279,6 +279,12 @@ Khi khu `that` đã bật, máy bỏ các khoá kinh tế khỏi `ban_luu` (`kin
 - `goi_nuoc`, `mua_thu`, `mua_hat`, `cho_an`, `mua_xe` kiểm NPC có việc đó (`quanNuoc`, `thuCung`, `xe` trong `npc/du-lieu.json`), chưa có, đủ xu; ly đang uống (`du.doUong`) và thú no (`du.thuCung.no`) lưu giờ hết hạn ms.
   `thu_nhat` (chó, gà, vịt nhặt đồ): số lượt = giờ thật từ lần nhặt cuối (`du.thuCung.nhat`, một mốc chung mọi thú) chia `net.giay`, cộng `kinhTe.thuNhat.saiGiay`, tối đa `toiDa`; chưa đủ một lượt thì từ chối `chua-toi-gio`; vịt cần ghế ở map đó.
   `thu_xin_ca` bỏ con cá Thường nhỏ mèo xin; `doi_rac` chỉ nhận rác thường trong giỏ, máy chủ bốc quà theo `ts` của `doiRac.qua`.
+- `mua_nha`, `nang_nha`, `mua_noi_that` kiểm NPC bán nhóm `nha`, `noiThat`, cấp nhà, đủ xu; ghi `du.nha = { cap }`, `du.noiThatCo = { id: số món }`.
+  Bảng `nha` không có cột khu: máy ở chế độ máy chủ ghi qua `ghi_nha(khu, ...)`, trigger `kiem_nha` so với dòng `kt_nguoi` của khu đó (khu đã bật); ghi thẳng bảng thì so với khu `that` khi `that` đã bật, chưa bật thì không kiểm (bản main ở `that` vẫn ghi như cũ).
+  Có khu để so thì chủ phải có nhà đúng cấp và mỗi món bày không quá số đã mua.
+- `tha_be`, `ra_gio` chuyển `kt_ca.cho` giữa giỏ và bể (không rác, loài có ảnh, bể chưa đầy theo `beCa.bac[].sucChua`, giỏ chưa đầy); `nang_be` trừ `beCa.bac[].xu`.
+- `don_hom_nay` bốc đơn bà Sáu một lần mỗi ngày việc (`kt_hom_nay`): loài của map trong `kinhTe.mapMo` đã tới (`du.mapDaDen`) hoặc đang có ghế, có ảnh, không chỉ ra trong sự kiện, theo `datHang`.
+  `giao_don(khu, npc, viTri, ca)`: con cá của mình đúng loài, món chưa giao, đơn đúng ngày; trả giá chợ nhân `heSo` tròn 5 xu, đủ đơn lần đầu thì cộng `thuongDu`.
 - Nhập bản lưu cũ: lần đầu `kt_vao` ở một khu đọc `ban_luu` của người đó một lần, kẹp trần (`kinhTe.nhap`: xu tối đa `xuGoc + xuMoiGio` x giờ câu, không quá `xuToiDa`; mồi, vật liệu tối đa `soToiDa`; chỉ id có trong dữ liệu); tài khoản quản trị không trần xu, cấp.
 - Ngoại tuyến: `?mang=0` là "Chơi thử ngoại tuyến" với bản lưu riêng `xom-cau:choi:ngoai-tuyen` (chép từ bản thật lần đầu, không bao giờ lên máy chủ); đang chơi mà mất mạng thì quăng câu, bán, mua báo mất mạng, không xếp hàng lệnh.
 - Kiểm luật hai bản: `python choi-chung/cong-cu/thu_kinh_te.py [N]` so phân bố `rieng.kt_chon_loai` với `chonLoai` của JS và gieo thử mọi map, mọi loại nước.
