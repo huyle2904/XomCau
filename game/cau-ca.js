@@ -11,14 +11,13 @@
 import { Graphics, Sprite } from './vendor/pixi-8.21.0.min.js';
 import { amThanh } from './am-thanh.js';
 import { Ghi } from './can-cau.js';
-import { CHO, KEO, cuaSoGiat, lucNap, lucRia, taoTranKeo, thaQuang, thoiGianCho } from './luat-cau.js';
+import { CHO, KEO, MU_CM, cuaSoGiat, lucNap, lucRia, taoTranKeo, thaQuang, thoiGianCho } from './luat-cau.js';
 import { MOC_THA_PHAO, THOI_QUANG } from './rig-nhan-vat.js';
 import { HUONG_VEC, TAM_QUANG, diemRoiPhao, huongRaNuoc, huongTheo8, laLen, laTrai } from './hinh-hoc.js';
 import * as HO from './hinh-hoc-o.js';
 
 const BUOC_CO_PHAO = ['quang', 'cho', 'can', 'keo', 'dut', 'song'];
 const BUOC_CO_DAY = ['quang', 'cho', 'can', 'keo', 'song'];
-const MU_CM = 1.8; // số mũ cỡ cá thường: cm = min + (max - min) x u^MU_CM, cá nhỏ ra nhiều hơn cá to
 
 // Phao vẽ mịn, đơn vị "pixel nhân vật" (P() đơn vị thế giới): bóng tròn đỏ trên, trắng lụa dưới, que có chóp, viền nâu than; gốc
 // toạ độ ở mặt nước. `px`: độ dài 1 px thiết bị theo đơn vị này, để nét viền luôn khoảng 1 px.
@@ -85,7 +84,9 @@ class DiemPhao {
 //   (con-nuoc.js) đổi số mũ ở sông, đồ uống nước mía (quan-nuoc.js) nhân thêm
 //   canDung() -> chỉ số cần đang dùng (luat-cau.js chiSoCan); moiDung() -> mồi đang dùng hoặc null (hết mồi)
 //   texCa(id) -> { tex, ten, cm, k } (ảnh trong cảnh, cỡ cm); matMoi() (cá đã cắn câu mà đứt dây, sổng)
-//   lyDoKhongCau() -> chuỗi lý do (giỏ đầy...) hoặc null; khiDuoc(id, cm) -> kết quả (để mở màn kết quả)
+//   lyDoKhongCau() -> chuỗi lý do (giỏ đầy...) hoặc null; khiDuoc(id, cm, ve) -> kết quả (để mở màn kết quả)
+//   mayChu() -> true khi kinh tế do máy chủ quyết (kinh-te.js): loài, cm lấy từ vé; xinVe({ map, nuoc, dep, phao }) -> Promise
+//   { ve, loai, cm } | null (đã báo lỗi); xongVe(ve, kq): 'dut' | 'song' | 'huy-keo' | 'huy' (cá lên thì khiDuoc gửi 'duoc')
 //   truocCau(): ngay trước khi bắt đầu một lượt câu (lấy đà, bấm mặt nước) khi đang không câu; choi.js cho xuống xe
 //   laNgoc(id) -> true nếu loài là sinh vật khe nứt (phao ngọc, chuông đồng lúc cắn)
 //   moKetQua(kq), baoCa(kq), chuBay(x, y, html, lop) (toạ độ thế giới), thongBao(chu), khiNguoiDuoc(nguoi, id, cm)
@@ -129,7 +130,7 @@ export function taoCauCa(canh, moc) {
   const cau = {
     buoc: 'khong', t: 0, dich: null, bay: null, cho: 0, rinh: [], dangGiu: false, ca: null, cm: null, tu: null, phaoGoc: null,
     phaoDich: null, f: null, kq: null, nuoc: null, luc: 0, dep: false, loai: null, hiem: null, keo: null, can: null, cuaSo: 0,
-    tran: null, phaKeo: null, giatHut: 0, hen: 0, bong: null,
+    tran: null, phaKeo: null, giatHut: 0, hen: 0, bong: null, ve: null, cmVe: null, soVe: 0, dangXin: false,
   };
   const veCa = () => (cau.loai ? { id: cau.loai, hiem: cau.hiem } : {});
   function datBongCa() {
@@ -320,22 +321,56 @@ export function taoCauCa(canh, moc) {
 
   // Phao vừa rơi hoặc cá vừa bỏ đi: chọn con kế tiếp dưới phao, thời gian chờ, các lần rỉa, cửa sổ giật. Map không có loài nào
   // (chonCa trả null) thì báo, cất cần và trả false để vòng câu không kẹt.
-  function choCa(them = 0) {
-    cau.loai = moc.chonCa(canh.T.M.id, cau.nuoc, { dep: cau.dep, phao: cau.phaoGoc });
+  // Chế độ máy chủ: phao rơi thì xin vé (máy chủ gieo loài, cm); trong lúc chờ vé phao nổi, chưa cắn (cau.cho vô cùng). Cá bỏ đi,
+  // chậm tay, nước động thì dùng tiếp vé đó (cùng loài), chỉ tính lại thời gian chờ.
+  function choCa(them = 0, moi = false) {
     phao.ngoc = false;
-    if (!cau.loai) {
+    if (moc.mayChu?.()) {
+      if (!moi && cau.ve) return datCho(cau.loai, them);
+      if (!moi && cau.dangXin) return true;
+      dongVe('huy');
+      const so = ++cau.soVe;
+      Object.assign(cau, { loai: null, hiem: null, cho: Infinity, rinh: [], ve: null, cmVe: null, dangXin: true });
+      moc.xinVe({ map: canh.T.M.id, nuoc: cau.nuoc, dep: cau.dep, phao: cau.phaoGoc }).then((r) => {
+        if (so !== cau.soVe || cau.buoc !== 'cho') {
+          if (r?.ve) moc.xongVe(r.ve, 'huy');
+          return;
+        }
+        cau.dangXin = false;
+        if (!r) return ketThuc({ lyDo: 'khongVe' });
+        cau.ve = r.ve;
+        cau.cmVe = r.cm;
+        datCho(r.loai, them, cau.t);
+      });
+      return true;
+    }
+    const id = moc.chonCa(canh.T.M.id, cau.nuoc, { dep: cau.dep, phao: cau.phaoGoc });
+    if (!id) {
       moc.thongBao('Chỗ này chưa có cá nào');
       ketThuc({ lyDo: 'khongCa' });
       return false;
     }
-    const d = moc.doKho(cau.loai);
+    return datCho(id, them);
+  }
+  // loài dưới phao đã biết: độ khó, thời gian chờ, các lần rỉa, cửa sổ giật. t0: giây của bước chờ lúc này (vé về giữa lúc chờ);
+  // gọi trước doiBuoc('cho') thì 0 vì bước chờ tính lại từ 0.
+  function datCho(id, them, t0 = 0) {
+    cau.loai = id;
+    const d = moc.doKho(id);
     cau.hiem = d.hiem;
     cau.keo = d.keo;
-    cau.cho = thoiGianCho(moc.moiDung(), cau.dep, rng, them) * (moc.heSoCho?.(cau.loai, cau.phaoGoc) ?? 1);
-    cau.rinh = lucRia(cau.keo, cau.cho, rng);
+    const cho = thoiGianCho(moc.moiDung(), cau.dep, rng, them) * (moc.heSoCho?.(id, cau.phaoGoc) ?? 1);
+    cau.cho = t0 + cho;
+    cau.rinh = lucRia(cau.keo, cho, rng).map((t) => t0 + t);
     cau.cuaSo = cuaSoGiat(cau.keo, cau.can);
     datBongCa();
     return true;
+  }
+  // vé máy chủ của lượt đang dở: báo kết quả một lần rồi bỏ
+  function dongVe(kq) {
+    if (!cau.ve) return;
+    moc.xongVe(cau.ve, kq);
+    cau.ve = null;
   }
 
   function nhanNut() {
@@ -379,7 +414,10 @@ export function taoCauCa(canh, moc) {
   function huyCau({ giuMoi = false } = {}) {
     if (cau.buoc === 'khong') return;
     if (cau.buoc === 'len') vaoGio();
-    if (cau.buoc === 'keo' && !giuMoi) moc.matMoi?.();
+    if (cau.buoc === 'keo' && !giuMoi) {
+      moc.matMoi?.();
+      dongVe('huy-keo');
+    }
     const kq = cau.buoc === 'khoe' ? cau.kq : null;
     cau.kq = null;
     ca.visible = false;
@@ -395,6 +433,9 @@ export function taoCauCa(canh, moc) {
     return true;
   }
   function ketThuc(thongTin = {}) {
+    cau.soVe += 1; // vé đang xin dở (trả về sau) thì huỷ
+    cau.dangXin = false;
+    dongVe('huy');
     phao.visible = false;
     phao.chim = 0;
     phao.mo = 1;
@@ -410,7 +451,8 @@ export function taoCauCa(canh, moc) {
 
   function vaoGio() {
     const c = cau.ca;
-    cau.kq = { id: c.id, cm: cau.cm, ...moc.khiDuoc(c.id, cau.cm) };
+    cau.kq = { id: c.id, cm: cau.cm, ...moc.khiDuoc(c.id, cau.cm, cau.ve) };
+    cau.ve = null;
     doiBuoc('khoe', { ...veCa(), cm: cau.cm, kq: cau.kq });
     if (['hiem', 'quy', 'huyen-thoai', 'than-thoai'].includes(cau.hiem)) am('duocHiem', { hiem: cau.hiem });
     else am('duoc');
@@ -420,7 +462,7 @@ export function taoCauCa(canh, moc) {
     const id = cau.loai;
     const c = moc.texCa(id);
     cau.ca = { id, ...c };
-    cau.cm = c.cm ? Math.round(c.cm[0] + (c.cm[1] - c.cm[0]) * rng() ** (moc.muCm?.(cau.nuoc, MU_CM) ?? MU_CM)) : null;
+    cau.cm = cau.ve ? cau.cmVe : c.cm ? Math.round(c.cm[0] + (c.cm[1] - c.cm[0]) * rng() ** (moc.muCm?.(cau.nuoc, MU_CM) ?? MU_CM)) : null;
     cau.tu = { x: phao.x, y: phao.y };
     cau.phaoDich = null;
     cau.tran = null;
@@ -437,6 +479,7 @@ export function taoCauCa(canh, moc) {
 
   function dutDay() {
     moc.matMoi?.();
+    dongVe('dut');
     chuTrenDau('<b>Đứt dây!</b> Mất cá, mất mồi');
     canh.gonNuoc(phao.x, phao.y, 1.4);
     am('dutDay');
@@ -448,6 +491,7 @@ export function taoCauCa(canh, moc) {
   }
   function song() {
     moc.matMoi?.();
+    dongVe('song');
     chuTrenDau('Dây chùng, <b>cá sổng mất rồi!</b>');
     canh.gonNuoc(phao.x, phao.y, 1.6);
     am('song');
@@ -510,7 +554,7 @@ export function taoCauCa(canh, moc) {
         if (kk >= 1) {
           canh.gonNuoc(cau.dich.x, cau.dich.y, 1.4);
           cau.phaoGoc = { x: cau.dich.x, y: cau.dich.y };
-          if (choCa()) {
+          if (choCa(0, true)) {
             nv.batDau('cho');
             doiBuoc('cho', { lyDo: 'phaoRoi' });
             am('phaoRoi');

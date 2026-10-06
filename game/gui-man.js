@@ -206,6 +206,11 @@ let leHoi = null;
 export function ketLeHoi(le) { leHoi = le; }
 let heSoBanQt = () => 1; // sự kiện nhân xu bán của trang quản trị (qua-tang.js), chỉ khi bán thật cho NPC
 export function ketHeSoBanQt(f) { heSoBanQt = f; }
+// Kinh tế máy chủ (kinh-te.js): khu đã bật thì mỗi việc kinh tế gửi một lệnh; việc chắc chắn vẫn tính trước trên máy để hiện ngay,
+// ảnh máy chủ trả về đè lên (từ chối thì số về đúng). gui(tên, tham số) trả Promise kết quả hoặc null khi máy tự tính.
+let KT = null;
+export function ketKinhTe(k) { KT = k; }
+const gui = (ten, thamSo) => (KT?.bat ? KT.lenh(ten, { p_khu: KT.khu, ...thamSo }) : null);
 
 export function giaBan(c, npc = null) {
   const l = loai(c.id);
@@ -1478,7 +1483,8 @@ function lam(viec, el) {
     case 'khoe-loa':
       return mo('khoe', { tab: 'loa', tin: JSON.parse(d.tham) });
     case 'tha': {
-      S.gio.splice(tham.chon || 0, 1);
+      const tha = S.gio.splice(tham.chon || 0, 1)[0];
+      if (tha?.k) gui('tha_ca', { p_ids: [tha.k] });
       S.vatLieu['vay-ca'] = (S.vatLieu['vay-ca'] || 0) + 1;
       capNhatHud();
       g.chuHud('Thả rồi · +1 vảy cá');
@@ -1492,6 +1498,7 @@ function lam(viec, el) {
       capNhatHud();
       if (kv.soKhe && HIEN_KY_VAT) g.chuHud(`Bán ${loai(c.id).ten} · +${so(xu)} xu · ${chuThuong({ vatLieu: kv.vatLieu })}`);
       NV.su('ban', { npc: tham.npc, so: 1, xu, soKhe: kv.soKhe });
+      if (c.k) gui('ban_ca', { p_npc: tham.npc || null, p_ids: [c.k] });
       return veLai();
     }
     case 'ban-het': {
@@ -1504,9 +1511,11 @@ function lam(viec, el) {
     case 'chot-ban-het': {
       const xu = S.gio.reduce((s, c) => s + giaBan(c, quayLai?.tham.npc), 0);
       const soMon = S.gio.length;
+      const ids = S.gio.map((c) => c.k).filter(Boolean);
       S.xu += xu;
       const kv = congKyVat(S.gio);
       S.gio = [];
+      if (ids.length) gui('ban_ca', { p_npc: quayLai?.tham.npc || null, p_ids: ids });
       capNhatHud();
       const q = quayLai;
       quayLai = null;
@@ -1528,6 +1537,7 @@ function lam(viec, el) {
       capNhatHud();
       g.chuHud(`+${n} ${m.ten.toLowerCase()}`);
       NV.su('muaMoi', { npc: tham.npc, moi: m.id, so: n });
+      gui('mua_moi', { p_npc: tham.npc || null, p_moi: m.id, p_so: n });
       return veLai();
     }
     case 'dung-can':
@@ -1541,6 +1551,7 @@ function lam(viec, el) {
       (CAN.includes(m) ? S.canCo : S.skinCo).add(m.id);
       capNhatHud();
       g.chuHud(`Mua ${m.ten}!`);
+      gui('mua_can', { p_npc: tham.npc || null, p_id: m.id });
       return veLai();
     }
     case 'mua-do':
@@ -1550,6 +1561,7 @@ function lam(viec, el) {
       S.doCo.add(d.id);
       capNhatHud();
       g.chuHud('Đồ mới đã vào tủ!');
+      gui('mua_do', { p_npc: tham.npc || null, p_id: d.id });
       return veLai();
     case 'nang-cap': {
       const m = CAN.find((c) => c.id === S.can);
@@ -1567,6 +1579,16 @@ function lam(viec, el) {
       if (S.xu < b.xu) return g.chuHud('Không đủ xu rồi!');
       if ((S.vatLieu['vay-ca'] || 0) < b.vay) return g.chuHud(`Chưa đủ ${b.vay} vảy cá!`);
       quayLai = null;
+      // máy chủ gieo thành/hỏng: chờ kết quả rồi mới báo
+      const hua = gui('nang_can', { p_can: m.id });
+      if (hua) {
+        hua.then((kq) => {
+          if (!kq?.ok) return;
+          g.chuHud(kq.thanh ? `${m.ten} +${kq.len}!` : 'Hỏng rồi, mất vảy cá. Thử lại nha!');
+          if (dangMoTen === 'can-cau') mo('can-cau', { tab: 'can' });
+        });
+        return mo('can-cau', { tab: 'can' });
+      }
       S.vatLieu['vay-ca'] -= b.vay;
       const thanh = Math.random() < b.thanh;
       if (thanh) {
@@ -1748,7 +1770,8 @@ function bamTrongMoi(e) {
 }
 
 // ---------- khi câu được (gọi từ cảnh) ----------
-export function khiCauDuoc(id, cm) {
+// ve: vé máy chủ của lượt câu (kinh tế máy chủ); con cá trong giỏ mang k = ve để bán, thả, thả bể gọi đúng con ở máy chủ
+export function khiCauDuoc(id, cm, ve = null) {
   const l = loai(id);
   const lanDau = !S.daMo.has(id);
   const kyLuc = !!(cm && l.cm && (S.kyLuc[id] || 0) < cm && !lanDau);
@@ -1757,7 +1780,7 @@ export function khiCauDuoc(id, cm) {
   if (!S.dotBien[id]?.length) S.dotBien[id] = ['goc'];
   if (cm && l.cm && (S.kyLuc[id] || 0) < cm) S.kyLuc[id] = cm;
   S.soCon[id] = (S.soCon[id] || 0) + 1;
-  S.gio.unshift({ id, cm, luc: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) });
+  S.gio.unshift({ id, cm, luc: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }), ...(ve && { k: ve }) });
   if (S.soMoi[S.moi] > 0) S.soMoi[S.moi] -= 1;
   const lenCap = congKn(Math.round((KN_HIEM[l.hiem] || 10) * (R.goi.heSoKn?.() ?? 1))); // kinh nghiệm theo độ hiếm (rau má nhân thêm)
   capNhatHud();

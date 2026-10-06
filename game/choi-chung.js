@@ -33,12 +33,13 @@ export function taoLinkMoi({ map, ten = '' }) {
   return `${location.origin}${location.pathname}?${q}`;
 }
 
+// Khu dữ liệu: máy làm game (localhost) là 'thu' trừ khi ?khu=that; bản online luôn 'that'. Tách môi trường, không chia phòng.
+export const layKhu = (query) => (['127.0.0.1', 'localhost', ''].includes(location.hostname) ? (query.get('khu') === 'that' ? 'that' : 'thu') : 'that');
+
 export async function taoChoiChung(g) {
   const { canh, cauCa, G, S, nv, query } = g;
   const D = await fetch(DUONG.choiChung, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status} choi-chung`))));
-  // Tách môi trường thử khỏi dữ liệu game thật, không tách người chơi thành phòng.
-  const local = ['127.0.0.1', 'localhost', ''].includes(location.hostname);
-  const khu = local ? (query.get('khu') === 'that' ? 'that' : 'thu') : 'that';
+  const khu = layKhu(query);
   const tat = query.get('mang') === '0';
   const loc = taoLocChat(D.tuCam);
   const BC = new Map(D.bieuCam.map((b) => [b.id, b]));
@@ -448,8 +449,10 @@ export async function taoChoiChung(g) {
       chip.innerHTML = `Chơi chung<span class="nhat"> · ${mang.soNguoi()} người</span>`;
       chip.dataset.chuThich = `${g.tenMap()}: ${mang.soNguoi()} người, ai cùng map đều thấy nhau`;
     } else if (st === 'ngoai-tuyen') {
-      chip.textContent = 'Ngoại tuyến';
-      chip.dataset.chuThich = tat ? 'Đang tắt chơi chung (?mang=0)' : 'Chưa nối được máy chủ: vẫn câu một mình, có mạng lại là tự vào map chung';
+      chip.textContent = tat ? 'Chơi thử ngoại tuyến' : 'Ngoại tuyến';
+      chip.dataset.chuThich = tat ? 'Chơi thử (?mang=0): xu, cá, đồ ở đây chỉ lưu riêng trên máy, không lên máy chủ, không tính vào tiến trình thật'
+        : g.kinhTe?.()?.bat ? 'Mất mạng: vẫn đi lại được; câu, bán, mua chờ có mạng lại (xu, cá do máy chủ giữ)'
+          : 'Chưa nối được máy chủ: vẫn câu một mình, có mạng lại là tự vào map chung';
     } else {
       chip.textContent = 'Đang nối...';
       chip.dataset.chuThich = 'Đang vào map chung';

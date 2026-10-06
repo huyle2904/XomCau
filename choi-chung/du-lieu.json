@@ -63,6 +63,16 @@
     "kiemGiay": 10,
     "choLucDauGiay": 3
   },
+  "kinhTe": {
+    "khoa": ["xu", "cap", "kn", "knMax", "soMoi", "vatLieu", "canCo", "capCan", "skinCo", "doCo", "daMo", "moiMo", "kyLuc", "soCon", "dotBien", "gio", "gioToiDa", "demDanhHieu"],
+    "toiThieuGiay": { "rac": 1.2, "thuong": 1.5, "kha": 2.8, "hiem": 3.2, "quy": 3.2, "huyen-thoai": 6, "than-thoai": 7.5 },
+    "veHetGiay": 180,
+    "veMoiPhut": 10,
+    "veCachGiay": 2,
+    "lenhMoi10Giay": 40,
+    "nhap": { "xuGoc": 1000, "xuMoiGio": 4000, "xuToiDa": 200000, "soToiDa": 999, "capMoiPhut": 0.2 },
+    "khoaNgoaiTuyen": "xom-cau:choi:ngoai-tuyen"
+  },
   "vanHanh": {
     "loiGomGiay": 5,
     "loiToiDaPhien": 20,

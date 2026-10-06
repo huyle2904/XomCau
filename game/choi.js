@@ -19,14 +19,15 @@ import { taoCanDi } from './can-di.js';
 import { amThanh } from './am-thanh.js';
 import * as NV from './nhiem-vu.js';
 import * as DH from './danh-hieu.js';
-import { docLinkMoi, taoChoiChung, taoLinkMoi } from './choi-chung.js';
+import { docLinkMoi, layKhu, taoChoiChung, taoLinkMoi } from './choi-chung.js';
+import { KHOA_NGOAI_TUYEN, taoKinhTe } from './kinh-te.js';
 import { taoSuKien } from './su-kien.js';
 import { taoCaTo } from './ca-to.js';
 import { taoBeCa } from './be-ca.js';
 import { taoCauCung } from './cau-cung.js';
 import { taoNoiNhanh } from './noi-nhanh.js';
 import { taoConNuoc } from './con-nuoc.js';
-import { locLoaiTroi, taoTroiDoi } from './troi-doi.js';
+import { laTrongXoay, locLoaiTroi, taoTroiDoi } from './troi-doi.js';
 import { taoGoiBong } from './goi-bong.js';
 import { taoAnMung } from './an-mung.js';
 import { taoMoDau } from './mo-dau.js';
@@ -73,7 +74,12 @@ const VAO_NHA = query.get('nha') === '1';
 const THAN_THU = query.get('than') === 'meowa' ? 'meowa' : null;
 // map nhà riêng theo cấp (vat-pham/du-lieu.json `nha`): cảnh nạp được nhưng không ở Bản đồ, link mời (du-lieu.js mapNha)
 const MAP_NHA = Object.fromEntries((VP.nha || []).map((n) => [n.map, DUONG.mapNha(n.map)]));
-const KHOA_LUU = 'xom-cau:choi:v1';
+// ?mang=0 là chơi thử ngoại tuyến: bản lưu riêng (kinh-te.js KHOA_NGOAI_TUYEN), lần đầu chép từ bản thật, không bao giờ ghi ngược
+const NGOAI_TUYEN = query.get('mang') === '0';
+const KHOA_LUU = NGOAI_TUYEN ? KHOA_NGOAI_TUYEN : 'xom-cau:choi:v1';
+if (NGOAI_TUYEN && !localStorage.getItem(KHOA_LUU)) {
+  try { localStorage.setItem(KHOA_LUU, localStorage.getItem('xom-cau:choi:v1') || 'null'); } catch { /* đầy bộ nhớ: chơi thử từ đầu */ }
+}
 const ICON = DUONG.icon;
 const $ = (s) => document.querySelector(s);
 const chon1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
@@ -128,16 +134,21 @@ let nha = null;
 let nhaGui = null;
 let tv = null;
 // lưu đám mây (luu-may.js): có phiên đăng nhập thì đọc bản trên máy chủ trước khi nạp (lấy bản của tài khoản, gộp khi máy và máy
-// chủ khác nhau, bản cũ chỉ ở máy thì đẩy lên sau khi vào game); ?mang=0 thì chỉ lưu máy như cũ
-const luuMay = query.get('mang') === '0' ? null : await taoLuuMay({ G, S, khoaLuu: KHOA_LUU }).catch((e) => {
+// chủ khác nhau, bản cũ chỉ ở máy thì đẩy lên sau khi vào game); ?mang=0 thì chỉ lưu bản chơi thử trên máy
+const luuMay = NGOAI_TUYEN ? null : await taoLuuMay({ G, S, khoaLuu: KHOA_LUU }).catch((e) => {
   console.info('[xomCau lưu mây] tắt:', e?.message || e);
   return null;
 });
 if (luuMay) batVanHanh({ D: luuMay.duLieu, S, G, layMap: () => canh.T.M?.id || S.map });
+// kinh tế máy chủ (kinh-te.js): khu đã bật thì xu, cá, đồ do máy chủ giữ; hỏi song song với lúc đọc bản lưu
+const kinhTe = taoKinhTe({ D: luuMay?.duLieu, S, G, khu: layKhu(query), tat: !luuMay, thongBao: (c) => thongBao(c) });
+const ktHua = luuMay ? kinhTe.vao() : null;
 if (luuMay) luu = await luuMay.lucDau(luu);
 if (luu) G.napS(luu);
-// ?xu=N chỉ khi chạy máy làm game (localhost): đặt xu để thử mua đồ, xe, nhà
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && query.has('xu')) S.xu = Math.max(0, Math.floor(Number(query.get('xu')) || 0));
+if (ktHua) await Promise.race([ktHua, new Promise((ok) => setTimeout(ok, 3000))]);
+kinhTe.apLai(); // ảnh kinh tế của máy chủ đè phần kinh tế của bản lưu trên máy
+// ?xu=N chỉ khi chạy máy làm game (localhost) và máy tự tính kinh tế: đặt xu để thử mua đồ, xe, nhà
+if (!kinhTe.bat && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) && query.has('xu')) S.xu = Math.max(0, Math.floor(Number(query.get('xu')) || 0));
 // map của bản lưu không còn trong game (Ao Làng, Bờ Sông tạm gác): về spawn Bến Cây Gạo, xu, cá, đồ giữ nguyên; 'nha' là nhà riêng
 if (!DUONG.maps[S.map] && S.map !== 'nha') Object.assign(S, { map: 'ben-ong-ba', viTri: null });
 if (!GOC_NHIN.some(([v]) => v === S.caiDat.gocNhin)) S.caiDat.gocNhin = GOC_MAC_DINH;
@@ -636,6 +647,31 @@ cauCa = taoCauCa(canh, {
     if (S.soMoi[S.moi] > 0) S.soMoi[S.moi] -= 1;
     G.capNhatHud();
   },
+  // kinh tế máy chủ: phao rơi thì xin vé (máy chủ gieo loài, cm theo luật của ngữ cảnh máy báo), kết thúc thì trả vé
+  mayChu: () => kinhTe.bat,
+  xinVe: async ({ map, nuoc, dep, phao }) => {
+    if (!kinhTe.sanSang) {
+      thongBao('Mất mạng, chưa câu được. Có mạng lại câu tiếp nha.');
+      return null;
+    }
+    const td = troiDoi?.trangThai();
+    const r = await kinhTe.lenh('bat_dau_cau', {
+      p_khu: kinhTe.khu, p_map: map, p_nuoc: nuoc, p_dep: !!dep, p_phao: phao ? { x: Math.round(phao.x), y: Math.round(phao.y) } : null,
+      p_nc: {
+        can: S.can, moi: S.moi, goi: !!goiBong?.trangThai(), xoay: !!(td?.dang && phao && laTrongXoay(phao.x, phao.y, td)),
+        tap: !!(caTap() && rig.ca[caTap().loai]), cungBan: (choiChung?.soNguoiThat() || 0) > 0, ...(epCaTiep && { ep: epCaTiep }),
+      },
+    });
+    epCaTiep = null;
+    if (!r?.ok) return null;
+    if (!G.loai(r.loai) || !rig.ca[r.loai]) {
+      kinhTe.lenh('xong_cau', { p_ve: r.ve, p_kq: 'huy' }, { baoLoi: false });
+      thongBao('Con cá này chưa có hình trong bản game này, tải lại trang nha.');
+      return null;
+    }
+    return r;
+  },
+  xongVe: (ve, kq) => kinhTe.lenh('xong_cau', { p_ve: ve, p_kq: kq }, { baoLoi: false }),
   khiDoiBuoc: (buoc, thongTin) => {
     nhatKyCau.push({ buoc, ...thongTin, tGhi: performance.now() });
     if (nhatKyCau.length > 40) nhatKyCau.shift();
@@ -643,9 +679,10 @@ cauCa = taoCauCa(canh, {
   },
   thongBao: (chu) => thongBao(chu),
   chuBay: (x, y, html, lop) => chuBay(x, y, html, lop),
-  khiDuoc: (id, cm) => {
+  khiDuoc: (id, cm, ve) => {
     DH.demCau({ suKien: dangSuKien(), cungBan: (choiChung?.soNguoiThat() || 0) > 0 }); // danh hiệu câu trong sự kiện, câu cùng bạn
-    const kq = G.khiCauDuoc(id, cm);
+    const kq = G.khiCauDuoc(id, cm, ve);
+    if (ve) kinhTe.lenh('xong_cau', { p_ve: ve, p_kq: 'duoc' }); // máy chủ ghi con cá; từ chối thì ảnh trả về bỏ con này khỏi giỏ
     thuCung?.khiCauDuoc(id, cm); // mèo xin cá nhỏ sau khi cá đã vào giỏ
     if (!kq.moKetQua) G.baoCa(id, cm);
     G.themTin('toi', `<b>Bạn</b> vừa câu được ${tenCa(id, cm)}${kq.kyLuc ? ' · <b>kỷ lục mới!</b>' : ''}`, { hiem: kq.l.hiem });
@@ -989,14 +1026,16 @@ function vaoGame() {
   // đẩy bản lưu lên máy chủ khi đổi map, bán cá, mỗi vài phút, khi tab ẩn; máy khác vừa ghi thì nạp bản đã gộp (giữ chỗ đứng)
   luuMay?.batDau({
     luuNgay,
+    boKhoa: kinhTe.boKhoa,
     apDung(du) {
       const giu = { map: S.map, viTri: S.viTri };
       G.napS(du);
       Object.assign(S, giu);
+      kinhTe.apLai(); // kinh tế máy chủ: phần kinh tế của bản gộp không tính, lấy lại ảnh của máy chủ
       nha?.sauNap(); // đang ở nhà mình: dựng lại nội thất theo bản gộp
       G.capNhatHud();
       can_luu = true;
-      thongBao('Đã gộp với tiến trình vừa lưu ở máy khác (cá, xu không mất).');
+      thongBao(kinhTe.bat ? 'Đã lấy cài đặt, chỗ đứng vừa lưu ở máy khác.' : 'Đã gộp với tiến trình vừa lưu ở máy khác (cá, xu không mất).');
     },
   });
 }
@@ -1058,6 +1097,8 @@ G.ket({
     cong: (t) => taiKhoan?.veCong(t) || null,
   },
 });
+G.ketKinhTe(kinhTe); // mua, bán, thả, nâng cần gửi lệnh máy chủ khi khu đã bật
+kinhTe.batHien();
 // ket nhiệm vụ có thể báo ngayMoi ngay khi nạp bản lưu hôm trước; GUI phải có móc trước đó.
 NV.ket({ S, bao: baoViec, thuong: G.nhanThuong, banLuuCu: !!luu && !('nguoiMoi' in luu) });
 moDau = taoMoDau({ canh, nv, G, S, NV, NPC, anMung, khopPixel, chuHud, amThanh });
@@ -1205,6 +1246,7 @@ async function khoiDongChoiChung() {
   choiChung = await taoChoiChung({
     canh, cauCa, G, S, nv, query, linkMoi, gui, lopCanh, khopPixel, taoTen, noi, chuBay, thongBao, texCa, tenCa, tenMap, beCa, thuCung, thuCungCanh, xe, anMung,
     heSo: () => k,
+    kinhTe: () => kinhTe,
     ngheCau: (f) => ngheCau.add(f),
     khiChat: (chu) => goiBong?.khiChat(chu), // câu gọi bống cạnh giếng (goi-bong.js)
   });
@@ -1241,7 +1283,7 @@ async function khoiDongChoiChung() {
 // tài khoản: chỉ cần lưu mây (không chờ chơi chung) để trang đăng nhập có ngay khi hết màn tải
 if (luuMay) taiKhoan = taoTaiKhoan({ D: luuMay.duLieu, G, luuMay, thongBao, daVao: () => daVao });
 const quaTang = luuMay ? taoQuaTang({ D: luuMay.duLieu, G, S, VP, luuNgay, thongBao }) : null;
-Object.assign(xomCau, { beCa, luuMay, taiKhoan, quanNuoc, donHang, thuCung, thuCungCanh, xe, nha, tv, moDau, anMung, goiBong, quaTang });
+Object.assign(xomCau, { beCa, luuMay, taiKhoan, quanNuoc, donHang, thuCung, thuCungCanh, xe, nha, tv, moDau, anMung, goiBong, quaTang, kinhTe });
 khoiDongChoiChung().catch((e) => ghiLoi(`chơi chung: ${e?.message || e}`));
 
 // ---------- vào map ----------

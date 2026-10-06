@@ -139,8 +139,15 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
   const D = await fetch(DUONG.choiChung, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status} choi-chung`))));
   const CF = D.luuMay;
   const tap = new Set(Object.keys(S).filter((k) => S[k] instanceof Set));
+  // khoá kinh tế máy chủ giữ (kinh-te.js boKhoa): không gửi lên ban_luu khi máy chủ đã quyết mọi khu
+  let boKhoa = () => [];
+  const xuat = () => {
+    const du = G.xuatS();
+    for (const k of boKhoa()) delete du[k];
+    return du;
+  };
   // ảnh chụp bản lưu (sao sâu): xuatS trả mảng, đối tượng dùng chung với S, giữ làm gốc thì món thêm sau vào S cũng lọt vào gốc
-  const chup = () => JSON.parse(JSON.stringify(G.xuatS()));
+  const chup = () => JSON.parse(JSON.stringify(xuat()));
   const macDinh = chup(); // bản người mới (S vừa datNguoiMoi)
   const ngu = (ms) => new Promise((ok) => setTimeout(ok, ms));
   const docMeta = () => {
@@ -312,7 +319,7 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
   // mỗi kiemGiay giây: đổi map, giỏ vơi (bán cá, thả vào bể), đã luuMay.moiPhut phút, hoặc chưa từng đồng bộ thì đẩy
   function nhip() {
     if (tat || khoa || dangDay || (!sb && !coPhienLuu())) return;
-    const du = G.xuatS();
+    const du = xuat();
     const json = JSON.stringify(du);
     if (json !== jsonTruoc) {
       if (jsonTruoc) meta.lucMay = Date.now(); // lần nhịp đầu chỉ ghi nhận, không tính là vừa đổi
@@ -330,7 +337,7 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
   function dayKhiDong() {
     if (tat || khoa || !maTruyCap || !uid || meta.nguoi !== uid) return;
     goiLuu();
-    const du = G.xuatS();
+    const du = xuat();
     if (JSON.stringify(du) === gocJson && meta.phienBan) return;
     const ma = crypto.randomUUID();
     const than = JSON.stringify({ p_du: { ...du, _ma: ma }, p_phien_ban: meta.phienBan || 0, p_luc_may: new Date(meta.lucMay || Date.now()).toISOString() });
@@ -350,6 +357,7 @@ export async function taoLuuMay({ G, S, khoaLuu, tat = false }) {
     batDau(o) {
       goiLuu = o.luuNgay;
       apDungLuu = o.apDung;
+      if (o.boKhoa) boKhoa = o.boKhoa;
       if (tat) return;
       setInterval(nhip, CF.kiemGiay * 1000);
       document.addEventListener('visibilitychange', () => { if (document.hidden) day('tab-an'); });
