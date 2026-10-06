@@ -31,7 +31,7 @@ export function taoXeGui({ G, S, NPC, xe, ganChiHai, diChiHai }) {
   const veLai = () => G.mo('xe', { taiCho: dangCho && ganChiHai() });
   G.themMan('xe', 'Xe', ve, {
     'xe-cho': () => diChiHai(() => G.mo('xe', { taiCho: true })),
-    'xe-mua': (el) => { if (ganChiHai()) xe.mua(el.dataset.id); veLai(); },
+    'xe-mua': (el) => { if (ganChiHai()) xe.mua(el.dataset.id, 'chi-hai'); veLai(); },
     'xe-chon': (el) => { xe.chon(el.dataset.id); veLai(); },
     'xe-cuoi': () => {
       G.dong();

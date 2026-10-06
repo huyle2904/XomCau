@@ -1,7 +1,7 @@
 // VIỆC CỦA NPC ngoài cửa hàng (khoá trong npc/du-lieu.json, định dạng ở npc/README.md):
 //   `doiRac`  đổi rác lấy quà (bác Lâm, trạm kiểm lâm Đồi Thông Thác Bạc): chọn rác thường trong giỏ, mỗi món bốc một món quà
 //             theo trọng số `ts` của bảng `qua` (xu, mồi, đôi khi mồi hiếm); rác hiếm (`hiemHon`, như điện thoại vàng) đem ra chợ
-//             bán, không đổi. Quà cộng bằng G.nhanThuong.
+//             bán, không đổi. Quà cộng bằng G.nhanThuong; khu máy chủ quyết thì máy chủ bốc và cộng (doi_rac).
 //   `checkIn` chụp ảnh check-in (chị Thảo, khung trái tim bên vực thác): chụp vùng cảnh quanh người chơi (móc chupCanh của
 //             choi.js) rồi mở màn Khoe ở thẻ "Ảnh check-in" (the-share.js vẽ thẻ 1080 x 1350 có mã QR mời).
 // Màn "doi-rac" và các nút đăng ký vào gui-man.js bằng themMan; nút mở việc nằm trong hộp nói chuyện của NPC (VIEC_NPC).
@@ -59,25 +59,38 @@ export function taoViecNpc({ G, S, NPC, VP, chuHud, luuNgay, chupCanh, amThanh }
     });
   }
 
+  // Khu máy chủ quyết: máy chủ bốc quà (doi_rac), chờ kết quả rồi mới báo; không thì bốc trên máy như cũ.
   function doi(npc) {
     const dr = NPC[npc]?.doiRac;
     const ds = [...chon].filter((i) => S.gio[i] && doiDuoc(S.gio[i])).sort((a, b) => b - a);
     if (!dr || !ds.length) return chuHud('Chọn rác trong giỏ trước nha');
+    const hua = G.gui('doi_rac', { p_npc: npc, p_ids: ds.map((i) => S.gio[i].k).filter(Boolean) });
+    for (const i of ds) S.gio.splice(i, 1);
+    chon.clear();
+    if (hua) {
+      G.mo('doi-rac', { npc });
+      hua.then((kq) => {
+        if (!kq?.ok) return G.mo('doi-rac', { npc });
+        for (const id of Object.keys(kq.moi || {})) if (!S.soMoi[S.moi]) S.moi = id;
+        xong(npc, dr, kq.so, G.chuThuong({ xu: kq.xu, moi: kq.moi }), kq.hiem);
+      });
+      return;
+    }
     const tong = { xu: 0, moi: {} };
     let hiem = false;
-    for (const i of ds) {
-      S.gio.splice(i, 1);
+    for (let n = 0; n < ds.length; n++) {
       const q = bocQua(dr.qua);
       hiem ||= !!q.hiem;
       tong.xu += q.thuong.xu || 0;
       for (const [id, n] of Object.entries(q.thuong.moi || {})) tong.moi[id] = (tong.moi[id] || 0) + n;
     }
-    chon.clear();
-    const tom = G.nhanThuong(tong);
+    xong(npc, dr, ds.length, G.nhanThuong(tong), hiem);
+  }
+  function xong(npc, dr, so, tom, hiem) {
     amThanh.phat(hiem ? 'duocHiem' : 'duoc', hiem ? { hiem: 'hiem' } : {});
     chuHud(`${dr.camOn} ${tom}`);
     luuNgay();
-    G.mo('doi-rac', { npc, ketQua: { so: ds.length, tom, hiem } });
+    G.mo('doi-rac', { npc, ketQua: { so, tom, hiem } });
   }
 
   G.themMan('doi-rac', 'Đổi rác', veDoiRac, {

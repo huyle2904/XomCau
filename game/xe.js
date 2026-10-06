@@ -29,7 +29,8 @@ export async function ganXe(nv, du) {
   cu?.huy();
 }
 
-export function taoXe({ S, VP, canh, nv, bao, doi, dangCau }) {
+// gui: G.gui của gui-man.js (null khi máy tự tính); khu máy chủ quyết thì mua xe tính trước rồi gửi mua_xe.
+export function taoXe({ S, VP, canh, nv, bao, doi, dangCau, gui = () => null }) {
   const ds = new Map(VP.xe.map((x) => [x.id, x]));
   let cu = null;
   function trangThai() {
@@ -65,7 +66,7 @@ export function taoXe({ S, VP, canh, nv, bao, doi, dangCau }) {
     if (so === lan && du) canh.datXe(thongSoXe(du));
   }
 
-  function mua(id) {
+  function mua(id, npc) {
     const du = ds.get(id);
     const t = trangThai();
     if (!du || co(id)) return false;
@@ -76,6 +77,7 @@ export function taoXe({ S, VP, canh, nv, bao, doi, dangCau }) {
     S.xu -= du.gia;
     t.co.push(id);
     t.dang = id;
+    gui('mua_xe', { p_npc: npc, p_id: id });
     bao(`Đã mua <b>${du.ten}</b>! ${window.matchMedia('(pointer: coarse)').matches ? 'Chạm <b>nút xe</b> trên màn' : 'Bấm <b>X</b> hoặc nút xe'} để lên xe.`);
     doi();
     return true;

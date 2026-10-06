@@ -743,6 +743,11 @@ Thiết kế đã duyệt và luật nhại người thật: `tai-lieu/thiet-ke/
 - Kinh tế máy chủ (`kinh-te.js`, `choi-chung/README.md` mục Kinh tế máy chủ): khu đã bật thì xu, giỏ cá, sổ cá, đồ do máy chủ giữ; lúc mở game `kt_vao` chạy song song với đọc bản lưu (chờ tối đa 3 giây), ảnh kinh tế của máy chủ đè phần kinh tế của bản lưu trên máy.
   - Câu: phao rơi thì `cau-ca.js` xin vé qua móc `xinVe` (máy chủ gieo loài, cm), lúc chờ vé phao nổi chưa cắn; cá bỏ đi, chậm tay, giật sớm dùng tiếp vé; cá lên gửi `xong_cau` (con cá trong giỏ mang `k` = id vé), đứt dây, sổng, huỷ thì `xongVe`.
   - Bán, thả, mua mồi, cần, đồ: `gui-man.js` tính trước để hiện ngay rồi gửi lệnh (`gui`); nâng cần chờ máy chủ gieo thành/hỏng.
+  - Quán nước, thú cưng, xe (`quan-nuoc.js`, `thu-cung.js`, `xe.js`): gọi ly, đón thú, mua hạt, cho ăn, mua xe tính trước rồi gửi `goi_nuoc`, `mua_thu`, `mua_hat`, `cho_an`, `mua_xe` qua `G.gui`.
+    Ly đang uống và thú no hết hạn theo giờ thật của máy chủ; ảnh kinh tế trả giây còn lại, đồng hồ ly ở máy đếm cả lúc ẩn tab.
+    Mèo xin cá gửi `thu_xin_ca` để máy chủ bỏ đúng con đó khỏi giỏ.
+    Thú nhặt đồ (chó, gà, vịt): tới lượt thì gửi `thu_nhat`, máy chủ tính số lượt theo giờ thật từ lần nhặt trước (tối đa `kinhTe.thuNhat.toiDa`), gieo món rồi máy mới báo.
+  - Đổi rác (`viec-npc.js`): gửi `doi_rac`, chờ máy chủ bốc quà rồi mới hiện kết quả.
   - Mất mạng: quăng câu báo "Mất mạng, chưa câu được", lệnh khác báo lỗi và số về theo ảnh của máy chủ lần sau; không xếp hàng lệnh.
   - `xomCau.kinhTe`: `bat`, `sanSang`, `vao()`, `lenh(tên, tham số)`, `thongKe()` (thời gian 50 lệnh gần nhất); `?xu=N` chỉ còn khi máy tự tính.
 - Tài khoản (`tai-khoan.js`, chi tiết và an toàn mật khẩu ở `choi-chung/README.md` mục Tài khoản): người mới thấy trang Đăng nhập trước (mục 6, Màn tải và cổng vào), "Chơi ngay" là chơi khách không cần đăng ký; Cài đặt, dòng **Tài khoản**, nút **Đăng ký / Đăng nhập** mở màn đăng ký tên (3-24 ký tự `a-z 0-9 _`) + mật khẩu (từ 8 ký tự), không email; đăng ký giữ nguyên UID nên tiến trình, bạn bè, bể cá giữ nguyên; máy khác đăng nhập bằng tên đó, tiến trình khách trên máy đó gộp vào tài khoản; **Đăng xuất** lưu lên máy chủ trước rồi về trang đăng nhập.

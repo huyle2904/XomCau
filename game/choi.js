@@ -1111,7 +1111,7 @@ if (S.mat) nv.datMat(S.mat);
 G.capNhatHud();
 beCa = taoBeCa({ G, S, VP, rig, chuHud, luuNgay });
 taoViecNpc({ G, S, NPC, VP, chuHud, luuNgay, chupCanh, amThanh }); // đổi rác (bác Lâm), chụp ảnh check-in (chị Thảo)
-quanNuoc = taoQuanNuoc({ G, S, NPC, VP, chuHud, luuNgay, khopPixel, amThanh, daVao: () => daVao }); // quán nước chú Bảy
+quanNuoc = taoQuanNuoc({ G, S, NPC, VP, chuHud, luuNgay, khopPixel, amThanh, daVao: () => daVao, mayChu: () => kinhTe.bat }); // quán nước chú Bảy
 donHang = taoDonHang({ G, S, NPC, chuHud, luuNgay, amThanh, coAnhCa: (l) => !!rig.ca[l.id] }); // đơn hàng bà Sáu
 // ---------- thú cưng ----------
 // Thú của mình chạy nết ở máy này (thu-cung.js); thú của người câu giả và người thật chỉ là diễn viên (thu-cung-canh.js).
@@ -1130,7 +1130,7 @@ thuCungCanh = await taoThuCungCanh({ canh, VP, lopNhan, hienTen: () => S.caiDat.
   return null;
 });
 thuCung = taoThuCung({
-  S, VP, loai: G.loai,
+  S, VP, loai: G.loai, gui: G.gui,
   loaiRac: (map, loaiNuoc) => loaiTaiCho(G.LOAI.filter((l) => l.vung === map && l.hiem === 'rac'), loaiNuoc),
   bao: (chu) => chuHud(chu),
   doi: () => {
@@ -1186,7 +1186,7 @@ function capNhatNutXe() {
   nutXe.dataset.chuThich = xe.dangCuoi() ? 'Xuống xe (X)' : 'Lên xe (X)';
 }
 xe = taoXe({
-  S, VP, canh, nv,
+  S, VP, canh, nv, gui: G.gui,
   bao: (chu) => chuHud(chu),
   dangCau: () => cauCa.cau.buoc !== 'khong',
   doi: () => {

@@ -30,6 +30,13 @@ const LOI = {
   'da-co': 'Món này có rồi.',
   'toi-da': 'Đã nâng tối đa.',
   'kt-tat': 'Máy chủ chưa bật kinh tế cho khu này.',
+  'dang-uong': 'Ly này đang uống, hết tác dụng mới gọi lại được.',
+  'chua-co': 'Chưa có bé này.',
+  'con-no': 'Bé còn no bụng.',
+  'het-hat': 'Hết hạt rồi, ghé Bé Na mua thêm nha!',
+  'chua-toi-gio': 'Bé chưa tìm thêm được gì, chờ chút nha.',
+  'khong-doi-duoc': 'Chỉ đổi rác thường; đồ quý đem ra chợ bán.',
+  'npc-khong-doi': 'Người này không đổi rác.',
 };
 export const chuLoi = (loi) => LOI[loi] || (loi ? `Máy chủ từ chối (${loi}).` : 'Mất mạng, chưa ghi được. Có mạng lại thử nha.');
 

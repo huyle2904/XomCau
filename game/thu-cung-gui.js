@@ -64,8 +64,8 @@ export function taoThuCungGui({ G, S, VP, NPC, thuCung, diBeNa, ganBeNa }) {
     'thu-chon': (el) => { thuCung.chon(el.dataset.id); veLai(); },
     'thu-nha': () => { thuCung.chon(''); veLai(); },
     'thu-an': (el) => { thuCung.choAn(el.dataset.id); veLai(); },
-    'thu-mua': (el) => { if (ganBeNa()) thuCung.mua(el.dataset.id); veLai(); },
-    'thu-hat': (el) => { if (ganBeNa()) thuCung.muaDoAn(Number(el.dataset.so)); veLai(); },
+    'thu-mua': (el) => { if (ganBeNa()) thuCung.mua(el.dataset.id, 'be-na'); veLai(); },
+    'thu-hat': (el) => { if (ganBeNa()) thuCung.muaDoAn(Number(el.dataset.so), 'be-na'); veLai(); },
     'thu-ten-mo': (el) => G.mo('thu-cung-ten', { id: el.dataset.id }),
   });
   G.themMan('thu-cung-ten', 'Đặt tên thú cưng', veTen, {

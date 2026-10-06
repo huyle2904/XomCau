@@ -207,10 +207,11 @@ export function ketLeHoi(le) { leHoi = le; }
 let heSoBanQt = () => 1; // sự kiện nhân xu bán của trang quản trị (qua-tang.js), chỉ khi bán thật cho NPC
 export function ketHeSoBanQt(f) { heSoBanQt = f; }
 // Kinh tế máy chủ (kinh-te.js): khu đã bật thì mỗi việc kinh tế gửi một lệnh; việc chắc chắn vẫn tính trước trên máy để hiện ngay,
-// ảnh máy chủ trả về đè lên (từ chối thì số về đúng). gui(tên, tham số) trả Promise kết quả hoặc null khi máy tự tính.
+// ảnh máy chủ trả về đè lên (từ chối thì số về đúng). gui(tên, tham số, tuỳ chọn KT.lenh) trả Promise kết quả hoặc null khi máy
+// tự tính; module khác gọi G.gui.
 let KT = null;
 export function ketKinhTe(k) { KT = k; }
-const gui = (ten, thamSo) => (KT?.bat ? KT.lenh(ten, { p_khu: KT.khu, ...thamSo }) : null);
+export const gui = (ten, thamSo, tuy) => (KT?.bat ? KT.lenh(ten, { p_khu: KT.khu, ...thamSo }, tuy) : null);
 
 export function giaBan(c, npc = null) {
   const l = loai(c.id);

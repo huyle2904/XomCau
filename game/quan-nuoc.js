@@ -7,6 +7,7 @@
 //   kn         nhân kinh nghiệm mỗi con câu được (gui-man.js khiCauDuoc, móc heSoKn)
 // Không cộng dồn cùng loại: ly đang uống thì không gọi lại được tới khi hết; các ly khác nhau dùng cùng lúc được.
 // "Phút chơi": chỉ đếm khi đã vào game và tab đang mở (S.doUong { id: giây còn lại }, lưu cùng tiến trình nên F5 vẫn còn).
+// Khu máy chủ quyết kinh tế: gọi ly qua goi_nuoc, hết hạn theo giờ thật của máy chủ (ảnh kinh tế trả giây còn lại).
 // HUD: hàng chip dưới khung việc (trên trái), mỗi ly đang uống một chip icon pixel + đồng hồ m:ss, rê chuột xem tác dụng.
 import { anhIcon } from './du-lieu.js';
 
@@ -25,7 +26,7 @@ export function chuTacDung(hu) {
   }[k] || '';
 }
 
-export function taoQuanNuoc({ G, S, NPC, VP, chuHud, luuNgay, khopPixel, amThanh, daVao }) {
+export function taoQuanNuoc({ G, S, NPC, VP, chuHud, luuNgay, khopPixel, amThanh, daVao, mayChu = () => false }) {
   const DS = VP.doUong || [];
   const theoId = new Map(DS.map((d) => [d.id, d]));
   const so = (n) => n.toLocaleString('vi-VN');
@@ -61,6 +62,7 @@ export function taoQuanNuoc({ G, S, NPC, VP, chuHud, luuNgay, khopPixel, amThanh
     if (S.xu < d.gia) return chuHud('Không đủ xu rồi!');
     S.xu -= d.gia;
     S.doUong = { ...S.doUong, [id]: d.phut * 60 };
+    G.gui('goi_nuoc', { p_npc: npc, p_id: id }); // máy chủ ghi hết hạn theo giờ thật, từ chối thì ảnh trả về bỏ ly
     amThanh.phat('duoc');
     chuHud(`${NPC[npc].quanNuoc.camOn} <b>${d.ten}</b>: ${chuTacDung(d.hieuUng).toLowerCase()} trong ${d.phut} phút`);
     G.capNhatHud();
@@ -99,9 +101,11 @@ export function taoQuanNuoc({ G, S, NPC, VP, chuHud, luuNgay, khopPixel, amThanh
   let tTruoc = performance.now();
   setInterval(() => {
     const now = performance.now();
-    const dt = Math.min(5, (now - tTruoc) / 1000); // tab ngủ lâu (máy khoá) không tính
+    // máy chủ quyết (kinh-te.js): hết hạn theo giờ thật, đếm cả lúc ẩn tab; không thì phút chơi, tab ngủ lâu không tính
+    const may = mayChu();
+    const dt = may ? (now - tTruoc) / 1000 : Math.min(5, (now - tTruoc) / 1000);
     tTruoc = now;
-    if (!daVao() || document.hidden) return veChip();
+    if (!may && (!daVao() || document.hidden)) return veChip();
     let doi = false;
     for (const id of Object.keys(S.doUong)) {
       S.doUong[id] -= dt;
