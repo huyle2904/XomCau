@@ -1521,8 +1521,9 @@ function goiYNoi(n, gan) {
 }
 function veHtml() {
   if (!canh.T.M) return;
-  const tapTrung = NV.dangHuongDan() || !!G.dangMo() || G.dangMoBen() || !!nhaGui?.dangTrangTri();
-  gui.classList.toggle('tap-trung', tapTrung);
+  const moBang = !!G.dangMo() || G.dangMoBen() || !!nhaGui?.dangTrangTri();
+  gui.classList.toggle('tap-trung', moBang || NV.dangHuongDan());
+  gui.classList.toggle('mo-bang', moBang); // loa chỉ thu khi có bảng trên điện thoại; lúc hướng dẫn vẫn đọc trọn tin
   const buoc = cauCa.cau.buoc;
   const d = nv.dinhDau(canh.lopY);
   const tren = canh.raManHinh(d.x, d.y);

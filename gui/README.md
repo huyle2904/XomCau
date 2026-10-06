@@ -144,7 +144,7 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
   - Hộp thoại sát mép, ruy băng đè lên thanh tre, thân hộp cuộn bên trong; lưới trong hộp tự đổi số cột.
   - Tủ đồ (bảng bên `#bang-ben`, rộng tới 560): ảnh xem nhân vật nhỏ (117x126) đứng cột trái cạnh danh sách, 8 nút hướng xếp 4 x 2 dưới ảnh; cột phải là hàng thẻ (Tóc, Áo...) và lưới 3 cột ô đồ 54 px có tên, thấy trọn ít nhất hai hàng; ảnh nhân vật trong ô vẽ 2/3 cỡ (`data-k-hien`) cho sắc nét ở cỡ nhỏ.
   - Cửa hàng mọi quầy (Ông Ba, anh Tuấn, cô Mai, chị Hai, bé Na, cô Út) và Bản đồ: ô hàng nằm ngang (ảnh 64 bên trái, bên phải là tên, loại và nút giá cao 40), ảnh thẻ Bản đồ thấp 64 px, nên nút chính (Mua, Bán hết, Đi nhanh tới) thấy ngay ở 844x390 không cần cuộn.
-  - Chế độ tập trung (`#gui.tap-trung`: đang hướng dẫn, mở hộp thoại, bảng bên hay bảng Trang trí): loa thu một dòng ngắn rộng tối đa 220, NPC động không nói chèn, bảng Thi câu thu thành chip (bấm để mở).
+  - Chế độ tập trung (`#gui.tap-trung`: đang hướng dẫn, mở hộp thoại, bảng bên hay bảng Trang trí): NPC động không nói chèn, bảng Thi câu thu thành chip (bấm để mở). Loa luôn hiện trọn tin; chỉ trên điện thoại lúc mở bảng (`#gui.mo-bang`) mới thu một dòng ngắn rộng tối đa 220.
   - Chữ theo thiết bị chạm: lời NPC có biến `{nutXe}` (`npc/du-lieu.json`) thành "nút xe trên màn hình" hay "phím X"; showroom xe, lời mua xe cũng vậy; không còn nhắc Space, X, WASD trên màn chạm.
 - Khung pixel không co giãn lẻ: trên điện thoại đổi chỗ, đổi cỡ hộp, đổi cỡ chữ, nút không chữ thu n - 1 px thiết bị mỗi pixel; chữ nhỏ nhất khoảng 11 đến 12 px CSS (nhãn "Câu" trên nút câu đã thu khoảng 11 px).
 - Vùng chạm nhỏ nhất khoảng 40 px CSS (chip nhỏ được nới vùng bấm vô hình).
