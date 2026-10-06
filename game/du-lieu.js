@@ -26,6 +26,7 @@ export const DUONG = {
   npcDong: url('../npc/npc-dong.json'), // NPC động: nhân vật mạng chế, chích điện, bị công an dí (npc/README.md mục NPC động)
   rig: url('../nhan-vat/anh/rig.json'), // cá trong cảnh (`ca`); nhân vật pixel B ở pixel/rig-pixel.json cạnh nó (nhan-vat/README.md)
   anhCa: url('../sinh-vat/anh/canh/'), // sinh vật giơ trên tay, diễn viên mềm (rig.json trường ca)
+  rigMem: url('../nhan-vat/anh/mem/rig-mem.json'), // bản thử mềm ?mem=1: rig ghép mảnh 3 hướng (nhan-vat/cong-cu/dung_mem.py)
   // sinh vật trong GUI: ảnh thẻ nét `the` và bóng mục chưa mở `theBong` (sinh-vat/cong-cu/xuat_the.py)
   sinhVat: { the: url('../sinh-vat/anh/the/'), theBong: url('../sinh-vat/anh/the-bong/') },
   vatPham: { the: url('../vat-pham/anh/the/'), theBong: url('../vat-pham/anh/the-bong/') },
@@ -33,7 +34,8 @@ export const DUONG = {
   // map/bo-song đóng băng, đang ẩn: thêm lại một dòng `{ json }` là map cũ chạy lại được)
   maps: {
     'ben-ong-ba': { json: url('../map/ben-ong-ba/ben-ong-ba.json'), vat: url('../map/ben-ong-ba/vat.json') },
-    'pho-cau-son': { json: url('../map/pho-cau-son/pho-cau-son.json'), vat: url('../map/pho-cau-son/vat.json') },
+    // mem: nền mềm và lớp che của bản thử ?mem=1 (map/cong-cu/dung_pho_mem.py)
+    'pho-cau-son': { json: url('../map/pho-cau-son/pho-cau-son.json'), vat: url('../map/pho-cau-son/vat.json'), mem: url('../map/pho-cau-son/nen-mem/mem.json') },
     'doi-thong-thac-bac': { json: url('../map/doi-thong-thac-bac/doi-thong-thac-bac.json'), vat: url('../map/doi-thong-thac-bac/vat.json') },
   },
   // map nhà riêng theo cấp (`nha[].map` của vat-pham/du-lieu.json, map lưới ô ở map/<id>/): không nằm trong `maps` (không ở Bản đồ,

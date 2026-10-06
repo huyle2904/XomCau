@@ -10,6 +10,7 @@
 //   co về màn hình (px thiết bị) bằng lọc tuyến tính, hệ số co trong (0,5; 1].
 import { Application, Assets, Container, Graphics, Rectangle, RenderTexture, Sprite, Texture, TextureSource } from './vendor/pixi-8.21.0.min.js';
 import * as RigMod from './rig-nhan-vat.js';
+import { NhanVatMem, taiRigMem } from './rig-mem.js';
 import {
   buocTruot, diemGanNhat, dienTichDaGiac, doPhong, giaoHop, heSoVe, hopBaoDaGiac, hopTuXYWH, huongTheo8, kep, kepCamera,
   khoangCachVien, laLen, taoLuoi, taoVaCham, timDuongTho, trongDaGiac, trongHop,
@@ -107,7 +108,7 @@ export async function taoCanh(tuyChon) {
   }
   // thư viện vật của map cũ: chỉ tải khi `maps` còn map cũ (Ao Làng, Bờ Sông đang ẩn thì không tải)
   const coMapCu = Object.values(o.maps).some((m) => !m.vat);
-  const [rig, atlas] = await Promise.all([taiRigLai(), coMapCu ? layJson(o.vatCu) : { trang: [], vat: {} }]);
+  const [rig, atlas, rigMem] = await Promise.all([taiRigLai(), coMapCu ? layJson(o.vatCu) : { trang: [], vat: {} }, o.rigMem ? taiRigMem(o.rigMem) : null]);
   const gocVatCu = gocCua(o.vatCu);
   const trangAtlas = await Promise.all(atlas.trang.map((t) => taiTex(new URL(t.anh, gocVatCu).href)));
   const texVat = new Map();
@@ -219,8 +220,9 @@ export async function taoCanh(tuyChon) {
     t.source.scaleMode = 'linear';
     return t;
   })();
+  // bản thử mềm (o.rigMem, ?mem=1): mọi người vẽ bằng rig mềm (rig-mem.js), cùng API
   function taoNhanVat(tp, px = rig.pixel) {
-    const n = new NhanVat(rig, tp, px);
+    const n = rigMem ? new NhanVatMem(rigMem, tp) : new NhanVat(rig, tp, px);
     n.lopMin = MIN;
     n.removeChildAt(0).destroy();
     const bong = new Sprite(texBong);
@@ -403,14 +405,30 @@ export async function taoCanh(tuyChon) {
         ...(chuaCo && { trangThai: 'dong-tam', baoDong: `<b>${c.nhan || 'Cổng'}</b> đi ${o.tenMap?.(den[0].map) || den[0].map}: <b>Sắp mở</b>, chờ loa báo nha.` }),
       };
     });
+    // bản thử mềm: nền là ảnh mềm (cfg.mem: mem.json của nen-mem/, mảnh nền + lớp che cắt từ ảnh mềm), lọc tuyến tính có mipmap
+    const mem = o.rigMem && cfg.mem ? await layJson(cfg.mem, { cache: 'no-cache' }).catch(() => null) : null;
+    if (mem) {
+      const g = gocCua(cfg.mem);
+      def.nen = mem.nen.map((d) => ({ ...d, file: new URL(d.file, g).href }));
+      def._che = mem.che.map((c) => ({ ...c, file: new URL(c.file, g).href }));
+    }
+    const urlChe = [...new Set((def._che || []).map((c) => c.file))];
     const dsFile = [...new Set(Object.values(thuVien).map((d) => d.file))];
     const urlNen = (def.nen || []).map((d) => new URL(d.file, def.goc).href);
     const urlVat = dsFile.map((f) => new URL(f, gocVat).href);
-    const [nen, ...bangAnh] = await Promise.all([Promise.all(urlNen.map(taiTex)), ...urlVat.map(taiTex)]);
+    const [nen, texChe, ...bangAnh] = await Promise.all([Promise.all(urlNen.map(taiTex)), Promise.all(urlChe.map(taiTex)), ...urlVat.map(taiTex)]);
+    if (mem) {
+      for (const t of [...nen, ...texChe]) {
+        t.source.scaleMode = 'linear';
+        t.source.autoGenerateMipmaps = true;
+      }
+      const nguonChe = new Map(urlChe.map((u, i) => [u, texChe[i].source]));
+      for (const c of def._che) c.tex = new Texture({ source: nguonChe.get(c.file), frame: new Rectangle(...c.khung) });
+    }
     const bang = new Map(dsFile.map((f, i) => [f, bangAnh[i]]));
     const nho = new Map();
     def._tex = { nen };
-    def._urls = [...urlNen, ...urlVat]; // ảnh của map, bỏ khỏi bộ nhớ khi rời map (boAnhMap)
+    def._urls = [...urlNen, ...urlChe, ...urlVat]; // ảnh của map, bỏ khỏi bộ nhớ khi rời map (boAnhMap)
     def._vat = (vid) => {
       if (!nho.has(vid)) {
         const d = thuVien[vid];
@@ -528,20 +546,33 @@ export async function taoCanh(tuyChon) {
     (def.nen || []).forEach((d, i) => {
       const sp = new Sprite(def._tex.nen[i]);
       sp.position.set(d.x, d.y);
+      sp.width = d.w; // nền mềm: ảnh 2 px mỗi ô
+      sp.height = d.h;
       lopNen.addChild(sp);
       M.tiles.push({ d, sp, tex: null });
     });
     for (const v of def.vat || []) {
       const kv = def._vat(v.id);
       if (!kv) continue;
+      const g = hopVatO(kv, v);
+      M.hopVat.push(...g.chan);
+      if (def._che) continue; // bản thử mềm: ảnh mềm đã vẽ sẵn vật, chỉ giữ hộp chặn
       const sp = new Sprite(kv.khung[0]);
       datSpriteO(sp, kv.d, v.x, v.y, v.lat);
       lopY.addChild(sp);
-      const g = hopVatO(kv, v);
       const q = { id: v.id, x: v.x, y: v.y, sp, d: kv.d, khung: kv.khung, mo: !!kv.d.mo, anh: g.anh, pha: Math.random() * 10 };
       M.vats.push(q);
-      M.hopVat.push(...g.chan);
       if (kv.khung.length > 1 && kv.d.fps) M.dongHo.push(q);
+    }
+    // lớp che cắt từ ảnh mềm: người có chân trên đường `neo` thì đứng sau (mờ như vật cao, xoá cần ở lớp mịn)
+    for (const c of def._che || []) {
+      const sp = new Sprite(c.tex);
+      sp.position.set(c.x, c.y);
+      sp.width = c.w;
+      sp.height = c.h;
+      sp.zIndex = c.neo;
+      lopY.addChild(sp);
+      M.vats.push({ id: c.id, x: c.x + c.w / 2, y: c.neo, sp, d: { fps: 0 }, khung: [c.tex], mo: c.mo !== false, anh: [c.x, c.y, c.x + c.w, c.y + c.h], pha: 0 });
     }
     // Con vật, thuyền: đường gấp khúc chạy theo thời gian (giây), mỗi đoạn đi hết l / tocDo giây; `dung: [[i, giây]]` dừng ở
     // điểm i (quay theo hướng vừa đi). Không có `chuKy`: đường khép kín (điểm cuối nối về điểm đầu), lặp mãi, mỗi con lệch pha
@@ -1029,10 +1060,45 @@ export async function taoCanh(tuyChon) {
     const nuaC = T.caoKhung / T.zoom / 2;
     return { trai: T.camX - nuaR, phai: T.camX + nuaR, tren: T.camY - nuaC, duoi: T.camY + nuaC };
   }
+  // Bản thử mềm: canvas đúng px thiết bị, theGioi phóng sF lẻ (không phóng nguyên lần), ảnh lọc tuyến tính; camera không làm tròn
+  // (trượt mượt từng phần px), vẫn kẹp trong map. Góc nhìn như map lưới ô (tinhS: khung 960x540 ô phủ kín màn).
+  function datCameraMem(M, d, dev) {
+    const { sF } = tinhS(M, dev);
+    const vw = dev.w / sF, vh = dev.h / sF;
+    if (vw !== T.vw || vh !== T.vh || sF !== T.sF || d !== T.dprO) {
+      Object.assign(T, { s: sF, sF, vw, vh, dprO: d });
+      app.renderer.resize(dev.w, dev.h, 1);
+      app.canvas.style.width = `${dev.w / d}px`;
+      app.canvas.style.height = `${dev.h / d}px`;
+      app.canvas.style.imageRendering = 'auto';
+      locTheoCo(sF / 2);
+    }
+    T.zoom = sF / d;
+    T.q = sF;
+    T.rongKhung = dev.w / d;
+    T.caoKhung = dev.h / d;
+    let fx = nv.x, fy = nv.y - 40 * M.tl;
+    const cd = T.camDi;
+    if (cd) {
+      const den = cd.den || { x: fx, y: fy };
+      const u = cd.T > 0 ? Math.min(1, cd.t / cd.T) : 1;
+      const e = u * u * (3 - 2 * u);
+      fx = cd.tu.x + (den.x - cd.tu.x) * e;
+      fy = cd.tu.y + (den.y - cd.tu.y) * e;
+      if (!cd.den && u >= 1) T.camDi = null;
+    }
+    T.trai = kep(fx - vw / 2, 0, Math.max(0, M.rong - vw));
+    T.tren = kep(fy - vh / 2, 0, Math.max(0, M.cao - vh));
+    T.camX = T.trai + vw / 2;
+    T.camY = T.tren + vh / 2;
+    theGioi.scale.set(sF);
+    theGioi.position.set(-T.trai * sF, -T.tren * sF);
+  }
   function datCameraO() {
     const M = T.M;
     const d = dpr();
     const dev = kichThuocThietBi();
+    if (rigMem && !M.def.nha) return datCameraMem(M, d, dev);
     const { s, sF } = tinhS(M, dev);
     const vw = Math.ceil(dev.w / sF - 1e-9), vh = Math.ceil(dev.h / sF - 1e-9);
     if (vw !== T.vw || vh !== T.vh || s !== T.s || sF !== T.sF || d !== T.dprO) {

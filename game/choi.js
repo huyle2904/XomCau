@@ -71,9 +71,12 @@ const VAO_NHA = query.get('nha') === '1';
 // ?than=meowa: chỉ để thử, người chơi dùng bộ thân Meowa (nhan-vat/anh/pixel/meowa/: đứng 5 hướng, đi trái, xuống-trái), người khác
 // giữ bộ chuẩn; không đổi bản lưu
 const THAN_THU = query.get('than') === 'meowa' ? 'meowa' : null;
+// ?mem=1: bản thử nhân vật, map mềm (rig-mem.js, nền mềm Phố Cầu Son); bản lưu riêng, lần đầu vào thẳng Phố mặc bộ Luffy, bỏ hướng
+// dẫn, có cần và mồi để câu ngay. Không có tham số thì game y như cũ.
+const MEM = query.get('mem') === '1';
 // map nhà riêng theo cấp (vat-pham/du-lieu.json `nha`): cảnh nạp được nhưng không ở Bản đồ, link mời (du-lieu.js mapNha)
 const MAP_NHA = Object.fromEntries((VP.nha || []).map((n) => [n.map, DUONG.mapNha(n.map)]));
-const KHOA_LUU = 'xom-cau:choi:v1';
+const KHOA_LUU = MEM ? 'xom-cau:choi:mem' : 'xom-cau:choi:v1';
 const ICON = DUONG.icon;
 const $ = (s) => document.querySelector(s);
 const chon1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
@@ -136,6 +139,15 @@ const luuMay = query.get('mang') === '0' ? null : await taoLuuMay({ G, S, khoaLu
 if (luuMay) batVanHanh({ D: luuMay.duLieu, S, G, layMap: () => canh.T.M?.id || S.map });
 if (luuMay) luu = await luuMay.lucDau(luu);
 if (luu) G.napS(luu);
+if (MEM && !luu) {
+  const luffy = { toc: 'toc-ngan', ao: 'ao-luffy', quan: 'quan-luffy', dep: 'dep-rom-vang', non: 'mu-rom-luffy', mat: 'nam' };
+  Object.assign(S, { ten: 'Luffy Mềm', map: 'pho-cau-son', viTri: null, moDau: 'bo-qua', trangPhuc: luffy, xu: 5000 });
+  for (const id of Object.values(luffy)) S.doCo.add(id);
+  S.canCo.add(S.can);
+  for (const k of Object.keys(S.soMoi)) S.soMoi[k] = 99;
+  luu = {}; // như bản lưu cũ đã qua chuỗi người mới: vào thẳng map bằng màn xe buýt
+}
+if (MEM && S.map !== 'pho-cau-son') Object.assign(S, { map: 'pho-cau-son', viTri: null }); // bản thử luôn mở ở Phố
 // ?xu=N chỉ khi chạy máy làm game (localhost): đặt xu để thử mua đồ, xe, nhà
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && query.has('xu')) S.xu = Math.max(0, Math.floor(Number(query.get('xu')) || 0));
 // map của bản lưu không còn trong game (Ao Làng, Bờ Sông tạm gác): về spawn Bến Cây Gạo, xu, cá, đồ giữ nguyên; 'nha' là nhà riêng
@@ -475,6 +487,7 @@ const canh = await taoCanh({
   rig: DUONG.rig,
   gocCa: DUONG.anhCa,
   thanThu: THAN_THU,
+  rigMem: MEM ? DUONG.rigMem : null,
   hoSoNpc: (id) => NPC[id],
   tenMap: (id) => TEN_MAP[id] || id,
   goc: S.caiDat.gocNhin,
