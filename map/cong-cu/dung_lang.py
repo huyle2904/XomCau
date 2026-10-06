@@ -3,7 +3,7 @@ gỗ), đường cong, sân đất, mặt nước theo hình (ao, hồ, suối),
 từ thư viện vật mềm và vật riêng; lớp nước động (lấp lánh trôi theo dòng, bọt chân đập, chân bánh xe) xuất riêng.
 
 Vào: map/<id>/du-lieu.json (nguồn duy nhất; `nguon`: thư mục ảnh GPT của map), map/thu-vien-mem/vat.json + vat-mem.webp.
-Ra:  map/<id>/<id>.json, vat.json, vat-rieng.webp, nuoc-truoc-*.webp (lớp nước che chân vật đứng trong nước), nen/, nuoc/,
+Ra:  map/<id>/<id>.json, vat.json, vat-rieng.webp, nen/, nuoc/,
      xem/map-toan-canh.png. Ảnh soi ngoài repo: <TEMP>/xomcau-lang/<id>-va-cham.png, <id>-nen-k2.png.
 Chạy: python map/cong-cu/thu_vien_mem.py && python map/cong-cu/dung_lang.py <id>
 """
@@ -27,11 +27,11 @@ from map_mem import (CHAT_NEN, K, MANH, MANH_BOT, MAU_BONG, MAU_BOT, VIEN, bien_
 
 TV = MAP / "thu-vien-mem"
 SOI = Path(tempfile.gettempdir()) / "xomcau-lang"
-# Vân: file, màu đích Lab, độ lệch giữ lại, cỡ lặp px, phần giữa giữ lại (van-nuoc-ngot loang trắng 4 mép: lấy 62% giữa)
+# Vân: file, màu đích Lab, độ lệch giữ lại, cỡ lặp px, phần giữa giữ lại (van-nuoc-ngot loang trắng 4 mép: lấy 60% giữa rồi làm liền mép)
 VAN = {
     "co-dong": ("van-co-dong", "#7CC64C", 0.85, 640, 0.92),
     "dat": ("van-dat", "#C9A26C", 0.85, 640, 0.90),
-    "nuoc-ngot": ("van-nuoc-ngot", "#4DB8DC", 0.85, 768, 0.62),
+    "nuoc-ngot": ("van-nuoc-ngot", "#4DB8DC", 0.85, 768, 0.60),
     "go": ("van-go", "#A9773F", 1.0, 360, 0.90),
     "da-lat": ("van-da-lat", "#CFC6B2", 0.95, 420, 0.70),
     "ruong": ("van-ruong", "#B9B45A", 0.95, 480, 0.90),
@@ -108,7 +108,6 @@ def main(id_):
     mc.ghi(THU / "vat-rieng.webp", at_r)
     muc = {i: {**m, "file": "../thu-vien-mem/" + m["file"], "nguon": "thư viện mềm: " + m["nguon"]} for i, m in tv.items()}
     muc.update(muc_r)
-    nuoc_truoc = {c["id"]: c["nuocTruoc"] for c in D["vatRieng"] if c.get("nuocTruoc")}
 
     def anh_vat(i, lat=False):
         m = muc[i]
@@ -131,6 +130,8 @@ def main(id_):
         duong_b |= hinh_mask([{"duong": d["diem"], "rong": d["rong"], "vong": d.get("vong", False)}], PH, PW)
     for q in D.get("quangTruong", []):
         duong_b |= hinh_mask([{"elip": [q["tam"][0], q["tam"][1], q["r"], q["r"]]}], PH, PW)
+    for p_ in D.get("duongCat", []):  # thu hẹp đường về bề ngang mặt cầu ở hai đầu cầu
+        duong_b &= ~mc.da_giac(PH, PW, p_, K)
     duong_o = cv2.resize(duong_b.astype(np.float32), (W, H), interpolation=cv2.INTER_AREA) >= 0.5
     sd_duong = mc.kc_co_dau(duong_b) + (mc.nhieu(PH, PW, 30, 15) - 0.5) * 5 * K
     duong_a = mc.mep(sd_duong) * (1 - nuoc_a)
@@ -199,6 +200,22 @@ def main(id_):
     for (x, y) in poisson(lau_m, dk.get("bo", {}).get("lau", 0), 60 * K, rng):
         a = dc["lau"][rng.integers(len(dc["lau"]))]
         dan_rgba(img, a, x - a.shape[1] // 2, y - a.shape[0])
+    # thác nhỏ bậc đá vẽ vào nền: mỗi bậc một hàng đá cuội cắt ngang dòng (vuông góc hướng chảy), nước sáng sau bậc, liền
+    # mạch với suối
+    for th in D.get("thac", []):
+        dx, dy = np.array(th["huong"], np.float32) / np.hypot(*th["huong"])
+        px, py = -dy, dx
+        for i in range(th["bac"]):
+            cx = th["tam"][0] + dx * (i - (th["bac"] - 1) / 2) * th["cach"]
+            cy = th["tam"][1] + dy * (i - (th["bac"] - 1) / 2) * th["cach"]
+            nua = th["rong"] / 2 + 6
+            sang_b = hinh_mask([{"duong": [[cx + dx * 4 - px * nua, cy + dy * 4 - py * nua], [cx + dx * 4 + px * nua, cy + dy * 4 + py * nua]], "rong": 7}], PH, PW)
+            img = mc.tron(img, np.clip(img * 1.18 + 0.06, 0, 1), cv2.GaussianBlur(sang_b.astype(np.float32), (0, 0), 2) * nuoc_a * 0.8)
+            for t in np.arange(-nua, nua + 1, 13):
+                a = dc["da"][rng.integers(len(dc["da"]))]
+                x = int((cx + px * (t + rng.normal(0, 2))) * K)
+                y = int((cy + py * (t + rng.normal(0, 2))) * K)
+                dan_rgba(img, a, x - a.shape[1] // 2, y - a.shape[0] // 2)
     sen_m = hinh_mask(D.get("sen", []), PH, PW) & (kc_trong > 6)
     for (x, y) in poisson(sen_m, 40, 22 * K, rng):
         a = dc["sung"][rng.integers(len(dc["sung"]))]
@@ -229,11 +246,8 @@ def main(id_):
 
     # ---------- vật: bóng ----------
     cam_rai = (cv2.distanceTransform((duong_a <= 0.01).astype(np.uint8), cv2.DIST_L2, 5) < 30 * K) | (nuoc_a > 0.01) | (TF_a_tat > 0.01)
-    # vật chưa có ảnh nguồn: dùng tạm vật thư viện cùng vai (`thayTam`), có ảnh thì dựng lại là tự thay
-    tam = D.get("thayTam", {})
-
     def hop_anh(v):
-        m = muc.get(v["id"]) or muc.get(tam.get(v["id"]))
+        m = muc.get(v["id"])
         if not m:
             return None
         w_, h_ = m["khung"][0][2] / K, m["khung"][0][3] / K
@@ -245,9 +259,6 @@ def main(id_):
            if not any((h := hop_anh(v)) and h[0] < q[2] - 6 and q[0] + 6 < h[2] and h[1] < q[3] and q[1] < h[3] - 20 for q in dat)]
     ds_vat = []
     for v in D["vat"] + rai:
-        if v["id"] not in muc and tam.get(v["id"]) in muc:
-            print(f"  ! tạm dùng {tam[v['id']]} thay {v['id']}")
-            v = {**v, "id": tam[v["id"]], "goc": v["id"]}
         if v["id"] in muc:
             ds_vat.append(v)
         else:
@@ -300,37 +311,6 @@ def main(id_):
         net_go = np.clip(1 - np.abs(mc.kc_co_dau(kb["T"])) / 1.1, 0, 1) * ndi.binary_dilation(kb["F"], iterations=2) * kb["T_a"]
         img = mc.tron(img, VIEN, net_go * 0.85)
 
-    # ---------- lớp nước che chân vật đứng trong nước (bánh xe): cắt từ nền đã bake, viền bọt trên ----------
-    them = {}
-    for vv in ds_vat:
-        h_n = nuoc_truoc.get(vv["id"])
-        if not h_n:
-            continue
-        a, neo = anh_vat(vv["id"], vv.get("lat"))
-        x0 = int(round(vv["x"] * K - neo[0])) - 8
-        x1 = x0 + a.shape[1] + 16
-        y1 = int(round(vv["y"] * K)) + 6 * K
-        y0 = y1 - (h_n + 6) * K
-        crop = img[y0:y1, x0:x1].copy()
-        hh, ww = y1 - y0, x1 - x0
-        # mặt nước gợn sóng nhẹ (đường cong liền, không chấm), mép trên mềm 2 ô, chỉ phủ chỗ là nước của nền
-        xx = np.arange(ww, dtype=np.float32)
-        song = 6 * K + 1.6 * K * np.sin(xx / (9 * K) + 0.7) + 0.8 * K * np.sin(xx / (3.7 * K))
-        rr = np.arange(hh, dtype=np.float32)[:, None]
-        mat = np.clip((rr - song[None, :]) / (2 * K) + 0.5, 0, 1)
-        al = nuoc_a[y0:y1, x0:x1] * mat
-        bot = np.clip(1 - np.abs(rr - song[None, :] - 1.2 * K) / (1.4 * K), 0, 1)
-        crop = mc.tron(crop, MAU_BOT, bot * 0.95)
-        rgba = np.dstack([crop, al]).astype(np.float32)
-        ten = f"{vv['id']}-nuoc"
-        f = f"nuoc-truoc-{len(them)}.webp"
-        mc.ghi(THU / f, np.pad(rgba, ((2, 2), (2, 2), (0, 0))))
-        h_, w_ = rgba.shape[0] + 4, rgba.shape[1] + 4
-        muc[ten] = {"file": f, "khung": [[0, 0, w_, h_]], "k": K, "fps": 0, "neo": [round((vv["x"] * K - x0 + 2) / K, 2), round((y1 - y0 + 2 - 6 * K) / K, 2) + 0.5],
-                    "chan": None, "mo": False, "nguon": f"cắt từ nền dưới {vv['id']}"}
-        them[ten] = {"id": ten, "x": vv["x"], "y": vv["y"], "lat": False}
-    ds_vat = ds_vat + list(them.values())
-
     # ---------- nước động ----------
     (THU / "nuoc").mkdir(parents=True, exist_ok=True)
     for f in (THU / "nuoc").glob("*.webp"):
@@ -369,6 +349,8 @@ def main(id_):
     for kb in khoi:
         di |= o(kb["T"])
         di &= ~(o(kb["F"], 0.3) & ~o(kb["T"]))
+    for p_ in D.get("diThem", []):  # mặt cầu, lối qua nước
+        di |= mc.da_giac(H, W, p_)
     le = D["camDi"]["le"]
     khung = np.zeros_like(di)
     khung[le:H - le, le:W - le] = True
@@ -400,13 +382,13 @@ def main(id_):
             mc.ghi(THU / ten, m, CHAT_NEN)
             nen.append({"file": ten, "x": c // K, "y": r // K, "w": m.shape[1] // K, "h": m.shape[0] // K})
     dung = sorted({v["id"] for v in ds_vat})
-    vat_json = {i: {kk: vv for kk, vv in muc[i].items() if kk not in ("bong", "nuocTruoc")} for i in dung}
+    vat_json = {i: {kk: vv for kk, vv in muc[i].items() if kk != "bong"} for i in dung}
     (THU / "vat.json").write_text(json.dumps(vat_json, ensure_ascii=False, indent=1), encoding="utf-8")
     gon = [[v["x"], v["y"] + 3, round(muc[v["id"]]["khung"][0][2] / K / 110, 2)] for v in ds_vat if muc[v["id"]].get("noi")]
     out = {
         "id": D["id"], "ten": D["ten"], "o": 16, "mem": {"k": K},
         "kichThuoc": {"w": W, "h": H}, "spawn": D["spawn"], "nen": nen, "taiNguyen": {"baoTruoc": 128},
-        "vat": [{"id": v["id"], "x": v["x"], "y": v["y"] + (1 if v["id"] in them else 0), "lat": bool(v.get("lat")),
+        "vat": [{"id": v["id"], "x": v["x"], "y": v["y"], "lat": bool(v.get("lat")),
                  **({"noi": True} if muc[v["id"]].get("noi") else {})} for v in ds_vat],
         "diDuoc": di_duoc, "nuoc": ds_nuoc, "npc": [], "conVat": [], "cong": D.get("cong", []),
         "nuocMem": {"lapLanh": {"file": "nuoc/lap-lanh.webp", "co": N // K, "alpha": 0.5, "toc": D.get("lapLanh", {}).get("toc", [2, 1])},
@@ -415,8 +397,8 @@ def main(id_):
     (THU / f"{id_}.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     xem = img.copy()
-    for vv in sorted(ds_vat, key=lambda q: (q["y"], q["id"] in them)):
-        a, neo = anh_vat(vv["id"], vv.get("lat")) if vv["id"] not in them else (mc.doc(THU / muc[vv["id"]]["file"]), (muc[vv["id"]]["neo"][0] * K, muc[vv["id"]]["neo"][1] * K))
+    for vv in sorted(ds_vat, key=lambda q: q["y"]):
+        a, neo = anh_vat(vv["id"], vv.get("lat"))
         dan_rgba(xem, a, int(round(vv["x"] * K - neo[0])), int(round(vv["y"] * K - neo[1])))
     SOI.mkdir(parents=True, exist_ok=True)
     mc.ghi(SOI / f"{id_}-nen-k2.png", xem)
@@ -453,7 +435,7 @@ def doi_chieu(D, THU, o_nuoc, duong_o, ds_vat, muc, anh):
         cs, _ = cv2.findContours(m.astype(np.uint8), cv2.RETR_LIST, cv2.CHAIN_APPROX_NONE)
         cv2.drawContours(out, cs, -1, mau, 2)
     for dc in D.get("doiChieu", []):
-        v = next((q for q in ds_vat if q.get("goc", q["id"]) == dc["vat"]), None)
+        v = next((q for q in ds_vat if q["id"] == dc["vat"]), None)
         if not v:
             continue
         m = muc[v["id"]]

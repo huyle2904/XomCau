@@ -1066,5 +1066,571 @@
   "mo": false,
   "bong": null,
   "nguon": "nguon/lan-can-go.webp"
+ },
+ "nha-go-1": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    426,
+    2345,
+    371,
+    254
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   92.82,
+   122.0
+  ],
+  "chan": [
+   -69,
+   -27,
+   69,
+   0
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 12
+  },
+  "nguon": "nguon/nha-go-1.webp"
+ },
+ "nha-go-2": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    0,
+    2345,
+    426,
+    334
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   106.34,
+   162.0
+  ],
+  "chan": [
+   -76,
+   -36,
+   76,
+   0
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 12
+  },
+  "nguon": "nguon/nha-go-2.webp"
+ },
+ "nha-go-3": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    797,
+    2345,
+    318,
+    240
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   69.88,
+   115.0
+  ],
+  "chan": [
+   -55,
+   -26,
+   55,
+   0
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 12
+  },
+  "nguon": "nguon/nha-go-3.webp"
+ },
+ "quay-moi-lang": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    1115,
+    2345,
+    288,
+    204
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   61.9,
+   97.5
+  ],
+  "chan": [
+   -47,
+   -22,
+   47,
+   0
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 8
+  },
+  "nguon": "nguon/quay-moi-lang.webp"
+ },
+ "gieng-da": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    672,
+    1645,
+    128,
+    125
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   28.26,
+   58.5
+  ],
+  "chan": [
+   -26,
+   -16,
+   26,
+   1
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 6
+  },
+  "nguon": "nguon/gieng-da.webp"
+ },
+ "bang-tin": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    916,
+    1645,
+    148,
+    106
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   36.53,
+   49.0
+  ],
+  "chan": [
+   [
+    -34,
+    -6,
+    -26,
+    1
+   ],
+   [
+    26,
+    -6,
+    34,
+    1
+   ]
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 5
+  },
+  "nguon": "nguon/bang-tin.webp"
+ },
+ "chuong-ga": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    1403,
+    2345,
+    205,
+    180
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   50.87,
+   86.0
+  ],
+  "chan": [
+   -42,
+   -19,
+   42,
+   0
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 7
+  },
+  "nguon": "nguon/chuong-ga.webp"
+ },
+ "cay-co-thu": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    0,
+    1921,
+    450,
+    424
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   114.62,
+   204.5
+  ],
+  "chan": [
+   -26,
+   -14,
+   26,
+   2
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "chieu",
+   "dai": 0.4
+  },
+  "nguon": "nguon/cay-co-thu.webp"
+ },
+ "cay-bach-duong": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    578,
+    1101,
+    308,
+    384
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   73.65,
+   187.5
+  ],
+  "chan": [
+   -7,
+   -5,
+   7,
+   1
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "chieu",
+   "dai": 0.5
+  },
+  "nguon": "nguon/cay-bach-duong.webp"
+ },
+ "luong-rau": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    1684,
+    1645,
+    244,
+    52
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   60.75,
+   22.0
+  ],
+  "chan": [
+   -56,
+   -22,
+   56,
+   0
+  ],
+  "mo": false,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 4
+  },
+  "nguon": "nguon/luong-rau.webp"
+ },
+ "hang-rao": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    1440,
+    1645,
+    244,
+    56
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   60.67,
+   25.0
+  ],
+  "chan": [
+   -60,
+   -5,
+   60,
+   1
+  ],
+  "mo": false,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 3
+  },
+  "nguon": "nguon/hang-rao.webp"
+ },
+ "dong-rom": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    540,
+    1645,
+    132,
+    126
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   36.49,
+   59.0
+  ],
+  "chan": [
+   -26,
+   -14,
+   26,
+   1
+  ],
+  "mo": false,
+  "bong": {
+   "kieu": "elip",
+   "r": [
+    30,
+    9
+   ],
+   "dx": 4
+  },
+  "nguon": "nguon/dong-rom.webp"
+ },
+ "xe-cut-kit": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    800,
+    1645,
+    116,
+    111
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   28.66,
+   51.5
+  ],
+  "chan": [
+   -24,
+   -10,
+   24,
+   1
+  ],
+  "mo": false,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 4
+  },
+  "nguon": "nguon/xe-cut-kit.webp"
+ },
+ "bui-hoa": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    1220,
+    1645,
+    112,
+    97
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   26.66,
+   44.5
+  ],
+  "chan": [
+   -20,
+   -10,
+   20,
+   1
+  ],
+  "mo": false,
+  "bong": {
+   "kieu": "elip",
+   "r": [
+    24,
+    7
+   ],
+   "dx": 4
+  },
+  "nguon": "nguon/bui-hoa.webp"
+ },
+ "da-suoi": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    1064,
+    1645,
+    156,
+    99
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   45.12,
+   42.5
+  ],
+  "chan": null,
+  "mo": false,
+  "bong": {
+   "kieu": "elip",
+   "r": [
+    34,
+    9
+   ],
+   "dx": 4
+  },
+  "nguon": "nguon/da-suoi.webp"
+ },
+ "ghe-go": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    523,
+    1862,
+    96,
+    59
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   23.75,
+   25.5
+  ],
+  "chan": [
+   -21,
+   -8,
+   21,
+   1
+  ],
+  "mo": false,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 4
+  },
+  "nguon": "nguon/ghe-go.webp"
+ },
+ "nha-hai-tang": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    0,
+    2679,
+    513,
+    454
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   127.77,
+   222.0
+  ],
+  "chan": [
+   -99,
+   -44,
+   99,
+   0
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 14
+  },
+  "nguon": "nguon/nha-hai-tang.webp"
+ },
+ "nha-kho": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    513,
+    2679,
+    547,
+    424
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   136.28,
+   207.0
+  ],
+  "chan": [
+   -105,
+   -44,
+   105,
+   0
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 14
+  },
+  "nguon": "nguon/nha-kho.webp"
+ },
+ "nha-dai": {
+  "file": "vat-mem.webp",
+  "khung": [
+   [
+    0,
+    3133,
+    721,
+    284
+   ]
+  ],
+  "k": 2,
+  "fps": 0,
+  "neo": [
+   180.08,
+   136.5
+  ],
+  "chan": [
+   -142,
+   -31,
+   142,
+   0
+  ],
+  "mo": true,
+  "bong": {
+   "kieu": "duoi",
+   "cao": 14
+  },
+  "nguon": "nguon/nha-dai.webp"
  }
 }

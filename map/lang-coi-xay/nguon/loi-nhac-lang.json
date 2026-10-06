@@ -1,56 +1,30 @@
 [
  {
-  "ten": "nha-coi-xay",
-  "subject": "A charming watermill house, the landmark of a meadow village: two storeys, lower half of rounded grey fieldstone, upper half of warm wooden planks, steep gable roof of red-brown shingles with the ridge running left-right, a small dormer window, wooden double door with a lantern, two shuttered windows, two flour sacks by the door. Plain side walls, no wheel, no axle.",
+  "ten": "coi-xay-tron",
+  "subject": "ONE complete watermill landmark drawn as a single piece: a big two-storey mill house of rounded grey fieldstone (ground floor) and warm wooden planks (upper floor) with a steep red-brown shingle gable roof (ridge running left-right), wooden double door with a lantern, shuttered windows, flour sacks by the door; on the RIGHT side of the house a large wooden water wheel (seen face-on as a full circle, 12 spokes, iron-banded hub on a wooden axle that goes into the house wall) stands IN a stream: a wooden flume comes from the top-right and pours a white-blue waterfall onto the top of the wheel; the stream channel (clear turquoise water with white foam where the wheel paddles dip in) runs straight down from under the wheel and exits at the BOTTOM edge of the object, about one quarter of the object width, with low stone banks on both sides. The house is on dry ground on the left; everything connected as one building.",
   "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. It must look drawn by the same artist as the approved beach map objects in Image 3 (object sheet) and Image 4 (beach map): same dark-brown outline weight, same flat 2-3 tone cel shading lit from the top-left, same warm palette and saturation, same moderate level of detail (no extra fine texture, no noisy wood grain, no tiny clutter). Image 5 is an approved object of the same kind: match its look.",
-  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
-  "image_size": "1024x1024",
-  "input": [
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/nguon/nha-bien-1.webp"
-  ]
- },
- {
-  "ten": "banh-xe-nuoc",
-  "subject": "A large wooden water wheel seen perfectly face-on as a full circle: wooden rim, 12 straight spokes, round iron-banded hub, 16 wooden paddles evenly spaced around the rim, radially symmetric so it can rotate in place. Only the wheel, nothing else.",
-  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. It must look drawn by the same artist as the approved beach map objects in Image 3 (object sheet) and Image 4 (beach map): same dark-brown outline weight, same flat 2-3 tone cel shading lit from the top-left, same warm palette and saturation, same moderate level of detail (no extra fine texture, no noisy wood grain, no tiny clutter). Image 5 is an approved object of the same kind: match its look.",
-  "composition": "Single object only, centered, fully inside the frame with a small even margin (the object fills about 85% of the image) on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
-  "image_size": "1024x1024",
-  "input": [
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/nguon/coc-go.webp"
-  ]
- },
- {
-  "ten": "truc-banh-xe",
-  "subject": "A short thick horizontal wooden axle beam with two iron bands and a round iron end cap, front view, like the axle connecting a mill house wall to its water wheel hub.",
-  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. It must look drawn by the same artist as the approved beach map objects in Image 3 (object sheet) and Image 4 (beach map): same dark-brown outline weight, same flat 2-3 tone cel shading lit from the top-left, same warm palette and saturation, same moderate level of detail (no extra fine texture, no noisy wood grain, no tiny clutter).",
-  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin, no grass or ground patch around it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
   "image_size": "1536x1024",
   "input": [
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/nguon/../../lang-coi-xay/nguon/nha-coi-xay.webp"
   ]
  },
  {
-  "ten": "mang-nuoc",
-  "subject": "A long wooden water flume (chute) seen straight from the front: a horizontal wooden trough on three wooden trestle legs, clear blue water inside it spilling over its left end in a short white-blue waterfall.",
-  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. It must look drawn by the same artist as the approved beach map objects in Image 3 (object sheet) and Image 4 (beach map): same dark-brown outline weight, same flat 2-3 tone cel shading lit from the top-left, same warm palette and saturation, same moderate level of detail (no extra fine texture, no noisy wood grain, no tiny clutter).",
-  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "ten": "cau-go-lon",
+  "subject": "A sturdy wooden road bridge seen straight from the front, spanning LEFT to RIGHT: a wide plank deck of horizontal boards seen slightly from above (we see the deck surface), a wooden railing along the back edge and a wooden railing along the front edge with evenly spaced square posts, the bridge ends are flat to join a dirt road on each side, short stone abutments at both ends, below the front edge of the deck we see the front beam and two thick wooden piers going down; the area under the deck between the piers is EMPTY magenta background (water will be shown there). Wide and fairly low: about 1.6 times wider than tall.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. It must look drawn by the same artist as the approved beach map objects in Image 3 (object sheet) and Image 4 (beach map): same dark-brown outline weight, same flat 2-3 tone cel shading lit from the top-left, same warm palette and saturation, same moderate level of detail (no extra fine texture, no noisy wood grain, no tiny clutter). Image 5 is an approved object of the same kind: match its look.",
+  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin, no grass or ground patch around it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
   "image_size": "1536x1024",
   "input": [
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/nguon/lan-can-go.webp"
   ]
  },
  {
@@ -64,6 +38,20 @@
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ },
+ {
+  "ten": "nha-tho-cau",
+  "subject": "An old fisherman's cottage by a pond: one storey, weathered blue-grey plank walls, steep dark roof, a small brass ship lantern hanging by the door, fishing rods leaning on the wall, a coil of rope and a small anchor decoration, a wooden door and one round window.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. It must look drawn by the same artist as the approved beach map objects in Image 3 (object sheet) and Image 4 (beach map): same dark-brown outline weight, same flat 2-3 tone cel shading lit from the top-left, same warm palette and saturation, same moderate level of detail (no extra fine texture, no noisy wood grain, no tiny clutter). Image 5 is an approved object of the same kind: match its look.",
+  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1536x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/nguon/nha-bien-1.webp"
   ]
  },
  {
@@ -100,33 +88,6 @@
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png",
    "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/nguon/van-nuoc-nong.webp"
-  ]
- },
- {
-  "ten": "nha-tho-cau",
-  "subject": "An old fisherman's cottage by a pond: one storey, weathered blue-grey plank walls, steep dark roof, a small brass ship lantern hanging by the door, fishing rods leaning on the wall, a coil of rope and a small anchor decoration, a wooden door and one round window.",
-  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. It must look drawn by the same artist as the approved beach map objects in Image 3 (object sheet) and Image 4 (beach map): same dark-brown outline weight, same flat 2-3 tone cel shading lit from the top-left, same warm palette and saturation, same moderate level of detail (no extra fine texture, no noisy wood grain, no tiny clutter). Image 5 is an approved object of the same kind: match its look.",
-  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
-  "image_size": "1536x1024",
-  "input": [
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/nguon/nha-bien-1.webp"
-  ]
- },
- {
-  "ten": "bac-da-thac",
-  "subject": "A small stream cascade seen straight from the front: three low steps of rounded grey stones across a stream with thin white-blue waterfalls pouring over each step and foam at the bottom, wide and low.",
-  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. It must look drawn by the same artist as the approved beach map objects in Image 3 (object sheet) and Image 4 (beach map): same dark-brown outline weight, same flat 2-3 tone cel shading lit from the top-left, same warm palette and saturation, same moderate level of detail (no extra fine texture, no noisy wood grain, no tiny clutter).",
-  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
-  "image_size": "1536x1024",
-  "input": [
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/thu-vien-mem/xem/thu-vien-mem.png",
-   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
   ]
  },
  {

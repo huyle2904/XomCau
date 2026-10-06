@@ -552,6 +552,7 @@ python map/cong-cu/dung_bai_bien.py   # nền, nước động, JSON map (khoả
 
 Map đầu tiên của thế giới mới (`AGENTS.md` mục 0, 7): xóm nhỏ trên đồng cỏ, suối chảy từ hồ đập qua cối xay nước rồi đổ vào ao tròn; dạy chơi, nước nông và yên.
 Phác thảo đã duyệt: `phac-thao/lang-coi-xay.png`, `.md`, `.json` (8 loại nước, khoảng 80 chỗ câu).
+Bản LANG2 (người dùng chê bản đầu nặng, lộn xộn) làm lại cối xay, cầu, thác, cỡ nhà và cách đặt vật; bố cục giữ theo phác thảo.
 
 ### 18.1 Cách dựng
 
@@ -560,25 +561,26 @@ python map/cong-cu/thu_vien_mem.py           # thư viện vật mềm (vật l�
 python map/cong-cu/dung_lang.py lang-coi-xay  # nền, nước động, JSON map (khoảng 1,5 phút)
 ```
 
-- `dung_lang.py` dựng map đất liền mềm nét từ `<id>/du-lieu.json`: nền cỏ, lớp đất, sân đá, ruộng (`lop`), rừng mép (`cay`), đường cong 150 ô thành vòng, có vết bánh xe và sỏi (`duong`, `vet`), mặt nước theo hình (ao, hồ, suối, lạch: `nuoc`), chỗ sâu, bờ đất ẩm, nét bờ mảnh, decal (hoa, đá bờ, lau, lá súng), khối có mặt đứng (cầu gỗ, bến câu ao: `khoi`), bóng vật, lớp nước che chân vật đứng trong nước (`nuocTruoc`: bánh xe), dải bọt (`bot`: chân đập, chân bánh xe, thác), vật rải (`rai`, không che vật đặt tay); hàm chung của hai script ở `cong-cu/map_mem.py`.
+- `dung_lang.py` dựng map đất liền mềm nét từ `<id>/du-lieu.json`: nền cỏ, lớp đất, sân đá, ruộng (`lop`), rừng mép (`cay`), đường cong 150 ô thành vòng, có vết bánh xe và sỏi (`duong`, `vet`), thu hẹp đường về bề ngang mặt cầu (`duongCat`), mặt nước theo hình (ao, hồ, suối, lạch: `nuoc`), chỗ sâu, bờ đất ẩm, nét bờ mảnh, decal (hoa, đá bờ, lau, lá súng), thác bậc đá vẽ vào nền (`thac`: hàng đá cuội cắt ngang dòng, nước sáng sau bậc), khối có mặt đứng (bến câu ao: `khoi`), lối đi thêm qua nước (`diThem`: mặt cầu), bóng vật, dải bọt (`bot`: chân đập), vật rải (`rai`, không che vật đặt tay); hàm chung với Bãi Biển ở `cong-cu/map_mem.py`.
 - `du-lieu.json` cùng toạ độ ô với phác thảo (`phacThao`); script tự đối chiếu: IoU mặt nước, IoU đường, độ lệch tâm từng vật mốc (`doiChieu`), ra `xem/chong-phac-thao.png` (viền phác thảo chồng lên map) và `<TEMP>/xomcau-lang/lang-coi-xay-do-lech.json`.
-- Lần dựng hiện tại: IoU nước 0,886, IoU đường 0,947; lệch (ô): nhà cối xay (-33, 16) để bánh xe tách hẳn bên hông nhà, bánh xe (19, 14), nhà gỗ, nhà ông thợ câu, giếng, bảng tin, chòi nghỉ dưới 12, chuồng gà 34; suối đoạn cối xay dời đông khoảng 40 ô cho bánh xe đứng giữa lòng suối.
-- Cối xay: nhà đá và gỗ vẽ chính diện, bánh xe nước 176 ô đứng riêng trên lòng suối cạnh hông nhà, trục gỗ cắm vào tường (`truc-banh-xe`), bánh xe quay 32 độ mỗi giây (vat.json `xoay`, ảnh vuông có tâm ở trọng tâm phần đặc), máng gỗ dẫn nước từ hồ đập xuống, lớp nước gợn có viền bọt che chân bánh xe, dải bọt ở chân.
-- Cầu gỗ chỉ phủ đoạn đường qua suối, lan can hai bên, nước chảy dưới gầm (khối có mặt đứng như bến Bãi Biển).
-- Đồng tông Bãi Biển: mọi lời nhắc ảnh làng kèm tờ thư viện vật và ảnh toàn cảnh Bãi Biển, vật cùng loại của Bãi Biển, khối lời nhắc của Bãi Biển cộng câu "same artist..." (`nguon/loi-nhac-lang-2.json`, `thu-vien-mem/nguon/loi-nhac-lang-2.json`); vật làng (`khopBien`) được kéo độ sáng và độ đậm màu về mốc đo trên các vật Bãi Biển (`mem_chung.khop_thong_ke`, cùng một phép biến đổi cho cả bộ, giữ sắc).
-- Vật chưa có ảnh nguồn dùng tạm vật thư viện cùng vai (`thayTam`); có ảnh trong `nguon/` thì dựng lại là tự thay.
-- Ra: `lang-coi-xay.json`, `vat.json`, `vat-rieng.webp`, `nuoc-truoc-*.webp`, `nen/` (60 mảnh 512 px, nạp theo camera), `nuoc/`, `xem/map-toan-canh.png`, `xem/canh-phac-thao.png` (phác thảo trên, map dưới cùng tỉ lệ).
+- Lần dựng hiện tại: IoU nước 0,807, IoU đường 0,888 (suối đoạn cối xay dời đông và thẳng xuống cho khớp dòng nước ở đáy ảnh cối xay, đường hẹp lại ở hai đầu cầu, vũng dưới cầu rộng ra cho hai trụ cầu đứng trong nước); lệch tâm (ô): cối xay (-50, 11), cầu (-19, -8), quảng trường, giếng, bảng tin, chuồng gà, chòi nghỉ dưới 12, quầy mồi (2, -84) để không chắn đường vòng, nhà ông thợ câu (-70, -14) để không chắn đường nhánh.
+- Cối xay: một ảnh trọn (`coi-xay-tron`: nhà đá gỗ, bánh xe gắn hông, máng đổ nước xuống bánh xe, đoạn suối có bờ đá chảy ra ở đáy hình), rộng 300 ô; nước ở 12% dưới cùng ảnh mờ dần (`tanNuocDay`) để tan vào suối vẽ trên nền cùng bề rộng.
+  Bánh xe không quay: ảnh vẽ bánh xe nhìn nghiêng có bề dày cánh, xoay phẳng cả hình thì lắc và méo (đã thử tách lớp bằng ảnh sửa xoá bánh xe); muốn quay phải có ảnh mặt bánh xe nhìn thẳng hoặc vài khung xoay vẽ sẵn.
+- Cầu gỗ: ảnh riêng chính diện (`cau-go-lon`, 330 ô, mố đá hai đầu, hai trụ gỗ), neo ở lan can sau (`neoDay` 120) để người đi trên mặt cầu vẽ trước cầu; mặt cầu đi được (`diThem`), đứng mép cầu câu được vũng dưới cầu.
+- Cỡ nhà theo người cao 57 ô (`cao` trong `thu-vien-mem/du-lieu.json`, hộp chặn `"chan": "tu-dong"` theo đáy hình): nhà nhỏ 118-125 ô (`nha-go-1`, `nha-go-3`), nhà vừa 150-165 ô (`nha-go-2`, `nha-tho-cau`), nhà dài 140 ô rộng 360 ô (`nha-dai`), nhà to 210-225 ô (`nha-hai-tang`, `nha-kho`).
+- Cụm vật: hàng nhà phía bắc đường vòng quay mặt ra đường (nhà dài, nhà hai tầng, nhà vừa); quảng trường cây cổ thụ với giếng, bảng tin, quầy mồi, ghế, đèn; hai nhà nhỏ trong vòng đường; nông trại tây nam (nhà kho, đống rơm, luống rau, rào, chuồng gà, xe cút kít); cối xay và hồ đập; chòi nghỉ, nhà nhỏ, vườn táo đông bắc; ruộng, đống rơm, bụi hoa đông nam; rừng mép rải thưa (58 cây, cách 115 ô, trộn sồi, thông, bạch dương, táo).
+- Đồng tông Bãi Biển: mọi lời nhắc ảnh làng kèm tờ thư viện vật và ảnh toàn cảnh Bãi Biển, vật cùng loại của Bãi Biển, khối lời nhắc của Bãi Biển (`nguon/loi-nhac-lang.json`, `thu-vien-mem/nguon/loi-nhac-lang.json`); vật làng (`khopBien`) được kéo độ sáng và độ đậm màu về mốc đo trên các vật Bãi Biển (`mem_chung.khop_thong_ke`, cùng một phép biến đổi cho cả bộ, giữ sắc).
+- Ra: `lang-coi-xay.json`, `vat.json`, `vat-rieng.webp`, `nen/` (60 mảnh 512 px, nạp theo camera), `nuoc/`, `xem/map-toan-canh.png`, `xem/canh-phac-thao.png` (phác thảo trên, map dưới cùng tỉ lệ).
 
 ### 18.2 Trong game
 
 - `?mem=1&map=lang-coi-xay` (`DUONG.mapThuMem`); chưa có cá làng nên mượn cá sông Bến Cây Gạo; cổng đông "Đường lớn" sang Thị Trấn Bên Sông chưa có map nên báo "Sắp mở".
 - Loại nước (`nuoc[].loai`): `ao`, `ao-sen`, `suoi`, `ho-dap`, `coi-xay`, `vung-cau`, `thac`, `lach`.
-- Kiểm bằng trình duyệt ẩn: siêu xe lái bằng phím qua 32 điểm (hết đường vòng 2724 ô, nhánh qua cầu ra cổng đông và về) không kẹt; câu đủ vòng ở bến ao; đứng mép thấy đúng loại nước ở suối, vũng cầu, thác, góc sen, ao, hồ đập, chân cối xay, lạch; không lỗi JS, không request 4xx.
-- Bộ nhớ GPU mảnh đang giữ: 1920x970 25,8 MB, 1568x712 24,3 MB, 844x390 DPR 3 17,6 MB; FPS trình duyệt ẩn 144 (trần màn).
-- Ảnh duyệt `lang-coi-xay/xem/`: `map-toan-canh.png`, `canh-phac-thao.png`, `chong-phac-thao.png`, `soi-coi-xay-k2.png`, `game-1920x970.png`, `game-1568x712.png`, `game-dt-844x390.png`.
+- Kiểm bằng trình duyệt ẩn: siêu xe lái bằng phím qua 33 điểm (hết đường vòng, qua cầu ra cổng đông và về) không kẹt; câu đủ vòng ở bến ao; đứng mép thấy đúng loại nước ở cả 8 loại, đứng mép cầu câu được vũng dưới cầu; không lỗi JS, không request 4xx.
+- Bộ nhớ GPU mảnh nền đang giữ: 1568x712 25,0 MB, 844x390 DPR 3 15,3 MB; atlas thư viện 2048x3420 px.
+- Ảnh duyệt `lang-coi-xay/xem/`: `map-toan-canh.png`, `canh-phac-thao.png`, `chong-phac-thao.png`, `soi-coi-xay.png`, `soi-cau.png`, `soi-thac.png`, `so-co-nha.png`, `game-1920x970.png`, `game-1568x712.png`, `game-dt-844x390.png`.
 
 ### 18.3 Chỗ còn yếu
 
-- Đang chờ ảnh: nhà gỗ, nhà ông thợ câu, quầy mồi, giếng, bảng tin, chuồng gà, cây cổ thụ, bạch dương, luống rau, hàng rào, đống rơm, xe cút kít, bụi hoa, đá suối, ghế gỗ, bậc đá thác, vân ruộng, tờ decal mới; hiện dùng tạm vật Bãi Biển (`thayTam`), ruộng tạm là cỏ.
+- Bánh xe nước đứng yên (xem 18.1); thác bậc đá chỉ là hàng đá và nước sáng, chưa có bọt động.
 - Chưa có cá làng, NPC, con vật (vịt, gà, ếch, bướm).
-- Cầu gỗ là khối chữ nhật có lan can thư viện, chưa có ván cầu vẽ riêng.

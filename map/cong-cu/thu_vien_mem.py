@@ -36,6 +36,14 @@ def dung_vat(c, nguon):
     rgba = mc.bo_cum_roi(rgba)
     ys, xs = np.nonzero(rgba[..., 3] > 0.02)
     rgba = rgba[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
+    if c.get("tanNuocDay"):
+        # vật có đoạn suối chảy ra ở đáy hình (cối xay): điểm nước trong tanNuocDay (phần chiều cao) dưới cùng mờ dần về đáy
+        # để nước của vật tan vào suối vẽ trên nền
+        h0 = rgba.shape[0]
+        c3 = rgba[..., :3]
+        la_nuoc = (c3[..., 2] > c3[..., 0] + 0.15) & (c3[..., 1] > c3[..., 0] + 0.08)
+        doc = np.clip((h0 - 1 - np.arange(h0)) / (c["tanNuocDay"] * h0), 0, 1)[:, None]
+        rgba[..., 3] = np.where(la_nuoc, rgba[..., 3] * doc, rgba[..., 3])
     if c.get("tron"):
         # vật xoay (bánh xe nước): khung vuông có tâm ở trọng tâm phần đặc để quay tại chỗ không lắc
         ys, xs = np.nonzero(rgba[..., 3] > 0.5)
@@ -61,6 +69,8 @@ def dung_vat(c, nguon):
     chan = ys >= day - max(2, 0.06 * (day - ys.min()))
     nx = float(xs[chan].mean())
     ny = float(day + 1 - c.get("neoDay", 3) * K)
+    if c.get("tron"):
+        nx, ny = s.shape[1] / 2, s.shape[0] / 2  # vật xoay: neo ở tâm khung
     so = {**mc.kiem_vat(s, nen), "thu": tl}
     return s, (nx, ny), so
 
@@ -97,6 +107,17 @@ def moc_bien():
     return mc.thong_ke(ds)
 
 
+def chan_tu_dong(s):
+    """Hộp chặn nhà, quầy vẽ chính diện: rộng 84% phần đặc ở đáy hình, sâu 22% chiều cao (tối đa 44 ô), tính từ neo đáy."""
+    al = s[..., 3] > 0.5
+    ys, xs = np.nonzero(al)
+    day = ys.max()
+    o = xs[ys >= day - max(3, 0.06 * (day - ys.min()))]
+    w = (o.max() - o.min()) / K * 0.84
+    h = min(44, (day - ys.min()) / K * 0.22)
+    return [round(-w / 2), -round(h), round(w / 2), 0]
+
+
 def dung_bo(cfg, nguon, file_atlas, cu=None, moc=None):
     """Dựng một bộ vật -> (atlas, mục vat.json {id: {...}}, ảnh từng vật {id: (rgba, neo)}); `cu`: vat.json lần trước.
     Vật có `khopBien` được kéo độ sáng, độ đậm màu về mốc `moc` (mặc định: các vật không cờ trong bộ này) cho đồng tông Bãi Biển."""
@@ -126,7 +147,7 @@ def dung_bo(cfg, nguon, file_atlas, cu=None, moc=None):
         # khung px atlas phải trùng lưới K để neo ô là số đẹp: neo tính bằng ô (px / K)
         muc[c["id"]] = {
             "file": file_atlas, "khung": [[x, y, w, h]], "k": K, "fps": 0,
-            "neo": [round(nx / K, 2), round(ny / K, 2)], "chan": c.get("chan"), "mo": bool(c.get("mo")),
+            "neo": [round(nx / K, 2), round(ny / K, 2)], "chan": chan_tu_dong(s) if c.get("chan") == "tu-dong" else c.get("chan"), "mo": bool(c.get("mo")),
             **({"noi": True} if c.get("noi") else {}), **({"xoay": c["xoay"]} if c.get("xoay") else {}), "bong": c.get("bong"), "nguon": f"nguon/{c['id']}.webp",
         }
     return at, muc, anh

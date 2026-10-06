@@ -1,5 +1,5 @@
 {
-  "ghiChu": "Thư viện vật mềm nét dùng chung mọi map (AGENTS.md mục 1, 3): mỗi vật một ảnh GPT Image 2 riêng ở nguon/<id>.webp, dựng bằng map/cong-cu/thu_vien_mem.py ra vat-mem.webp + vat.json (k=2 px ảnh mỗi ô). cao hoặc rong: cỡ đích theo ô của hộp ảnh; chan: hộp chặn [x0, y0, x1, y1] ô tính từ neo; neoDay: neo cách đáy hình bao nhiêu ô; bong: bóng bake vào nền (chieu: chiếu bóng hình gần thẳng xuống dưới, cho cây; duoi: dải bóng dưới chân sâu `cao` ô, cho nhà, quầy, ghế vẽ chính diện; elip: [rx, ry] ô). khopBien: vật của bộ khác (làng) được kéo độ sáng, độ đậm màu về mốc đo trên các vật Bãi Biển (mem_chung.khop_thong_ke).",
+  "ghiChu": "Thư viện vật mềm nét dùng chung mọi map (AGENTS.md mục 1, 3): mỗi vật một ảnh GPT Image 2 riêng ở nguon/<id>.webp, dựng bằng map/cong-cu/thu_vien_mem.py ra vat-mem.webp + vat.json (k=2 px ảnh mỗi ô). cao hoặc rong: cỡ đích theo ô của hộp ảnh; chan: hộp chặn [x0, y0, x1, y1] ô tính từ neo (\"tu-dong\": theo phần đặc ở đáy hình, cho nhà, quầy chính diện); neoDay: neo cách đáy hình bao nhiêu ô; bong: bóng bake vào nền (chieu: chiếu bóng hình gần thẳng xuống dưới, cho cây; duoi: dải bóng dưới chân sâu `cao` ô, cho nhà, quầy, ghế vẽ chính diện; elip: [rx, ry] ô). khopBien: vật của bộ khác (làng) được kéo độ sáng, độ đậm màu về mốc đo trên các vật Bãi Biển (mem_chung.khop_thong_ke).",
   "vat": [
     {"id": "dua", "cao": 172, "chan": [-6, -5, 6, 1], "mo": true, "neoDay": 3, "bong": {"kieu": "chieu", "dai": 0.6}},
     {"id": "phi-lao", "cao": 178, "chan": [-9, -6, 9, 1], "mo": true, "neoDay": 3, "bong": {"kieu": "chieu", "dai": 0.6}},
@@ -37,14 +37,14 @@
     {"id": "cay-thong", "cao": 210, "chan": [-10, -7, 10, 1], "mo": true, "neoDay": 3, "bong": {"kieu": "chieu", "dai": 0.5}, "khopBien": true},
     {"id": "cay-tao", "cao": 118, "chan": [-8, -6, 8, 1], "mo": true, "neoDay": 4, "bong": {"kieu": "chieu", "dai": 0.5}, "khopBien": true},
     {"id": "lan-can-go", "rong": 124, "chan": null, "mo": false, "neoDay": 2, "bong": null, "khopBien": true},
-    {"id": "nha-go-1", "rong": 156, "chan": [-66, -40, 66, 0], "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 12}, "khopBien": true},
-    {"id": "nha-go-2", "rong": 140, "chan": [-58, -40, 58, 0], "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 12}, "khopBien": true},
-    {"id": "nha-go-3", "rong": 150, "chan": [-62, -36, 62, 0], "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 12}, "khopBien": true},
-    {"id": "quay-moi-lang", "rong": 110, "chan": [-48, -18, 48, 0], "mo": true, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 8}, "khopBien": true},
+    {"id": "nha-go-1", "chan": "tu-dong", "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 12}, "khopBien": true, "cao": 125},
+    {"id": "nha-go-2", "chan": "tu-dong", "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 12}, "khopBien": true, "cao": 165},
+    {"id": "nha-go-3", "chan": "tu-dong", "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 12}, "khopBien": true, "cao": 118},
+    {"id": "quay-moi-lang", "chan": "tu-dong", "mo": true, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 8}, "khopBien": true, "cao": 100},
     {"id": "gieng-da", "rong": 62, "chan": [-26, -16, 26, 1], "mo": true, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 6}, "khopBien": true},
     {"id": "bang-tin", "rong": 72, "chan": [[-34, -6, -26, 1], [26, -6, 34, 1]], "mo": true, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 5}, "khopBien": true},
-    {"id": "chuong-ga", "rong": 132, "chan": [-60, -30, 60, 0], "mo": true, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 7}, "khopBien": true},
-    {"id": "cay-co-thu", "cao": 270, "chan": [-26, -14, 26, 2], "mo": true, "neoDay": 6, "bong": {"kieu": "chieu", "dai": 0.4}, "khopBien": true},
+    {"id": "chuong-ga", "chan": "tu-dong", "mo": true, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 7}, "khopBien": true, "cao": 88},
+    {"id": "cay-co-thu", "cao": 210, "chan": [-26, -14, 26, 2], "mo": true, "neoDay": 6, "bong": {"kieu": "chieu", "dai": 0.4}, "khopBien": true},
     {"id": "cay-bach-duong", "cao": 190, "chan": [-7, -5, 7, 1], "mo": true, "neoDay": 3, "bong": {"kieu": "chieu", "dai": 0.5}, "khopBien": true},
     {"id": "luong-rau", "rong": 120, "chan": [-56, -22, 56, 0], "mo": false, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 4}, "khopBien": true},
     {"id": "hang-rao", "rong": 120, "chan": [-60, -5, 60, 1], "mo": false, "neoDay": 2, "bong": {"kieu": "duoi", "cao": 3}, "khopBien": true},
@@ -52,6 +52,9 @@
     {"id": "xe-cut-kit", "rong": 56, "chan": [-24, -10, 24, 1], "mo": false, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 4}, "khopBien": true},
     {"id": "bui-hoa", "rong": 54, "chan": [-20, -10, 20, 1], "mo": false, "neoDay": 3, "bong": {"kieu": "elip", "r": [24, 7], "dx": 4}, "khopBien": true},
     {"id": "da-suoi", "rong": 76, "chan": null, "mo": false, "neoDay": 6, "bong": {"kieu": "elip", "r": [34, 9], "dx": 4}, "khopBien": true},
-    {"id": "ghe-go", "rong": 52, "chan": [-24, -8, 24, 1], "mo": false, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 4}, "khopBien": true}
+    {"id": "ghe-go", "rong": 46, "chan": [-21, -8, 21, 1], "mo": false, "neoDay": 3, "bong": {"kieu": "duoi", "cao": 4}, "khopBien": true},
+    {"id": "nha-hai-tang", "cao": 225, "chan": "tu-dong", "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 14}, "khopBien": true},
+    {"id": "nha-kho", "cao": 210, "chan": "tu-dong", "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 14}, "khopBien": true},
+    {"id": "nha-dai", "cao": 140, "chan": "tu-dong", "mo": true, "neoDay": 4, "bong": {"kieu": "duoi", "cao": 14}, "khopBien": true}
   ]
 }
