@@ -14,6 +14,7 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 | `game/may-chu.js` | Một client dữ liệu/Realtime với JWT hiện tại; client GoTrue riêng chỉ quản lý khách; đăng ký, đăng nhập, làm mới và đăng xuất. |
 | `game/tai-khoan.js` | Trang Đăng nhập, Đăng ký, Chơi ngay của cổng vào (người mới, trước bước tạo nhân vật; `game/README.md` mục Màn tải và cổng vào) và màn Tài khoản trong Cài đặt: đăng ký tên/mật khẩu, nhập lại mật khẩu, đăng nhập và đăng xuất. |
 | `game/luu-may.js` | Bản lưu máy chủ, gộp ba chiều, đồng bộ thưa, khoá ghi trong lúc đổi tài khoản. |
+| `game/kinh-te.js` | Kinh tế máy chủ: `kt_vao`, xếp lệnh nối tiếp, chép ảnh kinh tế vào `S`, đo thời gian lệnh, chơi thử ngoại tuyến. |
 | `game/mang.js` | Đăng ký chỗ trong map, kênh người chơi (Cloudflare mặc định, `?rt=sb` Supabase Presence/Broadcast), chat máy chủ, loa toàn xóm, nhịp gửi, nối lại. |
 | `game/kenh-cf.js` | WebSocket tới Worker Cloudflare: ping, tự nối lại có lùi dần, mã đóng của Worker, ảnh chụp người trong kênh. |
 | `cloudflare/` | Worker `xom-cau-realtime` (`src/index.js`: kiểm Origin, JWT, chỗ; `src/kenh.js`: Durable Object kênh và loa), `wrangler.jsonc`. |
@@ -26,6 +27,8 @@ Mất mạng vẫn chơi một mình, lưu trên máy và tự đồng bộ khi 
 | `supabase/functions/tai-khoan/index.ts` | Xác thực tên/mật khẩu phía máy chủ, phát JWT và phiên làm mới, không trả băm mật khẩu hay khoá quản trị. |
 | `supabase/migrations/` | RLS, thành viên map, chat/bạn bè/báo cáo, bản lưu, bảng riêng thông tin đăng nhập và giới hạn tốc độ, lỗi JS, quản trị, thống kê. |
 | `cong-cu/dong_bo_loai_ca.py` | Chép loài/cỡ/bậc hiếm từ `sinh-vat/du-lieu.json` vào máy chủ để kiểm kỷ lục và loa. |
+| `cong-cu/dong_bo_kinh_te.py`, `cong-cu/xuat_luat.mjs` | Số liệu kinh tế máy chủ (`kt_du_lieu`) và lịch Trời đổi (`kt_troi_doi`) sinh từ các `du-lieu.json` và hằng số, hàm của game. |
+| `cong-cu/thu_kinh_te.py`, `cong-cu/thu_kinh_te.mjs` | So luật chọn loài máy chủ với `luat-cau.js`, gieo thử mọi map. |
 | `cong-cu/dat_khoa_rt.py` | Sinh khoá chung trigger loa và Worker: secret `LOA_KHOA` của Worker, Vault `rt_loa_khoa`, `rt_url`. |
 | `game/van-hanh.js`, `game/qua-tang.js` | Báo lỗi JS và sự kiện thống kê gửi gộp; nhận quà, công tắc sự kiện, thông báo khoá từ trang quản trị. |
 | `cong-cu/sao_luu.py`, `cong-cu/dat_lich_sao_luu.ps1` | Sao lưu dữ liệu người chơi hằng ngày ra ngoài repo, khôi phục; đặt lịch Windows 3h sáng. |
@@ -249,6 +252,34 @@ Bạn bè/chặn của UID khách khác không chuyển khi đăng nhập tài k
 | Còn lại | Bản đổi sau cùng theo `luc_may`. |
 
 Hai máy cùng tiêu một số xu thì xu sau gộp kẹp về 0 (không âm), cả hai món đã mua đều giữ.
+Khu đã bật kinh tế máy chủ (mục dưới) thì bảng này chỉ còn áp cho phần không quan trọng; phần kinh tế máy chủ đè lên sau mỗi lần gộp.
+
+## Kinh tế máy chủ
+
+Thiết kế, bảng mọi chỗ máy từng tự khai và hàm thay thế: `tai-lieu/thiet-ke/kinh-te-may-chu.md`.
+Xu, giỏ cá, sổ cá, đồ, mồi, cần, cấp do Postgres quyết; mỗi việc là một hàm `security definer` khoá dòng người chơi, kiểm điều kiện, giá lấy từ `kt_du_lieu`, ghi nhật ký `kt_nhat_ky`.
+Bật theo khu: `cau_hinh` khoá `kinh_te_may_chu` `{ "khu": ["thu"] }`; khu chưa bật thì mọi hàm trả `kt-tat`, game tự tính như cũ (bản main đang chạy ở khu `that` không gọi hàm mới nào).
+Bật cho khu `that` khi gộp main: `update public.cau_hinh set gia_tri = '{"khu":["thu","that"]}' where khoa = 'kinh_te_may_chu';` ngay sau khi deploy bản gộp.
+Khi khu `that` đã bật, máy bỏ các khoá kinh tế khỏi `ban_luu` (`kinh-te.js` `boKhoa`); trước đó vẫn gửi đủ vì `ban_luu` dùng chung mọi khu.
+
+| Bảng | Việc |
+| --- | --- |
+| `kt_nguoi` | Mỗi người mỗi khu một dòng: `xu`, `cap`, `kn`, `kn_max`, `du` (các khoá của `S`: `soMoi`, `vatLieu`, `canCo`, `capCan`, `skinCo`, `doCo`, `daMo`, `moiMo`, `kyLuc`, `soCon`, `dotBien`, `gioToiDa`, `demDanhHieu`...), `nhap` (bản lưu cũ và bản đã nhập). |
+| `kt_ca` | Mỗi con cá một dòng (`cho` là `gio` hay `be`), `id` là id vé câu ra nó; máy giữ cùng id ở `k` của con cá trong `S.gio`. |
+| `kt_ve` | Vé câu dùng một lần: loài, cm, mồi, ngữ cảnh máy báo, lúc phát, kết quả. |
+| `kt_nhat_ky` | Mọi lệnh thành công và mọi lần từ chối (`ok`, `xu` đổi, `du` có lý do). |
+| `kt_du_lieu`, `kt_troi_doi` | Số liệu sinh từ repo bằng `cong-cu/dong_bo_kinh_te.py`: loài, vật phẩm, NPC, sự kiện, con nước, lễ, hằng số `luat-cau.js`, nước của từng map; lịch Trời đổi 2 năm chạy đúng `luotTroiDoi` của `game/troi-doi.js`. |
+
+- Người chơi chỉ đọc dòng của mình ở `kt_nguoi`, `kt_ca`; không ai ghi thẳng.
+- Mỗi hàm trả `{ ok, loi?, s }`, `s` là ảnh kinh tế theo `kinhTe.khoa` của `du-lieu.json`; `game/kinh-te.js` xếp lệnh nối tiếp và chép `s` vào `S` khi không còn lệnh chờ.
+  Việc chắc chắn (bán, thả, mua) máy tính trước để hiện ngay; việc có gieo (loài, cm, nâng cần) chờ máy chủ.
+- Câu: phao rơi thì `bat_dau_cau(khu, map, nuoc, dep, phao, ngu_canh)` (đúng chỗ đang có ghế `cho_ngoi`, có cần, giỏ chưa đầy, nước có trong map, tối đa `veMoiPhut` vé mỗi phút, cách nhau `veCachGiay`), máy chủ gieo loài, cm theo luật `luat-cau.js` và trả vé; cá bỏ đi, chậm tay, giật sớm dùng tiếp vé đó.
+  `xong_cau(ve, kq)`: vé của mình, một lần, quá `veHetGiay` thì hết hạn, cá lên sớm hơn `toiThieuGiay` theo bậc thì không nhận (đo bằng mô phỏng trận kéo với cần tốt nhất); vé mới mở khi vé cũ chưa xong thì vé cũ thành `bo`.
+- `ban_ca`, `tha_ca` theo id con cá; `mua_moi`, `mua_can`, `mua_do` kiểm NPC bán món đó, cấp mở, đủ xu; `nang_can` máy chủ gieo thành/hỏng.
+- Nhập bản lưu cũ: lần đầu `kt_vao` ở một khu đọc `ban_luu` của người đó một lần, kẹp trần (`kinhTe.nhap`: xu tối đa `xuGoc + xuMoiGio` x giờ câu, không quá `xuToiDa`; mồi, vật liệu tối đa `soToiDa`; chỉ id có trong dữ liệu); tài khoản quản trị không trần xu, cấp.
+- Ngoại tuyến: `?mang=0` là "Chơi thử ngoại tuyến" với bản lưu riêng `xom-cau:choi:ngoai-tuyen` (chép từ bản thật lần đầu, không bao giờ lên máy chủ); đang chơi mà mất mạng thì quăng câu, bán, mua báo mất mạng, không xếp hàng lệnh.
+- Kiểm luật hai bản: `python choi-chung/cong-cu/thu_kinh_te.py [N]` so phân bố `rieng.kt_chon_loai` với `chonLoai` của JS và gieo thử mọi map, mọi loại nước.
+- Đổi dữ liệu loài, vật phẩm, NPC, sự kiện, nước của map thì chạy `python choi-chung/cong-cu/dong_bo_kinh_te.py`.
 
 ## Sự kiện, cá to, con nước và loa
 
@@ -325,7 +356,9 @@ Mọi thứ dưới đây tắt lúc `?mang=0` (`choi.js` chỉ gọi `batVanHan
 
 ## Chỗ còn yếu
 
-Bản lưu/hồ sơ/điểm thi vẫn do máy tự khai, chưa có máy chủ mô phỏng câu để chống sửa xu/cá.
+Kinh tế máy chủ mới bật cho khu `thu`; ngữ cảnh câu máy tự khai (điểm phao trong vùng sự kiện, trong vòng xoáy, quăng đẹp, loại nước) chỉ được kiểm hợp lệ, không kiểm vị trí thật, nên người sửa JS chọn được điều kiện tốt nhất đang có thật (không tạo được cá ngoài luật).
+Thấy loài ngay khi phao rơi: bỏ vé để chọn lại loài chỉ bị giới hạn tốc độ vé chặn, vé `bo` hiện ở trang Quản trị, chưa phạt tự động.
+Một lượt gieo loài tốn khoảng 30 ms CPU của Postgres (luật viết bằng plpgsql trên jsonb); đông người cần đo lại.
 Đường Cloudflare: chỗ trong map chỉ kiểm lúc mở socket; khách bị chủ nhà đổi quyền vẫn ở kênh tới khi máy họ thấy `giu_cho` trả false (như RLS Realtime cũ), DO chưa tự đuổi.
 Kiểm tốc độ `tt` chỉ chặn hết khi bật `batBuoc` (trước đó client sửa bỏ `o` vẫn qua như client cũ); `o` do máy tự khai nên chỉ chặn dịch chuyển, chạy nhanh lộ liễu, không chặn khai chỗ giả đi đúng tốc độ.
 Phần dồn 20 giây cho phép đứng yên rồi nhảy một lần tới khoảng 3.280 ô (đi bộ), tốc độ trung bình dài hạn vẫn không quá 1,3 lần đi bộ (hay xe); DO không có bản đồ va chạm nên đi xuyên tường, nước đúng tốc độ không bị bắt; `xe` trong hồ sơ không kiểm người đó có xe; `x,y` trong hồ sơ không kiểm (người nhận chỉ dùng trước `tt` đầu).
