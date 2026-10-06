@@ -39,7 +39,13 @@ Dữ liệu đọc thêm: `choi-chung/du-lieu.json` (máy chủ), `game/du-lieu.
    xu kiếm (bán) và tiêu (mua) mỗi ngày, tiêu theo màn đang mở, top 10 nhiều xu từ `ban_luu`;
    lượt câu theo bậc, Huyền Thoại/Thần Thoại gần đây;
    tải xong và FPS trung vị theo điện thoại/máy tính, số lỗi mỗi ngày.
-8. Nhật ký: 100 thao tác admin gần nhất.
+8. Kinh tế (kinh tế máy chủ, `qt_kt_bat_thuong(khu, giờ)`, chọn khu `thu`/`that`, 1 giờ, 24 giờ, 7 ngày):
+   xu tăng nhiều nhất (`kt_nhat_ky` trừ `nhap`, theo lệnh, xu đang có);
+   cá Quý trở lên mỗi giờ (`kt_ve` được, giờ nhiều nhất);
+   vé bỏ, huỷ khi cá tốt (Hiếm trở lên, dấu hiệu chọn lại loài; `kt_ve` chỉ giữ 1 ngày);
+   từ chối theo lý do và người bị từ chối nhiều nhất;
+   nhập bản lưu cũ (`kt_nguoi.nhap`: xu, cấp, giỏ, loài gốc so với đã nhập).
+9. Nhật ký: 100 thao tác admin gần nhất.
 
 Cách game nhận quà, công tắc, khoá: `choi-chung/README.md` mục Vận hành và quản trị.
 

@@ -67,7 +67,7 @@ Phần không quan trọng vẫn ở `ban_luu` như cũ: tên, giới, đồ đa
 - `kt_ve (id, nguoi, khu, map, nuoc, loai, hiem, cm, moi, bat_dau, xong, kq)`: vé câu, dùng một lần.
 - `kt_nhat_ky (id, nguoi, khu, luc, lenh, xu, du)`: mọi lệnh thành công và mọi lần từ chối có lý do (để trang Quản trị soi).
 - `kt_du_lieu (khoa, du)`, `kt_troi_doi (map, bao_truoc, bat_dau, ket_thuc, kieu)`: số liệu sinh từ repo.
-- `kt_thi_cau (khu, map, vong, nguoi, gam, cm, loai, luc)`: điểm Thi câu từ cá máy chủ đã ghi.
+- `kt_thi_cau (khu, map, vong, nguoi, ten, gam, cm, loai, luc, nhan, hang)`: điểm Thi câu từ cá máy chủ đã ghi; người câu giả của bảng sinh từ băm (khu, sự kiện, vòng) theo `thi.nguoiGia`, nên người chơi một mình không phải lúc nào cũng thắng.
 - RLS: người chơi chỉ đọc dòng của mình ở `kt_nguoi`, `kt_ca`; không ai ghi thẳng; mọi ghi qua hàm.
 
 Mỗi hàm trả `{ ok, loi, s }`: `s` là ảnh kinh tế (các khoá của `S` cộng `gio`, `beCa.ca` dựng từ `kt_ca`), máy chép đè vào `S`.

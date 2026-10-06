@@ -32,6 +32,7 @@ import { taoGoiBong } from './goi-bong.js';
 import { taoAnMung } from './an-mung.js';
 import { taoMoDau } from './mo-dau.js';
 import { taoLoaXom } from './loa-xom.js';
+import { XUNG_NGUOI, TEN_RIENG } from './ten-nguoi-gia.js';
 import { taoQuanNuoc } from './quan-nuoc.js';
 import { taoDonHang } from './don-hang.js';
 import { taoBanBe } from './ban-be.js';
@@ -277,10 +278,6 @@ const doNguoi = () => ({
   ...Object.fromEntries(O_DO.map((o) => [o, [...(o === 'non' ? [null] : []), ...rig.tuDo[o].map((m) => m.id).filter((id) => VP.do[id]?.phatHanh !== false)]])),
   mat: [...rig.guongMat.map(() => null), ...rig.guongMat.map((m) => m.id)],
 });
-// Tên người câu giả kiểu dân xóm (xưng hô + tên gọi ở nhà), không hậu tố vùng miền, không danh hiệu, nhãn mờ như nhãn NPC
-// (lớp `gia`): người chơi thật có tên tự đặt kèm danh hiệu nên không lẫn với người câu giả (tai-lieu/danh-gia/choi-thu-02.md).
-const XUNG_NGUOI = ['Cô', 'Chú', 'Bác', 'Dì', 'Thím', 'Anh', 'Chị', 'Bé', 'Cậu', 'Mợ'];
-const TEN_RIENG = ['Tư', 'Năm', 'Sáu', 'Bảy', 'Tám', 'Út', 'Hai', 'Mười', 'Lan', 'Hồng', 'Tèo', 'Mít', 'Na', 'Bống', 'Lúa', 'Sen', 'Đậu', 'Tí', 'Mận', 'Hên'];
 // các vật là nơi người đi lại hay tới (đứng trước vật): quán, giếng, nhà, ghế, bảng, giàn lưới, chuồng (Bến Cây Gạo); cửa hàng,
 // quầy cá, xe bánh mì, bảng thi câu, ghế đá, mái chờ, trạm xe buýt, bến tàu (Phố Cầu Son); khung check-in, nhà kính, nhà gỗ, trạm
 // cắm trại, trạm kiểm lâm, ghế khúc gỗ bên lửa trại, biển xe khách (Đồi Thông Thác Bạc)
@@ -1255,10 +1252,10 @@ async function khoiDongChoiChung() {
   // sự kiện theo map, bảng cá to nhất hôm nay, thưởng câu cùng bạn và giao tiếp
   suKien = taoSuKien({
     D: choiChung.duLieu, G, S, canh, query, thongBao, chuBay, chuHud, khopPixel, amThanh, luuNgay,
-    daVao: () => daVao, guiSuKien: (m) => choiChung.guiSuKien(m),
+    daVao: () => daVao, guiSuKien: (m) => choiChung.guiSuKien(m), kinhTe,
   });
   choiChung.ketSuKien(suKien);
-  caTo = taoCaTo({ mang: choiChung.mang, G, S, canh });
+  caTo = taoCaTo({ mang: choiChung.mang, G, S, canh, kinhTe });
   cauCung = taoCauCung({
     D: choiChung.duLieu, canh, nv, nguoiThat: () => choiChung.nguoiThat(), dangCau: () => cauCa.cau.buoc !== 'khong', daVao: () => daVao,
   });
@@ -1270,7 +1267,7 @@ async function khoiDongChoiChung() {
   leHoi = taoLeHoi({ D: choiChung.duLieu, G, S, NPC, query, bayGio: suKien.bayGio, daVao: () => daVao, khopPixel, luuNgay, khiDoiNgay: datTrangTriLe });
   G.ketLeHoi(leHoi); // giá chợ phiên, đồ lễ, lời NPC ngày lễ
   datTrangTriLe();
-  if (choiChung.mang) loaXom = taoLoaXom({ mang: choiChung.mang, G, amThanh });
+  if (choiChung.mang) loaXom = taoLoaXom({ mang: choiChung.mang, G, amThanh, kinhTe });
   npcDong = await taoNpcDong({
     canh, nv, G, S, NV, VP, cauCa, xe, amThanh, query, bayGio: suKien.bayGio, daVao: () => daVao, noi, chuBay, tenMap,
     ngheCau: (f) => ngheCau.add(f),

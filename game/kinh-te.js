@@ -46,6 +46,9 @@ const LOI = {
   'da-giao': 'Món này giao rồi.',
   'ca-sai': 'Con cá này không đúng loài Bà đặt.',
   'npc-khong-dat': 'Người này không đặt hàng.',
+  'khong-co-diem': 'Vòng thi này bạn chưa có cá thi.',
+  'chua-chot': 'Vòng thi đang chốt điểm, chờ chút nha.',
+  'da-nhan': 'Thưởng vòng thi này nhận rồi.',
 };
 export const chuLoi = (loi) => LOI[loi] || (loi ? `Máy chủ từ chối (${loi}).` : 'Mất mạng, chưa ghi được. Có mạng lại thử nha.');
 
@@ -149,6 +152,10 @@ export function taoKinhTe({ D, S, G, khu, tat = false, thongBao = () => {}, khiA
     khu,
     vao,
     lenh,
+    // đọc không xếp hàng, không chép ảnh (bảng thi câu); null khi lỗi
+    doc: (ten, thamSo) => goi(ten, thamSo).catch(() => null),
+    // chờ các lệnh đang xếp xong (loa toàn xóm gửi sau khi xong_cau đã ghi con cá)
+    xongHang: () => hang.then(() => {}),
     // chép lại ảnh cuối (sau khi bản lưu gộp từ máy khác nạp đè S)
     apLai: () => anhCuoi && ap(anhCuoi),
     batHien: () => { hien = true; },

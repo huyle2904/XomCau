@@ -9,6 +9,7 @@
 // ?suKien=<id>[:giây] (thử): sự kiện đó lặp mỗi (giây + 30) giây, dài `giây` (mặc định keoDaiGiay), mọi tab cùng tham số cùng lịch.
 import { Sprite } from './vendor/pixi-8.21.0.min.js';
 import { DUONG } from './du-lieu.js';
+import { XUNG_NGUOI, TEN_RIENG } from './ten-nguoi-gia.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const kg = (g) => `${(g / 1000).toFixed(2).replace('.', ',')} kg`;
@@ -160,8 +161,11 @@ export function taoSuKien(g) {
   // ---------- Thi câu (sự kiện có `thi`) ----------
   // Người câu giả chốt lúc mở vòng (chỉ khi đang ở map thi); người thật vào giữa vòng vẫn được tính. Không xoá hạng đã hiện.
   // Điểm presence vẫn nhận trong chotGiay; thưởng chỉ cộng cho người chơi theo hạng trên cùng bảng.
+  // Kinh tế máy chủ (khu đã bật): xong_cau ghi điểm từ con cá có thật, bảng đọc bang_thi_cau (người câu giả do máy chủ sinh),
+  // thưởng qua nhan_thuong_thi (máy chủ xếp hạng, trả một lần); điểm presence và người câu giả trên máy không tính.
   const bang = $('#bang-thi-cau');
-  const vong = { sk: null, id: null, duThi: new Set(), diem: new Map(), ketQua: null, hetHien: 0, chot: false };
+  const vong = { sk: null, id: null, duThi: new Set(), diem: new Map(), ketQua: null, hetHien: 0, chot: false, mc: null, tai: 0 };
+  const mayChu = () => !!g.kinhTe?.bat;
   let moBangThi = false;
   bang?.setAttribute('role', 'button');
   if (bang) bang.tabIndex = 0;
@@ -179,7 +183,25 @@ export function taoSuKien(g) {
     return true;
   }
   function xep() {
+    if (mayChu()) return vong.mc || [];
     return [...vong.diem.values()].sort((a, b) => b.g - a.g || a.t - b.t);
+  }
+  // tên người câu giả của máy chủ: băm vòng và số thứ tự (37 nguyên tố cùng nhau với 10 x 20 tên) nên mọi máy cùng một tên
+  function tenGia(i) {
+    const k = (Math.floor(vong.id / 1000) * 7 + i * 37) % (XUNG_NGUOI.length * TEN_RIENG.length);
+    return `${XUNG_NGUOI[k % XUNG_NGUOI.length]} ${TEN_RIENG[Math.floor(k / XUNG_NGUOI.length)]}`;
+  }
+  const tuMayChu = (ds) => ds.map((d) => ({ ten: d.gia != null ? tenGia(d.gia) : d.ten, g: d.g, cm: d.cm, t: d.t, toi: !!d.toi, gia: d.gia != null }));
+  // đọc bảng máy chủ của vòng đang xem; sauLenh: chờ lệnh đang xếp (xong_cau vừa gửi) ghi xong rồi mới đọc
+  async function taiBang(sauLenh = false) {
+    const sk = vong.sk;
+    const id = vong.id;
+    if (!sk || id === null || vong.chot) return;
+    vong.tai = bayGio();
+    if (sauLenh) await g.kinhTe.xongHang();
+    const kq = await g.kinhTe.doc('bang_thi_cau', { p_khu: g.kinhTe.khu, p_map: sk.map, p_vong: id });
+    if (!kq?.ok || kq.vong !== id || vong.id !== id || vong.chot) return;
+    vong.mc = tuMayChu(kq.ds || []);
   }
   function thiNhip(sk, tt) {
     if (!bang) return;
@@ -187,7 +209,7 @@ export function taoSuKien(g) {
     if (sk && tt.dang && (vong.sk !== sk || vong.id !== tt.batDau)) {
       const M = canh.T.M;
       const duThi = new Set(['toi', ...(M?.id === sk.map ? M.npcs.filter((n) => n.gia).map((n) => `gia:${n.id}`) : [])]);
-      Object.assign(vong, { sk, id: tt.batDau, duThi, diem: new Map(), ketQua: null, chot: false });
+      Object.assign(vong, { sk, id: tt.batDau, duThi, diem: new Map(), ketQua: null, chot: false, mc: null, tai: 0 });
       moBangThi = false;
     }
     if (vong.sk && !vong.chot && vong.id !== null && now >= vong.id + lich(vong.sk).keoDai + vong.sk.thi.chotGiay * 1000) chot();
@@ -196,6 +218,7 @@ export function taoSuKien(g) {
     const hien = sk && vong.sk === sk && (tt.dang || choChot || (vong.ketQua && now < vong.hetHien));
     bang.hidden = !hien;
     if (!hien) return;
+    if (mayChu() && !vong.chot && now - vong.tai > 4000) taiBang();
     const ds = vong.ketQua || xep();
     const toi = ds.findIndex((d) => d.toi);
     const tapTrung = $('#gui')?.classList.contains('tap-trung');
@@ -213,17 +236,18 @@ export function taoSuKien(g) {
       g.khopPixel(bang);
     }
   }
+  function baoKetQua(sk, ds) {
+    if (!ds.length) G.themTin('heThong', `<b>${sk.ten}</b> kết thúc, vòng này chưa ai câu được ${tenCaThi(sk)}.`);
+    else G.docLoa(`Kết quả <b>${sk.ten}</b>: ${ds.slice(0, 3).map((d, i) => `${i + 1}. <b>${esc(d.ten)}</b> ${kg(d.g)}`).join(' · ')}`, { map: sk.map });
+  }
   function chot() {
     const sk = vong.sk;
     vong.chot = true;
     vong.ketQua = xep();
     vong.hetHien = bayGio() + sk.thi.hienKetQuaGiay * 1000;
+    if (mayChu()) return chotMayChu(sk);
     const ds = vong.ketQua;
-    if (!ds.length) {
-      G.themTin('heThong', `<b>${sk.ten}</b> kết thúc, vòng này chưa ai câu được ${tenCaThi(sk)}.`);
-      return;
-    }
-    G.docLoa(`Kết quả <b>${sk.ten}</b>: ${ds.slice(0, 3).map((d, i) => `${i + 1}. <b>${esc(d.ten)}</b> ${kg(d.g)}`).join(' · ')}`, { map: sk.map });
+    baoKetQua(sk, ds);
     const hang = ds.findIndex((d) => d.toi);
     const th = sk.thi.thuong[hang];
     if (hang < 0 || !th || S.thiCau?.daNhan === vong.id) return;
@@ -235,6 +259,22 @@ export function taoSuKien(g) {
     G.capNhatHud();
     g.amThanh?.phat('duocHiem', { hiem: 'quy' });
     g.luuNgay();
+  }
+  // máy chủ xếp hạng: có cá thi thì nhận thưởng (trả kèm bảng cuối), không thì chỉ đọc bảng cuối. Đồng hồ lệch làm máy chủ
+  // báo chua-chot thì thử lại.
+  async function chotMayChu(sk, lan = 0) {
+    const id = vong.id;
+    const tham = { p_khu: g.kinhTe.khu, p_map: sk.map, p_vong: id };
+    const coToi = vong.ketQua.some((d) => d.toi);
+    const kq = coToi ? await g.kinhTe.lenh('nhan_thuong_thi', tham, { baoLoi: false }) : await g.kinhTe.doc('bang_thi_cau', tham);
+    if (vong.id !== id) return;
+    if (kq?.loi === 'chua-chot' && lan < 3) return void setTimeout(() => chotMayChu(sk, lan + 1), 1500);
+    const cuoi = coToi ? kq?.bang : kq;
+    if (cuoi?.vong === id && Array.isArray(cuoi.ds)) vong.ketQua = tuMayChu(cuoi.ds);
+    baoKetQua(sk, vong.ketQua);
+    if (!kq?.ok || !coToi || !(kq.xu > 0)) return;
+    g.chuHud(`Hạng ${kq.hang} ${sk.ten}: <b>+${kq.xu} xu</b>`);
+    g.amThanh?.phat('duocHiem', { hiem: 'quy' });
   }
   // cá thi hợp lệ: đúng map, đúng loài, đúng loại nước, đang trong vòng
   const caThi = (id, cm, nuoc) => {
@@ -248,6 +288,17 @@ export function taoSuKien(g) {
   function khiToiDuoc(id, cm, nuoc) {
     const sk = caThi(id, cm, nuoc);
     if (!sk) return;
+    if (mayChu()) {
+      // xong_cau ghi điểm; đọc lại bảng, báo người cùng map tải lại
+      const v = vong.id;
+      taiBang(true).then(() => {
+        const d = vong.id === v && vong.mc?.find((x) => x.toi);
+        if (!d || d.cm !== cm) return;
+        g.chuHud(`Cá thi: <b>${kg(d.g)}</b> (${cm} cm)`);
+        g.guiSuKien?.({ k: 'tc', v });
+      });
+      return;
+    }
     const gr = canNang(sk, cm);
     const t = Math.round(bayGio());
     if (ghiDiem('toi', S.ten, gr, cm, t, { toi: true })) {
@@ -255,22 +306,29 @@ export function taoSuKien(g) {
       g.chuHud(`Cá thi: <b>${kg(gr)}</b> (${cm} cm)`);
     }
   }
-  // người câu giả câu được cá (choi.js khiNguoiDuoc; n.nuoc: loại nước chỗ phao của người đó)
+  // người câu giả câu được cá (choi.js khiNguoiDuoc; n.nuoc: loại nước chỗ phao của người đó); máy chủ có người câu giả riêng
   function khiNguoiGiaDuoc(n, id, cm) {
+    if (mayChu()) return;
     const sk = caThi(id, cm, n.nuoc);
     if (sk) ghiDiem(`gia:${n.id}`, n.ten, canNang(sk, cm), cm, bayGio(), { gia: true });
   }
   // điểm người khác (tin `sk` hoặc presence `tc` = [vòng, g, cm, lúc]); kiểm vòng và trần cân nặng của loài thi. Lúc câu (giờ
-  // chung) do máy người đó gửi, nên bằng cân nặng thì mọi máy xếp ai câu trước đứng trên như nhau.
+  // chung) do máy người đó gửi, nên bằng cân nặng thì mọi máy xếp ai câu trước đứng trên như nhau. Máy chủ giữ điểm: tin chỉ
+  // là lời nhắc tải lại bảng.
   function nhanDiem(id, ten, tc) {
     const sk = vong.sk;
     if (!sk || !tc) return;
     const [v, gr, cm, t] = Array.isArray(tc) ? tc : [tc.v, tc.g, tc.cm, tc.t];
+    if (mayChu()) {
+      if (v === vong.id && !vong.chot && bayGio() - vong.tai > 1500) taiBang();
+      return;
+    }
     if (v !== vong.id || !Number.isFinite(gr) || gr <= 0 || gr > toiDa(sk) * 1.01) return;
     const luc = Number.isFinite(t) && t >= v && t <= v + lich(sk).keoDai ? t : bayGio();
     ghiDiem(`that:${id}`, ten, Math.round(gr), Math.round(cm) || 0, luc, { that: true });
   }
   const tcToi = () => {
+    if (mayChu()) return null;
     const d = vong.diem.get('toi');
     return d && vong.id && !vong.chot ? [vong.id, d.g, d.cm, d.t] : null;
   };

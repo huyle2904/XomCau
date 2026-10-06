@@ -86,7 +86,8 @@ Người câu giả có rig, tóc, bộ đồ và tên khác nhau; họ chỉ m�
 | `mang.js`, `kenh-cf.js` | Lớp mạng chơi nhiều người: phiên khách hoặc tài khoản, đăng ký thành viên map (`vao_map`; nhà riêng `vao_nha`), kênh người chơi theo map (nhà riêng `nha:<khu>:<uid>`) qua Worker Cloudflare (`kenh-cf.js`: WebSocket, ping, tự nối lại; `?rt=sb` quay về Supabase Realtime), presence, nhịp gửi, nối lại (`choi-chung/README.md`). |
 | `choi-chung.js`, `choi-chung.css` | Nối mạng vào game: người chơi khác trên cảnh, chat thật, biểu cảm, thẻ người, chip "Chơi chung · N người", link mời theo map, bớt người câu giả. |
 | `su-kien.js` | Sự kiện theo map: giờ chung (giờ máy chủ), lịch từ `choi-chung/du-lieu.json` `suKien`, hiệu ứng lên cá (`suKien` của loài), chip đếm ngược, loa, Thi câu Hồ Son (bảng cả map, chốt, thưởng). |
-| `ca-to.js` | Cá to nhất hôm nay theo map: ghi kỷ lục của mình (Supabase `ghi_ca_to`), thẻ "Cá to hôm nay" trong Hồ sơ. |
+| `ca-to.js` | Cá to nhất hôm nay theo map: ghi kỷ lục của mình (Supabase `ghi_ca_to`; khu kinh tế máy chủ thì `xong_cau` ghi), thẻ "Cá to hôm nay" trong Hồ sơ. |
+| `ten-nguoi-gia.js` | Tên người câu giả (xưng hô + tên gọi ở nhà), dùng cho người câu giả trên map và trên bảng Thi câu máy chủ. |
 | `ban-be.js` | Bạn bè và an toàn: Kết bạn, Chặn, Báo cáo trên thẻ người; bảng Bạn bè (bạn đang chơi ở map nào, Tới chỗ bạn, lời mời, đã chặn); hộp hỏi kết bạn; màn Báo cáo; bỏ chat người bị chặn, tắt chat map. |
 | `may-chu.js` | Client dữ liệu/Realtime dùng chung cho cả game: phiên khách (`xom-cau:phien-mang`) hoặc phiên tài khoản (`xom-cau:tai-khoan`); đăng ký, đăng nhập, làm mới, đăng xuất qua Edge Function `tai-khoan`; làm mới bị `bi-khoa` (trang quản trị khoá) thì như phiên hết hạn, `phienHetHan().khoa` có lý do, hạn. |
 | `luu-may.js` | Lưu đám mây: bản lưu ghi vào bảng `ban_luu`, đọc lúc mở game, đẩy lên thưa, gộp ba chiều khi máy và máy chủ khác nhau (mục 7). |
@@ -753,8 +754,11 @@ Thiết kế đã duyệt và luật nhại người thật: `tai-lieu/thiet-ke/
     Bày, cất, TV, quyền vẫn ở máy; bảng nhà ghi qua `ghi_nha` để máy chủ chặn bày món chưa mua.
   - Bể cá (`be-ca.js`): thả, đem ra, nâng bể tính trước rồi gửi `tha_be`, `ra_gio`, `nang_be` theo `k` của con cá.
   - Đơn bà Sáu (`don-hang.js`): máy chủ bốc đơn (`don_hom_nay`, màn hiện "Bà đang lựa đơn" lúc chờ); giao tính trước rồi gửi `giao_don`, máy chủ trả xu và thưởng đủ đơn một lần.
+  - Thi câu Hồ Son (`su-kien.js`): `xong_cau` ghi điểm từ con cá có thật; bảng đọc `bang_thi_cau` (4 giây một lần lúc bảng hiện, ngay sau mỗi con cá thi, khi người cùng map báo `tc`), người câu giả của bảng do máy chủ sinh, tên đặt theo băm vòng (`ten-nguoi-gia.js`) nên mọi máy cùng tên.
+    Hết vòng thì máy có điểm gửi `nhan_thuong_thi`, máy chủ xếp hạng, trả thưởng một lần, `S.thiCau` theo ảnh; điểm presence và người câu giả trên máy không tính.
+  - Cá to hôm nay (`ca-to.js`) do `xong_cau` ghi, máy không gọi `ghi_ca_to`; loa toàn xóm (`loa-xom.js`) gửi sau khi lệnh đang xếp xong (`kinhTe.xongHang()`), vì máy chủ đòi vé câu được đúng con đó.
   - Mất mạng: quăng câu báo "Mất mạng, chưa câu được", lệnh khác báo lỗi và số về theo ảnh của máy chủ lần sau; không xếp hàng lệnh.
-  - `xomCau.kinhTe`: `bat`, `sanSang`, `vao()`, `lenh(tên, tham số)`, `thongKe()` (thời gian 50 lệnh gần nhất); `?xu=N` chỉ còn khi máy tự tính.
+  - `xomCau.kinhTe`: `bat`, `sanSang`, `vao()`, `lenh(tên, tham số)`, `doc(tên, tham số)` (đọc không xếp hàng), `xongHang()`, `thongKe()` (thời gian 50 lệnh gần nhất); `?xu=N` chỉ còn khi máy tự tính.
 - Tài khoản (`tai-khoan.js`, chi tiết và an toàn mật khẩu ở `choi-chung/README.md` mục Tài khoản): người mới thấy trang Đăng nhập trước (mục 6, Màn tải và cổng vào), "Chơi ngay" là chơi khách không cần đăng ký; Cài đặt, dòng **Tài khoản**, nút **Đăng ký / Đăng nhập** mở màn đăng ký tên (3-24 ký tự `a-z 0-9 _`) + mật khẩu (từ 8 ký tự), không email; đăng ký giữ nguyên UID nên tiến trình, bạn bè, bể cá giữ nguyên; máy khác đăng nhập bằng tên đó, tiến trình khách trên máy đó gộp vào tài khoản; **Đăng xuất** lưu lên máy chủ trước rồi về trang đăng nhập.
 - Cài đặt (Esc) có "Chơi lại từ đầu" (xác nhận rồi xoá bản lưu ở máy và trên máy chủ).
 

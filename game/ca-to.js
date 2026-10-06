@@ -1,20 +1,20 @@
 // Bảng "cá to nhất hôm nay" theo map (choi-chung/README.md, mục Cá to nhất hôm nay): mỗi người một dòng mỗi map mỗi ngày giờ
 // Việt Nam trong bảng ca_to_nhat của Supabase (supabase/migrations); chỉ ghi khi con vừa câu to hơn kỷ lục hôm nay của mình ở
 // map đó (máy chủ kiểm loài đúng map, cỡ trong khoảng của loài, chỉ tăng, không ghi dồn dưới 3 giây; RLS chỉ cho ghi dòng của
-// mình, ai cũng đọc). Xem ở Hồ sơ, thẻ "Cá to hôm nay".
+// mình, ai cũng đọc). Xem ở Hồ sơ, thẻ "Cá to hôm nay". Kinh tế máy chủ (khu đã bật): xong_cau ghi kỷ lục, máy không gọi ghi_ca_to.
 import { DUONG } from './du-lieu.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const ngayVn = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
 
-export function taoCaTo({ mang, G, S, canh }) {
+export function taoCaTo({ mang, G, S, canh, kinhTe }) {
   const daGhi = new Map(); // `${ngày}:${map}` -> cm lớn nhất đã ghi hôm nay
   let mapXem = null;
 
   // con vừa câu (choi.js khiDuoc): to hơn kỷ lục hôm nay của mình ở map này thì ghi lên máy chủ
   async function khiDuoc(id, cm, mapId, lan = 0) {
     const l = G.loai(id);
-    if (!mang || !cm || !l?.cm || l.vung !== mapId) return;
+    if (!mang || kinhTe?.bat || !cm || !l?.cm || l.vung !== mapId) return;
     const khoa = `${ngayVn()}:${mapId}`;
     if ((daGhi.get(khoa) ?? 0) >= cm) return;
     const { error } = await mang.rpc('ghi_ca_to', { p_map: mapId, p_loai: id, p_cm: cm, p_ten: S.ten });

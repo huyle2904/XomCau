@@ -90,7 +90,7 @@ $('#thoat').addEventListener('click', async () => {
 });
 
 // ---------- thẻ ----------
-const taiThe = { 'nguoi-choi': () => timNguoi(), 'xu-ly': () => taiTin(), qua: () => taiQua(), 'su-kien': () => taiCauHinh(), loi: () => taiLoi(), 'thong-ke': () => taiTk(), 'nhat-ky': () => taiNk() };
+const taiThe = { 'nguoi-choi': () => timNguoi(), 'xu-ly': () => taiTin(), qua: () => taiQua(), 'su-kien': () => taiCauHinh(), loi: () => taiLoi(), 'thong-ke': () => taiTk(), 'kinh-te': () => taiKt(), 'nhat-ky': () => taiNk() };
 $('#tab').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-tab]');
   if (!b) return;
@@ -367,6 +367,28 @@ async function taiTk() {
 }
 $('#tk-tai').addEventListener('click', taiTk);
 $('#tk-ngay').addEventListener('change', taiTk);
+
+// ---------- kinh tế máy chủ: dấu hiệu bất thường (qt_kt_bat_thuong, kt_nhat_ky, kt_ve, kt_nguoi.nhap) ----------
+const tenNguoi = (n) => `${esc(n.ten || '(chưa đặt)')}${n.tai_khoan ? ` <span class="chip">${esc(n.tai_khoan)}</span>` : ''} <small class="mo">${esc(String(n.nguoi).slice(0, 8))}</small>`;
+const doiChu = (o) => esc(Object.entries(o || {}).map(([k, v]) => `${k} ${so(v)}`).join(', '));
+const PHAN_KT = [
+  ['xu', 'Xu tăng nhiều nhất', ['Người', 'Xu nhận', 'Xu tiêu', 'Lệnh', 'Theo lệnh', 'Xu đang có'], (n) => [tenNguoi(n), n.xu, n.tieu, n.lan, doiChu(n.theo_lenh), n.xu_con]],
+  ['quy', 'Cá Quý trở lên mỗi giờ', ['Người', 'Quý+', 'Cá lên', 'Giờ có câu', 'Mỗi giờ', 'Nhiều nhất 1 giờ'], (n) => [tenNguoi(n), n.quy, n.duoc, n.gio, Number(n.moi_gio), n.toi_da_1_gio]],
+  ['bo', 'Vé bỏ, huỷ khi cá tốt (Hiếm trở lên)', ['Người', 'Vé', 'Vé bỏ', 'Vé cá tốt', 'Bỏ, huỷ cá tốt', 'Tỉ lệ'], (n) => [tenNguoi(n), n.ve, n.bo, n.ve_tot, n.bo_tot, `${n.ti_le}%`]],
+  ['tu_choi', 'Từ chối theo lý do', ['Lý do', 'Lệnh', 'Lần', 'Người', 'Lần cuối'], (n) => [esc(n.loi || '?'), esc(n.lenh), n.lan, n.nguoi, luc(n.cuoi)]],
+  ['tu_choi_nguoi', 'Bị từ chối nhiều nhất', ['Người', 'Lần', 'Lý do'], (n) => [tenNguoi(n), n.lan, doiChu(n.loi)]],
+  ['nhap', 'Nhập bản lưu cũ (gốc / đã nhập)', ['Người', 'Lúc', 'Xu gốc', 'Xu nhập', 'Giờ câu', 'Cấp', 'Giỏ', 'Loài'], (n) => [`${tenNguoi(n)}${n.qt ? ' <span class="chip">quản trị</span>' : ''}`, luc(n.tao), n.xu_goc, n.xu_nhap, (n.giay_cau / 3600).toFixed(1), `${n.cap_goc} / ${n.cap_nhap}`, `${n.gio_goc} / ${n.gio_nhap}`, `${n.loai_goc} / ${n.loai_nhap}`]],
+];
+async function taiKt() {
+  const el = $('#kt');
+  let d;
+  try { d = await rpc('qt_kt_bat_thuong', { p_khu: $('#kt-khu').value, p_gio: Number($('#kt-gio').value) }); } catch (e) { el.innerHTML = `<p class="loi">${esc(e.message)}</p>`; return; }
+  el.innerHTML = PHAN_KT.map(([k, tieuDe]) => `<div class="the cuon"><h2>${tieuDe}</h2><table class="bang" data-kt="${k}"></table></div>`).join('');
+  for (const [k, , cot, f] of PHAN_KT) bang(el.querySelector(`[data-kt="${k}"]`), cot, (d[k] || []).map(f));
+}
+$('#kt-tai').addEventListener('click', taiKt);
+$('#kt-khu').addEventListener('change', taiKt);
+$('#kt-gio').addEventListener('change', taiKt);
 
 if (phien) vao().catch((e) => hienDangNhap(e.message));
 else hienDangNhap();

@@ -1,16 +1,20 @@
 // Loa cá Huyền Thoại trở lên cho mọi map qua kênh loa:<khu>.
-// Cùng map đã đọc khi cá giơ lên, nên không đọc hai lần; máy chủ kiểm loài/cỡ và tốc độ gửi.
+// Cùng map đã đọc khi cá giơ lên, nên không đọc hai lần; máy chủ kiểm loài/cỡ và tốc độ gửi. Kinh tế máy chủ (khu đã bật):
+// máy chủ đòi vé câu được đúng con đó, nên gửi sau khi xong_cau đã ghi.
 import { TEN_MAP } from './du-lieu.js';
 
 export const BAC_LOA_XOM = ['huyen-thoai', 'than-thoai'];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export function taoLoaXom({ mang, G, amThanh }) {
+export function taoLoaXom({ mang, G, amThanh, kinhTe }) {
   // con cá vừa câu (đã vào giỏ) đủ bậc thì gửi; trả true nếu đã gửi
   function gui(id, cm) {
     const l = G.loai(id);
     if (!BAC_LOA_XOM.includes(l?.hiem) || !cm) return false;
-    return mang.guiLoa(id, cm);
+    if (!kinhTe?.bat) return mang.guiLoa(id, cm);
+    if (!mang.map || mang.ketNoi !== 'truc-tuyen') return false;
+    kinhTe.xongHang().then(() => mang.guiLoa(id, cm));
+    return true;
   }
   function nhan(m) {
     if (m.qt) { // loa toàn server của trang quản trị: không giới hạn nhịp, viền vàng như Thần Thoại

@@ -269,6 +269,7 @@ Khi khu `that` đã bật, máy bỏ các khoá kinh tế khỏi `ban_luu` (`kin
 | `kt_ve` | Vé câu dùng một lần: loài, cm, mồi, ngữ cảnh máy báo, lúc phát, kết quả. |
 | `kt_nhat_ky` | Mọi lệnh thành công và mọi lần từ chối (`ok`, `xu` đổi, `du` có lý do). |
 | `kt_du_lieu`, `kt_troi_doi` | Số liệu sinh từ repo bằng `cong-cu/dong_bo_kinh_te.py`: loài, vật phẩm, NPC, sự kiện, con nước, lễ, hằng số `luat-cau.js`, nước của từng map; lịch Trời đổi 2 năm chạy đúng `luotTroiDoi` của `game/troi-doi.js`. |
+| `kt_thi_cau`, `kt_thu_su_kien` | Điểm Thi câu do `xong_cau` ghi (dọn sau 2 ngày); lịch thử sự kiện ở khu `thu` chỉ ghi bằng SQL. |
 
 - Người chơi chỉ đọc dòng của mình ở `kt_nguoi`, `kt_ca`; không ai ghi thẳng.
 - Mỗi hàm trả `{ ok, loi?, s }`, `s` là ảnh kinh tế theo `kinhTe.khoa` của `du-lieu.json`; `game/kinh-te.js` xếp lệnh nối tiếp và chép `s` vào `S` khi không còn lệnh chờ.
@@ -286,6 +287,12 @@ Khi khu `that` đã bật, máy bỏ các khoá kinh tế khỏi `ban_luu` (`kin
 - `don_hom_nay` bốc đơn bà Sáu một lần mỗi ngày việc (`kt_hom_nay`): loài của map trong `kinhTe.mapMo` đã tới (`du.mapDaDen`) hoặc đang có ghế, có ảnh, không chỉ ra trong sự kiện, theo `datHang`.
   `giao_don(khu, npc, viTri, ca)`: con cá của mình đúng loài, món chưa giao, đơn đúng ngày; trả giá chợ nhân `heSo` tròn 5 xu, đủ đơn lần đầu thì cộng `thuongDu`.
 - Nhập bản lưu cũ: lần đầu `kt_vao` ở một khu đọc `ban_luu` của người đó một lần, kẹp trần (`kinhTe.nhap`: xu tối đa `xuGoc + xuMoiGio` x giờ câu, không quá `xuToiDa`; mồi, vật liệu tối đa `soToiDa`; chỉ id có trong dữ liệu); tài khoản quản trị không trần xu, cấp.
+- Thi câu (`kt_thi_cau`, mỗi người mỗi vòng một dòng giữ con nặng nhất): `xong_cau` ghi khi con cá đúng `thi.loai`, `thi.nuoc`, map thi, lúc vòng đang mở (cân nặng `a*cm^b`).
+  `bang_thi_cau(khu, map, vong)` chỉ đọc: người thật cộng `thi.nguoiGia.so` người câu giả, mỗi người 0 tới `caToiDa` con cá thi, lúc câu và cm băm từ khu, sự kiện, vòng (cm như `layCa`, mũ `MU_CM`), chỉ hiện con đã câu tới lúc xem; nặng hơn đứng trên, bằng thì ai câu trước.
+  `nhan_thuong_thi(khu, map, vong)`: phải có điểm, vòng đã hết 1 giây, chưa nhận; xếp hạng trên cùng bảng đó, cộng `thi.thuong[hạng].xu`, đếm `thiCau.top3`, `thiCau.thang`, ghi `thiCau.daNhan`; từ chối `khong-co-diem`, `chua-chot`, `da-nhan`, `khong-co-thi`.
+  Thử ở khu `thu`: `insert into public.kt_thu_su_kien values ('thu', 'thi-cau-ho-son', 90, now() + interval '2 hours')` cho máy chủ cùng lịch với `?suKien=thi-cau-ho-son:90` (chỉ ghi bằng SQL, người chơi không tự mở vòng được); xong thì xoá dòng.
+- Cá to hôm nay ở khu đã bật: `xong_cau` ghi `ca_to_nhat` (không giới hạn 3 giây); ghi thẳng từ máy (`ghi_ca_to`, REST) bị `ca-to-may-chu` khi khu `that` đã bật hoặc người đó có dòng `kt_nguoi` ở khu đã bật (bảng không có cột khu, bản main ở `that` vẫn ghi như cũ).
+- Loa toàn xóm ở khu đã bật: trigger `kiem_loa_xom` đòi vé `duoc` của người đó cùng map, loài, cm trong 10 phút, chưa loa con đó (`ca khong co that`).
 - Ngoại tuyến: `?mang=0` là "Chơi thử ngoại tuyến" với bản lưu riêng `xom-cau:choi:ngoai-tuyen` (chép từ bản thật lần đầu, không bao giờ lên máy chủ); đang chơi mà mất mạng thì quăng câu, bán, mua báo mất mạng, không xếp hàng lệnh.
 - Kiểm luật hai bản: `python choi-chung/cong-cu/thu_kinh_te.py [N]` so phân bố `rieng.kt_chon_loai` với `chonLoai` của JS và gieo thử mọi map, mọi loại nước.
 - Đổi dữ liệu loài, vật phẩm, NPC, sự kiện, nước của map thì chạy `python choi-chung/cong-cu/dong_bo_kinh_te.py`.

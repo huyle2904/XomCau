@@ -64,7 +64,7 @@
     "choLucDauGiay": 3
   },
   "kinhTe": {
-    "khoa": ["xu", "cap", "kn", "knMax", "soMoi", "vatLieu", "canCo", "capCan", "skinCo", "doCo", "daMo", "moiMo", "kyLuc", "soCon", "dotBien", "gio", "gioToiDa", "demDanhHieu", "nha", "noiThatCo", "beCa", "donHang", "doUong", "thuCung", "xe"],
+    "khoa": ["xu", "cap", "kn", "knMax", "soMoi", "vatLieu", "canCo", "capCan", "skinCo", "doCo", "daMo", "moiMo", "kyLuc", "soCon", "dotBien", "gio", "gioToiDa", "demDanhHieu", "nha", "noiThatCo", "beCa", "donHang", "doUong", "thuCung", "xe", "thiCau"],
     "mapMo": ["ben-ong-ba", "pho-cau-son", "doi-thong-thac-bac"],
     "toiThieuGiay": { "rac": 1.2, "thuong": 1.5, "kha": 2.8, "hiem": 3.2, "quy": 3.2, "huyen-thoai": 6, "than-thoai": 7.5 },
     "veHetGiay": 180,
@@ -245,6 +245,7 @@
         "canNang": { "a": 0.0158, "b": 3 },
         "chotGiay": 4,
         "hienKetQuaGiay": 25,
+        "nguoiGia": { "so": 4, "caToiDa": 3 },
         "goiY": "Câu <b>cá chép</b> ở hồ để vào bảng",
         "thuong": [
           { "xu": 500 },
