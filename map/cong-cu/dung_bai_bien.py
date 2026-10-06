@@ -23,7 +23,7 @@ from duong_dan import MAP  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import mem_chung as mc  # noqa: E402
 from map_mem import (CHAT_NEN, K, MANH, MANH_BOT, MAU_BONG, MAU_BOT, VIEN, bien_doi_thap, chieu_bong, da_giac_tu_ras, dan_max, dan_rgba, dau_chan,  # noqa: E402
-                     duong_cong, hinh_khoi, poisson, smooth, to_vien)
+                     duong_cong, hinh_khoi, poisson, rai_vat, smooth, to_vien)
 import thu_vien_mem as tvm  # noqa: E402
 
 THU = MAP / "bai-bien"
@@ -86,25 +86,6 @@ def nap_vat(D):
             neo = (a.shape[1] - neo[0], neo[1])
         return a, neo
     return muc, anh
-
-
-def rai_vat(D, cam, rng, PH, PW):
-    """Vật rải tự động (`rai`): mỗi mục một loại hoặc nhiều loại xen nhau, Poisson trong đa giác vùng, tránh mặt nạ cam và
-    cách vật đặt tay từ 50 ô."""
-    c8 = cam.astype(np.uint8)
-    for v in D["vat"]:
-        cv2.circle(c8, (int(v["x"] * K), int(v["y"] * K)), 50 * K, 1, -1)
-    cam = c8 > 0
-    out = []
-    for r in D.get("rai", []):
-        m = np.zeros((PH, PW), bool)
-        for p in r["vung"]:
-            m |= mc.da_giac(PH, PW, p, K)
-        m &= ~cam
-        for j, (x, y) in enumerate(poisson(m, r["so"], r["cach"] * K, rng)):
-            ids = r["id"] if isinstance(r["id"], list) else [r["id"]]
-            out.append({"id": ids[j % len(ids)], "x": x // K, "y": y // K, "lat": bool(rng.random() < 0.5)})
-    return out
 
 
 # ---------- decal ----------

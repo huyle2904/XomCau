@@ -14,6 +14,8 @@ export const TEN_GAME = 'Khe Nứt Thủy Cung';
 export const TEN_MAP = {
   'ben-ong-ba': 'Bến Cây Gạo', 'pho-cau-son': 'Phố Cầu Son', 'doi-thong-thac-bac': 'Đồi Thông Thác Bạc', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông',
   nha: 'Nhà riêng', // nhà riêng (nha.js): S.map trong nhà, cổng Xóm Nhà ở Bến Cây Gạo
+  // thế giới vẽ mềm (AGENTS.md mục 0, 7): map 1, map 2 (chưa dựng: cổng báo Sắp mở), Bãi Biển
+  'lang-coi-xay': 'Làng Cối Xay Nước', 'thi-tran-ben-song': 'Thị Trấn Bên Sông', 'bai-bien': 'Bãi Biển',
 };
 
 export const DUONG = {
@@ -41,11 +43,11 @@ export const DUONG = {
   // map nhà riêng theo cấp (`nha[].map` của vat-pham/du-lieu.json, map lưới ô ở map/<id>/): không nằm trong `maps` (không ở Bản đồ,
   // không link mời, không đọc NPC); choi.js ghép vào map của cảnh
   mapNha: (id) => ({ json: url(`../map/${id}/${id}.json`), vat: url(`../map/${id}/vat.json`) }),
-  // map thử chỉ mở trong ?mem=1 (choi.js MAP_THU): không ở Bản đồ, không link mời, không đọc NPC; `ca`: chưa có cá biển nên mượn
-  // cá của map:loại nước này (như ?caMap)
+  // map thử chỉ mở trong ?mem=1 (choi.js MAP_THU): không ở Bản đồ, không link mời, không đọc NPC; `ca`: chưa có cá riêng (cá biển,
+  // cá làng chọn sau) nên mượn cá của map:loại nước này (như ?caMap)
   mapThuMem: {
     'bai-bien': { json: url('../map/bai-bien/bai-bien.json'), vat: url('../map/bai-bien/vat.json'), ca: 'pho-cau-son:song' },
-    'lang-coi-xay-thu': { json: url('../map/lang-coi-xay-thu/lang-coi-xay-thu.json'), vat: url('../map/lang-coi-xay-thu/vat.json'), ca: 'ben-ong-ba:song' },
+    'lang-coi-xay': { json: url('../map/lang-coi-xay/lang-coi-xay.json'), vat: url('../map/lang-coi-xay/vat.json'), ca: 'ben-ong-ba:song' },
   },
   vatCu: url('../map/vat-cu/atlas.json'), // thư viện vật của map cũ
   thuVien: url('../map/thu-vien/vat.json'), // thư viện vật chung (map/README.md mục 14.1): game lấy vật trang trí lễ từ đây

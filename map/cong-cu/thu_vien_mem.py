@@ -88,9 +88,23 @@ def xep(ds, cu=None):
     return at, vi
 
 
-def dung_bo(cfg, nguon, file_atlas, cu=None):
-    """Dựng một bộ vật -> (atlas, mục vat.json {id: {...}}, ảnh từng vật {id: (rgba, neo)}); `cu`: vat.json lần trước."""
+def moc_bien():
+    """Mốc màu Bãi Biển (thong_ke) đo trên các vật thư viện không có cờ `khopBien` (bộ vật đã duyệt), đọc từ atlas đã dựng."""
+    cfg = json.loads((TV / "du-lieu.json").read_text(encoding="utf-8"))["vat"]
+    muc = json.loads((TV / "vat.json").read_text(encoding="utf-8"))
+    at = mc.doc(TV / "vat-mem.webp")
+    ds = [at[y:y + h, x:x + w] for c in cfg if not c.get("khopBien") and c["id"] in muc for x, y, w, h in [muc[c["id"]]["khung"][0]]]
+    return mc.thong_ke(ds)
+
+
+def dung_bo(cfg, nguon, file_atlas, cu=None, moc=None):
+    """Dựng một bộ vật -> (atlas, mục vat.json {id: {...}}, ảnh từng vật {id: (rgba, neo)}); `cu`: vat.json lần trước.
+    Vật có `khopBien` được kéo độ sáng, độ đậm màu về mốc `moc` (mặc định: các vật không cờ trong bộ này) cho đồng tông Bãi Biển."""
     anh, muc = {}, {}
+    thieu = [c["id"] for c in cfg if not (nguon / f"{c['id']}.webp").exists()]
+    if thieu:
+        print(f"  ! chưa có ảnh nguồn, bỏ qua: {', '.join(thieu)}")
+    cfg = [c for c in cfg if c["id"] not in thieu]
     for c in cfg:
         s, neo, so = dung_vat(c, nguon)
         anh[c["id"]] = (s, neo)
@@ -98,6 +112,13 @@ def dung_bo(cfg, nguon, file_atlas, cu=None):
         print(f"  {c['id']:14s} {w / K:5.0f}x{h / K:4.0f} ô  thu {so['thu']:.2f}  cụm {so['cum']}  vụn {so['vun']}  quầng {so['quang']:.3f}  mềm mép {so['mem']:.2f}")
         if so["cum"] > 3 or so["vun"] > 0 or so["quang"] > 0.08 or so["mem"] < 0.4 or so["thu"] > 0.35:
             print(f"    ! {c['id']}: kiểm lại (tách nền, mép răng cưa, hoặc ảnh gốc nhỏ: thu > 0,35 thì sinh lại to hơn: ảnh GPT hay có viền bậc thang 2-3 px, thu ít thì bậc còn thấy)")
+    khop = [c["id"] for c in cfg if c.get("khopBien")]
+    if khop:
+        moc = moc or mc.thong_ke([anh[c["id"]][0] for c in cfg if not c.get("khopBien")])
+        print(f"  chỉnh màu theo mốc Bãi Biển (L {moc[0]:.1f} ± {moc[1]:.1f}, chroma {moc[2]:.1f}): {', '.join(khop)}")
+        nguon_ = mc.thong_ke([anh[i][0] for i in khop])  # cả bộ cùng một phép biến đổi
+        for i in khop:
+            anh[i] = (mc.khop_thong_ke(anh[i][0], moc, 0.7, nguon_), anh[i][1])
     at, vi = xep([(i, a) for i, (a, _) in anh.items()], {i: m["khung"][0] for i, m in (cu or {}).items()})
     for c in cfg:
         s, (nx, ny) = anh[c["id"]]

@@ -1,0 +1,291 @@
+{
+  "id": "lang-coi-xay",
+  "ten": "Làng Cối Xay Nước",
+  "ghiChu": "Nguồn duy nhất của map 1 Làng Cối Xay Nước 2400x1400 ô, cùng toạ độ ô với map/phac-thao/lang-coi-xay.json (đã duyệt). Dựng: python map/cong-cu/thu_vien_mem.py && python map/cong-cu/dung_lang.py lang-coi-xay (map/README.md mục 18).",
+  "nguon": "lang-coi-xay/nguon",
+  "phacThao": "lang-coi-xay",
+  "kichThuoc": {
+    "w": 2400,
+    "h": 1400
+  },
+  "spawn": {
+    "x": 905,
+    "y": 1105,
+    "huong": "xuong"
+  },
+  "nen": "co-dong",
+  "cay": [
+    { "poly": [[0, 0], [2400, 0], [2400, 90], [1720, 80], [1560, 70], [1380, 95], [900, 70], [420, 100], [150, 120], [120, 400], [90, 760], [130, 1120], [170, 1300], [700, 1310], [1300, 1330], [1680, 1300], [2050, 1320], [2280, 1290], [2300, 760], [2400, 700], [2400, 1400], [0, 1400]] },
+    { "poly": [[2290, 80], [2400, 80], [2400, 540], [2300, 540], [2270, 300]] }
+  ],
+  "lop": [
+    {
+      "tex": "dat",
+      "hinh": [
+        { "rect": [1190, 300, 1470, 470], "bo": 20 }
+      ],
+      "gon": 4
+    },
+    {
+      "tex": "da-lat",
+      "hinh": [
+        { "elip": [780, 650, 160, 140] }
+      ],
+      "gon": 2
+    },
+    {
+      "tex": "ruong",
+      "hinh": [
+        { "rect": [1840, 820, 2240, 1180], "bo": 30 }
+      ],
+      "gon": 3
+    },
+    {
+      "tex": "co-dong",
+      "hinh": [
+        { "rect": [1880, 860, 2200, 900] },
+        { "rect": [1880, 1000, 2200, 1040] }
+      ],
+      "gon": 2
+    },
+    {
+      "tex": "dat",
+      "hinh": [
+        { "rect": [230, 1080, 500, 1240], "bo": 16 }
+      ],
+      "gon": 3
+    }
+  ],
+  "duongTex": "dat",
+  "duong": [
+    { "diem": [[420, 420], [800, 300], [1150, 370], [1290, 600], [1130, 780], [920, 900], [760, 1080], [460, 1000], [330, 720]], "rong": 150, "vong": true, "vet": true },
+    { "diem": [[1150, 370], [1200, 430]], "rong": 110 },
+    { "diem": [[1290, 600], [1700, 610], [2050, 620], [2440, 620]], "rong": 150, "vet": true },
+    { "diem": [[760, 1080], [960, 1140], [1060, 1220]], "rong": 110 }
+  ],
+  "nuoc": {
+    "hinh": [
+      { "duong": [[1640, 225], [1620, 300], [1560, 390], [1500, 470], [1440, 600], [1400, 690], [1370, 760], [1300, 830]], "rong": 70 },
+      { "elip": [1640, 150, 170, 72] },
+      { "duong": [[1385, 725], [1600, 745], [1830, 790], [2250, 800]], "rong": 32 },
+      { "elip": [1220, 960, 240, 175] },
+      { "duong": [[1430, 1040], [1560, 1130], [1660, 1260], [1720, 1420]], "rong": 60 }
+    ],
+    "sau": [
+      { "elip": [1470, 610, 80, 48] },
+      { "elip": [1250, 975, 110, 75] },
+      { "elip": [1640, 140, 110, 40] },
+      { "elip": [1530, 472, 60, 22] }
+    ]
+  },
+  "khoi": [
+    {
+      "id": "cau",
+      "tren": "go",
+      "mat": "go",
+      "toiMat": 0.62,
+      "cot": 26,
+      "hinh": [
+        { "rect": [1385, 529, 1505, 679] }
+      ],
+      "cao": 8,
+      "diDuoc": true
+    },
+    {
+      "id": "ben-cau-ao",
+      "tren": "go",
+      "mat": "go",
+      "toiMat": 0.62,
+      "cot": 20,
+      "hinh": [
+        { "rect": [1068, 800, 1112, 960] }
+      ],
+      "cao": 8,
+      "diDuoc": true
+    }
+  ],
+  "nuocVung": [
+    { "loai": "coi-xay", "poly": [[1470, 420], [1610, 420], [1610, 505], [1470, 505]] },
+    { "loai": "vung-cau", "poly": [[1370, 515], [1525, 515], [1525, 700], [1370, 700]] },
+    { "loai": "thac", "poly": [[1320, 700], [1450, 700], [1450, 810], [1320, 810]] },
+    { "loai": "ao-sen", "poly": [[990, 835], [1170, 835], [1170, 965], [990, 965]] },
+    { "loai": "ao", "poly": [[970, 780], [1470, 780], [1470, 1145], [970, 1145]] },
+    { "loai": "ho-dap", "poly": [[1460, 60], [1820, 60], [1820, 234], [1460, 234]] },
+    { "loai": "lach", "poly": [[1450, 700], [2270, 700], [2270, 830], [1450, 830]] }
+  ],
+  "nuocMacDinh": "suoi",
+  "sen": [
+    { "elip": [1080, 900, 85, 60] },
+    { "elip": [1720, 160, 60, 30] }
+  ],
+  "lau": [
+    { "poly": [[1020, 1060], [1080, 1110], [1060, 1140], [990, 1100]] },
+    { "poly": [[1400, 870], [1460, 920], [1440, 960], [1380, 920]] }
+  ],
+  "hoa": [
+    { "elip": [1720, 1130, 110, 60] }
+  ],
+  "bot": [
+    {
+      "hinh": [
+        { "elip": [1640, 250, 50, 12] }
+      ],
+      "rong": 9
+    },
+    {
+      "hinh": [
+        { "elip": [1530, 478, 70, 14] }
+      ],
+      "rong": 10
+    },
+    {
+      "hinh": [
+        { "elip": [1390, 792, 50, 12] }
+      ],
+      "rong": 8
+    }
+  ],
+  "lapLanh": {
+    "toc": [-3, 6]
+  },
+  "camDi": {
+    "le": 8
+  },
+  "cong": [
+    {
+      "id": "dong",
+      "vung": [2355, 545, 45, 150],
+      "den": {
+        "map": "thi-tran-ben-song"
+      },
+      "nhan": "Đường lớn",
+      "spawn": {
+        "x": 2280,
+        "y": 620,
+        "huong": "trai"
+      }
+    }
+  ],
+  "vatRieng": [
+    {
+      "id": "nha-coi-xay",
+      "rong": 200,
+      "chan": [[-80, -30, 80, 0]],
+      "mo": true,
+      "neoDay": 6,
+      "bong": {
+        "kieu": "duoi",
+        "cao": 12
+      },
+      "khopBien": true
+    },
+    { "id": "banh-xe-nuoc", "cao": 190, "tron": true, "xoay": 32, "chan": null, "mo": false, "neoDay": 0, "nuocTruoc": 22, "khopBien": true },
+    { "id": "truc-banh-xe", "rong": 104, "chan": null, "mo": false, "neoDay": -40, "khopBien": true },
+    {
+      "id": "mang-nuoc",
+      "rong": 142,
+      "chan": [[-66, -5, -56, 1], [56, -5, 66, 1]],
+      "mo": false,
+      "neoDay": 3,
+      "bong": {
+        "kieu": "duoi",
+        "cao": 5
+      },
+      "khopBien": true
+    },
+    { "id": "dap-go", "rong": 120, "chan": null, "mo": false, "neoDay": 6, "khopBien": true },
+    {
+      "id": "nha-tho-cau",
+      "rong": 160,
+      "chan": [[-68, -40, 68, 0]],
+      "mo": true,
+      "neoDay": 4,
+      "bong": {
+        "kieu": "duoi",
+        "cao": 12
+      },
+      "khopBien": true
+    },
+    { "id": "bac-da-thac", "rong": 110, "chan": null, "mo": false, "neoDay": 6, "khopBien": true }
+  ],
+  "vat": [
+    { "id": "nha-coi-xay", "x": 1330, "y": 420 },
+    { "id": "truc-banh-xe", "x": 1482, "y": 440 },
+    { "id": "banh-xe-nuoc", "x": 1530, "y": 475 },
+    { "id": "mang-nuoc", "x": 1600, "y": 312, "lat": true },
+    { "id": "dap-go", "x": 1640, "y": 240 },
+    { "id": "lan-can-go", "x": 1445, "y": 531 },
+    { "id": "lan-can-go", "x": 1445, "y": 681 },
+    { "id": "bac-da-thac", "x": 1390, "y": 792 },
+    { "id": "nha-go-1", "x": 545, "y": 560 },
+    { "id": "nha-go-2", "x": 1030, "y": 540 },
+    { "id": "nha-go-3", "x": 550, "y": 870, "lat": true },
+    { "id": "quay-moi-lang", "x": 1000, "y": 712 },
+    { "id": "nha-tho-cau", "x": 920, "y": 1262 },
+    { "id": "gieng-da", "x": 660, "y": 768 },
+    { "id": "bang-tin", "x": 730, "y": 500 },
+    { "id": "cay-co-thu", "x": 780, "y": 700 },
+    { "id": "ghe-go", "x": 700, "y": 610 },
+    { "id": "ghe-go", "x": 860, "y": 610, "lat": true },
+    { "id": "luong-rau", "x": 300, "y": 1135 },
+    { "id": "luong-rau", "x": 430, "y": 1135 },
+    { "id": "luong-rau", "x": 300, "y": 1215 },
+    { "id": "luong-rau", "x": 430, "y": 1215 },
+    { "id": "hang-rao", "x": 300, "y": 1258 },
+    { "id": "hang-rao", "x": 430, "y": 1258 },
+    { "id": "chuong-ga", "x": 580, "y": 1240 },
+    { "id": "xe-cut-kit", "x": 520, "y": 1110 },
+    { "id": "coc-go", "x": 1072, "y": 958 },
+    { "id": "coc-go", "x": 1108, "y": 958 },
+    { "id": "choi-nghi", "x": 1810, "y": 362 },
+    { "id": "ghe-go", "x": 1770, "y": 392 },
+    { "id": "ghe-go", "x": 1870, "y": 392, "lat": true },
+    { "id": "cay-tao", "x": 1960, "y": 260 },
+    { "id": "cay-tao", "x": 2040, "y": 340, "lat": true },
+    { "id": "cay-tao", "x": 1960, "y": 420 },
+    { "id": "cay-tao", "x": 2110, "y": 250, "lat": true },
+    { "id": "cay-soi", "x": 300, "y": 300 },
+    { "id": "cay-soi", "x": 1000, "y": 200, "lat": true },
+    { "id": "cay-bach-duong", "x": 260, "y": 900 },
+    { "id": "cay-soi", "x": 1650, "y": 900 },
+    { "id": "cay-soi", "x": 1950, "y": 520, "lat": true },
+    { "id": "cay-thong", "x": 2150, "y": 440 },
+    { "id": "cay-tao", "x": 1760, "y": 1060 },
+    { "id": "bui-hoa", "x": 1680, "y": 1110 },
+    { "id": "bui-hoa", "x": 1775, "y": 1150, "lat": true },
+    { "id": "dong-rom", "x": 1860, "y": 806 },
+    { "id": "dong-rom", "x": 2230, "y": 1196, "lat": true },
+    { "id": "da-suoi", "x": 1600, "y": 440 },
+    { "id": "da-suoi", "x": 1350, "y": 840, "lat": true },
+    { "id": "da-suoi", "x": 1610, "y": 1190 },
+    { "id": "bien-bao", "x": 2300, "y": 530 },
+    { "id": "cot-den", "x": 640, "y": 560 },
+    { "id": "cot-den", "x": 920, "y": 760 }
+  ],
+  "rai": [
+    { "id": [ "cay-soi", "cay-thong", "cay-bach-duong", "cay-soi", "cay-tao", "cay-thong" ], "vung": [ [[0, 0], [2400, 0], [2400, 90], [1720, 80], [1560, 70], [1380, 95], [900, 70], [420, 100], [150, 120], [120, 400], [90, 760], [130, 1120], [170, 1300], [700, 1310], [1300, 1330], [1680, 1300], [2050, 1320], [2280, 1290], [2300, 760], [2400, 700], [2400, 1400], [0, 1400]], [[2290, 80], [2400, 80], [2400, 540], [2300, 540], [2270, 300]] ], "so": 90, "cach": 80 }
+  ],
+  "decal": {
+    "co": {
+      "hoa": 70
+    },
+    "bo": {
+      "da": 70,
+      "lau": 30
+    }
+  },
+  "doiChieu": [
+    { "ten": "Nhà cối xay", "phacThao": [1330, 260, 1480, 420], "vat": "nha-coi-xay" },
+    { "ten": "Bánh xe nước", "phacThao": [1435, 285, 1625, 475], "vat": "banh-xe-nuoc" },
+    { "ten": "Nhà gỗ tây bắc", "phacThao": [470, 450, 620, 560], "vat": "nha-go-1" },
+    { "ten": "Nhà gỗ đông bắc", "phacThao": [960, 430, 1100, 540], "vat": "nha-go-2" },
+    { "ten": "Nhà gỗ tây nam", "phacThao": [480, 760, 620, 870], "vat": "nha-go-3" },
+    { "ten": "Quầy mồi", "phacThao": [960, 720, 1080, 820], "vat": "quay-moi-lang" },
+    { "ten": "Nhà ông thợ câu", "phacThao": [840, 1150, 1000, 1260], "vat": "nha-tho-cau" },
+    { "ten": "Giếng đá", "phacThao": [632, 712, 688, 768], "vat": "gieng-da" },
+    { "ten": "Bảng tin", "phacThao": [700, 460, 760, 500], "vat": "bang-tin" },
+    { "ten": "Chuồng gà", "phacThao": [520, 1140, 640, 1240], "vat": "chuong-ga" },
+    { "ten": "Chòi nghỉ", "phacThao": [1770, 300, 1850, 360], "vat": "choi-nghi" },
+    { "ten": "Cây cổ thụ", "phacThao": [710, 590, 850, 730], "vat": "cay-co-thu" }
+  ]
+}

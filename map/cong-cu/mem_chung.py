@@ -294,3 +294,28 @@ def kiem_vat(rgba, nen=None):
             Ln = lab(np.array(nen, np.float32)[None, None])[0, 0]
             quang = float((np.sqrt(((L - Ln) ** 2).sum(-1)) < 18).mean())
     return {"cum": int(n), "vun": int(le.sum()), "quang": round(quang, 3), "mem": round(mem, 2)}
+
+
+def thong_ke(ds):
+    """Mốc màu chung của một bộ vật RGBA (phần đặc, alpha > 0,9): trung bình, độ lệch độ sáng L và độ đậm màu (chroma) trung bình."""
+    L = np.concatenate([lab(a[..., :3][a[..., 3] > 0.9]) for a in ds if (a[..., 3] > 0.9).any()])
+    return float(L[:, 0].mean()), float(L[:, 0].std() + 1e-6), float(np.hypot(L[:, 1], L[:, 2]).mean())
+
+
+def khop_thong_ke(rgba, moc, manh=0.5, nguon=None):
+    """Kéo độ sáng (trung bình, độ lệch) và độ đậm màu trung bình phần đặc của vật về mốc của bộ chuẩn (thong_ke), mạnh `manh`;
+    giữ nguyên sắc (hue) nên cây vẫn xanh, mái vẫn đỏ, chỉ đồng độ sáng, tương phản, độ bão hoà với bộ chuẩn. `nguon`: thống kê
+    của cả bộ vật đang chỉnh (cùng một phép biến đổi cho mọi vật trong bộ, giữ chênh lệch giữa các vật); không có thì đo trên vật."""
+    dac = rgba[..., 3] > 0.9
+    if not dac.any():
+        return rgba
+    L = lab(rgba[..., :3])
+    l_tb, l_lc, c_tb = nguon or (L[dac, 0].mean(), L[dac, 0].std() + 1e-6, np.hypot(L[dac, 1], L[dac, 2]).mean() + 1e-6)
+    m_tb, m_lc, m_c = moc
+    L2 = L.copy()
+    L2[..., 0] = L[..., 0] * (1 - manh) + ((L[..., 0] - l_tb) / l_lc * m_lc + m_tb) * manh
+    k = (1 - manh) + manh * m_c / c_tb
+    L2[..., 1:] = L[..., 1:] * k
+    out = rgba.copy()
+    out[..., :3] = rgb(L2)
+    return out

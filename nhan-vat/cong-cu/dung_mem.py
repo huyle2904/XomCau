@@ -38,10 +38,10 @@ DO_GIU = {
     "toc": ["toc-ngan", "toc-duoi-ngua", "toc-bui", "toc-bui-bac", "toc-no-hong", "toc-ong-ba", "toc-mai-bang", "toc-xoan"],
     "ao": ["ao-ba-lo-trang", "ao-ba-lo-xanh", "ao-thun-tap-de", "ao-gile-cau", "ao-dai-xanh-ngoc", "vay-yem-hong", "ao-so-mi-trang",
            "ao-ba-ba-tim", "ao-ba-ba-nau", "ao-ba-ba-khan-ran", "ao-tap-trang", "ao-dong-phuc-xanh", "ao-so-mi-caro", "ao-thun-ca",
-           "ao-so-mi-hoa-do", "ao-thun-xam"],
+           "ao-so-mi-hoa-do", "ao-thun-xam", "do-nguoi-nhen"],
     "quan": ["quan-dui-xanh", "quan-dui-do", "quan-dui-kaki", "quan-dai-den", "quan-tay-xam", "quan-tap-trang", "quan-jean"],
     "dep": ["dep-lao-xanh", "dep-lao-do", "dep-lao-hong", "giay-da-den", "giay-vai-den", "giay-the-thao"],
-    "non": ["non-la", "mu-luoi-trai-reu", "mu-luoi-trai-xanh", "mu-tai-beo", "mu-rom"],
+    "non": ["non-la", "mu-luoi-trai-reu", "mu-luoi-trai-xanh", "mu-tai-beo", "mu-rom", "mu-nguoi-nhen"],
 }
 THU_TU_LOP = ("quan", "ao", "dep", "mat", "toc", "non")
 RA = NHAN_VAT / "anh/mem"

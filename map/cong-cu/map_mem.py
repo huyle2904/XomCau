@@ -185,3 +185,22 @@ def hinh_mask(ds, PH, PW):
         else:
             m |= hinh_khoi(h, PH, PW)
     return m
+
+
+def rai_vat(D, cam, rng, PH, PW):
+    """Vật rải tự động (`rai`): mỗi mục một loại hoặc nhiều loại xen nhau, Poisson trong đa giác vùng, tránh mặt nạ cam và
+    cách vật đặt tay từ 50 ô."""
+    c8 = cam.astype(np.uint8)
+    for v in D["vat"]:
+        cv2.circle(c8, (int(v["x"] * K), int(v["y"] * K)), 50 * K, 1, -1)
+    cam = c8 > 0
+    out = []
+    for r in D.get("rai", []):
+        m = np.zeros((PH, PW), bool)
+        for p in r["vung"]:
+            m |= mc.da_giac(PH, PW, p, K)
+        m &= ~cam
+        for j, (x, y) in enumerate(poisson(m, r["so"], r["cach"] * K, rng)):
+            ids = r["id"] if isinstance(r["id"], list) else [r["id"]]
+            out.append({"id": ids[j % len(ids)], "x": x // K, "y": y // K, "lat": bool(rng.random() < 0.5)})
+    return out

@@ -142,8 +142,16 @@ if (luuMay) luu = await luuMay.lucDau(luu);
 if (luu) G.napS(luu);
 if (MEM && !luu) {
   const luffy = { toc: 'toc-ngan', ao: 'ao-luffy', quan: 'quan-luffy', dep: 'dep-rom-vang', non: 'mu-rom-luffy', mat: 'nam' };
-  Object.assign(S, { ten: 'Luffy Mềm', map: 'pho-cau-son', viTri: null, moDau: 'bo-qua', trangPhuc: luffy, xu: 5000 });
   for (const id of Object.values(luffy)) S.doCo.add(id);
+  Object.assign(S, { ten: 'Luffy Mềm', map: 'pho-cau-son', viTri: null, moDau: 'bo-qua', trangPhuc: luffy, xu: 5000 });
+}
+// ?mem=1&bo=nhen: bản thử mặc bộ người nhện mềm (đồ liền thân + mũ trùm) thay bộ Luffy
+if (MEM && query.get('bo') === 'nhen') {
+  const nhen = { toc: 'toc-ngan', ao: 'do-nguoi-nhen', quan: 'quan-dui-xanh', dep: 'giay-the-thao', non: 'mu-nguoi-nhen', mat: 'nam' };
+  for (const id of Object.values(nhen)) S.doCo.add(id);
+  Object.assign(S, { ten: 'Người Nhện', trangPhuc: nhen });
+}
+if (MEM && !luu) {
   S.canCo.add(S.can);
   for (const k of Object.keys(S.soMoi)) S.soMoi[k] = 99;
   luu = {}; // như bản lưu cũ đã qua chuỗi người mới: vào thẳng map bằng màn xe buýt
