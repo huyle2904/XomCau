@@ -121,7 +121,7 @@ Mọi toạ độ tính bằng ô, gốc trên trái, y hướng xuống.
   "diDuoc": [{ "ngoai": [[0, 0]], "lo": [[[0, 0]]] }],
   "nuoc": [{ "poly": [[0, 0]], "loai": "song" }],
   "camCau": [[[0, 0]]],
-  "npc": [{ "id": "ong-ba", "x": 880, "y": 398, "huong": "xuong", "viec": "rot-che" }],
+  "npc": [{ "id": "ong-ba", "x": 858, "y": 432, "huong": "xuong", "viec": "rot-che" }],
   "conVat": [{ "loai": "vit", "duong": [[0, 0]], "tocDo": 9 }],
   "cong": [{ "id": "phai", "vung": [1456, 345, 48, 95], "den": { "map": "pho-cau-son", "cong": "trai" }, "nhan": "Phố Cầu Son", "spawn": { "x": 1400, "y": 390, "huong": "trai" } }]
 }

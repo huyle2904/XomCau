@@ -346,13 +346,16 @@ function chonNguoiGiaO(M, def) {
   const soCau = NGUOI > 0 ? Math.ceil(tong / 2) : tong;
   const soDi = tong - soCau;
   const tranh = [...(def.npc || []).map((p) => ({ x: p.x, y: p.y, r: 60 })), ...vungTranh(M, def)];
-  // chỗ đứng câu: đi được, cách mép nước 3-22 ô (câu được từ 30 ô), xa NPC, chỗ xuất hiện, vùng hướng dẫn
+  // hình người (ô quanh chân) đè hình vật map: đứng sau vật (vật vẽ đè lên người) hoặc trước vật thấp (chó nằm, chõng, ghế: người che
+  // mất vật) thì bỏ; đứng trước vật cao (cây, nhà) thì được
+  const deVat = (x, y) => M.vats.some(({ y: vy, anh: [a, b, c, d] }) => x - 17 < c && a < x + 17 && y - 58 < d && b < y && (y <= vy || d - b <= 64));
+  // chỗ đứng câu: đi được, cách mép nước 3-22 ô (câu được từ 30 ô), xa NPC, chỗ xuất hiện, vùng hướng dẫn, không đè vật
   const ung = [];
   for (let y = 6; y < M.cao; y += 6) {
     for (let x = 6; x < M.rong; x += 6) {
       const d = M.nuocO.khoangCach(x, y);
       if (d < 3 || d > 22 || !M.vaCham.chanDiDuoc(x, y)) continue;
-      if (!trongVungTranh(tranh, x, y)) ung.push({ x, y });
+      if (!trongVungTranh(tranh, x, y) && !deVat(x, y)) ung.push({ x, y });
     }
   }
   ung.sort(() => rng() - 0.5);

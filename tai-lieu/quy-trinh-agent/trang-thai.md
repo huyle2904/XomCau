@@ -25,7 +25,7 @@ Bản online https://xom-cau.vercel.app/ là `main` `715333e`: góc nhìn cố �
 
 ### Phát hành: còn lại (làm theo thứ tự)
 
-1. Sửa người câu giả đứng đè lên con chó dưới cây gạo (Bến Cây Gạo); lúc thử ở Đồi cũng thấy người câu giả đứng đè nhân vật, có thể do bộ thử dịch nhân vật bằng `datViTri`.
+1. Xong (2026-10-06): người câu giả không đứng chỗ hình người đè hình vật map (`deVat` trong `game/choi.js` `chonNguoiGiaO`; thử 6 lượt mỗi map với `?nguoi=80`, 40 người đứng câu, không ai đè vật, chó dưới cây gạo trống); Ông Ba dời ra trước góc trái chõng tre (858, 432) vì chõng vẽ đè che mặt (`map/cong-cu/dung_map.py`, dựng lại `ben-ong-ba.json`), nói chuyện vẫn mở được. Người câu giả đè nhân vật ở Đồi là do bộ thử dịch nhân vật bằng `datViTri`, không sửa.
 2. Nghiệm thu chung trên nhánh này: máy tính 1536x776 DPR 1,25 và 1920x970; điện thoại 844x390 và 740x360 DPR 3, UA iPhone, thao tác chạm; không lỗi JS, mọi ảnh tải được.
 3. Gộp `dang-lam-2026-10-05` vào `main`, push.
 4. Deploy từ `git archive HEAD` bằng `npx vercel deploy --prod`, kiểm https://xom-cau.vercel.app/.
