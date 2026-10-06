@@ -1,4 +1,4 @@
-"""Hàm dùng chung cho map mềm nét (bản thử Bãi Biển): vân lặp, khớp màu, tách nền vật AI, mép sắc có khử răng cưa.
+"""Hàm dùng chung cho map mềm nét (Bãi Biển, thư viện vật mềm): vân lặp, khớp màu, tách nền vật AI, mép sắc có khử răng cưa.
 
 Quy ước: ảnh float32 0-1, RGB hoặc RGBA không nhân alpha trừ khi tên hàm ghi `nhan`; toạ độ px ảnh.
 """

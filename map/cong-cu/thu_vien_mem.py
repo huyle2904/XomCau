@@ -1,4 +1,4 @@
-"""Thư viện vật mềm nét (bản thử map mềm, mở đầu bằng Bãi Biển): mỗi vật một ảnh GPT Image 2 riêng nền phẳng, tách nền sạch,
+"""Thư viện vật mềm nét dùng chung mọi map (map/thu-vien-mem/, AGENTS.md mục 1, 3): mỗi vật một ảnh GPT Image 2 riêng nền phẳng, tách nền sạch,
 thu về k=2 px ảnh mỗi ô, chuẩn viền và màu tối, xếp atlas.
 
 Vào: map/thu-vien-mem/du-lieu.json (cỡ, neo, hộp chặn, bóng) + nguon/<id>.webp.

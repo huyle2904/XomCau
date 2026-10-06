@@ -1,5 +1,5 @@
 {
-  "ghiChu": "Thư viện vật mềm nét dùng chung (bản thử, chưa chốt): mỗi vật một ảnh GPT Image 2 riêng ở nguon/<id>.webp, dựng bằng map/cong-cu/thu_vien_mem.py ra vat-mem.webp + vat.json (k=2 px ảnh mỗi ô). cao hoặc rong: cỡ đích theo ô của hộp ảnh; chan: hộp chặn [x0, y0, x1, y1] ô tính từ neo; neoDay: neo cách đáy hình bao nhiêu ô; bong: bóng bake vào nền (chieu: chiếu bóng hình gần thẳng xuống dưới, cho cây; duoi: dải bóng dưới chân sâu `cao` ô, cho nhà, quầy, ghế vẽ chính diện; elip: [rx, ry] ô).",
+  "ghiChu": "Thư viện vật mềm nét dùng chung mọi map (AGENTS.md mục 1, 3): mỗi vật một ảnh GPT Image 2 riêng ở nguon/<id>.webp, dựng bằng map/cong-cu/thu_vien_mem.py ra vat-mem.webp + vat.json (k=2 px ảnh mỗi ô). cao hoặc rong: cỡ đích theo ô của hộp ảnh; chan: hộp chặn [x0, y0, x1, y1] ô tính từ neo; neoDay: neo cách đáy hình bao nhiêu ô; bong: bóng bake vào nền (chieu: chiếu bóng hình gần thẳng xuống dưới, cho cây; duoi: dải bóng dưới chân sâu `cao` ô, cho nhà, quầy, ghế vẽ chính diện; elip: [rx, ry] ô).",
   "vat": [
     {"id": "dua", "cao": 172, "chan": [-6, -5, 6, 1], "mo": true, "neoDay": 3, "bong": {"kieu": "chieu", "dai": 0.6}},
     {"id": "phi-lao", "cao": 178, "chan": [-9, -6, 9, 1], "mo": true, "neoDay": 3, "bong": {"kieu": "chieu", "dai": 0.6}},

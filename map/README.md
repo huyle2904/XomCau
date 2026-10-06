@@ -1,7 +1,7 @@
 # Map
 
 Thư mục này chứa mọi thứ của map: dữ liệu, ảnh nền, thư viện vật, script dựng, ảnh duyệt và phác thảo.
-Map v2 vẽ pixel ở lưới 960x540 là hướng người dùng đã chọn; game (`game/`) đọc map theo định dạng ở mục 6.
+Kiểu vẽ đã đổi (`AGENTS.md` mục 0, 3, 7): map mới vẽ mềm nét, vật chính diện, không yếu tố quốc gia; mẫu là Bãi Biển (mục 17). Map pixel v2 (Bến Cây Gạo, Phố Cầu Son, Đồi Thông Thác Bạc, mục 3-16) chỉ còn là bản đang chạy, không làm tiếp. Game (`game/`) đọc map theo định dạng ở mục 6.
 Luật hình ảnh chung ở `AGENTS.md` mục 7; file này là chi tiết.
 
 ## 1. Cây thư mục
@@ -18,7 +18,7 @@ map/
   doi-thong-thac-bac/      map v2 Đồi Thông Thác Bạc (mục 15), cùng cấu trúc: doi-thong-thac-bac.json, vat.png, vat.json, nen/, xem/ (map-goc-x2.png là khung quanh thác)
   nha-cap-1/, nha-cap-2/, nha-cap-3/   3 map nhà riêng (mục 16): nha-cap-<n>.json, vat.json rỗng, nen/, xem/ (nha-mau-x2.png là bày thử nội thất)
   thu-vien/                thư viện vật dùng chung mọi map (mục 14.1): vat.png, vat.json
-  thu-vien-mem/            thư viện vật mềm nét (bản thử, mục 17): du-lieu.json (cỡ, neo, hộp chặn, bóng), nguon/ (ảnh GPT từng vật, lời nhắc), vat-mem.webp, vat.json, xem/thu-vien-mem.png
+  thu-vien-mem/            thư viện vật mềm nét dùng chung mọi map mới (mục 17): du-lieu.json (cỡ, neo, hộp chặn, bóng), nguon/ (ảnh GPT từng vật, lời nhắc), vat-mem.webp, vat.json, xem/thu-vien-mem.png
   bai-bien/                Bãi Biển mềm nét 2400x1400 ô (mục 17): du-lieu.json (nguồn), nguon/ (vân, decal, vật riêng GPT, lời nhắc), bai-bien.json, vat.json, vat-rieng.webp, nen/, nuoc/, xem/
   ao-lang/, bo-song/       map cũ tạm, đóng băng: <id>.json, nen/<id>-<cột>-<hàng>.webp
   vat-cu/                  thư viện vật của map cũ: atlas.json, atlas-0.webp
@@ -495,7 +495,7 @@ Thiết kế ở `tai-lieu/thiet-ke/thiet-ke-game.md` mục 7; nội thất ở 
 
 ## 17. Bãi Biển mềm nét (`bai-bien/`, `thu-vien-mem/`)
 
-Hướng "game mềm" (người dùng đang cân nhắc bỏ pixel cho map), làm theo `tai-lieu/tham-khao/map-ve-mem/bao-cao.md` mục 5; luật pixel ở `AGENTS.md` mục 3, 7 không áp cho map này, các luật khác vẫn áp.
+Map đầu tiên theo kiểu vẽ mới của `AGENTS.md` (mục 3, 7: mềm nét k=2, vật chính diện, không yếu tố quốc gia, đường chính từ 150 ô thành vòng, mảnh 512 px nạp theo camera), cách dựng theo `tai-lieu/tham-khao/map-ve-mem/bao-cao.md` mục 5; `map-toan-canh.png` và `thu-vien-mem/xem/thu-vien-mem.png` là ảnh chuẩn map, vật map (`AGENTS.md` mục 2).
 Khung thử 960x540 ô được người dùng duyệt (êm, đẹp, gần đạt) ngày 2026-10-06 rồi dựng cả map; bản khung thử đã bỏ (còn trong git, commit `e1e8b1b`).
 Người dùng chốt thêm: vật vẽ chung chung, không mang nét Việt Nam hay quốc gia nào (lời nhắc cố định có "Generic, no specific country or culture"); map rộng khoảng 2400x1400 ô, đường chính 150 ô cong mềm thành vòng cho xe, vật gom cụm, thoáng.
 
