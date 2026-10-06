@@ -91,7 +91,7 @@
 .gon .bang-thi-cau { top: calc(var(--atr) + 312px); }
 /* điện thoại: bỏ dòng gợi ý (chip và bảng tin đã nói) để HUD không che quá khoảng 20% màn */
 .dien-thoai .bang-thi-cau { right: auto; left: calc(var(--at) + 6px); top: calc(var(--atr) + 150px); width: 220px; gap: 2px; }
-.dien-thoai .bang-thi-cau .goi-y { display: none; }
+.dien-thoai .bang-thi-cau .goi-y-thi { display: none; }
 .bang-thi-cau .dau { display: flex; align-items: center; gap: 6px; }
 .bang-thi-cau .dau img.px { margin: -4px 0; }
 .bang-thi-cau .dau b { flex: 1; font: 800 15px/1.1 var(--font-tieu-de); color: var(--chu); }

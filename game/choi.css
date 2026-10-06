@@ -242,7 +242,8 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 /* tủ đồ ngang thấp: xem cạnh danh sách, giữ hai hàng đồ và tên trong vùng chạm */
 .dien-thoai #bang-ben { right: calc(var(--ap) + 6px); top: calc(var(--atr) + 4px); width: min(560px, calc(100% - var(--at) - var(--ap) - 12px)); height: calc(100% - var(--atr) - var(--ad) - 8px); max-height: none; gap: 6px 10px; grid-template-columns: 176px minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr) auto; }
 .dien-thoai #bang-ben .dau-bang { grid-column: 1 / -1; padding-bottom: 4px; }
-.dien-thoai #bang-ben .xem-nv { grid-column: 1; grid-row: 2 / 4; height: 100%; place-items: center; padding-bottom: 84px; }
+/* nhân vật đứng trên dải cỏ ngay trên hai hàng nút xoay (cỏ ở đáy, không phải 70% khung cao) */
+.dien-thoai #bang-ben .xem-nv { grid-column: 1; grid-row: 2 / 4; height: 100%; place-items: end center; padding-bottom: 84px; background: linear-gradient(to top, #77c947 0 100px, #9ad86a 100px 104px, #bfe6ff 104px); }
 .dien-thoai #bang-ben .xem-nv canvas { width: 117px; height: 126px; }
 .dien-thoai #bang-ben .ten-bo { left: 6px; top: 6px; right: 6px; font-size: 12px; }
 .dien-thoai #bang-ben .ten-bo small { font-size: 11px; }

@@ -17,7 +17,7 @@
 .mo-dau .chan-dung canvas { width: auto; height: auto; border: 2px solid var(--vien); clip-path: var(--goc-px2); background: linear-gradient(#ffe2b0 0 70%, #c9954f 70%); }
 .mo-dau .nhan-ke { position: absolute; left: 22px; top: -30px; padding: 2px 10px 0; font: 800 15px/22px var(--font-tieu-de); color: #fff; text-shadow: var(--tv1b);
   border: 6px solid transparent; border-image: url(../gui/anh/khung/chip-do.png) 3 3 4 3 fill / 6px 6px 8px 6px stretch; image-rendering: pixelated; }
-.mo-dau .loi-ke { grid-column: 2; min-height: 66px; margin: 0; align-self: center; font: 600 17px/24px var(--font-chu); color: var(--chu); }
+.mo-dau .loi-ke { grid-column: 2; grid-row: 1 / span 2; min-height: 66px; margin: 0; align-self: center; font: 600 17px/24px var(--font-chu); color: var(--chu); }
 .mo-dau .loi-ke b { color: var(--do); font-weight: 800; }
 .mo-dau .loi-ke .con-lai { visibility: hidden; }
 .mo-dau .nut-ke { grid-column: 3; grid-row: 1 / span 2; display: flex; flex-direction: column; gap: 8px; align-self: center; }
