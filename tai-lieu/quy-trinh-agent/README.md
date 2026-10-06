@@ -15,7 +15,7 @@ Một terminal omp chính (main) nhận yêu cầu của bạn, chia việc cho 
 ## 1. Cài đặt máy mới (một lần)
 
 1. Cài Git, Python 3.12 trở lên, Node.js (cho `npx`).
-2. Cài thư viện Python cho các script dựng (perfect-pixel bắt đúng lưới cho ảnh AI vẽ thẳng pixel, dùng cho map):
+2. Cài thư viện Python cho các script dựng (perfect-pixel chỉ còn dùng cho script dựng bản pixel cũ đang chạy):
    ```
    pip install pillow numpy scipy "perfect-pixel[opencv]"
    ```
@@ -39,7 +39,7 @@ Một terminal omp chính (main) nhận yêu cầu của bạn, chia việc cho 
    Máy cũ còn đặt `browser.headless: true` để main kiểm trang bằng trình duyệt ẩn.
    Model cho các vai trò khác đặt theo tài khoản của bạn trên máy mới.
 7. Orca tự cài extension báo trạng thái agent (`~/.omp/agent/extensions/orca-agent-status.ts`) khi chạy omp trong Orca, không cần chép tay.
-8. Cài skill Meowa (vẽ pixel bằng API của meowa.ai, đang thử để làm ảnh pixel đẹp hơn):
+8. Tuỳ chọn, không cần cho kiểu vẽ mềm: skill Meowa (vẽ pixel bằng API của meowa.ai, từng thử cho bản pixel cũ):
    ```
    git clone --depth 1 https://github.com/Meowa-AI/meowa-skills.git
    ```

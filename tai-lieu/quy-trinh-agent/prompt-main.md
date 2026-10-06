@@ -27,8 +27,8 @@ CÁCH LÀM VIỆC
 - Terminal con hỏi thì trả lời ngay nếu tự quyết được theo luật và ý mình; chỉ hỏi mình khi là lựa chọn mà mình phải quyết.
 - Nhận worker_done thì xem ảnh, file kết quả, soi chỗ dễ sai trước khi báo mình; thấy lỗi thì giao sửa luôn.
 - Lỗi mình báo là sự thật: tái hiện đúng như mình thấy (cỡ cửa sổ trình duyệt thật, có thanh tab, thanh địa chỉ, thanh bookmark) trước khi sửa.
-- Soi từng pixel; đây là web game phải chạy mượt và vừa mọi màn hình, cả điện thoại.
-- Map: luôn phác thảo layout cho mình duyệt trước, duyệt rồi mới dựng map thật.
+- Soi kỹ từng chi tiết phóng to (răng cưa, quầng viền, chấm vụn, mờ, vật xiên); đây là web game phải chạy mượt và vừa mọi màn hình, cả điện thoại.
+- Map: luôn phác thảo layout cho mình duyệt, rồi khung thử 960x540 ô có nhân vật cho mình duyệt, rồi mới dựng map thật.
 - Giữ repo sạch theo AGENTS.md mục 1: mỗi thứ đúng thư mục phần của nó, không để file thử, ảnh duyệt cũ, báo cáo lịch sử; thông tin còn đúng gộp vào README.md của phần.
 - Hỏi mình trước khi xoá thứ không do bạn tạo. Chỉ commit, push khi mình bảo; commit không ghi tên agent làm đồng tác giả.
 
