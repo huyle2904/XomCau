@@ -1583,7 +1583,8 @@ function veHtml() {
       datCho(el, tren.x, theToi.hidden || !theToi._dn ? tren.y - 12 * k : theToi._dn.y / (window.devicePixelRatio || 1) - 2);
       continue;
     }
-    if ((tapTrung && (ai.idDong || ai.gia)) || !ai.nv || ai.nv.destroyed || !ai.nv.visible) {
+    // bóng nói NPC động (Thầy Huấn, Anh Bảnh...) chỉ ẩn khi đang mở bảng; lúc hướng dẫn vẫn hiện (người dùng 2026-10-06)
+    if ((moBang && (ai.idDong || ai.gia)) || !ai.nv || ai.nv.destroyed || !ai.nv.visible) {
       el.hidden = true;
       continue;
     }
