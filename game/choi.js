@@ -808,7 +808,7 @@ function khiDoiMap(M) {
   if (!M.nha) S.mapDaDen.add(M.id);
   DH.xet(); // danh hiệu Dân Khắp Xóm
   $('#ten-map').textContent = tenMap() || M.id;
-  $('#so-nguoi').textContent = `${M.npcs.filter((n) => n.gia).length + 1} người câu`;
+  $('#so-nguoi').textContent = `${M.npcs.filter((n) => n.gia).length + 1} ${M.def?.nha ? 'người' : 'người câu'}`; // trong nhà không câu
   datThuCungMap(M); // thú của mình và của người câu giả trên map mới (người thật do choiChung đặt khi vào map chung)
   choiChung?.khiDoiMap(M); // vào map chung mới, bớt người câu giả khi có người thật
   amThanh.datMap(M.id);
@@ -1521,8 +1521,9 @@ function goiYNoi(n, gan) {
 }
 function veHtml() {
   if (!canh.T.M) return;
-  const tapTrung = NV.dangHuongDan() || !!G.dangMo() || G.dangMoBen() || !!nhaGui?.dangTrangTri();
-  gui.classList.toggle('tap-trung', tapTrung);
+  const moBang = !!G.dangMo() || G.dangMoBen() || !!nhaGui?.dangTrangTri();
+  gui.classList.toggle('tap-trung', moBang || NV.dangHuongDan());
+  gui.classList.toggle('mo-bang', moBang); // loa chỉ thu khi có bảng trên điện thoại; lúc hướng dẫn vẫn đọc trọn tin
   const buoc = cauCa.cau.buoc;
   const d = nv.dinhDau(canh.lopY);
   const tren = canh.raManHinh(d.x, d.y);
@@ -1582,7 +1583,8 @@ function veHtml() {
       datCho(el, tren.x, theToi.hidden || !theToi._dn ? tren.y - 12 * k : theToi._dn.y / (window.devicePixelRatio || 1) - 2);
       continue;
     }
-    if ((tapTrung && (ai.idDong || ai.gia)) || !ai.nv || ai.nv.destroyed || !ai.nv.visible) {
+    // bóng nói NPC động (Thầy Huấn, Anh Bảnh...) chỉ ẩn khi đang mở bảng; lúc hướng dẫn vẫn hiện (người dùng 2026-10-06)
+    if ((moBang && (ai.idDong || ai.gia)) || !ai.nv || ai.nv.destroyed || !ai.nv.visible) {
       el.hidden = true;
       continue;
     }
@@ -1607,6 +1609,9 @@ function veHtml() {
     nhanCongNha.textContent = congNha.nhan;
     const q = giuNhanCong(p.x, Math.max(p.y, 70 * k), nhanCongNha);
     datCho(nhanCongNha, q.x, q.y);
+    // vừa ra cổng (chỗ xuất hiện ngay dưới bảng) thì chữ cổng đè tên mình: tên mình không bao giờ bị che, nên ẩn chữ cổng
+    const a = nhanCongNha._dn, b = theToi._dn;
+    if (!theToi.hidden && a?.x !== undefined && b?.x !== undefined && a.x < b.x + b.w && b.x < a.x + a.w && a.y + a.h > b.y && a.y < b.y + b.h) nhanCongNha.hidden = true;
   }
   if (DEV) veDev();
 }
@@ -1620,6 +1625,9 @@ function giuNhanCong(x, y, el) {
   x = Math.min(Math.max(x, w / 2 + 4), window.innerWidth - w / 2 - 4);
   hudTrai ||= [...document.querySelectorAll('#hud .the-nguoi-choi, #hud .nut-vuong')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
   for (const r of hudTrai) if (x + w / 2 > r.left && x - w / 2 < r.right && y > r.top && y - h < r.bottom) y = r.bottom + h + 4;
+  // loa phường giữa trên: co giãn theo tin nên đo mỗi khung
+  const l = $('#loa-bang')?.getBoundingClientRect();
+  if (l?.width && x + w / 2 > l.left && x - w / 2 < l.right && y > l.top && y - h < l.bottom) y = l.bottom + h + 4;
   return { x, y };
 }
 

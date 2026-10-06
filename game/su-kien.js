@@ -204,7 +204,7 @@ export function taoSuKien(g) {
     bang.setAttribute('aria-expanded', String(!gon));
     bang.setAttribute('aria-label', `${sk.ten}: ${gon ? 'mở' : 'thu'} bảng xếp hạng`);
     const dong = ds.slice(0, 3).map((d, i) => `<li class="h${i + 1} ${d.toi ? 'toi' : ''}"><span class="hang">${i + 1}</span><span class="ten">${esc(d.ten)}</span><span class="kg">${kg(d.g)}</span></li>`).join('');
-    const [lopDuoi, duoi] = toi >= 3 ? ['toi', `Bạn: hạng ${toi + 1} · ${kg(ds[toi].g)}`] : toi < 0 ? ['goi-y', vong.ketQua ? 'Vòng này bạn chưa có cá thi' : sk.thi.goiY] : [];
+    const [lopDuoi, duoi] = toi >= 3 ? ['toi', `Bạn: hạng ${toi + 1} · ${kg(ds[toi].g)}`] : toi < 0 ? ['goi-y-thi', vong.ketQua ? 'Vòng này bạn chưa có cá thi' : sk.thi.goiY] : [];
     const html = `<div class="dau"><img class="px" src="${DUONG.icon}cup-24.png" data-icon="cup" data-co="24" alt=""><b>${sk.ten}</b><span class="gio">${vong.ketQua ? 'Kết quả' : choChot ? 'Đang chốt' : mmss(tt.ketThuc - now)}</span></div>
       ${dong ? `<ol>${dong}</ol>` : `<p class="trong">Chưa ai câu được ${tenCaThi(sk)}</p>`}${duoi ? `<p class="${lopDuoi}">${duoi}</p>` : ''}`;
     if (bang._html !== html) {

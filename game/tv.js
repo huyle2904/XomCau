@@ -168,6 +168,19 @@ export function taoTv({ canh, bayGio, amLuong, bao, khiLoi }) {
       vo.style.width = `${W}px`;
       vo.style.height = `${H}px`;
       khung.style.transform = `translate(${(W - CO[0] * s) / 2}px, ${(H - CO[1] * s) / 2}px) scale(${s})`;
+      // khung video nằm trên canvas: người chơi đứng trước tivi (vẽ sau) thì khoét hộp thân người khỏi khung để thân không bị
+      // video đè lên (phần khoét lộ mặt tivi tối của ảnh, như bị người che)
+      const nv = canh.nv;
+      let khoet = '';
+      if (nv.visible && nv.zIndex > sp.zIndex) {
+        const lb = nv.getLocalBounds();
+        const ax = nv.x + lb.minX * nv.scale.x, bx = nv.x + lb.maxX * nv.scale.x; // scale.x âm khi lật
+        const p = canh.raManHinh(Math.min(ax, bx), nv.y + lb.minY * nv.scale.y);
+        const q = canh.raManHinh(Math.max(ax, bx), nv.y);
+        const x1 = Math.max(0, p.x - a.x), y1 = Math.max(0, p.y - a.y), x2 = Math.min(W, q.x - a.x), y2 = Math.min(H, q.y - a.y);
+        if (x1 < x2 && y1 < y2) khoet = `polygon(evenodd, 0 0, ${W}px 0, ${W}px ${H}px, 0 ${H}px, 0 0, ${x1}px ${y1}px, ${x1}px ${y2}px, ${x2}px ${y2}px, ${x2}px ${y1}px, ${x1}px ${y1}px)`;
+      }
+      if (vo.style.clipPath !== khoet) vo.style.clipPath = khoet;
       // lệch giờ chung quá 3 giây (tab ẩn, mạng chậm): tua lại, mỗi 5 giây xét một lần
       const now = performance.now();
       if (sanSang && now - tKiem > 5000 && pl?.getPlayerState?.() === 1) {

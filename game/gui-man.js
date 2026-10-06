@@ -1498,7 +1498,8 @@ function lam(viec, el) {
       const tien = S.gio.reduce((s, c) => s + giaBan(c, tham.npc), 0);
       const nguoi = nguoiBan(tham.npc).ten;
       const kv = Object.values(S.gio.reduce((m, c) => { const k = kyVatHien(c.id); if (k) m[k.id] = { ...k, so: (m[k.id]?.so || 0) + k.so }; return m; }, {}));
-      return xacNhan({ tieuDe: `Bán hết ${S.gio.length} món trong giỏ?`, noiDung: `${nguoi} trả <b>${so(tien)} xu</b>${kv.length ? `, thêm <b>${kv.map((k) => `${k.so} ${esc(k.ten)}`).join(', ')}</b>` : ''}. Cá Hiếm bán rồi là hết khoe đó nha.`, nut: 'Bán hết', lam: 'chot-ban-het' });
+      const coXin = S.gio.some((c) => BAC.indexOf(loai(c.id)?.hiem) >= BAC.indexOf('hiem'));
+      return xacNhan({ tieuDe: `Bán hết ${S.gio.length} món trong giỏ?`, noiDung: `${nguoi} trả <b>${so(tien)} xu</b>${kv.length ? `, thêm <b>${kv.map((k) => `${k.so} ${esc(k.ten)}`).join(', ')}</b>` : ''}.${coXin ? ' Cá Hiếm bán rồi là hết khoe đó nha.' : ''}`, nut: 'Bán hết', lam: 'chot-ban-het' });
     }
     case 'chot-ban-het': {
       const xu = S.gio.reduce((s, c) => s + giaBan(c, quayLai?.tham.npc), 0);
