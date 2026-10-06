@@ -1,38 +1,19 @@
 # Trạng thái dự án (bàn giao giữa các phiên)
 
-Cập nhật lần cuối: 2026-10-06, SV, FX1, FX2 đã nghiệm thu từng phần; phần Phát hành đang dở, người dùng làm tiếp ở thiết bị khác.
+Cập nhật lần cuối: 2026-10-06, SV, FX1, FX2 đã nghiệm thu chung, gộp `main` và deploy.
 Main cập nhật file này cuối mỗi phiên và ở mỗi mốc.
 
-## 0. Bàn giao 2026-10-05 tối: việc đang dở (nhánh `dang-lam-2026-10-05`)
+## 0. Mốc 2026-10-06: phát hành SV, FX1, FX2
 
-Ba việc SV, FX1, FX2 nằm trên nhánh `dang-lam-2026-10-05` (tách từ `main` `715333e`), đã nghiệm thu từng phần, chưa gộp, chưa deploy.
-Nhánh cũ `dang-lam` trên remote là của đợt trước, đã gộp vào `main`, không dùng nữa.
-Bản online https://xom-cau.vercel.app/ là `main` `715333e`: góc nhìn cố định mọi thiết bị, thử thân Meowa (`?than=meowa`), tóc và vành nón không hở.
-Đề bài đầy đủ của từng việc ở `tai-lieu/quy-trinh-agent/viec-dang-do/SV.md`, `FX1.md`, `FX2.md`.
+Bản online https://xom-cau.vercel.app/ là `main` `508da70` (gộp nhánh `dang-lam-2026-10-05`): mở rộng sinh vật và rác (132 loài kèm lễ hội), sửa GUI và lối chơi điện thoại, người câu giả không đè vật map, Ông Ba trước chõng tre.
+Nghiệm thu chung (server tự viết cổng 8770, CDP `Emulation.setDeviceMetricsOverride`, không dùng `tab.emulate`): máy tính 1536x776 DPR 1,25 và 1920x970, điện thoại 844x390 và 740x360 DPR 3 UA iPhone thao tác chạm; tạo nhân vật, kể chuyện Ông Ba, cá tập, câu đủ 7 bậc ở cả 3 map bằng `epCa`, chợ, tủ đồ, shop, bản đồ, đổi map, nhà (mua, Dẫn tới nhà, đặt đồ, Bật TV phát YouTube), Thi câu tới Kết quả; không lỗi JS, không tài nguyên 4xx.
+Sửa lúc nghiệm thu (commit `d5636fb`): video TV khoét hộp thân người khi đứng trước tivi; chữ cổng Xóm Nhà không đè tên mình và hạ dưới loa phường; chân nhân vật trong Tủ đồ không bị hàng nút xoay che, điện thoại đứng trên cỏ; dòng gợi ý bảng Thi câu không còn chữ tối trên nền tối (trùng lớp `.goi-y`); lời Ông Ba căn giữa trên điện thoại; chip trong nhà "người" thay "người câu"; cảnh báo "Cá Hiếm bán rồi là hết khoe" chỉ khi giỏ có cá Hiếm trở lên; tên cá dài chia dòng cân.
+Kiểm bản online bằng trình duyệt hiện (844x390): vào game, cá tập, ảnh thẻ sinh vật mới tải được, không lỗi JS.
+Chỗ còn yếu: lúc đang hướng dẫn người mới, bảng Thi câu luôn thu gọn (`#gui.tap-trung`) nên không thấy hạng và kết quả; x1 Cá Tai Tượng tối hơn ảnh thẻ, râu Tép Râu Thông x1 khác ảnh thẻ.
 
-### Đã xong (commit `243f21e` và commit ghi file này, cùng nhánh)
+### Đang làm
 
-1. SV: soi game máy tính 1536x776 và điện thoại 844x390 DPR 3.
-   Câu bằng `epCa` 14 loài mẫu mỗi map (Bến, Phố, Đồi), đủ mọi bậc, không lỗi JS.
-   Chợ bán hết giỏ 30 con được; Sổ cá đúng số (Bến 41, Phố 46, Đồi 39, tổng 132 kèm lễ hội), không ảnh hỏng.
-   Soi 138 x1: không chấm vụn; 5 con có nét 1 px không viền là râu, vây sợi cố ý (cá leo, sặc điệp, tai tượng, tầm, tép râu thông).
-   Trang duyệt có thêm `?nhom=9`; ảnh duyệt `mo-rong.png`, `mo-rong-dot-2.png`, `the-net.png` dựng lại, xoá ảnh tạm `mo-rong-lo-1.png`; `sinh-vat/README.md` cập nhật.
-   Chỗ còn yếu: x1 Cá Tai Tượng tối hơn ảnh thẻ; râu Tép Râu Thông x1 khác ảnh thẻ.
-2. FX1: màn đầu "Chơi ngay" nổi bật, đặt đồ trong nhà, máy tính 1536 và 1920 (Tủ đồ, shop, Bản đồ, Việc, nhà), README.
-3. FX2: lỗi "trang tự tải lại 3 giây" không tái hiện trong phiên giả lập sạch (do bộ thử `tab.emulate` và server 8765 chết), không sửa code game.
-   Đã kiểm bằng chạm: cá tập, luật một lần cuộn, việc ngày lúc hướng dẫn, Mục tiêu tiếp, Dẫn tới nhà, Nhà của tôi, joystick trượt góc vật, Bật TV và YouTube chạy, phóng phòng.
-4. Sửa thêm lúc nghiệm thu: thẻ cá thành lưới 3 hàng (chip không đè con vật), chữ bay xếp chồng không đè nhau, tên mình trên đồ đạc làm mờ (`.nhuong`), nhãn cổng nhà kẹp trong màn, gợi ý vật cản không hiện khi gần nước, huy hiệu "!" tab Sổ cá không che số.
-
-### Phát hành: còn lại (làm theo thứ tự)
-
-1. Xong (2026-10-06): người câu giả không đứng chỗ hình người đè hình vật map (`deVat` trong `game/choi.js` `chonNguoiGiaO`; thử 6 lượt mỗi map với `?nguoi=80`, 40 người đứng câu, không ai đè vật, chó dưới cây gạo trống); Ông Ba dời ra trước góc trái chõng tre (858, 432) vì chõng vẽ đè che mặt (`map/cong-cu/dung_map.py`, dựng lại `ben-ong-ba.json`), nói chuyện vẫn mở được. Người câu giả đè nhân vật ở Đồi là do bộ thử dịch nhân vật bằng `datViTri`, không sửa.
-2. Nghiệm thu chung trên nhánh này: máy tính 1536x776 DPR 1,25 và 1920x970; điện thoại 844x390 và 740x360 DPR 3, UA iPhone, thao tác chạm; không lỗi JS, mọi ảnh tải được.
-3. Gộp `dang-lam-2026-10-05` vào `main`, push.
-4. Deploy từ `git archive HEAD` bằng `npx vercel deploy --prod`, kiểm https://xom-cau.vercel.app/.
-5. Cập nhật file này (bỏ mục 0, ghi mốc mới).
-
-Ghi chú bộ thử: server mặc định `python -m http.server` hay rớt kết nối khi tải nặng; phiên trước dùng server tự viết có backlog lớn ở cổng 8770 (ngoài repo).
-Không dùng chế độ thiết bị `tab.emulate` của trình duyệt tự động (gây tải lại liên tục); dùng CDP `Emulation.setDeviceMetricsOverride` và `setTouchEmulationEnabled`.
+- Cloudflare thay Supabase Realtime cho chơi chung: terminal riêng ở nhánh `huyle2904/cloudflare-realtime` (worktree riêng), chưa gộp.
 
 ### Luật người dùng đặt trong phiên này
 
