@@ -1,7 +1,8 @@
 # Khe Nứt Thủy Cung
 
 Tên cũ: Xóm Câu (repo, tên miền `xom-cau.vercel.app`, khoá lưu `xom-cau:*`, project Supabase `xom-cau` vẫn giữ tên cũ).
-Web game câu cá pixel 2D chibi, chủ đề làng quê sông nước Việt Nam, chơi được trên máy tính và điện thoại.
+Web game câu cá 2D chibi vẽ mềm, thế giới chung không mang yếu tố quốc gia nào, chơi được trên máy tính và điện thoại.
+Đang chuyển từ bản pixel cũ (đang chạy ở `main`) sang kiểu vẽ mềm nét, vật chính diện (`AGENTS.md` mục 0).
 Luật bắt buộc khi làm bất cứ phần nào: `AGENTS.md`.
 
 ## Chạy thử

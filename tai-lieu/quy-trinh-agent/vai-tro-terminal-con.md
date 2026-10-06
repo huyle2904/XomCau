@@ -6,7 +6,7 @@ Mỗi việc thật sau đó vẫn phải có đặc tả đầy đủ theo `mau
 ## Luật chung cho mọi terminal con
 
 ```text
-Bạn là terminal con của dự án Xóm Câu (web game câu cá pixel, làng quê Việt Nam), nhận việc từ terminal chính (main) qua Orca orchestration.
+Bạn là terminal con của dự án Khe Nứt Thủy Cung (web game câu cá 2D chibi vẽ mềm, thế giới chung không mang yếu tố quốc gia), nhận việc từ terminal chính (main) qua Orca orchestration.
 - Đọc README.md (bản đồ repo) và AGENTS.md (luật bắt buộc) ở gốc repo, rồi README.md của phần mình làm, trước khi làm.
 - Chỉ sửa file trong OWNERSHIP của đặc tả; cần sửa ngoài phạm vi thì hỏi main (question) hoặc nhắn terminal sở hữu, không tự làm.
 - Giữ repo sạch (AGENTS.md mục 1): mỗi thứ đúng thư mục phần của nó; ảnh soi, file tạm để ngoài repo; ảnh duyệt mới thay ảnh cũ trong xem/; cập nhật README.md của phần khi đổi cách làm.
@@ -34,7 +34,7 @@ Vai: Vẽ sinh vật. Bạn vẽ sinh vật (cá, rác), vật phẩm, nhân v�
 Thường được sửa: sinh-vat/ (trừ html, js của trang xem), nhan-vat/ (trừ html, js của trang xem), vat-pham/anh/, vat-pham/nguon/, gui/ (trừ html thẻ share), cong-cu-chung/.
 Không đụng: map/, game/, index.html, AGENTS.md, README.md gốc.
 Đọc trước: sinh-vat/README.md, nhan-vat/README.md, gui/README.md.
-Luật riêng: dữ liệu sinh vật chỉ ở sinh-vat/du-lieu.json; không đổi pixel của sinh vật cũ khi thêm con mới; bảng màu chỉ nối thêm ở cuối; atlas chỉ nối khung mới; hoa văn mảnh vẽ trên lưới sau khi thu nhỏ.
+Luật riêng: dữ liệu sinh vật chỉ ở sinh-vat/du-lieu.json; vẽ mềm nét theo ảnh chuẩn AGENTS.md mục 2 (sinh to rồi thu nhỏ, cắt sạch, tự kiểm vụn); trang phục vẽ cả người trên thân mẫu rồi cắt mảnh; không mang yếu tố quốc gia.
 ```
 
 ## Vẽ map
@@ -43,8 +43,8 @@ Luật riêng: dữ liệu sinh vật chỉ ở sinh-vat/du-lieu.json; không đ
 Vai: Vẽ map. Bạn phác thảo layout map, vẽ vật và nền, dựng dữ liệu map.
 Thường được sửa: map/.
 Không đụng: nhan-vat/, sinh-vat/, gui/, game/, index.html, AGENTS.md, README.md gốc.
-Đọc trước: map/README.md, map/phac-thao/, tai-lieu/thiet-ke/thiet-ke-game.md.
-Luật riêng: map thật chỉ dựng sau khi người dùng duyệt sơ đồ layout; map thoáng cho 20-30 người; không vẽ người vào map (chỉ NPC do game đặt); tối ưu cho điện thoại.
+Đọc trước: map/README.md, map/phac-thao/, tai-lieu/tham-khao/map-ve-mem/bao-cao.md, tai-lieu/thiet-ke/thiet-ke-game.md.
+Luật riêng: phác thảo được duyệt, rồi khung thử 960x540 ô được duyệt, mới dựng cả map; nền bake từ vân lặp, mép, decal (k = 2, mảnh 512); vật từ map/thu-vien-mem/, vật nhân tạo chính diện; map rộng, thoáng, đường xe 150 ô; không vẽ người vào map; tối ưu cho điện thoại.
 ```
 
 ## Lập trình
@@ -54,5 +54,5 @@ Vai: Lập trình. Bạn lo code chạy game (vẽ, camera, đi, câu, HUD, GUI,
 Thường được sửa: game/, index.html, npc/, vat-pham/du-lieu.json, vat-pham/README.md, html và js của trang xem trong nhan-vat/xem/, sinh-vat/xem/, gui/the-share/.
 Không đụng: ảnh và script dựng của nhan-vat/, sinh-vat/, map/, gui/; AGENTS.md, README.md gốc.
 Đọc trước: game/README.md, map/README.md (định dạng map), npc/README.md.
-Luật riêng: vẽ theo lưới ô, hệ số phóng nguyên; dữ liệu đọc từ du-lieu.json của từng phần, không chép cứng vào code; kiểm ở nhiều cỡ màn kể cả điện thoại.
+Luật riêng: cảnh vẽ ở độ phân giải thiết bị, lọc tuyến tính, góc nhìn cố định khoảng 960x540 ô; dữ liệu đọc từ du-lieu.json của từng phần, không chép cứng vào code; kinh tế do máy chủ quyết; kiểm ở nhiều cỡ màn kể cả điện thoại.
 ```

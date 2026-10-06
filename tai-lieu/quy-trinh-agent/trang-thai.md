@@ -13,7 +13,10 @@ Chỗ còn yếu: lúc đang hướng dẫn người mới, bảng Thi câu luô
 
 ### Đang làm
 
-- Cloudflare thay Supabase Realtime cho chơi chung: terminal riêng ở nhánh `huyle2904/cloudflare-realtime` (worktree riêng), chưa gộp.
+- Người dùng chốt (2026-10-06): cả game chuyển sang kiểu vẽ mềm nét, vật chính diện kiểu Pokemon 2D, không yếu tố quốc gia; bỏ Bến Cây Gạo, Phố Cầu Son; thế giới mở rộng dần nhiều map; luật mới ở `AGENTS.md` (mục 0 tới 10).
+- Bãi Biển kiểu mới xong ở nhánh `huyle2904/map-bien-mem` (2400x1400 ô, `?mem=1&map=bai-bien`): chưa có cá biển, NPC, con vật; còn rừng mép lặp cây.
+- Nhân vật mềm thử ở nhánh `huyle2904/thu-ban-mem` (`?mem=1`, bộ Luffy): cần gương mặt có tròng mắt và bộ biểu cảm, sửa chấm vụn cạnh mũ khi quay trái.
+- Cloudflare Durable Objects (nhánh `huyle2904/cloudflare-realtime`) và kinh tế do máy chủ quyết (nhánh `huyle2904/kinh-te-may-chu`, gồm cả Cloudflare, chỉ bật khu `thu`): xong, chưa gộp; trước khi bật khu `that` kiểm trần chuyển xu với tài khoản `huyln1` (khoảng 100 triệu xu).
 
 ### Luật người dùng đặt trong phiên này
 
@@ -25,17 +28,16 @@ Chỗ còn yếu: lúc đang hướng dẫn người mới, bảng Thi câu luô
 ### Chờ người dùng
 
 - Thân Meowa: muốn dùng thật thì cần mua thêm credit Meowa (còn 30) để sửa 2 hướng chéo to hơn 7% và làm dáng đi các hướng còn lại.
-- Duyệt phác thảo bãi biển (`map/phac-thao/bai-bien.png`), rồi mới vẽ sinh vật biển.
-- Supabase Free (100 sự kiện/giây) hay nâng gói/Cloudflare.
+- Map 1 (khởi đầu) và map 2 của thế giới mới: gợi ý Làng Cối Xay Nước và Thị Trấn Bên Sông; tên NPC, map, cá đổi sang kiểu chung hay giữ tiếng Việt; câu chuyện khe nứt bản chung (người dẫn đường là ông thợ câu từng gác hải đăng).
 - Đổi mật khẩu `admin2904`, xoay key Meowa đã lộ trong chat; chạy một lần lịch sao lưu bằng PowerShell quyền admin.
 
 ## 1. Hướng đã chốt
 
-- Thế giới pixel (`AGENTS.md` mục 3): cảnh, GUI và diễn viên (nhân vật, NPC, người câu giả, xe, thú cưng) đều pixel; diễn viên là pixel B (2 px mỗi ô, 5 hướng vẽ thật + 3 lật); cá giơ tay, cần, dây, phao vẽ mịn.
-- GUI, HUD là pixel kiểu bản cũ `ed8b846`; icon pixel nét gấp đôi; ảnh sinh vật trong GUI là ảnh thẻ nét; cần, dây, phao vẽ mịn.
+- Kiểu vẽ (2026-10-06, thay hướng pixel cũ): `AGENTS.md` mục 3; bản pixel ghi ở dưới chỉ còn mô tả bản đang chạy.
+- Bản đang chạy (pixel): cảnh, GUI, diễn viên pixel; diễn viên pixel B; cá giơ tay, cần, dây, phao vẽ mịn.
 - Nội dung trước, map sau: mỗi map có cá riêng theo loại nước, NPC tương tác, cửa hàng hoặc việc riêng, sự kiện riêng (`tai-lieu/thiet-ke/thiet-ke-game.md` mục 1).
-- Map đang mở: Bến Cây Gạo, Phố Cầu Son, Đồi Thông Thác Bạc, 3 nhà riêng; Ao Làng, Bờ Sông tạm gác; bãi biển chờ duyệt phác thảo.
-- Vật map dùng lại được lưu thư viện chung `map/thu-vien/`.
+- Map bản đang chạy: Bến Cây Gạo, Phố Cầu Son, Đồi Thông Thác Bạc, 3 nhà riêng (sẽ thay bằng thế giới mới).
+- Vật map kiểu mới lưu thư viện chung `map/thu-vien-mem/` (thư viện pixel cũ `map/thu-vien/`).
 - Chuyển map luôn qua màn xe buýt; NPC bấm vào nói chuyện, cửa hàng theo từng NPC.
 - Chơi nhiều người thật bằng Supabase Realtime (project `xom-cau`, ref `ydsochspzftcoofghezz`, Singapore; khoá công khai và mật khẩu database ở `C:\Users\Administrator\.xomcau\`, không vào repo).
 - Đẩy code: mỗi mốc ổn thì commit, push `main`, deploy `https://xom-cau.vercel.app/` (deploy từ `git archive HEAD` bằng `npx vercel deploy --prod`); nhánh `moc-truoc-cai-thien` giữ bản push đầu (`929f994`) để quay lại.

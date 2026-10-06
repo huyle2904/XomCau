@@ -1,10 +1,18 @@
-# Xóm Câu: luật bắt buộc cho người và AI làm game
+# Khe Nứt Thủy Cung: luật bắt buộc cho người và AI làm game
 
-File này là luật bắt buộc mỗi khi thêm hoặc sửa sinh vật, trang phục, NPC, map, GUI hay code của Xóm Câu.
-Phong cách đã chốt: asset mới phải trông như do cùng một người vẽ với các ảnh chuẩn ở mục 2.
+File này là luật bắt buộc mỗi khi thêm hoặc sửa sinh vật, trang phục, NPC, map, GUI hay code của game.
+Phong cách đã chốt (người dùng, 2026-10-06): đồ hoạ **vẽ mềm, nét** (không pixel), vật và công trình nhìn **chính diện** kiểu Pokemon 2D hay RPG Maker, **không mang yếu tố của quốc gia nào**.
+Asset mới phải trông như do cùng một người vẽ với các ảnh chuẩn ở mục 2.
 Nếu yêu cầu mới trái với luật ở đây thì hỏi lại người dùng trước khi làm.
 Bản đồ repo (cái gì ở đâu, link chạy thử): `README.md`.
 Cách làm việc bằng omp và Orca, trạng thái hiện tại và bước tiếp theo: `tai-lieu/quy-trinh-agent/`.
+
+## 0. Đang chuyển kiểu
+
+- Game đang chạy (nhánh `main`) vẫn là bản pixel cũ: map Bến Cây Gạo, Phố Cầu Son, Đồi Thông Thác Bạc, nhân vật pixel B, GUI pixel.
+- Người dùng đã bỏ hướng đó: hai map Bến Cây Gạo, Phố Cầu Son không làm tiếp; thế giới thiết kế lại theo kiểu mới (mục 7), map mới đầu tiên là Bãi Biển (nhánh `huyle2904/map-bien-mem`), nhân vật mềm thử ở nhánh `huyle2904/thu-ban-mem` (`?mem=1`).
+- Không thêm asset pixel mới, không sửa luật pixel cũ nữa; code và asset pixel còn lại chỉ giữ cho bản đang chạy tới khi kiểu mới thay hết, rồi xoá.
+- README của từng phần còn mô tả bản pixel đang chạy; phần nào chuyển sang kiểu mới thì viết lại README phần đó.
 
 ## 1. Thư mục
 
@@ -16,142 +24,119 @@ Cách làm việc bằng omp và Orca, trạng thái hiện tại và bước ti
   - `du-lieu.json`: dữ liệu của phần, mỗi thứ một nguồn duy nhất.
   - `xem/`: trang thử và ảnh duyệt mới nhất.
   - `README.md`: có gì, định dạng dữ liệu, lệnh dựng, luật riêng, chỗ còn yếu.
+- Vật map dùng lại được nằm ở thư viện vật chung `map/thu-vien-mem/`; chỉ vật riêng một map mới để trong thư mục map đó.
 - Thứ chỉ một phần dùng thì để trong phần đó; nhiều phần dùng thì để ở `cong-cu-chung/` hoặc `tai-lieu/`.
 - Script Python lấy đường dẫn từ `cong-cu-chung/duong_dan.py`, không tự tính đường tới gốc repo.
 - Không tạo lại thư mục kiểu cũ (`src/`, `02-asset-goc/`, `03-asset-xu-ly/`, `04-man-hinh/`, `ban-moi/`).
-- Không giữ file của hướng đã bỏ, bản thử, ảnh duyệt cũ, báo cáo lịch sử: thông tin còn đúng gộp vào `README.md` của phần, phần còn lại xoá (git giữ lịch sử, mốc `truoc-chuan-hoa` là trước lần dọn lớn).
+- Không giữ file của hướng đã bỏ, bản thử, ảnh duyệt cũ, báo cáo lịch sử: thông tin còn đúng gộp vào `README.md` của phần, phần còn lại xoá (git giữ lịch sử).
 - Ảnh chụp, ảnh soi tạm để ngoài repo; chỉ ảnh duyệt mới nhất của mỗi phần được vào `xem/`.
 
 ## 2. Ảnh chuẩn (so mọi thứ với các file này)
 
-- `map/ben-ong-ba/xem/map-toan-canh.png`: map chuẩn (bố cục, độ thoáng, cách vẽ pixel, màu).
-- `nhan-vat/xem/pixel-b.png` và `nhan-vat/nguon/pixel/nam-1-dung-di1.webp`: nhân vật chuẩn (pixel B: nét, màu, viền, cỡ khối); đồ, tóc, nón, xe, thú cưng mới so với ảnh này. `vat-pham/xem/xe-pixel-b.png`, `vat-pham/xem/thu-cung-pixel-b.png`: xe, thú cưng chuẩn (góc nhìn cao như map, thấy nóc, yên, lưng).
-- `sinh-vat/nguon/sheet-ca-rac.webp` và `sinh-vat/xem/24-sinh-vat-that.png`: sinh vật chuẩn.
-- `nhan-vat/xem/pixel-b-dau.png`, `pixel-b-do.png`, `pixel-b-mat.png`: tóc, nón, áo, quần, dép, gương mặt pixel B chuẩn; `npc/xem/npc-trang-phuc.png`: NPC chuẩn.
-- Game (`index.html`) và `gui/xem/xem-bo-gui.png`: GUI chuẩn (bộ khung, nút, icon, chữ ở mục 8).
-- `gui/the-share/share-the-ca.html`, `gui/the-share/share-loa-phuong.html`: hai mẫu thẻ share.
-- `tai-lieu/anh-chuan/nen-avatar-style-goc.webp`: nền gốc ban đầu, mốc màu và góc nhìn.
+- `map/bai-bien/xem/map-toan-canh.png`: map chuẩn (bố cục thoáng, nền vẽ mềm nét, vật chính diện, màu).
+- `map/thu-vien-mem/xem/thu-vien-mem.png`: vật map chuẩn (nhà, quán, cổng, ghế, cây, đá, thuyền vẽ mềm, chính diện, viền nâu đậm).
+- `nhan-vat/xem/mem.html` và ảnh Luffy mềm trong `nhan-vat/anh/mem/`: nhân vật và trang phục mềm chuẩn (cách ghép mảnh, nét, màu, viền).
+- `sinh-vat/anh/the/`, `sinh-vat/xem/the-net.png`: sinh vật chuẩn (ảnh thẻ mềm nét).
+- `tai-lieu/anh-chuan/nen-avatar-style-goc.webp`: mốc màu và độ ấm.
+- Ba ảnh chuẩn map và nhân vật đầu tiên hiện nằm ở nhánh `huyle2904/map-bien-mem` và `huyle2904/thu-ban-mem`, có ở `main` khi gộp.
 
-Khi sinh ảnh bằng AI (GPT Image), luôn đưa ảnh chuẩn liên quan vào làm ảnh tham chiếu.
+Khi sinh ảnh bằng AI (GPT Image 2), luôn đưa ảnh chuẩn liên quan vào làm ảnh tham chiếu và dùng khối lời nhắc cố định của loại asset đó (lưu trong script dựng).
 
 ## 3. Phong cách chung (mọi asset)
 
-- Thế giới nhìn chéo từ trên xuống (góc 3/4) như phòng câu của Avatar (TeaMobi), chibi, chia hai lớp:
-  - Cảnh là pixel 2D: map, vật map, con vật trên map; lưới map 960x540 ô cho một màn, 1 ô = 1672/960 px thế giới. Góc nhìn cố định mọi thiết bị (người dùng chốt): khung 960x540 ô phủ kín màn; vẽ phóng nguyên lần trên canvas, màn không khớp số nguyên thì co cả canvas về màn bằng lọc mịn (không phóng lẻ kiểu nearest).
-  - Nhân vật (người chơi, NPC, người câu giả), xe, thú cưng là pixel B: 2 px sprite mỗi ô map, người cao khoảng 114 px sprite (57 ô), viền `#3F2E2B`, bảng màu map cộng màu nối thêm (`nhan-vat/cong-cu/mau-them-pixel.json`, xe và thú nối tiếp `vat-pham/cong-cu/mau-them-xe.json`), alpha cứng, lọc nearest, 5 hướng vẽ thật.
-  - Diễn viên mềm: chỉ sinh vật giơ trên tay; hiện ở độ phân giải thật của màn, không thu về lưới pixel, không ép bảng màu.
-- Người dùng chốt nhân vật pixel B sau bản thử A (1 px mỗi ô) và B (2 px mỗi ô): B giữ gần đủ nét mặt, hoa văn; nhân vật mềm trước đó trông như dán lên map pixel (rig mềm đã bỏ ở PB4).
-- GUI và chữ là pixel kiểu bản cũ (người dùng chốt sau khi so cũ và mới, mục 8); cần câu trên tay, dây câu, phao vẽ mịn ở độ phân giải thật của màn (mục 9).
-- Asset pixel (cảnh, GUI) sắc như ben-dua (`tai-lieu/tham-khao/ben-dua/bao-cao.md`) nhưng nét hơn một chút: lưới đều, alpha cứng (0 hoặc 255), không dither, không làm mờ, bảng màu dùng chung cho cả nhóm asset.
-- Các kiểu đã bị loại, không làm lại: pixel hoá lại ảnh vốn đã là pixel, ép bảng màu riêng cho từng ảnh (cỏ thành đốm cam), phóng không nguyên lần (răng cưa), "pixel mềm", nhân vật vẽ từng khung kiểu "nhân vật A", lưới 640x360, nhân vật pixel thu về lưới map (1 px mỗi ô, bản A), thu nhỏ ảnh mềm thành pixel (phải vẽ pixel từ đầu bằng AI rồi bắt lưới).
-- Không đen tuyền: viền và mảng tối là nâu than.
-- Viền nhân vật, đồ, vật map là nâu đậm `#3F2E2B`; viền sprite GUI, sinh vật x1, GUI là `#2A1A14`.
-- Mỗi mảng màu đổ bóng 2-3 tông, sáng phía trên; không gradient mượt kiểu vector, không texture ảnh chụp.
-- Hình khối to, tròn, đọc rõ ở cỡ nhỏ.
-- Chủ đề làng quê, sông nước Việt Nam; đồ vật, trang phục, công trình phải quen thuộc với người Việt.
-- Ban ngày, màu tươi sáng và ấm; không tông u tối, không pastel nhạt.
+- Kiểu vẽ: minh hoạ 2D vẽ mềm, đổ bóng phẳng 2-3 tông (cel-shaded), viền nâu đậm, chibi, hình khối to tròn đọc rõ ở cỡ nhỏ; không pixel, không lưới pixel, không dither, không ảnh chụp, không gradient mượt kiểu vector, không AI slop (kính mờ, neon, bóng mờ lan).
+- Nét: mọi asset vẽ hoặc sinh to rồi thu nhỏ về cỡ dùng (thu bằng diện tích rồi Lanczos trên kênh đã nhân alpha); không phóng to ảnh lên quá cỡ gốc; mép alpha mềm 1 px, không răng cưa, không quầng sáng hay tối, không chấm vụn quanh vật (tự kiểm: một khối liền, không cụm rời, không viền quầng).
+- Độ phân giải cảnh: 2 px ảnh mỗi ô map (k = 2); 1 ô = 1672/960 px thế giới như cũ; người cao khoảng 57 ô.
+- Góc nhìn: thế giới nhìn từ trên xuống, chéo 3/4; nhà, công trình, quầy, cổng, ghế, bàn, biển, rào vẽ **chính diện** (mặt tiền quay thẳng vào camera, cạnh ngang thẳng ngang, cạnh đứng thẳng đứng, thấy mái hay mặt trên từ trên xuống một chút, không isometric, không xiên, không điểm tụ) và đặt song song mép màn; vật tự nhiên (cây, đá, bụi) và thuyền không bắt buộc.
+- Khối lời nhắc cố định cho vật nhân tạo có câu: "front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective".
+- Chủ đề: game câu cá ở một thế giới chung, **không mang yếu tố của quốc gia nào** (không kiến trúc, trang phục, thuyền, đồ vật, tích truyện đặc trưng một nước, kể cả Việt Nam); lời nhắc có "generic, no specific country or culture".
+- Ánh sáng ban ngày từ trên bên trái, màu tươi sáng và ấm; không tông u tối, không pastel nhạt; không đen tuyền: viền và mảng tối là nâu than.
+- Bóng đổ của vật vẽ bằng code cùng một hướng, cùng độ đậm (không để AI vẽ bóng); vật đồng tông nhờ ảnh chuẩn, khối lời nhắc và bước chỉnh màu chung bằng script.
 
 Màu mốc (không cần khớp tuyệt đối):
 
-| Thứ | Màu |
-| --- | --- |
-| Viền nhân vật, đồ | `#3F2E2B` |
-| Nâu than cho vùng tối | `#362824` |
-| Da nhân vật | `#F7A95C` |
-| Cỏ, lá cây | `#77C947` |
-| Nước | `#3CBBF0` |
-| Lối đá | `#EADBBD` |
-| Ngói đỏ | `#D94935` |
-| Mái rơm | `#F0BE59` |
-| Gỗ | `#A66E3C` |
+|Thứ|Màu|
+|---|---|
+|Viền nhân vật, vật|`#3F2E2B`|
+|Nâu than cho vùng tối|`#362824`|
+|Da nhân vật|`#F7A95C`|
+|Cỏ, lá cây|`#77C947`|
+|Nước nông|`#3CBBF0`|
+|Cát|`#EED49A`|
+|Gỗ|`#A66E3C`|
 
 ## 4. Nhân vật và trang phục
 
-Chi tiết cách dựng, lệnh, chỗ còn yếu: `nhan-vat/README.md`.
-
-- Game chỉ có một thân nhân vật: đầu chiếm hơn nửa chiều cao, mắt bầu dục nâu đậm, má hồng, miệng cười nhỏ.
-- Nam và nữ chỉ khác kiểu tóc và gương mặt mặc định (tóc nữ: mặt Xinh có mi); mọi món đồ, mọi gương mặt mặc được cho cả hai.
-- Hướng: 5 hướng vẽ thật xuong, xuong-trai, trai, len-trai, len; ba hướng phải là lật hướng trái tương ứng.
-- Tư thế (khung pixel): `dung` (1), `di` (4), `quang` (3), `cho` (1), `can` (1), `keo` (2), `gioCa` (1), `ngoi` xe (1); món mới phải đúng ở cả 5 hướng và mọi khung.
-- Ô đồ: `toc`, `ao`, `quan`, `dep`, `non`, cộng gương mặt `mat` (một khoá của bộ đồ, người chơi chọn ở Tạo nhân vật và Tủ đồ); mỗi ô một lớp cùng neo chân; thứ tự vẽ: thân, `quan`, `ao`, `dep`, đầu trọc, `mat`, `toc`, `non`, rồi phần tay vẽ trước mặt.
-- Khung pixel vẽ bằng GPT Image 2 (gom nhiều khung một sheet, đưa ảnh chuẩn và khung trước của cùng món làm tham chiếu) rồi bắt lưới, ép bảng bằng `nhan-vat/cong-cu/dung_pixel.py`; áo, quần, dép dáng thường vẽ bằng code trên mặt nạ vùng của khung.
-- Gương mặt mới vẽ bằng GPT Image 2 (tượng bán thân bộ mặc định, 4 biểu cảm x 3 hướng có mặt) rồi bắt lưới vào lớp `mat`; nét riêng (nếp nhăn, râu, sẹo) phải đọc ra ở cỡ thật; không vẽ mặt bằng code (người dùng thấy mặt code yếu). Mặt Tươi, Xinh lấy từ sheet dáng, biểu cảm sửa trên lưới bằng code.
-- Họa tiết mảnh nét 1 px trên lưới sprite, không chấm vụn.
-- Màu vải bão hoà, ấm; viền kim tuyến vàng `#F0C254`; trắng lụa `#F6F2E8`, không dùng trắng tinh cho mảng lớn.
-- Mọi người (người chơi, người thật khác, người câu giả, NPC, NPC động) vẽ pixel B; món nào trong danh mục (`nhan-vat/du-lieu.json`) cũng phải có bản pixel; id lạ (bản lưu có món đã bỏ) vẽ món mặc định của ô.
+- Nhân vật mềm ghép mảnh (rig cắt mảnh): một thân chung, mỗi bộ phận (đầu, thân, tay trước, tay sau, chân trước, chân sau, bàn chân) là một mảnh gắn vào xương có điểm xoay ở tâm khớp tròn; chibi nên tay, chân mỗi cái một mảnh (không khuỷu, không gối); mảnh chồng lấn 3-5 ô ở vai, hông; góc xoay nhỏ, trong khoảng đã thử.
+- Hướng: 4 hướng (xuống, lên, trái, phải); vẽ thật 3 hướng (xuống, lên, trái), phải là lật trái; đi chéo dùng hướng gần nhất.
+- Tư thế: đứng, đi, lấy đà, quăng, chờ, cắn, kéo (cần cong, tay run theo lực), giơ cá, ngồi xe; thêm tư thế bằng khung khoá góc xương trong dữ liệu, không vẽ thêm ảnh đồ.
+- Ô đồ: `toc`, `ao`, `quan`, `dep`, `non`, cộng gương mặt `mat`; mỗi món là các mảnh theo đúng mảnh thân của từng hướng; thứ tự vẽ theo bảng lớp của từng hướng và tư thế (tay trước vẽ trên thân khi quăng, kéo); món che món khác (áo dài che quần, mũ trùm che tóc) là luật dữ liệu.
+- Làm một món: GPT Image 2 vẽ cả người mặc món đó trên thân mẫu, mỗi hướng một ảnh (ảnh thân mẫu cùng hướng làm tham chiếu); script cắt thành mảnh theo mặt nạ vùng của thân mẫu, chừa phần chồng ở khớp, xoá nền, tự kiểm vụn; biến thể màu đổi bằng code.
+- Gương mặt: mắt có tròng màu, đốm sáng, mí; bộ biểu cảm (bình thường, chớp, chăm chú lúc chờ, ngạc nhiên lúc cắn, gắng sức lúc kéo, cười lúc giơ cá, buồn lúc sổng cá, đứt dây, biểu cảm chat) vẽ bằng GPT trên một tờ cho cùng khuôn mặt ở các hướng thấy mặt, cắt thành mảnh mặt đổi theo tình huống.
+- Nam và nữ chỉ khác kiểu tóc và gương mặt mặc định; mọi món đồ, mọi gương mặt mặc được cho cả hai.
+- Không được lộ: khe hở khớp, đồ xuyên chân, đồ lệch thân ở bất kỳ hướng hay tư thế nào.
 
 ## 5. NPC
 
-- NPC là nhân vật pixel B mặc bộ đồ riêng (`tp`: tóc, áo, quần, dép, nón và gương mặt `mat`), không vẽ sprite riêng, không vẽ người vào ảnh map; ảnh duyệt mọi NPC: `npc/xem/npc-trang-phuc.png`.
-- Gương mặt theo vai: người già Cụ ông, Cụ bà (`ong`, `ba`), giang hồ `ngau`, còn lại Tươi, Xinh (`nam`, `nu`).
+- NPC là nhân vật mềm mặc bộ đồ riêng (`tp`: tóc, áo, quần, dép, nón và gương mặt `mat`), không vẽ sprite riêng, không vẽ người vào ảnh map.
 - Mọi thông tin NPC (tên, bộ đồ, vai, chợ, lời thoại) ở `npc/du-lieu.json`; JSON của map chỉ giữ vị trí, hướng, việc.
 - Đồ riêng của NPC không bán cho người chơi và không mặc cho người câu giả.
+- Bộ đồ, vai, tên NPC không mang yếu tố quốc gia (cách đặt tên chờ người dùng chốt; tạm dùng tên hiện có).
 
 ## 6. Sinh vật và vật phẩm
 
-Chi tiết: `sinh-vat/README.md`, `vat-pham/README.md`.
-
 - Dữ liệu mọi sinh vật (tên, độ hiếm, map, loại nước, cỡ cm, giá, hành vi, câu meme, cách dựng ảnh) ở một nguồn: `sinh-vat/du-lieu.json`; vật phẩm (cần, skin, mồi, vật liệu, giá trang phục, bạn đồng hành) ở `vat-pham/du-lieu.json`.
-- Sheet AI giống `sinh-vat/nguon/sheet-ca-rac.webp`: nhìn ngang, đầu quay sang phải, viền nâu đậm dày, vảy và vây 2-3 tông.
-- Sinh vật tưởng tượng có mắt to, biểu cảm hoặc phụ kiện hài; loài có thật vẽ đúng dáng, màu, hoa văn, vây, râu như ngoài đời, không phụ kiện hài; rác là đồ vật Việt quen thuộc.
-- Mỗi sinh vật có bản trong cảnh (cá giơ trên đầu, vẽ mềm cắt từ sheet như ảnh thẻ, cỡ theo người) và bản GUI x1 (sprite pixel, bảng màu chung, viền 1 px `#2A1A14`), cộng bóng một màu `#16262C` cho mục chưa mở.
-- Xe, thú cưng là pixel B (mục 3), người dùng chốt sau bản thử A, B: GPT Image 2 vẽ pixel (camera cao nhìn chéo xuống như map, thấy nóc xe, yên, sàn để chân, lưng thú; đưa ảnh map làm tham chiếu góc) rồi bắt lưới; 8 hướng (5 hướng vẽ riêng, 3 hướng bên phải lật), xe có bánh quay theo pha, lớp trước che người lái, điểm neo đất và điểm ngồi cho khung `ngoi` của người pixel; thú 6 tư thế; dữ liệu ở `vat-pham/du-lieu.json`.
-- Bảng màu chung chỉ được nối thêm màu ở cuối để sprite cũ không đổi pixel; atlas chỉ nối khung mới, giữ toạ độ khung cũ.
-- Hoa văn, râu, mắt, môi mảnh đặt tay trên lưới x1: nét liền 1 ô, đốm khối đặc, không chấm vụn.
-- Cỡ x1: cá 42-62 px (cá thân dài tới 72 px), rác 24-38 px, cần câu 66 px.
-- Biến thể màu làm bằng code, không vẽ thêm.
-- Mỗi con có tên tiếng Việt (vui, chơi chữ với con tưởng tượng; tên thật với loài có thật), độ hiếm (Rác, Thường, Khá, Hiếm, Quý, Huyền Thoại, Thần Thoại), cỡ cm, map, hành vi khi câu và câu meme.
+- Sinh vật vẽ mềm như ảnh thẻ hiện có: nhìn ngang, đầu quay sang phải, viền nâu đậm, đổ bóng 2-3 tông; ảnh thẻ dùng cho cả GUI lẫn cá giơ trên tay (không làm bản pixel x1 mới).
+- Hai nhóm: loài có thật (vẽ đúng loài, không phụ kiện hài) và sinh vật khe nứt (tưởng tượng, mắt to, biểu cảm hài hoặc linh vật); cả hai nhóm trải đủ bậc Thường, Khá, Hiếm, Quý, Huyền Thoại, Thần Thoại; rác là đồ vật đời thường hài, không mang yếu tố quốc gia.
+- Xe, thú cưng vẽ mềm cùng kiểu nhân vật, 4 hướng (phải lật trái), xe có lớp trước che người lái và điểm ngồi cho tư thế ngồi xe.
+- Mỗi con có tên, độ hiếm, cỡ cm, map, loại nước, hành vi khi câu và câu meme; tên không gắn tích truyện của một nước cụ thể.
 
 ## 7. Map
 
-Chi tiết lưới, cách vẽ, định dạng JSON, lệnh dựng: `map/README.md`; thiết kế các map và cách đi giữa map: `tai-lieu/thiet-ke/thiet-ke-game.md`.
+Cách dựng chi tiết: `map/README.md` và `tai-lieu/tham-khao/map-ve-mem/bao-cao.md`.
 
-- Quy trình bắt buộc: phác thảo layout trước (sơ đồ khối màu có nhãn nhìn từ trên xuống, `map/phac-thao/`), người dùng duyệt rồi mới dựng map thật.
-- Vật map dùng lại được (cây lớn, cây nhỏ, bụi, hoa, đá, ghế, đèn, rào, con vật...) vẽ một lần rồi lưu vào thư viện vật chung của `map/` để mọi map lấy lại; chỉ vật riêng một map (cây gạo, quán nước Ông Ba) mới để trong thư mục map đó.
-- Map vẽ thẳng pixel trên lưới ô (AI vẽ pixel rồi bắt lưới, sửa nét trên lưới bằng code), không vẽ mịn rồi thu nhỏ.
-- Map có hồn nhưng thoáng: đủ cho 20-30 người cùng đi lại và đứng câu; cây cối dồn ra rìa và sau nhà, đồ nhỏ gom thành cụm có ý nghĩa, chi tiết nền vừa phải; giảm chứ không xoá sạch.
-- Không có hình người vẽ sẵn trong map (người chèo đò, khách...): chỉ NPC do game đặt; con vật (trâu, gà, vịt, chó, cò) được có.
+- Thế giới là mạng map mở rộng dần (không giới hạn số map): mỗi map thuộc một vùng nước và tầng tiến trình, nối với vài map khác bằng cổng, đò, xe; thêm map là thêm một gói dữ liệu, không sửa map cũ.
+- Quy trình bắt buộc: phác thảo layout trước (sơ đồ khối màu có nhãn nhìn từ trên xuống, `map/phac-thao/`), người dùng duyệt, làm một khung thử 960x540 ô có nhân vật đứng trên cho người dùng duyệt, rồi mới dựng cả map.
+- Nền: bake offline bằng script từ vân lặp liền mép (GPT vẽ), mép chuyển (bờ cát, bọt sóng, chân kè, viền đường), decal rải và bóng đổ của vật, tô theo đa giác vùng trong dữ liệu map; k = 2; cắt mảnh 512 px, nạp theo camera; không dùng một ảnh AI nguyên tấm cho cả map.
+- Vật: lấy từ thư viện vật mềm, mỗi vật có điểm neo, hộp chặn chân, vùng che người đi sau, xếp theo y.
+- Map rộng rãi: đủ cho 20-30 người đi lại và đứng câu, nhiều khoảng trống; vật gom thành cụm có ý nghĩa, không rải dày, không lặp một vật nhiều lần liền; cây dồn ra rìa và trộn nhiều loại.
+- Đường chính liền mạch, rộng ít nhất 150 ô, cong mềm, nối thành vòng, không vật chắn giữa đường; lái xe được hết các lối chính.
+- Không có hình người vẽ sẵn trong map: chỉ NPC do game đặt; con vật được có.
 - Câu cá: đứng ở chỗ đi được, chân cách mép nước không quá 30 ô là câu được; không có chỗ câu cố định.
 - Map rộng hơn màn hình, camera bám nhân vật, dừng ở mép map; màn rộng hơn thì thấy thêm map, không dải đen.
-- Một nền bake cắt mảnh tối đa 512x512 ô, vật riêng xếp theo y và mờ khi người đi sau; vùng đi được, nước, cổng là đa giác trong JSON, không phải ảnh.
-- Lối đi chính liền mạch, rộng ít nhất 90 ô; mép map không phải cổng thì chặn bằng cảnh vật, không tường vô hình.
-- Mặt nước có bờ viền rõ; gợn nước là các gạch trắng ngắn.
+- Mép map không phải cổng thì chặn bằng cảnh vật, không tường vô hình; vùng đi được, nước, cổng là đa giác trong JSON, không phải ảnh.
+- Nước có lớp động rẻ: lấp lánh trượt chậm, bọt sóng ra vào, gợn quanh vật nổi.
 
 ## 8. GUI
 
-Chi tiết kiểu dáng, font, icon, cỡ theo thiết bị, lệnh dựng: `gui/README.md`.
+Chi tiết: `gui/README.md`.
 
-- Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0512`) từng thứ một rồi chốt: GUI, HUD nhìn như bản cũ; chỉ icon và hình bên trong làm nét hơn.
-- Khung, nút, chip, ô, thanh, ruy băng, loa phường, bảng tin, bóng nói, nút đóng, nút câu: pixel bản cũ (`gui/cong-cu/gui_kit.py`, 9 mảnh `border-image`, `image-rendering: pixelated`, phóng nguyên lần).
-- Chữ: font và viền cứng, bóng đặc kiểu bản cũ (cả chữ trong GUI lẫn chữ trên cảnh); chữ vector đúng độ phân giải màn, không vẽ chữ thành bitmap.
-- Icon (nút HUD, mồi, tiền, sao, bản đồ trên chip, giỏ trên ruy băng, nút câu): vẫn là pixel kiểu bản cũ nhưng nhiều pixel hơn (gấp đôi số pixel ở cùng cỡ trên màn) để nét, rõ; không mịn kiểu ảnh AI.
-- Ảnh sinh vật, vật phẩm và bóng mục chưa mở: ảnh thẻ nét của bản mới (`sinh-vat/anh/the/`, `the-bong/`), đặt trong thẻ, ô, khung kiểu cũ.
-- Máy tính: cỡ GUI như bản cũ. Điện thoại: kiểu dáng cũ nhưng cỡ và cách gom như bản mới (`game/gui-co.js`: nút Túi gom 8 nút, loa thành dải mảnh, tin tự ẩn, hộp thoại gần kín màn, chữ nhỏ nhất khoảng 11-13 px CSS, có nút chat vẽ kiểu cũ); HUD điện thoại không che quá khoảng 20% màn; GUI nằm trong vùng an toàn (tai thỏ).
-- Màu và font lấy từ `game/tokens.css`; độ hiếm luôn dùng `--r-rac`, `--r-thuong`, `--r-kha`, `--r-hiem`, `--r-quy`, `--r-huyen-thoai`, `--r-than-thoai`.
-- HUD bốn góc: trên trái thẻ người chơi, giữa trên loa phường, trên phải tiền và nút chức năng, dưới trái chat và gợi ý, dưới phải nút mồi và nút câu; trên điện thoại được gom gọn.
+- GUI theo cùng kiểu vẽ mềm nét của game (khung, nút, chip, thanh, ruy băng, icon vẽ mềm, viền nâu đậm, màu ấm); GUI pixel bản cũ chỉ còn ở bản đang chạy, làm lại dần theo kiểu này.
+- Chữ: font và màu từ `game/tokens.css`; chữ vector đúng độ phân giải màn, không vẽ chữ thành bitmap; độ hiếm luôn dùng `--r-rac`, `--r-thuong`, `--r-kha`, `--r-hiem`, `--r-quy`, `--r-huyen-thoai`, `--r-than-thoai`.
+- Ảnh sinh vật, vật phẩm và bóng mục chưa mở: ảnh thẻ nét; nhân vật là ảnh ghép từ rig.
+- Máy tính: HUD bốn góc (trên trái thẻ người chơi, giữa trên loa phường, trên phải tiền và nút chức năng, dưới trái chat và gợi ý, dưới phải nút mồi và nút câu). Điện thoại: gom gọn (`game/gui-co.js`, `game/hud-dt.js`), chữ nhỏ nhất khoảng 11-13 px CSS, HUD không che quá khoảng 20% màn, GUI nằm trong vùng an toàn (tai thỏ).
 - Bảng đặt ở rìa, gọn; không che lối đi và mặt nước; hộp thoại dài thì cuộn bên trong.
-- Hình trong GUI: sinh vật và vật phẩm là ảnh thẻ nét; nhân vật là ảnh ghép từ rig.
-- Thẻ share: 360x450 px CSS, xuất gấp 3 (1080x1350), kiểu bản mới.
-- Cấm kiểu "AI slop": kính mờ, gradient neon, bảng tối kiểu dashboard, bóng mờ lan.
-- Chữ tiếng Việt, giọng vui, gần gũi; không dùng em dash, dùng "-" hoặc ":".
+- Thẻ share: 360x450 px CSS, xuất gấp 3 (1080x1350).
+- Chữ trong game là tiếng Việt, giọng vui, gần gũi; không dùng em dash, dùng "-" hoặc ":".
 
 ## 9. Code game
 
 Chi tiết module, tham số, lưu tiến trình: `game/README.md`.
 
-- Game là web chạy được trên điện thoại: mọi màn hình phải vừa, không dải đen; tối ưu tải và bộ nhớ.
-- Điện thoại: cầm dọc thì hiện màn yêu cầu xoay ngang, chỉ chơi khi ngang; toàn màn hình khi được (Android tự vào, iPhone qua "Thêm vào Màn hình chính"); game phủ cả vùng tai thỏ, GUI nằm trong vùng an toàn.
-- Cảnh pixel vẽ theo lưới ô: camera, vật làm tròn về ô, hệ số phóng nguyên, ảnh cảnh lọc nearest; nhân vật, xe, thú cưng pixel B lọc nearest, neo làm tròn về nửa ô (1 px sprite); canvas cảnh ở độ phân giải thiết bị để diễn viên mềm (cá giơ tay) lọc tuyến tính có mipmap, đi mượt không nhảy ô; cần câu, dây, phao, chữ vẽ mịn ở độ phân giải thiết bị, thân người đứng trước che chúng như vật map.
+- Game là web chạy được trên điện thoại: mọi màn hình phải vừa, không dải đen; tối ưu tải và bộ nhớ (nền nạp theo mảnh gần camera, ảnh webp).
+- Điện thoại: cầm dọc thì hiện màn yêu cầu xoay ngang, chỉ chơi khi ngang; toàn màn hình khi được; game phủ cả vùng tai thỏ, GUI nằm trong vùng an toàn.
+- Cảnh vẽ ở độ phân giải thiết bị, lọc tuyến tính có mipmap, camera đi mượt; góc nhìn cố định mọi thiết bị: khung khoảng 960x540 ô phủ kín màn (người dùng chốt).
+- Cần câu, dây, phao, chữ vẽ mịn ở độ phân giải thiết bị; thân người đứng trước che chúng như vật map.
 - Dữ liệu đọc từ `du-lieu.json` của từng phần, không chép cứng số liệu vào code.
-- Chơi nhiều người thật (server) làm sau; hiện dùng người câu giả (`?nguoi=N`) để thử độ thoáng.
-- Comment trong code chỉ để AI đọc lại cho nhanh: ngắn, nêu lý do hoặc hợp đồng khó thấy; không viết giải thích dài cho người đọc, người dùng chỉ xem kết quả chạy chứ không đọc code.
+- Kinh tế (xu, cá, đồ, điểm) do máy chủ quyết (`tai-lieu/thiet-ke/kinh-te-may-chu.md`); chơi chung qua Cloudflare Durable Objects (`choi-chung/README.md`).
+- Comment trong code chỉ để AI đọc lại cho nhanh: ngắn, nêu lý do hoặc hợp đồng khó thấy.
 
 ## 10. Kiểm tra trước khi giao
 
-- Chạy thật trong trình duyệt ở cỡ cửa sổ thật (ví dụ 1568x712 màn 125%, 1920x970, điện thoại ngang 844x390 DPR 3): mọi hướng, tư thế, trạng thái liên quan; soi phóng to.
-- Không được lộ: khe hở khớp, đồ xuyên chân, viền đen tuyền, mép răng cưa hoặc nhoè khác nền.
+- Chạy thật trong trình duyệt ở cỡ cửa sổ thật (ví dụ 1568x712 màn 125%, 1920x970, điện thoại ngang 844x390 DPR 3 giả bằng CDP `Emulation.setDeviceMetricsOverride` và chạm, không dùng chế độ thiết bị `tab.emulate`): mọi hướng, tư thế, trạng thái liên quan; soi phóng to 200%.
+- Không được lộ: khe hở khớp, đồ xuyên chân, mép răng cưa, quầng viền, chấm vụn, vật xiên góc ở chỗ phải chính diện, ảnh mờ do phóng to.
 - Không có lỗi JS; mọi ảnh tải được.
-- GUI: khung, icon đúng bội số nguyên px thiết bị, chữ nét; HUD điện thoại không che quá khoảng 20% màn; ruy băng và nút đóng không bị cắt.
+- GUI: chữ nét, HUD điện thoại không che quá khoảng 20% màn; ruy băng và nút đóng không bị cắt.
 - Script dựng chạy lại được và ra đúng đầu ra.
 - Cập nhật `README.md` của phần đã sửa; thay ảnh duyệt cũ trong `xem/` bằng ảnh mới; xoá file tạm.
 - Commit không ghi agent làm đồng tác giả.
