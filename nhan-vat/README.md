@@ -1,6 +1,6 @@
 # Nhân vật
 
-Nhân vật người chơi, NPC, NPC động và người câu giả đều là pixel B (người dùng chốt sau bản thử A, B; rig mảnh mềm cũ đã bỏ ở PB4): khung pixel vẽ sẵn 5 hướng x 14 khung, 2 px sprite mỗi ô map, người cao khoảng 114 px sprite, mỗi ô đồ (tóc, áo, quần, dép, nón) và gương mặt một lớp cùng neo; game vẽ bằng `game/rig-nhan-vat.js`, ảnh GUI (thẻ người chơi, Tủ đồ, chân dung NPC, thẻ share) ghép từ cùng atlas.
+Nhân vật người chơi, NPC, NPC động và người câu giả đều là pixel B (người dùng chốt sau bản thử A, B; rig mảnh mềm cũ đã bỏ ở PB4, chỉ còn bản thử `?mem=1` ở mục Bản thử nhân vật mềm): khung pixel vẽ sẵn 5 hướng x 14 khung, 2 px sprite mỗi ô map, người cao khoảng 114 px sprite, mỗi ô đồ (tóc, áo, quần, dép, nón) và gương mặt một lớp cùng neo; game vẽ bằng `game/rig-nhan-vat.js`, ảnh GUI (thẻ người chơi, Tủ đồ, chân dung NPC, thẻ share) ghép từ cùng atlas.
 Người chơi chọn gương mặt ở Tạo nhân vật và Tủ đồ (miễn phí): Tươi, Xinh, Cụ ông, Cụ bà, Giang hồ.
 
 ## Nhân vật pixel B
@@ -149,6 +149,23 @@ Bản thử (chưa chốt), game bật bằng `?than=meowa`: chỉ người chơ
 - Áo, quần, dép vẽ code (cả plugin) chạy trên mặt nạ vùng của khung Meowa nên bám dáng mới; mẫu đồ AI (`pixel_them_mau_ai.py`) khớp theo `ctx.than_ref` (thân khung đứng nam) rồi dán theo mốc.
 - Chỗ lệch: hai hướng chéo Meowa vẽ thân to hơn (vai tới chân 57-59 px so với 48-51 px ở trước, sau, nghiêng), người đứng chéo cao 120-121 px so với 111-113 px; `len-trai` đứng là dáng bước chân (multi-view vẽ chéo luôn bước, hai lần chạy đều vậy).
   Ba hướng đi cũ (xuong, len-trai, len) đổi dáng giữa đứng (Meowa) và đi (cũ). Đầu cũ trên thân Meowa: chưa vẽ lại tóc, nón theo đầu Meowa.
+
+## Bản thử nhân vật mềm (`?mem=1`, chưa chốt)
+
+Bản thử để người dùng quyết có chuyển cả game sang kiểu mềm (không pixel) hay không; không có `?mem=1` thì game y như cũ.
+Game mở ở Phố Cầu Son nền mềm (`map/README.md` mục 14.7), bản lưu riêng khoá `xom-cau:choi:mem`, lần đầu mặc bộ Luffy, bỏ hướng dẫn, có cần và 99 mồi.
+
+- Rig: rig ghép mảnh cũ (trước pixel B, lấy thẳng từ git ở mốc `09b4d32^`) rút còn 3 hướng vẽ `xuong`, `trai`, `len`; phải lật trái, hướng chéo vẽ bằng hướng ngang (4 hướng nhìn).
+- Mỗi tay, chân một mảnh, không khuỷu, không gối; 6 khớp xoay: 2 vai, 2 hông, cổ (đầu), hông thân (thân nghiêng khi quăng, kéo ở hướng trái).
+- Chồng lấn ở khớp: tay, chân vẽ sau thân được thêm một đĩa đặc quanh khớp (bán kính nửa bề ngang chi, khoảng 3-4 ô, cắt ở đỉnh chi), màu lấy từ điểm không viền gần nhất của chi; lúc đứng đĩa khuất dưới mép thân, lúc xoay thì lấp khe nách, háng; ngoài ra mảnh cũ đã có viền chung 4 px ảnh (khoảng nửa ô) giữa các mảnh. Đã thử nới thêm dải 4 ô dọc chi trong dáng thân: tay giơ cao thì dải lộ thành vệt loang, nên bỏ.
+- Góc xoay giới hạn trong `game/rig-mem.js`: tay 60 độ (giơ cá 95 độ), chân 26 độ; cú quăng phần lớn do cần xoay, tay chỉ nhích (hướng lên tay cầm cần chỉ xoay 6-16 độ để không hở nách).
+- Đồ: lớp gắn vào xương như rig cũ; `anNen`: món thay hẳn ảnh nền của xương (bộ Luffy đã có da), `tocHien`: vùng tóc còn hiện khi đội nón.
+- Bộ Luffy (`ao-luffy`, `quan-luffy`, `dep-rom-vang`, `mu-rom-luffy`, tóc `toc-ngan`): GPT Image 2 vẽ lại người mặc định 3 hướng (ảnh tham chiếu ghép từ mảnh cũ) mặc bộ Luffy (`nguon/mem/luffy-3-huong.webp`), rồi vẽ lại ảnh đó chỉ giữ mũ (`nguon/mem/luffy-non.webp`).
+- Tách mảnh tự động: khớp tỉ lệ, dời ảnh vẽ lại vào người mặc định theo mặt nạ thân dưới cổ (IoU 0,94-0,98); mỗi điểm về xương phủ nó ở người mặc định (điểm ngoài về xương gần nhất); trong mỗi xương, vải jean xanh và gấu trắng là quần, còn lại là áo (thân, tay) hoặc dép (chân); chỗ khuất (dưới tay, sườn) lấp theo dáng mảnh nền bằng màu vải gần nhất rồi làm mịn; tay xa, chân xa hướng trái là bản tối 0,82 của tay, chân gần.
+- Đồ có bản mềm: mặc định nam, nữ, bộ Luffy và các món NPC Phố, người câu giả (`DO_GIU` trong `cong-cu/dung_mem.py`); món khác vẽ món mặc định của ô.
+- Dựng: `python nhan-vat/cong-cu/dung_mem.py` (khoảng 1,5 phút) ghi `anh/mem/rig-mem.json` + 2 trang atlas; `python nhan-vat/cong-cu/dung_mem.py tham-chieu` ghi ảnh tham chiếu đưa GPT Image 2.
+- Soát: `nhan-vat/xem/mem.html?k=3` (hàng hướng, cột tư thế; `?bo=macdinh` cho bộ mặc định).
+- Chỗ còn yếu: mặt chỉ có một gương mặt (không Cụ ông, Cụ bà, Giang hồ); không có tư thế ngồi xe mềm, xe, thú cưng vẫn pixel; hướng trái khi tay gần giơ cao vẫn thấy vệt lấp màu hơi loang ở sườn; tóc, áo của người vẽ lại khác chút so với mảnh cũ nên mép cổ, vai chỉ khớp ở mức nhìn cỡ thật.
 
 ## Bộ đồ NPC và đồ bán
 

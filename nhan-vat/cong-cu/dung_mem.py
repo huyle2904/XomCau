@@ -315,9 +315,13 @@ def luffy(rig: dict, anh: dict) -> None:
             # chỗ bị che (dưới tay, dưới vạt): lấp theo dáng mảnh nền bằng màu điểm sáng (không viền) thấy được gần nhất rồi làm
             # mịn, lớp theo điểm nguồn (vải áo nối vải áo, vải quần nối vải quần). Chân: chỉ lấy nguồn da, vải không phải quần (đùi
             # dưới ống quần ra da, khỏi lòi gấu trắng khi bước).
-            lap = nen & ~M
+            lap = nen & ~M & co  # chỉ chỗ có vẽ nhưng thuộc mảnh khác che (ngoài dáng người vẽ lại là nền: không lấp)
             sang = G[..., :3].astype(int).sum(-1) >= 300
-            nguon = (khac if t.startswith("chan") else M) & sang
+            c3 = G[..., :3].astype(int)
+            da = (c3[..., 0] > 190) & (c3[..., 1] > 110) & (c3[..., 2] < 160) & (c3[..., 0] - c3[..., 2] > 70)
+            trang = c3.min(-1) > 190
+            # thân: chỗ khuất là sườn, lưng (vải áo, quần), không lấy màu da ngực, gấu trắng làm nguồn
+            nguon = (khac & sang) if t.startswith("chan") else (M & (c3.sum(-1) >= 200) & ~da & ~trang) if t == "than" else (M & sang)
             if not nguon.any():
                 nguon = khac if khac.any() else M
             _, (jy, jx) = ndimage.distance_transform_edt(~nguon, return_indices=True)
@@ -398,9 +402,11 @@ def dong_goi(anh: dict[str, Image.Image], ds: list[str], canh=2048, dem=4):
 
 # ---------- chồng lấn ở khớp ----------
 # Mỗi tay, chân một mảnh, xoay quanh khớp (vai, hông) đặt ở tâm đầu tròn của mảnh. Mảnh tay, chân vẽ SAU thân (thuTu đứng trước
-# `than`) được thêm một đĩa đặc quanh khớp, bán kính gần nửa bề ngang chi (khoảng 3-4 ô map), màu da hoặc vải ở đầu chi: lúc đứng
-# đĩa nằm khuất dưới mép thân, lúc xoay thì lấp khe giữa thân và chi. Tay gần ở hướng trái vẽ trước thân nên không cần.
+# `than`) được thêm một đĩa đặc quanh khớp, bán kính nửa bề ngang chi ngay dưới khớp, tối đa R_DIA ô, màu từ điểm không viền gần nhất
+# của chi, cắt ở đỉnh chi (không lòi trên vai): lúc đứng đĩa khuất dưới mép thân, lúc xoay thì lấp khe nách, háng. Đã thử nới thêm
+# một dải dọc chi trong dáng thân: tay giơ cao thì dải lộ thành vệt loang, nên bỏ. Tay gần ở hướng trái vẽ trước thân nên không cần.
 O_MAP = 1672 / 960  # px thế giới mỗi ô map
+R_DIA = 5.0  # ô map
 
 
 def them_khop(rig: dict, anh: dict) -> None:
@@ -416,42 +422,38 @@ def them_khop(rig: dict, anh: dict) -> None:
                 if p["anh"] in da_lam:
                     continue
                 im = np.array(anh[p["anh"]]).astype(np.float32)
-                cx, cy = (kx - p["x"]) / tl, (ky - p["y"]) / tl  # khớp trong ảnh mảnh
                 dac = im[..., 3] > 200
                 ys, xs = np.nonzero(dac)
+                cx, cy = (kx - p["x"]) / tl, (ky - p["y"]) / tl  # khớp trong ảnh mảnh
                 if not len(ys) or ys.min() > cy + 12:
                     continue  # mảnh không chạm khớp (dép, giày ở bàn chân)
-                # bề ngang chi ngay dưới khớp; màu: trung vị điểm sáng (không viền) quanh đó
                 hang = slice(max(0, int(cy) + 4), int(cy) + 18)
                 cot = np.nonzero(dac[hang].any(0))[0]
-                r = max(10.0, (cot.max() - cot.min()) / 2) if len(cot) else 12.0
-                r = min(r, 4.2 * O_MAP / tl)
-                vung = dac.copy()
-                vung[: max(0, int(cy) - 4)] = False
-                vung[int(cy) + 30:] = False
-                mau = im[vung & (im[..., :3].sum(-1) > 300), :3]
-                if not len(mau):
-                    continue
-                m = np.median(mau, 0)
-                le = int(np.ceil(r)) + 2
+                r = max(10.0, 0.5 * (cot.max() - cot.min())) if len(cot) else 12.0
+                r = min(r, R_DIA * O_MAP / tl)
+                le = int(np.ceil(r)) + 3
                 H, W = im.shape[:2]
-                x0, y0 = min(0, int(cx - le)), min(0, int(cy - le))
-                x1, y1 = max(W, int(cx + le) + 1), max(H, int(cy + le) + 1)
-                cv = np.zeros((y1 - y0, x1 - x0, 4), np.float32)
-                yy, xx = np.mgrid[y0:y1, x0:x1]
-                a = np.clip(r - np.hypot(xx - cx, yy - cy) + 0.5, 0, 1)  # đĩa khử răng cưa
-                a[yy < ys.min() + 2] = 0  # không nhô quá đầu chi (khỏi lòi trên vai lúc đứng)
-                cv[..., :3] = m
-                cv[..., 3] = a * 255
-                # mảnh gốc đè lên đĩa
-                sub = cv[-y0:-y0 + H, -x0:-x0 + W]
-                al = im[..., 3:4] / 255
-                a2 = al + sub[..., 3:4] / 255 * (1 - al)
-                sub[..., :3] = np.where(a2 > 0, (im[..., :3] * al + sub[..., :3] * sub[..., 3:4] / 255 * (1 - al)) / np.maximum(a2, 1e-6), 0)
-                sub[..., 3:4] = a2 * 255
-                anh[p["anh"]] = Image.fromarray(np.clip(cv, 0, 255).astype(np.uint8))
-                p["x"] = round(p["x"] + x0 * tl, 4)
-                p["y"] = round(p["y"] + y0 * tl, 4)
+                cv = np.zeros((H + 2 * le, W + 2 * le, 4), np.float32)
+                cv[le:le + H, le:le + W] = im
+                dac2 = cv[..., 3] > 200
+                yy, xx = np.mgrid[0:cv.shape[0], 0:cv.shape[1]]
+                E = (np.hypot(xx - (cx + le), yy - (cy + le)) <= r) & ~dac2 & (yy >= ys.min() + le + 2)
+                sang = dac2 & (cv[..., :3].sum(-1) >= 200)  # không lấy màu viền
+                if not E.any() or not sang.any():
+                    continue
+                _, (iy, ix) = ndimage.distance_transform_edt(~sang, return_indices=True)
+                nen = np.zeros_like(cv)
+                nen[E, :3] = cv[iy[E], ix[E], :3]
+                nen[E, 3] = 255
+                al = cv[..., 3:4] / 255
+                a2 = al + nen[..., 3:4] / 255 * (1 - al)
+                cv[..., :3] = np.where(a2 > 0, (cv[..., :3] * al + nen[..., :3] * nen[..., 3:4] / 255 * (1 - al)) / np.maximum(a2, 1e-6), 0)
+                cv[..., 3:4] = a2 * 255
+                ys2, xs2 = np.nonzero(cv[..., 3] > 0)
+                y0, y1, x0, x1 = ys2.min(), ys2.max() + 1, xs2.min(), xs2.max() + 1
+                anh[p["anh"]] = Image.fromarray(np.clip(cv[y0:y1, x0:x1], 0, 255).astype(np.uint8))
+                p["x"] = round(p["x"] + (x0 - le) * tl, 4)
+                p["y"] = round(p["y"] + (y0 - le) * tl, 4)
                 da_lam.add(p["anh"])
 
 

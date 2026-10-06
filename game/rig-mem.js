@@ -25,7 +25,7 @@ export const huongVeMem = (h) => (h === 'xuong' || h === 'len' ? h : 'trai');
 const TU_THE_CAN = {
   xuong: { tay: { nghi: -18, vung: -55, tha: -34 }, can: { nghi: 62, vung: -78, tha: 74 }, keo: -10 },
   trai: { tay: { nghi: 38, vung: -50, tha: 58 }, can: { nghi: -148, vung: -48, tha: -168 }, keo: 12 },
-  len: { tay: { nghi: -14, vung: -32, tha: -22 }, can: { nghi: -76, vung: 58, tha: -86 }, keo: 8 },
+  len: { tay: { nghi: -6, vung: -16, tha: -10 }, can: { nghi: -76, vung: 58, tha: -86 }, keo: 8 },
 };
 
 // rig-mem.json + atlas; rig.anh(khoá) là texture của một mảnh.
