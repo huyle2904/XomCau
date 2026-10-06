@@ -33,6 +33,8 @@
 }
 
 .px { image-rendering: pixelated; }
+/* icon mịn (ICON_MIN của game/du-lieu.js, gui/anh/icon/<tên>.webp 160 px): thu mịn về cỡ data-co */
+img.px.min { image-rendering: auto; }
 
 /* ---------- ảnh thẻ nét của sinh vật, vật phẩm (bản mới) trong ô, khung pixel ---------- */
 /* Ảnh AI độ phân giải cao (cạnh dài tới 384 px, sinh-vat/anh/the, vat-pham/anh/the, bóng chưa mở ở the-bong): thu mịn vừa
@@ -130,10 +132,14 @@
   background: url(../gui/anh/khung/duoi-bong.png) 0 0 / 18px 10px no-repeat; image-rendering: pixelated; }
 
 /* ---------- nút tròn câu ---------- */
-/* nut-cau*.png vẽ gấp đôi số pixel (88x94 px ảnh) nên hiện x1; icon cần câu pixel 40 px cũng x1 */
+/* nut-cau*.png vẽ gấp đôi số pixel (88x94 px ảnh) nên hiện x1. Icon trên nút là lớp ::before riêng (--icon-nut, mặc định cần câu
+   mịn) để khung giữ pixelated còn icon mịn thu mịn; icon pixel (nút Trang trí, TV trong nhà: nha.css) đặt lại image-rendering.
+   Nút luôn được đặt position absolute nên ::before neo theo nút. */
 .nut-cau { width: 88px; height: 94px; padding: 52px 0 0; border: 0; border-radius: 0; box-shadow: none; text-align: center; image-rendering: pixelated; touch-action: none;
-  background: url(../gui/anh/icon-px/can-cau-40.png) center 10px / 40px 40px no-repeat, url(../gui/anh/khung/nut-cau.png) 0 0 / 88px 94px no-repeat;
+  --icon-nut: url(../gui/anh/icon/can-cau.webp);
+  background: url(../gui/anh/khung/nut-cau.png) 0 0 / 88px 94px no-repeat;
   font: 900 14px/1 'Nunito', var(--font-tieu-de); color: #fff; text-shadow: var(--tv1b); }
+.nut-cau::before { content: ""; position: absolute; left: 24px; top: 10px; width: 40px; height: 40px; background: var(--icon-nut) center / contain no-repeat; image-rendering: auto; pointer-events: none; }
 .nut-cau:active { transform: translateY(2px); }
 
 /* ---------- chữ ---------- */

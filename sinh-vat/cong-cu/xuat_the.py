@@ -255,11 +255,11 @@ def anh_xem() -> None:
 
 
 def anh_xem_mo_rong() -> None:
-    # Bảng duyệt dùng đúng ba bản game nạp; lô đầu giữ riêng để so với lần duyệt đầu.
+    # Bảng duyệt dùng đúng ba bản game nạp: đợt 8 (mở rộng lần đầu), đợt 9 (đợt 2).
     du_lieu = json.loads((SINH_VAT / "du-lieu.json").read_text(encoding="utf-8"))
     ids = [ten for ten, v in du_lieu.items() if v["dot"] == 8]
     ids_2 = [ten for ten, v in du_lieu.items() if v["dot"] == 9]
-    bang = [(ids[:8], "mo-rong-lo-1.png"), (ids, "mo-rong.png")]
+    bang = [(ids, "mo-rong.png")]
     if ids_2:
         bang.append((ids_2, "mo-rong-dot-2.png"))
     for chon, ten_anh in bang:

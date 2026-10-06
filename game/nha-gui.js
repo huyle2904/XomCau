@@ -4,12 +4,11 @@
 // - Nút trong nhà mình (thay nút câu, mồi, xe; lớp #gui.trong-nha): Trang trí, Nhà (màn `nha`: quyền vào nhà, TV, mời bạn).
 // - Trang trí: bảng bên (kho nội thất), chọn món trong kho hoặc bấm món trong nhà để dời; bóng món theo chuột (máy tính) hoặc
 //   theo chỗ chạm (điện thoại: chạm lần nữa đúng chỗ hoặc nút Đặt), viền xanh là đặt được, đỏ kèm lý do; Lật, Cất kho, Thôi.
-import { DUONG } from './du-lieu.js';
+import { DUONG, anhIcon as ic } from './du-lieu.js';
 import { BUOC_DAT, QUYEN, hinhMon, hopChan, lopMon } from './nha.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const so = (n) => n.toLocaleString('vi-VN');
-const ic = (ten, co = 24) => `<img class="px" src="${DUONG.icon}${ten}-${co}.png" data-icon="${ten}" data-co="${co}" alt="">`;
 const anh = (id) => `<img class="anh-the" src="${DUONG.vatPham.the}${id}.webp" alt="" decoding="async">`;
 export const TEN_QUYEN = { 'ban-be': 'Bạn bè', 'moi-nguoi': 'Mọi người', khoa: 'Khoá cửa' };
 const TEN_NHOM = { giuong: 'Giường', ban: 'Bàn', ghe: 'Ghế', tu: 'Tủ, kệ', 'dien-tu': 'Đồ điện', 'trang-tri': 'Trang trí', tham: 'Thảm, chiếu', tranh: 'Treo tường' };

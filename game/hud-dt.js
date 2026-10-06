@@ -5,10 +5,9 @@
 //   Nhiệm vụ mang chấm đỏ theo #cham-viec; Thông tin nhấp nháy viền vàng (pixel, đổi cứng) khi map đang Nước xoáy.
 // - Bảng Thông tin: mỗi chip đang hiện của .dong-cho-o (trừ chip map, chip mạng) và mỗi ly của #hang-do-uong là một dòng:
 //   icon, chữ của chip (đếm ngược do module của chip cập nhật), một câu giải thích; bấm dòng là bấm chip gốc.
-import { DUONG } from './du-lieu.js';
+import { DUONG, anhIcon } from './du-lieu.js';
 
 const $ = (s) => document.querySelector(s);
-const ICON = 'gui/anh/icon-px/';
 
 export function taoHudDt({ khopPixel, laDienThoai }) {
   const gui = $('#gui');
@@ -54,7 +53,7 @@ export function taoHudDt({ khopPixel, laDienThoai }) {
     chipDs = dsChip();
     const dong = chipDs.map((c, i) => {
       const coIcon = c.querySelector('img.px');
-      const icon = coIcon ? '' : `<img class="px" src="${ICON}${ICON_MAC_DINH[c.id] || (c.classList.contains('chip-le') ? 'cho' : 'loa-phuong')}-40.png" data-icon="${ICON_MAC_DINH[c.id] || (c.classList.contains('chip-le') ? 'cho' : 'loa-phuong')}" data-co="24" alt="">`;
+      const icon = coIcon ? '' : anhIcon(ICON_MAC_DINH[c.id] || (c.classList.contains('chip-le') ? 'cho' : 'loa-phuong'), 24);
       const chu = c.innerHTML.replace(/ data-k[^ >]*/g, '');
       const mt = moTa(c);
       return `<button class="dong-tt ${c.classList.contains('bat') ? 'bat' : ''}" data-i="${i}"><span class="dau">${icon}${chu}</span>${mt ? `<small>${mt}</small>` : ''}</button>`;

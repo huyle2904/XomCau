@@ -9,7 +9,7 @@
 import { amThanh } from './am-thanh.js';
 import { DIEM_HIEM, HIEM, KN_HIEM } from './bac-hiem.js';
 import { KEO } from './luat-cau.js';
-import { DUONG, TEN_GAME, TEN_MAP, taiDuLieu, taiNpcMap } from './du-lieu.js';
+import { DUONG, TEN_GAME, TEN_MAP, anhIcon, taiDuLieu, taiNpcMap } from './du-lieu.js';
 import { heSoGui } from './gui-co.js';
 import { anhPixel } from './rig-nhan-vat.js';
 import * as NV from './nhiem-vu.js';
@@ -193,10 +193,9 @@ const so = (n) => n.toLocaleString('vi-VN');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const mau = (h) => `--mau: var(--r-${h})`;
 const nhanHiem = (h) => `<span class="nhan-hiem" style="${mau(h)}">${HIEM[h]}</span>`;
-// icon GUI pixel (gui/anh/icon-px/<tên>-<cỡ>.png, gấp đôi số pixel của icon bản cũ nên hiện x1): cỡ 24 đi kèm chữ,
-// 40 cho nút, dòng, tiêu đề, 64 cho ô lớn; cùng cỡ trên màn với icon cũ 12, 20, 32 phóng x2. khopPixel (choi.js) chọn
-// ảnh 24, 40 hay 64 và hệ số nguyên gần cỡ đó nhất theo px thiết bị.
-const ic = (ten, co = 24) => `<img class="px" src="${ICON}${ten}-${co}.png" data-icon="${ten}" data-co="${co}" alt="">`;
+// icon GUI (du-lieu.js anhIcon): cỡ 24 đi kèm chữ, 40 cho nút, dòng, tiêu đề, 64 cho ô lớn; icon pixel (gui/anh/icon-px) hiện
+// x1, khopPixel (choi.js) chọn ảnh 24, 40 hay 64 và hệ số nguyên gần cỡ đó nhất theo px thiết bị; icon trong ICON_MIN là bản mịn.
+const ic = anhIcon;
 // tiêu đề ruy băng đỏ đè lên cây tre trên của hộp thoại
 const ruy = (tieuDe, icon = '') => `<h2 class="ruy">${icon ? ic(icon, 40) : ''}<span class="tx-ruy">${tieuDe}</span></h2>`;
 // sang: id thẻ cần bấm theo bước người mới (sáng lên, lớp goi-bam)
@@ -262,7 +261,7 @@ export function theCa(id, cm, nguoi = S.ten) {
   const l = loai(id);
   return `<div class="the-ca" style="${mau(l.hiem)}">
     <div class="tia"></div>
-    <div class="dau"><div class="logo-nho">${TEN_GAME}</div><div class="nhan">THẺ CÁ · ${HIEM[l.hiem].toUpperCase()}</div></div>
+    <div class="dau"><div class="logo-nho">${TEN_GAME}</div><div class="nhan"><span class="tien-to">THẺ CÁ · </span>${HIEM[l.hiem].toUpperCase()}</div></div>
     <img class="ca" src="${DUONG.sinhVat.the}${id}.webp" alt="">
     ${SAO.map(([x, y]) => `<i class="sao" style="left:${x}px;top:${y}px"></i>`).join('')}
     <div class="khoi">

@@ -26,7 +26,7 @@ Luật hình ảnh chung ở `AGENTS.md`.
 | `xem/thu-cung-pixel-b.png` | Ảnh duyệt bốn loài, mọi tư thế và hướng vẽ, phóng 3 lần, neo trên đường đất. |
 | `README.md` | File này. |
 
-- Ảnh mồi và vật liệu là icon GUI mịn ở `gui/anh/icon/<icon>.webp`, không có ảnh trong thư mục này.
+- Ảnh mồi là icon GUI mịn `gui/anh/icon/<icon>.webp` (tên có trong `ICON_MIN` của `game/du-lieu.js`), ảnh vật liệu là icon pixel `gui/anh/icon-px/<icon>-<cỡ>.png`; không có ảnh trong thư mục này.
 - Ảnh đồ mặc nằm trong atlas nhân vật pixel B (`nhan-vat/anh/pixel/<ô>-<món>.png`); ở đây chỉ có giá và trạng thái phát hành của món.
 - Không có script dựng lại x1 và bóng của 7 món này: chúng là ảnh đã chốt từ `nguon/sheet-can-cau.webp`, giữ nguyên như tài sản gốc.
 
@@ -36,7 +36,7 @@ Luật hình ảnh chung ở `AGENTS.md`.
 | --- | --- | --- |
 | `can` | mảng (4 cần) | `id`, `ten`, `hiem`, `hop` (nơi hợp), `gia` (không có = không bán), `capMo` (cấp mở mua), `nguon` (cách có khi không bán), `chiSo` (`[tên, % thanh, chữ]` x 4, cũng là chỉ số thật của vòng câu), `hieuUng` (tác dụng của nết ẩn), `nangCap` (nâng cần, không có = không nâng được), `net` (nết ẩn), `netKhoa` (gợi ý nết khoá) |
 | `skin` | mảng (2 skin) | `id`, `ten`, `hiem`, `gia` hoặc `nguon`, `ghiChu` |
-| `moi` | mảng (5 mồi) | `id`, `ten`, `icon` (tên icon pixel trong `gui/anh/icon-px/`), `ghiChu`, `gia` (mỗi con), `capMo`, `rac` (tỉ lệ ra rác), `hiem` (nhân trọng số bậc cá, tuỳ chọn), `loai` (nhân loài, tuỳ chọn), `cho` (nhân thời gian chờ, tuỳ chọn), `rieng` (chỉ NPC ghi mồi trong `chiBan` mới bán, tuỳ chọn) |
+| `moi` | mảng (5 mồi) | `id`, `ten`, `icon` (tên icon mịn trong `gui/anh/icon/`, có trong `ICON_MIN` của `game/du-lieu.js`), `ghiChu`, `gia` (mỗi con), `capMo`, `rac` (tỉ lệ ra rác), `hiem` (nhân trọng số bậc cá, tuỳ chọn), `loai` (nhân loài, tuỳ chọn), `cho` (nhân thời gian chờ, tuỳ chọn), `rieng` (chỉ NPC ghi mồi trong `chiBan` mới bán, tuỳ chọn) |
 | `vatLieu` | mảng (3 loại) | `id`, `ten`, `icon`, `ghiChu` |
 | `do` | object theo id món trong `rig.json` | `{ "gia": 150 }` là bán ở chợ; thêm `"le": "<id lễ>"` (id trong `leHoi.ds` của `choi-chung/du-lieu.json`) là đồ lễ, chợ chỉ bày trong dịp đó (`duocBan` của `game/gui-man.js`); `{ "phatHanh": false, "lyDo": "..." }` là không bán, không vào tủ đồ; món không có mục là đồ mặc định, người chơi dùng từ đầu |
 | `banDongHanh` | mảng (4 thú cưng) | `id`, `ten`, `gia`, `moTa`, `hinh` (`nguon`, `caoO`), `net` (luật riêng); script ghi `anh` (atlas, đường tính từ `vat-pham/`) và `khung`: tư thế -> hướng vẽ -> `[x, y, w, h, ox, oy]` (ô trong atlas, góc so với neo chân, px sprite) |
@@ -268,7 +268,7 @@ Trong game (`game/nha.js`, `game/README.md` mục 6 "Nhà riêng"): món chỉ m
 
 - Cần hoặc skin: thêm ảnh x1 và bóng cùng tên `<id>.png` vào `anh/x1/`, `anh/bong/` (viền 1 px `#2A1A14`, alpha 0 hoặc 255, bảng màu chung `cong-cu-chung/bang-mau-chung.npy`), rồi thêm mục vào `can` hoặc `skin`; giữ ảnh nguồn ở `nguon/`.
   Cần có `chiSo` đủ 4 hàng ("Sức kéo", "Độ bền", "Tầm quăng", "Độ nhạy"), `hieuUng` nếu nết ẩn có tác dụng trong vòng câu (mục "Cần và mồi trong vòng câu"), và `net`; hình cần trong tay vẽ bằng code ở `game/can-cau.js` (thêm mục vào `KIEU_CAN`, `DAC_TA`).
-- Mồi: thêm icon pixel `gui/anh/icon-px/<icon>-<cỡ>.png` (ảnh nguồn và lệnh dựng ở `gui/README.md`, mục Icon), thêm mục vào `moi` với `rac` (và `hiem`, `loai`, `cho` nếu mồi đổi bậc cá, loài hay tốc độ cắn); mồi chỉ một NPC bán thì thêm `rieng: true` và id mồi vào `chiBan.moi` của NPC đó; mồi tặng người mới ghi ở `thuong.moi` của bước chuỗi người mới (`npc/du-lieu.json`).
+- Mồi: thêm icon mịn `gui/anh/icon/<icon>.webp` và tên icon vào `ICON_MIN` của `game/du-lieu.js` (ảnh nguồn và lệnh dựng ở `gui/README.md`, mục Icon), thêm mục vào `moi` với `rac` (và `hiem`, `loai`, `cho` nếu mồi đổi bậc cá, loài hay tốc độ cắn); mồi chỉ một NPC bán thì thêm `rieng: true` và id mồi vào `chiBan.moi` của NPC đó; mồi tặng người mới ghi ở `thuong.moi` của bước chuỗi người mới (`npc/du-lieu.json`).
 - Vật liệu: thêm icon và mục vào `vatLieu`; vật liệu nào tiêu ở đâu là luật trong `gui-man.js` (hiện chỉ vảy cá dùng để nâng cấp cần).
 - Đồ mặc mới: làm trong rig (`nhan-vat/README.md`, mục thêm món), rồi thêm `"<id món>": { "gia": ... }` vào `do` để bán ở chợ, hoặc `{ "phatHanh": false, ... }` nếu chưa bán.
 - Bạn đồng hành: thêm sheet pixel `nguon/<id>-pixel.webp` theo cấu trúc mục Thú cưng (6 hàng tư thế x 5 cột hướng), thêm dữ liệu `banDongHanh` (`hinh.caoO`) rồi chạy `dung_thu_cung.py`.

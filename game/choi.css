@@ -334,15 +334,17 @@ body { display: block; overflow: hidden; touch-action: none; user-select: none; 
 .dien-thoai .cot-form:has(#tk-nhap-lai) { grid-template-columns: 1fr 1fr; column-gap: 8px; }
 .dien-thoai .cot-form:has(#tk-nhap-lai) > :is(label:first-child, .loi, .nut-chinh) { grid-column: 1 / -1; }
 .dien-thoai .tx-lon { font-size: 34px; }
-.dien-thoai .the-ca { width: 288px; height: 360px; border-width: 4px; }
+.dien-thoai .the-ca { width: 296px; height: 368px; border-width: 4px; grid-template-rows: 50px minmax(0, 1fr) auto; padding: 0 12px 12px; }
 .dien-thoai .the-ca .tia { top: 126px; }
-.dien-thoai .the-ca .ca { left: 20px; top: 50px; width: 240px; height: 152px; }
-.dien-thoai .the-ca .khoi { left: 12px; right: 12px; bottom: 12px; padding: 9px 11px 8px; }
+.dien-thoai .the-ca .ca { width: 240px; height: 152px; }
+.dien-thoai .the-ca .khoi { padding: 9px 11px 8px; }
 .dien-thoai .the-ca .ten { font-size: 21px; }
 .dien-thoai .the-ca .meme { margin-top: 6px; font-size: 12px; line-height: 1.35; }
 .dien-thoai .the-ca .chan { margin-top: 7px; padding-top: 6px; font-size: 11px; }
 .dien-thoai .the-ca .chan span:last-child { display: none; }
-.dien-thoai .the-ca .logo-nho { font-size: 16px; }
+.dien-thoai .the-ca .logo-nho { font-size: 15px; }
+/* thẻ hẹp: nhãn đầu thẻ chỉ còn bậc (THẦN THOẠI), chữ "Thẻ cá" đã rõ nên bỏ cho đầu thẻ không xuống dòng */
+.dien-thoai .the-ca .nhan .tien-to { display: none; }
 
 /* ---------- HUD điện thoại gọn (người dùng chốt 2026-10-05, game/hud-dt.js) ---------- */
 #gui:not(.dien-thoai) :is(.hang-nut-dt, .bang-thong-tin) { display: none; }

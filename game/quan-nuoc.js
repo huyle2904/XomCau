@@ -8,7 +8,7 @@
 // Không cộng dồn cùng loại: ly đang uống thì không gọi lại được tới khi hết; các ly khác nhau dùng cùng lúc được.
 // "Phút chơi": chỉ đếm khi đã vào game và tab đang mở (S.doUong { id: giây còn lại }, lưu cùng tiến trình nên F5 vẫn còn).
 // HUD: hàng chip dưới khung việc (trên trái), mỗi ly đang uống một chip icon pixel + đồng hồ m:ss, rê chuột xem tác dụng.
-import { DUONG } from './du-lieu.js';
+import { anhIcon } from './du-lieu.js';
 
 const mmss = (giay) => `${Math.floor(giay / 60)}:${String(Math.floor(giay % 60)).padStart(2, '0')}`;
 
@@ -29,7 +29,7 @@ export function taoQuanNuoc({ G, S, NPC, VP, chuHud, luuNgay, khopPixel, amThanh
   const DS = VP.doUong || [];
   const theoId = new Map(DS.map((d) => [d.id, d]));
   const so = (n) => n.toLocaleString('vi-VN');
-  const ic = (ten, co = 40) => `<img class="px" src="${DUONG.icon}${ten}-${co}.png" data-icon="${ten}" data-co="${co}" alt="">`;
+  const ic = (ten, co = 40) => anhIcon(ten, co);
   if (!S.doUong || typeof S.doUong !== 'object') S.doUong = {};
   // bỏ ly không còn trong dữ liệu (bản lưu cũ)
   for (const id of Object.keys(S.doUong)) if (!theoId.has(id) || !(S.doUong[id] > 0)) delete S.doUong[id];

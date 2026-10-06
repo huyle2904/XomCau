@@ -13,7 +13,7 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 | Font, viền chữ cứng, chữ trên cảnh (tên trên đầu, chữ bay, nhãn NPC) | Bản cũ | Lớp `tx-*`, biến `--tv*` |
 | Cỡ GUI trên máy tính | Bản cũ | 1 pixel nghệ thuật GUI = n px thiết bị nguyên |
 | Nút câu tròn, nút mồi tròn | Bản cũ, nét hơn | Vẽ lại gấp đôi số pixel (`gui_kit.py`, `X_TRON`) |
-| Icon | Kiểu bản cũ, nét hơn | `anh/icon-px/`, gấp đôi số pixel (`cong-cu/lam_icon_px.py`) |
+| Icon | Kiểu bản cũ, nét hơn | `anh/icon-px/`, gấp đôi số pixel (`cong-cu/lam_icon_px.py`); riêng nút HUD, nút điện thoại, chat, xe, mồi, nút câu dùng icon mịn `anh/icon/` (người dùng chốt 2026-10-06, mục Icon) |
 | Ảnh sinh vật, vật phẩm, bóng mục chưa mở | Bản mới | Ảnh thẻ nét đặt trong ô, khung pixel cũ |
 | HUD và hộp thoại trên điện thoại | Kiểu bản cũ, cỡ và cách gom như bản mới | Nút Túi, loa dải mảnh, tin tự ẩn, nút chat ô gỗ, hộp thoại sát mép |
 | Thẻ share | Bản mới | `the-share/` giữ nguyên |
@@ -49,13 +49,14 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 | `nguon/logo-khe-nut-thuy-cung.png`, `nguon/nen-man-vao.png`, `nguon/icon-ung-dung.webp` | Ảnh gốc GPT Image 2 của logo, nền màn vào game, icon ứng dụng (vòng nước nứt của logo, không chữ). |
 | `du-lieu.json` | `meo`: mẹo vui hiện ở màn tải và màn xe buýt; `manTai`: đường và cỡ ô của nền, logo màn tải (script ghi). |
 | `anh/icon-px/<tên>-24.png`, `-40.png`, `-64.png` | 57 icon pixel, mỗi icon 3 cỡ hiện x1: 24 đi kèm chữ (chip, dòng), 40 nút HUD, dòng, tiêu đề, 64 ô lớn; 6 icon `bc-*` là biểu cảm khi chơi chung (`choi-chung/README.md`); `noi-nhanh` (nút câu nói nhanh) là icon chat vẽ thêm ba chấm bằng code; `noi-npc` (nút Nói khi đứng gần NPC, thay icon cần câu trên nút câu) là `noi-nhanh` đổi ruột sang vàng bằng code; `moi-dau` là mồi dâu tây của cô Hoa (Đồi Thông Thác Bạc); 5 icon `uong-*` là đồ uống quán nước chú Bảy (trà đá, cà phê sữa đá, nước mía, sinh tố bơ, rau má), vẽ hẳn bằng code; `xe` (nút lên xuống xe, màn xe) từ ảnh xe máy nhìn ngang `nguon/icon-xe-may.webp` (chép từ ảnh xe mềm cũ trước khi xe chuyển sang pixel B); `nha` (nhà lá), `trang-tri` (bình sen), `tv` (tivi râu ăng-ten) của nhà riêng vẽ hẳn bằng code (`VE_NHA`). |
-| `anh/icon/<tên>.webp` | 25 icon mịn của bản GUI mịn; game không dùng nữa, còn dùng cho thẻ share tin loa và bảng so icon. |
+| `anh/icon/<tên>.webp` | 30 icon mịn 160 px (`cong-cu/lam_icon.py`): game dùng các tên trong `ICON_MIN` của `game/du-lieu.js` (mục Icon); thẻ share tin loa và bảng so icon cũng dùng. |
 | `nguon/sheet-icon.webp`, `nguon/sheet-icon-2.webp` | Sheet AI icon, 4 cột x 3 hàng mỗi tấm. |
+| `nguon/sheet-icon-min.webp` | Sheet 16 icon mịn (4 x 4, nền trắng) cho các icon game dùng bản mịn, sinh bằng GPT Image 2 (2026-10-06) với `sheet-icon.webp`, `sheet-icon-2.webp` làm ảnh mẫu: cùng hình, bảng màu ấm, viền nâu than dày, 3 tông sáng trên trái, nhưng nét cong mịn thay cho nét khối. |
 | `nguon/sheet-bieu-cam.webp` | Sheet 6 biểu cảm (3 cột x 2 hàng: vẫy tay, cười, tim, wow, buồn, khoe cá), sinh bằng GPT Image với `sheet-icon.webp` và ảnh nhân vật chuẩn làm ảnh mẫu; ô vẫy tay ghép từ một ảnh AI riêng (bàn tay). |
 | `nguon/icon-<tên>.webp` | Icon lẻ vẽ thêm cùng kiểu, nền trong suốt (`icon-tui.webp`: nút Túi trên điện thoại; `icon-viec.webp`: giấy dó ghi việc có dấu tick, nút Việc và khung theo dõi việc; `icon-moi-dau.webp`: hai trái dâu tây, mồi dâu), sinh bằng GPT Image với `sheet-icon-2.webp` làm ảnh mẫu, nền trắng tách bằng tô loang từ mép ảnh; `icon-xe-may.webp`: xe máy mềm nhìn ngang cho icon `xe`. |
 | `cong-cu/gui_kit.py` | Lệnh dựng khung, nút, nút tròn (vẽ bằng code). |
 | `cong-cu/lam_icon_px.py` | Lệnh dựng icon pixel từ ảnh nguồn. |
-| `cong-cu/lam_icon.py` | Lệnh dựng icon mịn `anh/icon/*.webp`. |
+| `cong-cu/lam_icon.py` | Lệnh dựng icon mịn `anh/icon/*.webp` (từ các sheet AI, `sheet-icon-min.webp` ghi đè tên trùng; `icon-tui.webp`; `noi-npc` vẽ thêm trên `chat`). |
 | `cong-cu/dung_icon_ung_dung.py` | Lệnh dựng favicon và icon ứng dụng `game/ung-dung/icon-*.png` từ `nguon/icon-ung-dung.webp`. |
 | `cong-cu/dung_man_tai.py` | Lệnh dựng nền, logo màn tải và ghi `manTai` vào `du-lieu.json`; hàm tách nền trắng theo vùng liên thông từ mép, bắt lưới ảnh GPT dùng chung với `dung_icon_ung_dung.py`. |
 | `xem/xem-bo-gui.png` | Bảng xem nhanh mọi mảnh khung, nút (`gui_kit.py` ghi ra). |
@@ -80,8 +81,9 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
   Game hiện mỗi pixel ảnh bằng round(k x DPR) px thiết bị, vị trí làm tròn về px thiết bị (`game/choi.js` `veMuiTen`); nhấp nhô theo nguyên pixel ảnh.
 - Nút, thẻ cần bấm theo bước người mới (`.goi-bam`): viền vàng `#ffe08a` 3 px nhấp nháy theo nhịp (đổi màu cứng, không mờ, không phát sáng lan).
 - Màn Tài khoản (`game/tai-khoan.js`, kiểu ở `game/choi-chung.css` `.tai-khoan`): ba ô nhập khung giấy dó như ô tên ở màn chào (nhãn in hoa nhỏ màu gỗ đậm phía trên: Tên đăng nhập, Mật khẩu, Nhập lại mật khẩu), nút chính vàng "Đăng ký và giữ tiến trình" hoặc "Đăng nhập", chip đổi chế độ, chip "Đăng xuất" khi đã đăng nhập, dòng lỗi đỏ dưới ô nhập; không email, không link thư.
-- Cổng vào (màn chào, `game/gui-man.js` `veChao`, kiểu ở `game/gui-man.css` mục màn chào và `game/choi.css` cho `gon`, `dien-thoai`): logo ảnh pixel "Khe Nứt Thủy Cung" (`anh/man-tai/logo.png`, `data-k` 1,6, khung thấp 0,7) và dòng phụ "câu cá chill, đôi khi dính... Thủy Cung" trên hộp tre có ruy băng tiêu đề "Đăng nhập", "Đăng ký" hoặc "Tạo nhân vật"; nền là ảnh màn tải giữ lại (tối 20%), mở lại sau khi vào game thì cảnh map tối 50%.
-  Đăng nhập, đăng ký hai cột: ô nhập giấy dó, dòng lỗi đỏ, nút cam bên trái; gờ giấy rồi cột lối khác bên phải (nút giấy "Đăng ký" hoặc "Quay lại", nút xanh "Chơi ngay").
+- Cổng vào (màn chào, `game/gui-man.js` `veChao`, kiểu ở `game/gui-man.css` mục màn chào và `game/choi.css` cho `gon`, `dien-thoai`): logo ảnh pixel "Khe Nứt Thủy Cung" (`anh/man-tai/logo.png`, `data-k` 1,6, khung thấp 0,7) và dòng phụ "câu cá chill, đôi khi dính... Thủy Cung" trên hộp tre có ruy băng tiêu đề "Vào xóm câu", "Đăng ký" hoặc "Tạo nhân vật"; nền là ảnh màn tải giữ lại (tối 20%), mở lại sau khi vào game thì cảnh map tối 50%.
+  Trang đầu hai cột, "Chơi ngay" là hành động nổi bật nhất: cột trái (đứng trước, gờ giấy bên phải) có lời mời, nút cam to "Chơi ngay" (cao 58 px thiết kế, chữ 23 px), một dòng "Chơi khách, đăng ký giữ tiến trình sau cũng được." và chip "Đăng ký tài khoản"; cột phải là ô nhập giấy dó, dòng lỗi đỏ, nút giấy "Đăng nhập".
+  Trang đăng ký giữ hai cột cũ: ô nhập, nút cam "Đăng ký" bên trái; cột phải nút giấy "Quay lại".
   Tạo nhân vật như màn chào cũ (ô tên, hai ô gỗ Nam/Nữ, nút cam "Vào xóm câu"), chân hộp một dòng ghi chú và chip "Quay lại đăng nhập" khi là khách.
   Nút chip "Toàn màn hình" nhỏ ở góc trên phải, không nằm trong hộp; bỏ chip map, số người, ghi chú tóc của màn chào cũ.
   Dưới hộp một dòng chữ sáng dịu viền cứng 14 px thiết kế (`.ban-thu`): "Bản thử nghiệm: tiến trình có thể bị đặt lại khi game cập nhật."; khung thấp (`gon`, điện thoại ngang) hết chỗ dưới hộp nên dòng này lên góc trên trái, đối xứng nút "Toàn màn hình".
@@ -93,9 +95,14 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 
 - Kiểu bản cũ (cùng sheet AI, cùng `pixelize` về bảng màu chung, viền nâu than) nhưng gấp đôi số pixel: icon 24, 40, 64 px hiện x1 ở chỗ icon cũ 12, 20, 32 px hiện x2, nên cùng cỡ trên màn mà nét, rõ hơn.
 - Dựng bằng `cong-cu/lam_icon_px.py` (chi tiết các bước ở đầu file).
-- Trong game: `<img class="px" src="gui/anh/icon-px/<tên>-<cỡ>.png" data-icon="<tên>" data-co="<cỡ>">` (hàm `ic(tên, cỡ)` trong `game/gui-man.js`, mặc định cỡ 24).
+- Trong game: `anhIcon(tên, cỡ)` (`game/du-lieu.js`, mặc định cỡ 24) ghi `<img class="px" src="gui/anh/icon-px/<tên>-<cỡ>.png" data-icon="<tên>" data-co="<cỡ>">`, hoặc bản mịn khi tên nằm trong `ICON_MIN` (dưới đây).
 - `khopPixel` (`game/choi.js`) chọn ảnh 24, 40 hay 64 và hệ số nguyên m sao cho cỡ x m px thiết bị gần nhất với cỡ mong muốn (gần bằng nhau thì lấy ảnh nhiều pixel hơn): mỗi pixel GUI 2 px thiết bị thì icon 40 x1; 3 px (1920x970 DPR 1,25) thì icon 64 x1 thay cho icon 40 (40 x1 hay x2 đều lệch 33%); 6 px (điện thoại DPR 3) thì icon 40 x3.
-- Icon trên nền CSS (sao cấp độ, cần câu trên nút câu) hiện đúng 1 px ảnh = 1 px thiết kế.
+- Icon trên nền CSS (sao cấp độ) hiện đúng 1 px ảnh = 1 px thiết kế.
+- Icon mịn (người dùng chốt 2026-10-06: icon pixel nhìn mờ ở các nút này, vẽ lại bằng GPT Image cho đẹp hơn mà cùng kiểu): 8 nút chức năng (Giỏ cá, Cần câu, Tủ đồ, Sổ cá, Chợ cá, Bản đồ, Việc, Cài đặt), 3 nút vuông điện thoại (Bản đồ, Nhiệm vụ, Thông tin), chat, xe, mồi (`moi-*`) và icon trên nút câu (`can-cau`, `noi-npc` khi đứng gần NPC); nguồn `nguon/sheet-icon-min.webp`.
+  Tên icon nằm trong `ICON_MIN` của `game/du-lieu.js` thì mọi chỗ trong game dùng bản mịn `anh/icon/<tên>.webp` (cả tiêu đề hộp thoại, chip, dòng mồi), để một icon không có hai kiểu.
+  `anhIcon` ghi `<img class="px min">` có sẵn `width`, `height`; `khopPixel` đặt đúng cỡ `data-co` px thiết kế, ảnh 160 px thu mịn (`img.px.min { image-rendering: auto }` ở `game/gui-pixel.css`), không chọn cỡ ảnh, không phóng nguyên lần.
+  Nút câu: khung là nền của `.nut-cau` (pixelated), icon là lớp `::before` riêng lấy ảnh từ biến `--icon-nut` (mặc định `can-cau` mịn; `#nut.noi` là `noi-npc`; nút Trang trí, TV trong nhà giữ icon pixel và đặt `::before` pixelated, `game/nha.css`).
+  Thêm hay bớt icon mịn: sửa `ICON_MIN`; icon chưa có bản mịn thì vẽ bằng GPT Image với `nguon/sheet-icon-min.webp` làm ảnh mẫu (nền trắng phẳng), thêm tấm vào `TAM` và `NEN_TRANG` của `cong-cu/lam_icon.py` (khe kín nhìn xuyên qua: thêm tên vào `LO_TRONG`) rồi chạy lại.
 - Thêm icon: vẽ cùng kiểu với `nguon/sheet-icon.webp` làm ảnh mẫu, lưu vào `nguon/`, thêm tên vào `lam_icon_px.py`, chạy lại; icon chỉ khác icon có sẵn một chi tiết nhỏ thì vẽ bằng code trên icon đó (`PHAI_SINH` của `lam_icon_px.py`, như `noi-nhanh`).
 - Đồ uống (`uong-<id>`) vẽ hẳn bằng code trên lưới 32 ô rồi qua cùng bước dựng 3 cỡ (`DO_UONG`, `ve_do_uong` của `lam_icon_px.py`): ly nhựa trong viền nâu than, nước 2-3 tông theo từng món, đá viên, ống hút; sinh ảnh AI lúc làm bị lỗi nên không có ảnh nguồn, thêm món thì thêm một dòng màu vào `DO_UONG`.
 - Nhà riêng (`nha`, `trang-tri`, `tv`; nút Nhà, nút Trang trí, thẻ Nhà của cô Út, mục TV) vẽ hẳn bằng code ở 400 px cùng cách đồ uống (`VE_NHA`): viền nâu than, mảng 3 tông sáng trên trái, màu mốc mái rơm, gỗ, nước của `AGENTS.md`.
@@ -135,6 +142,10 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
   - Dưới phải: nút câu, nút mồi; nút xe (cùng nút tròn `nut-tron.png`, icon `xe`, chỉ hiện khi đã có xe, lún xuống khi đang cưỡi) bên trái nút mồi; bảng chọn mồi mở bên trái (đè lên nút xe khi mở). Vùng chạm sau khi thu (844x390): ô gỗ 47x50, mồi 50x53, câu 73x78 px CSS.
     HUD che màn (đo bằng ảnh chụp có và không có `#hud`, bỏ dòng bảng tin, 2026-10-05, xu thử 99.999.999): 844x390 DPR 3 ban đầu 25,8%, sau lượt gom đầu 16,1%, sau HUD gọn 12,3%; 932x430 DPR 3: 20,1%, 13,2%, 10,2%; 667x375 DPR 2: 30,6%, 18,5%, 14,3%.
   - Hộp thoại sát mép, ruy băng đè lên thanh tre, thân hộp cuộn bên trong; lưới trong hộp tự đổi số cột.
+  - Tủ đồ (bảng bên `#bang-ben`, rộng tới 560): ảnh xem nhân vật nhỏ (117x126) đứng cột trái cạnh danh sách, 8 nút hướng xếp 4 x 2 dưới ảnh; cột phải là hàng thẻ (Tóc, Áo...) và lưới 3 cột ô đồ 54 px có tên, thấy trọn ít nhất hai hàng; ảnh nhân vật trong ô vẽ 2/3 cỡ (`data-k-hien`) cho sắc nét ở cỡ nhỏ.
+  - Cửa hàng mọi quầy (Ông Ba, anh Tuấn, cô Mai, chị Hai, bé Na, cô Út) và Bản đồ: ô hàng nằm ngang (ảnh 64 bên trái, bên phải là tên, loại và nút giá cao 40), ảnh thẻ Bản đồ thấp 64 px, nên nút chính (Mua, Bán hết, Đi nhanh tới) thấy ngay ở 844x390 không cần cuộn.
+  - Chế độ tập trung (`#gui.tap-trung`: đang hướng dẫn, mở hộp thoại, bảng bên hay bảng Trang trí): loa thu một dòng ngắn rộng tối đa 220, NPC động không nói chèn, bảng Thi câu thu thành chip (bấm để mở).
+  - Chữ theo thiết bị chạm: lời NPC có biến `{nutXe}` (`npc/du-lieu.json`) thành "nút xe trên màn hình" hay "phím X"; showroom xe, lời mua xe cũng vậy; không còn nhắc Space, X, WASD trên màn chạm.
 - Khung pixel không co giãn lẻ: trên điện thoại đổi chỗ, đổi cỡ hộp, đổi cỡ chữ, nút không chữ thu n - 1 px thiết bị mỗi pixel; chữ nhỏ nhất khoảng 11 đến 12 px CSS (nhãn "Câu" trên nút câu đã thu khoảng 11 px).
 - Vùng chạm nhỏ nhất khoảng 40 px CSS (chip nhỏ được nới vùng bấm vô hình).
 - Vùng an toàn: `game/ung-dung/khung-chay.css` đặt `--an-trai`, `--an-phai`, `--an-tren`, `--an-duoi` (px CSS); `gui-pixel.css` đổi ra px thiết kế `--at`, `--ap`, `--atr`, `--ad` và mọi góc HUD, hộp thoại cộng thêm các biến này.
@@ -160,5 +171,5 @@ Người dùng so GUI pixel cũ (commit `ed8b846`) với GUI mịn (commit `37b0
 
 - Bố cục điện thoại kiểu pixel mới dựng lại từ số đo của bản mới, chưa đo lại tỉ lệ HUD che màn và chữ nhỏ nhất trên máy thật.
 - Khung pixel trên điện thoại vẫn phóng x2 như máy tính nên dày hơn khung mịn của bản mới (khung tre hộp thoại 28 px thiết kế mỗi cạnh): hộp thoại có ít chỗ cho thân hơn.
-- Icon trên nền CSS (sao cấp độ, cần câu trên nút câu) không qua `khopPixel` nên khi mỗi pixel GUI là số lẻ px thiết bị (1920x970 DPR 1,25) có thể không đều từng pixel; icon chọn cỡ 64 thay 40 thì to hơn khung chứa khoảng 7%.
+- Icon trên nền CSS (sao cấp độ) không qua `khopPixel` nên khi mỗi pixel GUI là số lẻ px thiết bị (1920x970 DPR 1,25) có thể không đều từng pixel; icon chọn cỡ 64 thay 40 thì to hơn khung chứa khoảng 7%.
 - Khung vẽ bằng code: đổi phong cách khung phải sửa hàm vẽ trong `gui_kit.py`, không thay bằng ảnh AI được.

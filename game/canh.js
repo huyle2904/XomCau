@@ -1342,7 +1342,8 @@ export async function taoCanh(tuyChon) {
         const b = buoc(ux * s, uy * s) || lach(ux, uy, s);
         if (!b) {
           macCan += h;
-          if (macCan >= 0.25 && !henBaoCan) {
+          // lời nhắc chỉ cho cần điều khiển (bàn phím không "kéo chéo"); đứng sát mép nước là tới chỗ câu rồi, không phải vướng
+          if (can && macCan >= 0.25 && !henBaoCan && !ganNuoc()) {
             o.khiThongBao?.('Vướng vật cản rồi! Lùi một chút, kéo chéo để lách nha.');
             henBaoCan = 2.5;
           }

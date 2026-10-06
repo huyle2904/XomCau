@@ -27,6 +27,8 @@ python -m http.server 8765 --bind 127.0.0.1
   Không có luồng đi riêng: `canh.datCan(nguon)` và `diChuyen` của `canh.js` đọc `nguon()` mỗi bước như phím (phím đi đang giữ thì bỏ qua cần), cùng va chạm, cùng xe, cùng cổng, huỷ lượt câu như phím (`khiDi`); `dangDiPhim()`, `dungYen()` tính cả cần.
   Ngón khác vẫn bấm nút Câu, nút HUD được (Pointer Events, mỗi cần theo một `pointerId`); đang lấy đà hoặc kéo cá thì cần không đi và khoá tới khi nhấc tay (nên giữ cần rồi bấm Câu thì không tự huỷ lượt vừa quăng); chạm cần mới lúc đang chờ cá thì đi và huỷ câu như phím.
   Chạm nhanh không kéo (dưới 8 px CSS, dưới 0,3 giây) vẫn là bấm cảnh (đi tới, ra bờ quăng, nói chuyện NPC); đã kéo thì `click` theo sau bị chặn.
+  Vướng vật (phím hay cần): bước thẳng bị chặn thì `canh.js` `lach` dò hai bên trong tầm 0,25 giây đi, bên gần có lối trống thông phía trước thì bước ngang về đó (trượt qua góc bụi hoa, giếng, chuồng gà); tường dài không có lối thì đứng yên.
+  Cần đi bị chặn quá 0,25 giây (không lách được) thì báo "Vướng vật cản rồi! Lùi một chút, kéo chéo để lách nha." (2,5 giây một lần); đứng sát mép nước (`ganNuoc`) không báo vì đó là chỗ câu.
   Cần ẩn khi mở hộp thoại, gõ chat, bị giật điện (`coDieuKhien`), đang trang trí nhà, qua cổng (`khiChuyen`); gợi ý đi trên màn chạm là "Kéo cần bên trái để đi".
 
 ### Tham số URL
@@ -165,7 +167,7 @@ Cổng sang map chưa có trong `DUONG.maps` thành cổng `dong-tam`: bước v
 - Góc nhìn cố định mọi thiết bị (người dùng chốt theo màn 1960x888 px thiết bị thấy 980x445 ô; không còn dòng Góc nhìn trong Cài đặt): `sF = max(W / 960, H / 540, W / rộng map, H / cao map)` px thiết bị mỗi ô (khung 960x540 ô phủ kín màn), cách số nguyên gần nhất dưới 6% thì lấy số nguyên (`canh.js` `tinhS`); bản lưu cũ có `gocNhin` khác 0 tự về 0.
   sF nguyên: canvas vẽ thẳng px thiết bị, nét nhất (1920x970 DPR 1: s 2, 960x485 ô; 1568x710 DPR 1,25: s 2, 980x444 ô). sF lẻ: vẽ ở `s = ceil(sF)` (map, vật, nhân vật vẫn phóng nguyên lần trên canvas) rồi trình duyệt co canvas về đúng màn, lọc mịn (`image-rendering: auto`), hơi mềm nhưng không răng cưa (1134x640 DPR 1,25: sF 1,48, vẽ s 2, 958x540 ô; 1920x970 DPR 1,25: sF 2,5, vẽ s 3, 960x486 ô; điện thoại 844x390 DPR 3: sF 2,64, vẽ s 3, 960x443 ô).
   Map cũ: 100 % góc nhìn chuẩn (thấy ít nhất 1672 x 941 px thế giới).
-- Map nhà (khoá `nha`, `map/nha-cap-<n>`): s là s lớn nhất cho cả nhà nằm trọn trong màn trừ một nấc (tối thiểu 1); camera đứng yên, nhà ở giữa ngang, dọc dồn 3/4 chỗ thừa lên trên để HUD trên ít che tường; ngoài nhà là nền nâu than `#362824` (nền renderer, không dải đen tuyền).
+- Map nhà (khoá `nha`, `map/nha-cap-<n>`): s là s nguyên lớn nhất cho cả nhà nằm trọn trong màn (tối thiểu 1), nên phòng chiếm phần lớn màn; camera đứng yên, nhà ở giữa ngang, dọc dồn 3/4 chỗ thừa lên trên để HUD trên ít che tường; ngoài nhà là nền nâu than `#362824` (nền renderer, không dải đen tuyền).
   Bảng trang trí báo phần màn bị che (`canh.datVungChe({ phai, duoi })`, px CSS, đo khi đổi kiểu bảng, đổi cỡ màn): bảng bên thì nhà dời vào phần trái còn thấy, thanh gọn khi cầm món thì nhà dời lên trên thanh (cao hơn phần còn thấy thì tràn đều hai đầu); s không đổi nên đặt đồ không nhảy cỡ. Điện thoại đang cầm món thì thanh gọn bỏ hàng tiêu đề và HUD trên ẩn tạm (lớp `#gui.dang-cam-mon`) để chạm được tường treo đồ.
   Cỡ đo (s, khung nhìn theo ô): 1920x970 DPR 1 và 1536x776 DPR 1,25 nhà lá s 3 (640x324, nhà 480x320), nhà gạch, nhà lầu s 2 (960x485); 844x390 DPR 3 nhà lá s 3 (844x390), nhà gạch, nhà lầu s 2 (1266x585).
 - Cá trong cảnh là ảnh mềm `sinh-vat/anh/canh/` (độ phân giải cao), co về `rig.ca[id].rong` px thế giới nhân `tl()` (`choi.js` `texCa`), không làm tròn về ô, xoay khi bay lên.
@@ -198,7 +200,7 @@ Cổng sang map chưa có trong `DUONG.maps` thành cổng `dong-tam`: bước v
 
 Kiểu dáng, font, icon, cỡ theo thiết bị, phần nào lấy từ bản pixel cũ và phần nào giữ của bản mới: `gui/README.md`.
 
-- GUI là pixel kiểu bản cũ (commit `ed8b846`, người dùng chọn sau khi so với bản GUI mịn `37b0512`): khung, nút cắt 9 mảnh `gui/anh/khung/` phóng x2, icon pixel `gui/anh/icon-px/` hiện x1, `image-rendering: pixelated`.
+- GUI là pixel kiểu bản cũ (commit `ed8b846`, người dùng chọn sau khi so với bản GUI mịn `37b0512`): khung, nút cắt 9 mảnh `gui/anh/khung/` phóng x2, icon pixel `gui/anh/icon-px/` hiện x1, `image-rendering: pixelated`; riêng icon có tên trong `ICON_MIN` (`du-lieu.js`: nút HUD, nút điện thoại, chat, xe, mồi, nút câu) là icon mịn `gui/anh/icon/` (`gui/README.md` mục Icon).
 - `gui-co.js` zoom `#gui` hệ số k = n / (2 x DPR) để mỗi pixel nghệ thuật GUI là n px thiết bị nguyên.
   - Máy tính (như bản cũ): n = round(2 x DPR x s), s = min(rộng / 1600, cao / 860), không nhỏ hơn 0,6.
   - Điện thoại: n là số nguyên gần 2 x DPR x (cao / 400, kẹp 0,92 đến 1,08), nên cỡ gần bản GUI mịn của điện thoại.
@@ -267,6 +269,8 @@ Mã ở `game/ung-dung/` (`khung-chay.js` nạp từ `choi.js`, `khung-chay.css`
 - Câu ở bất kỳ chỗ nào chân đủ gần nước (mục 5), không có ô chỗ câu cố định; xa nước thì nút câu mờ và gợi ý "Lại gần mép nước để câu" (tới khi đã quăng được 3 lần, mục HUD dưới đây).
 - Vòng câu: giữ nút để lấy đà, thả để quăng; chờ phao chìm hẳn rồi giật; giữ để cuộn, nhả khi cá giãy; chi tiết và số ở "Vòng câu" dưới đây.
   Lần đầu câu một loài, kỷ lục mới hoặc cá Hiếm trở lên thì mở thẻ cá, còn lại hiện bảng báo nhỏ bên phải.
+  Thẻ cá (`.the-ca` trong `gui-man.css`) là lưới 3 hàng (tiêu đề, khung con vật, khối chữ) nên chip bậc, cỡ xuống dòng cũng không đè con vật; điện thoại thu thẻ còn 296x368 và giấu tiền tố "THẺ CÁ ·" của nhãn.
+  Chữ bay trên đầu (`chuHud` trong `choi.js`) gặp chữ `.chu-bay` đang hiện thì xếp xuống dưới, không chồng lên nhau.
 - Qua map: đi vào cổng ở mép map, đứng 0,35 giây; bản đồ (M) có "Đi nhanh tới" cho map đã tới, hồi 30 giây. Mỗi lần đổi map (cổng, đi nhanh, vào lại game với map đã lưu) có màn xe buýt (mục "Màn xe buýt" dưới đây).
 - Bấm NPC nào cũng được: nhân vật đi tới đứng chéo trước mặt, mở hộp nói chuyện (tên, vai, một câu đổi theo ngày, "Nói tiếp"); NPC bán hàng có nút "Xem hàng" mở cửa hàng của riêng NPC đó, chỉ các thẻ NPC bán (`cho.nhom` trong `npc/du-lieu.json`).
 - Nút "Chợ cá" (H) đi tới NPC trong map thu mua cá (hoặc NPC bán đúng thẻ cần mở, như "Ra chợ mua mồi" trong giỏ); map không có ai bán thì báo mở Bản đồ.
@@ -329,8 +333,9 @@ Một vòng khoảng 10 đến 15 giây với cá Thường, 15 đến 20 giây 
 Mồi chỉ trừ khi cá đã cắn câu (câu được, đứt dây, sổng); giật sớm, giật trễ không mất mồi.
 
 Bảng kéo (GUI pixel bản cũ: khung gỗ mỏng, rãnh `thanh.png`, vệt `thanh-xanh`, `thanh-vang`, `thanh-do`) đặt trên đầu nhân vật; quay lên (phao ở phía trên) thì đặt dưới chân để không che mặt nước chỗ phao; đứng sát mép màn thì lệch vào trong; nằm trên chữ bay của người khác.
-Hàng "Dây": vệt lực căng (xanh khi ổn, vàng khi chùng, đỏ từ 85%), vùng chùng tối màu nước ở đầu trái, vùng nguy đỏ thẫm ở cuối (tới mép phải là đứt); hàng "Cá": vệt vàng tiến độ.
-Lời nhắc trên khung theo thứ tự ưu tiên: "Sắp đứt dây! Nhả tay!", "Dây chùng! Giữ để cuộn!", "Cá giãy! Nhả tay!" hoặc "Cá giãy! Giữ chắc!" (căng dưới 70%), "Cá sắp giãy...", "Đang cuộn...".
+Điện thoại: bảng nằm cố định cạnh nút Câu (mục Người mới, cá tập).
+Hàng "Dây": vệt lực căng (xanh khi ổn, vàng khi chùng, đỏ từ 70% sức chịu), vùng chùng tối màu nước ở đầu trái, vùng nguy đỏ thẫm ở cuối (tới mép phải là đứt); hàng "Cá": vệt vàng tiến độ.
+Lời nhắc theo một luật lực dây, không đổi chỉ vì cá giãy: căng từ 70% (dây không chùng) là "Nhả tay" (lý do "Dây căng"), còn lại "Giữ chắc" kèm lý do "Dây chùng", "Cá giãy · dây còn xanh" hoặc "Cuộn cá vào"; lý do chỉ hiện trên điện thoại.
 Thước lực lúc lấy đà là một rãnh trên đầu, vạch vàng thẫm ở cuối là vùng quăng đẹp, vệt đổi vàng khi vào vùng đó.
 Độ dài vệt và mốc vùng làm tròn về pixel nghệ thuật (2 px thiết kế); dây ửng đỏ và cần cong, tay run theo lực căng (rig `cangDay`).
 Mũi tên chỉ đích của chuỗi người mới ẩn khi đang câu để không đè bảng kéo.
@@ -438,7 +443,7 @@ Kinh tế, giá đồ là số đề xuất; chỉnh theo mô phỏng trên và 
   Nguyên nhân chậm là CPU: lúc tải có khoảng 250 tài nguyên (73 ảnh cá trong cảnh 3,2 MB, khoảng 80 ảnh nhân vật pixel), trường khoảng cách tới nước của map (`truongKhoangCach`, từ quét 8SSEDT dùng `hypot` khoảng 300 ms sang thuật toán Felzenszwalb khoảng 45 ms trên Bến Cây Gạo), màn xe buýt giữ thêm 1,5 giây (đã bỏ ở lần nạp đầu), CSS `@import` Google Fonts chặn script (đã chuyển font về `gui/font/`); máy bận (giả lập CPU chậm 6 lần) thì trước đây tới 28-32 giây.
 - Tiến độ thật: `man-tai.js` nạp trước `choi.js` nên bọc được `fetch` (JSON, ảnh Pixi, rig: số đã xong), cộng tài nguyên khác khi xong (script, css, ảnh qua `PerformanceObserver`); chia cho số lớn hơn của số đã bắt đầu và tổng lần mở trước (`localStorage` `xom-cau:man-tai:tong`, lần đầu 300, đo được khoảng 250-300; trước là 1000 nên lần đầu thanh đứng quanh 15-25% rồi nhảy); thanh chỉ tiến, dừng ở 99% tới khi `xongManTai()` (đầy, mờ dần 0,3 giây, gỡ, trả `fetch` gốc).
 - Cổng vào là màn `chao` (`gui-man.js` `veChao`, tham `buoc`), không đóng bằng Esc hay bấm nền, nút nhỏ "Toàn màn hình" ở góc trên phải (ẩn khi đang toàn màn hình hoặc không có Fullscreen API):
-  1. `dang-nhap`: ô tên đăng nhập, mật khẩu, nút Đăng nhập; cột phải "Chưa có tài khoản?" nút Đăng ký, nút xanh "Chơi ngay". Enter trong ô nhập bấm nút chính.
+  1. `dang-nhap` (ruy băng "Vào xóm câu"): cột trái đứng trước là lối chính, "Vào xóm câu một mẻ nha!" và nút cam to "Chơi ngay", dưới là chip "Đăng ký tài khoản"; cột phải là ô tên đăng nhập, mật khẩu, nút giấy Đăng nhập (lựa chọn phụ, đủ chức năng). Enter trong ô nhập bấm Đăng nhập.
   2. `dang-ky`: tên, mật khẩu, nhập lại (điện thoại xếp hai ô mật khẩu một hàng), nút Đăng ký, nút Quay lại (giữ tên đã gõ).
   3. `nhan-vat`: tên nhân vật, Nam/Nữ, "Vào xóm câu"; chân hộp ghi đã đăng nhập tài khoản nào, hoặc nhắc khách đăng ký sau trong Cài đặt kèm chip "Quay lại đăng nhập".
   Lỗi (sai mật khẩu, tên không hợp lệ, hai lần mật khẩu khác nhau, máy chủ bận) hiện dòng đỏ ngay trong khung, chữ từ `LOI` của `tai-khoan.js`.
@@ -457,9 +462,15 @@ Kinh tế, giá đồ là số đề xuất; chỉnh theo mô phỏng trên và 
   Trong hộp thoại, nút cần bấm của bước (Xem hàng, Bán hết, thẻ Mồi câu, Mua 10) nhấp nháy viền vàng (`.goi-bam`).
 - Mũi tên pixel chỉ đích của bước (`choi.js` `veMuiTen`, ảnh `gui/anh/khung/mui-ten-<hướng>.png`): đích trong màn thì chỉ xuống trên đầu đích (trên nhãn tên NPC); ngoài màn thì nằm ở mép màn (dải giữa, chừa HUD và tai thỏ) chỉ 8 hướng về phía đích; đích là nút HUD (Sổ cá, nút Túi trên điện thoại, nút câu khi đã đứng gần nước, chip bản đồ khi đích ở map khác) thì nằm cạnh nút và nút nhấp nháy viền; đang mở hộp thoại hay đang câu thì ẩn.
   Đích "ra nước câu" (bước "Câu 3 con", `diem` là bậc trên bến đá) chỉ vào chỗ đứng câu được gần điểm đó nhất (`canh.diemDungCau`, tính một lần mỗi map: Bến Cây Gạo (805, 610) thành (807, 633), bậc dưới bến đá, cách mép nước 26 ô); tới đó là nút câu sáng và quăng được.
+- Cá tập: con đầu của bước "Câu 3 con" là loài và độ khó ghi ở `caTap` của bước (`{ loai, keo }`, Cá Lòng Tong kéo hiền), `choi.js` `chonCa` và `doKho` dùng nó khi bước còn `dem` 0; hai con sau là cá thường của chỗ đó.
+  Một luật kéo duy nhất cho mọi cá (`gui-cau.js` `veBang`): dây từ 0,7 trở lên là đỏ, lời "Nhả tay / Dây căng"; dưới đó "Giữ chắc" kèm lý do ("Cuộn cá vào", "Cá giãy · dây còn xanh", "Dây chùng"); mẹo của bước và gợi ý dưới trái nói đúng luật này.
+  Điện thoại: lúc lấy đà, chờ, cắn câu có khung tin `.tin-cau` ngay cạnh nút Câu ("Thả ở vạch vàng", "Chờ phao chìm", "Giật ngay!", có chữ "Cá tập" khi là cá tập); bảng kéo cũng nằm cố định ở đó thay vì trên đầu; nút mồi bên dưới ẩn trong lúc đó.
+- Bước hướng dẫn chỉ vào nút HUD (Sổ cá trong Túi) thì không hiện gợi ý "Chạm Nói..." dù đứng cạnh NPC, để lời dưới chân không cãi mũi tên.
 - Người câu giả không đứng câu và không chọn điểm đến ở bến đá, quanh Ông Ba và chỗ xuất hiện (mục 1, `?nguoi`), nên người mới tới bến đá không thấy một đám người đứng sẵn.
 - NPC đang có việc cho mình có chấm "!" cạnh tên; khung theo dõi dưới chip map hiện bước đang làm và tiến độ, bấm mở bảng Việc (N); bảng Việc có "Bỏ qua hướng dẫn": vẫn nhận cần và mồi của các bước còn lại, bỏ xu và kinh nghiệm.
-- Xong (hoặc bỏ qua) chuỗi người mới thì có 3 việc mỗi ngày, bốc từ kho việc `loai: "ngay"` của các NPC, ưu tiên mỗi việc một NPC; ai cũng ra cùng 3 việc trong một ngày (gieo theo ngày); xong việc thì báo ở bảng tin, chấm đỏ trên nút Việc, Túi và khung theo dõi, bấm "Nhận" trong bảng Việc để lấy thưởng.
+- Việc ngày tính từ lúc tạo nhân vật: cá câu, xu bán trong vòng hướng dẫn cũng cộng vào 3 việc của ngày (chỉ chưa báo "xong" khi đang hướng dẫn); bốc việc mỗi ngày như cũ, ưu tiên mỗi việc một NPC, ai cũng ra cùng 3 việc trong một ngày (gieo theo ngày); xong việc thì báo ở bảng tin, chấm đỏ trên nút Việc, Túi và khung theo dõi, bấm "Nhận" trong bảng Việc để lấy thưởng.
+- Buổi câu đầu (sau hướng dẫn, `loai: "buoiDau"` trong `nhiemVu`): chuỗi 3 việc ngắn tự nhận thưởng (Mẻ cá ra trò 8 con, Tiền áo mới bán 300 xu, Tay câu quen việc 10 con), đứng đầu bảng Việc và trong khung theo dõi ("Mục tiêu tiếp · quà chắc tay"); `S.buoiDau = { buoc, dem }`, `NV.buocBuoiDau()`.
+- Mục tiêu tiếp: đầu bảng Việc là món rẻ kế tiếp chưa có (danh sách `nguoiMoi.mucTieu` trong `vat-pham/du-lieu.json`: cần, đồ mặc), giá, thanh xu tới giá và nút "Ra chợ" mở đúng thẻ hàng; giá lấy từ dữ liệu của món, không chép trong code.
 - Việc ngày đổi lúc 5 giờ sáng giờ Việt Nam (UTC+7), không theo múi giờ của máy: đặt lại lúc 0 giờ thì người chơi khuya mất việc giữa chừng, còn 0 giờ UTC như Play Together là 7 giờ sáng ở Việt Nam (`tai-lieu/tham-khao/game-cau-ca/bao-cao.md` mục 0.2 và 8); qua giờ đổi thì loa đọc "3 việc mới".
 - Sự kiện đếm việc: `cauDuoc` (từ `khiDuoc`, kèm loài, bậc, loại nước, map, kỷ lục, lần đầu), `buoc` (bước `keo` của móc đổi bước `ngheCau`, tức giật trúng), `ban` (bán ở chợ: NPC, số món, xu), `muaMoi`, `moMan`.
 - Bản lưu có từ trước khi có chuỗi người mới (không có khoá `nguoiMoi`) thì coi như đã xong chuỗi.
@@ -678,14 +689,19 @@ Thiết kế đã chốt: `tai-lieu/thiet-ke/thiet-ke-game.md` mục 7; dữ li�
 - Mua và nâng cấp ở cô Út (Phố Cầu Son, `cho.nhom` `nha`, `noiThat`): nhà lá 15.000 xu, lên nhà gạch 60.000, nhà lầu 200.000, lần lượt; đồ chỉ mua khi đã có nhà và đủ `capNha`, mua về nằm trong kho `S.khoNoiThat`.
 - Vào nhà mình: cổng `xom-nha` ở Bến Cây Gạo có `den` map ảo `nha` (`canh.js` `mapAo`, `giaiDich`): có nhà thì màn xe buýt "Đang tới nhà của bạn..." rồi ra ở cổng `cua` của map nhà theo cấp, chưa có thì báo "Ghé cô Út..." và đứng nghỉ ở cổng.
   Ra về: cổng `cua` của map nhà về cổng `xom-nha`. Tải lại trang trong nhà mình (`S.map = 'nha'`) hoặc `?nha=1` thì vào thẳng nhà mình (giữ chỗ đứng); trong nhà bạn bè thì không giữ chỗ đứng.
+  Có nhà thì thẻ Nhà của cô Út có nút "Dẫn tới nhà" ở dòng nhà đang ở, Bản đồ có chip "Nhà của tôi" cạnh dòng "Đang ở" (cả hai đi màn xe buýt thẳng vào nhà, `G.veNha`).
+  Cổng `xom-nha` có nhãn tên trên cảnh (`choi.js` `nhanCongNha`, chữ trên bảng gỗ của cổng); cổng ngoài khung nhìn thì nhãn kẹp ở mép màn, giữ trọn chữ trong màn và hạ xuống dưới thẻ người chơi, hàng nút vuông góc trái trên (`giuNhanCong`).
 - Trong nhà: không câu (nút câu, mồi, xe ẩn; Space báo "Trong nhà không câu cá"), xe đỗ ngoài cửa (vào nhà thì xuống xe, X không lên xe), không người câu giả, NPC động, trang trí lễ; tên map trên chip là "Nhà của bạn" hoặc "Nhà <tên chủ>".
 - Nội thất: toạ độ món là góc trên trái hộp chân, vẽ như vật map (xếp theo đáy hộp chân, mờ khi đi sau, chặn đường nếu `chan`), thảm dưới mọi thứ, đồ không chặn (đèn dầu) đứng trên giường, bàn và vẽ trên đồ đó; `anhLat` là ảnh lật sẵn.
   Chỗ đặt (`kiemCho`): đồ sàn trong `nha.san`, ngoài `nha.camDat` và cách cổng cửa 16 ô, không đè đồ cùng lớp, không đè người đang đứng; đồ `tranh` trong `nha.tuongTreo`. Mỗi lần vào nhà mình (nâng cấp, bản gộp từ máy khác) món không còn hợp lệ về kho, có báo.
 - Trang trí (nút Trang trí, chỉ chủ nhà): bảng bên là kho; chọn món thì bảng thu thành thanh gọn giữa dưới (để thấy cả phòng), bóng món mờ một nửa với viền hộp chân xanh (đặt được) hoặc đỏ kèm lý do; máy tính rê chuột rồi bấm, điện thoại chạm chọn chỗ rồi chạm lần nữa hoặc nút Đặt; bấm món trong nhà để dời, Lật (món `xoay`), Cất kho; Thôi, Esc bỏ món đang cầm. Lưới đặt 4 ô.
+  Điện thoại: chọn món thì thanh gọn nói "Bảng kho đóng, phòng dời lên cho dễ thấy. Chạm sàn đang thấy để chọn chỗ."; lúc bảng kho mở, loa thu gọn như khi mở bảng (`#gui.tap-trung`).
 - Màn `nha` (nút Nhà): ai được vào (Bạn bè, Mọi người, Khoá cửa), TV (dán link YouTube hoặc mã video: youtube.com, youtu.be, shorts, live, embed; Phát, Tắt), mở Bạn bè để mời.
 - TV (`tv.js`): khung `.tv-nha` ở giữa canvas cảnh và `#gui` (hộp thoại, HUD che lên TV; tên trên đầu nằm trên TV), trình phát thật 356x200 px thu vừa mặt tivi (`manHinh` của món); tivi đầu tiên đã đặt là TV của nhà.
   Chủ đặt video thì `S.nha.tv = { video, batDau: giờ chung }`, mọi máy phát ở (giờ chung - `batDau`) chia lấy dư độ dài video, lệch quá 3 giây thì tua; âm lượng theo Cài đặt "Nhạc nền".
   Trình duyệt chặn tự phát có tiếng thì hiện "Chạm để phát" và khung nhận chạm của chính trình phát YouTube; video không cho nhúng, bị xoá, sai mã thì báo và tắt (chủ tắt luôn cho khách).
+  Đứng gần tivi đã đặt (dưới 70 ô tới hộp chân, chủ nhà) thì nút Trang trí thành "Bật TV" (icon TV) và mở màn `nha` phần TV; chạm thẳng vào tivi (ngoài lúc trang trí) cũng mở.
+  Tên mình chồng lên hình một món nội thất thì mờ còn 35% (`.ten-nv.toi.nhuong`) để thấy món mà vẫn đọc được tên.
 - Khách: "Tới nhà bạn" trong Bạn bè (bạn đang ở nhà mình, quyền cho phép) hoặc hộp "Qua nhà" khi được mời; đọc bảng `nha` để dựng nội thất và TV, máy chủ kiểm quyền và tối đa 8 người trước màn xe buýt; chủ đổi đồ, TV thì khách dựng lại, khoá cửa thì khách ra Bến Cây Gạo; chủ nâng cấp thì khách được mời ra.
 - Kiểm tra tự động: `xomCau.nha` (`muaNha()`, `nangCap()`, `muaMon(id)`, `denNhaToi()`, `denNhaBan({ chu, ten })`, `datMon`, `catMon`, `kiemCho`, `datQuyen(q)`, `datVideo(link)`, `tiviDangDat()`, `dangO()`), `xomCau.tv.trangThai()` (video, trạng thái trình phát, giây đang phát và giây mong đợi), `xomCau.canh.T.M.nha`, `.idMang`.
 - Camera trong nhà: hiện trọn căn nhà, đứng yên (mục 4, Map nhà).

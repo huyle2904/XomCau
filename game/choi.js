@@ -3,7 +3,7 @@
 // Dữ liệu NPC, vật phẩm, sinh vật đọc từ JSON qua du-lieu.js. API kiểm tra tự động: window.xomCau.
 import * as G from './gui-man.js';
 import { HIEM } from './bac-hiem.js';
-import { DUONG, TEN_MAP, taiDuLieu } from './du-lieu.js';
+import { DUONG, ICON_MIN, TEN_MAP, srcIcon, taiDuLieu } from './du-lieu.js';
 import { taoCanh } from './canh.js';
 import { taoCauCa } from './cau-ca.js';
 import { chiSoCan, chonLoai, loaiTaiCho, locLoaiGio } from './luat-cau.js';
@@ -157,6 +157,18 @@ const CO_ICON = [24, 40, 64];
 // nút không chữ của điện thoại thu thêm zoom --z-nut (gui-co.js; cùng danh sách với choi.css mục ĐIỆN THOẠI)
 const NUT_Z = '.nut-chat, .nut-bieu-cam, .nut-tui, .nut-tron-phu, .nut-cau';
 function datIcon(el, dpr) {
+  const ten = el.dataset.icon;
+  // icon mịn (ICON_MIN của du-lieu.js): một ảnh 160 px thu mịn về đúng cỡ data-co, không chọn cỡ ảnh, không pixelated
+  const min = ICON_MIN.has(ten);
+  el.classList.toggle('min', min);
+  if (min) {
+    if (el.dataset.dang !== ten) {
+      el.dataset.dang = ten;
+      el.src = srcIcon(ten);
+    }
+    el.style.width = el.style.height = `${Number(el.dataset.co || 24)}px`;
+    return;
+  }
   const z = k * (el.closest(NUT_Z) ? Number(gui.style.getPropertyValue('--z-nut')) || 1 : 1); // zoom thật của icon
   const muc = Number(el.dataset.co || 24) * z * dpr; // cạnh mong muốn, px thiết bị
   let tot = null;
@@ -167,9 +179,9 @@ function datIcon(el, dpr) {
       if (!tot || lech < tot.lech - 0.02 || (lech <= tot.lech + 0.02 && co > tot.co)) tot = { co, m, lech };
     }
   }
-  if (el.dataset.dang !== `${el.dataset.icon}-${tot.co}`) {
-    el.dataset.dang = `${el.dataset.icon}-${tot.co}`;
-    el.src = `${ICON}${el.dataset.icon}-${tot.co}.png`;
+  if (el.dataset.dang !== `${ten}-${tot.co}`) {
+    el.dataset.dang = `${ten}-${tot.co}`;
+    el.src = srcIcon(ten, tot.co);
   }
   const s = `${(tot.co * tot.m) / (z * dpr)}px`;
   el.style.width = s;
@@ -702,16 +714,24 @@ function chuBay(x, y, html, lop = '') {
   lopCanh.appendChild(el);
   el.addEventListener('animationend', () => el.remove());
 }
-// chữ báo giữa màn (mua bán, lên cấp, xong việc); chữ báo đến gần nhau thì xếp chồng xuống dưới để không đè chữ
+// chữ báo giữa màn (mua bán, lên cấp, xong việc); đè lên chữ báo khác hay chữ bay trên cảnh (+1 cá) thì xếp xuống dưới chữ đó
 function chuHud(html) {
   const el = document.createElement('div');
   el.className = 'chu-bay';
   el.innerHTML = html;
-  const dangBay = gui.querySelectorAll(':scope > .chu-bay').length;
+  let top = G.dangMo() ? 90 : gui.clientHeight * 0.3;
   el.style.left = `${gui.clientWidth / 2}px`;
-  el.style.top = `${(G.dangMo() ? 90 : gui.clientHeight * 0.3) + dangBay * 30}px`;
+  el.style.top = `${top}px`;
   el.style.zIndex = 5;
+  const khac = [...gui.querySelectorAll(':scope > .chu-bay'), ...lopCanh.querySelectorAll('.chu-bay')];
   gui.appendChild(el);
+  for (let lan = 0; lan < 4; lan++) {
+    const a = el.getBoundingClientRect();
+    const de = khac.map((o) => o.getBoundingClientRect()).find((b) => b.bottom > a.top && b.top < a.bottom && b.right > a.left && b.left < a.right);
+    if (!de) break;
+    top += (de.bottom - a.top) / k + 4;
+    el.style.top = `${top}px`;
+  }
   el.addEventListener('animationend', () => el.remove());
 }
 
@@ -1473,7 +1493,7 @@ function datBangKeo(el, tren) {
 // đứng ở mép không nháy. NPC trước câu cá: đứng gần NPC cạnh nước thì vẫn câu bằng bấm, chạm mặt nước (khiBamNuoc).
 const GAN_NOI = 70, GAN_NOI_RA = 84; // ô map, chân tới chân (quầy quán che trước Ông Ba nên phải tới khoảng 60 ô)
 const noiDuoc = (n) => !!n.nv && !n.nv.destroyed && n.nv.visible && (n.laNpc ? !!NPC[n.id] : !!n.dong && !!npcDong?.noiDuoc(n));
-new Image().src = `${DUONG.goc}gui/anh/icon-px/noi-npc-40.png`; // tải sẵn: đổi nút không nháy trống lần đầu
+new Image().src = `${DUONG.iconMin}noi-npc.webp`; // tải sẵn: đổi nút không nháy trống lần đầu
 function timNpcNoi() {
   if (!daVao || cauCa.cau.buoc !== 'khong' || G.dangMo() || canh.T.chuyen || nhaGui?.dangTrangTri() || npcDong?.khoa()) return null;
   const kc = (n) => Math.hypot(n.x - nv.x, n.y - nv.y);
@@ -1498,7 +1518,7 @@ function goiYNoi(n, gan) {
 }
 function veHtml() {
   if (!canh.T.M) return;
-  const tapTrung = NV.dangHuongDan() || !!G.dangMo() || G.dangMoBen();
+  const tapTrung = NV.dangHuongDan() || !!G.dangMo() || G.dangMoBen() || !!nhaGui?.dangTrangTri();
   gui.classList.toggle('tap-trung', tapTrung);
   const buoc = cauCa.cau.buoc;
   const d = nv.dinhDau(canh.lopY);
@@ -1531,20 +1551,24 @@ function veHtml() {
   nut.classList.toggle('mo', ['quang', 'cho', 'len', 'khoe', 'dut', 'song'].includes(buoc));
   const gan = canh.ganNuoc();
   nut.classList.toggle('xa-nuoc', buoc === 'khong' && !gan && !npcNoi);
-  datChu(goiY, npcNoi ? goiYNoi(npcNoi, gan) : goiYHienTai(buoc, gan));
+  // bước hướng dẫn chỉ vào nút HUD (Túi, Việc...): không nhắc "Nói" kẻo lời dưới chân cãi mũi tên
+  const nhacNoi = npcNoi && !NV.buocHienTai()?.v.dich?.hud;
+  datChu(goiY, nhacNoi ? goiYNoi(npcNoi, gan) : goiYHienTai(buoc, gan));
   const hienTen = S.caiDat.hienTen && daVao;
   theToi.hidden = !hienTen || ['nap', 'can', 'keo', 'len', 'khoe', 'dut', 'song'].includes(buoc);
   if (!theToi.hidden) {
     datChu(theToi, `<span class="chu-ten">${S.ten}</span>${S.danhHieu ? `<small>${S.danhHieu}</small>` : ''}`);
     datCho(theToi, tren.x, tren.y - 4 * k);
-    // Nhãn nhường đồ nhỏ: hình món dùng cùng hộp ảnh với chạm nội thất.
+    // Nhãn nhường đồ nhỏ: chồng lên hình món (cùng hộp ảnh với chạm nội thất) thì mờ đi để thấy món, vẫn đọc được tên mình.
     const M = canh.T.M, r = theToi._dn, dpr = devicePixelRatio || 1;
+    let chong = false;
     if (M.nha && r) for (let i = 0; i < M.nha.noiThat.length; i++) {
       const q = nha.vatDat(i);
       if (!q?.anh) continue;
       const a = canh.raManHinh(q.anh[0], q.anh[1]), b = canh.raManHinh(q.anh[2], q.anh[3]);
-      if (r.x < b.x * dpr && r.x + r.w > a.x * dpr && r.y < b.y * dpr && r.y + r.h > a.y * dpr) { theToi.hidden = true; break; }
+      if (r.x < b.x * dpr && r.x + r.w > a.x * dpr && r.y < b.y * dpr && r.y + r.h > a.y * dpr) { chong = true; break; }
     }
+    if (theToi.classList.contains('nhuong') !== chong) theToi.classList.toggle('nhuong', chong);
   }
   if (!S.caiDat.hienTen) for (const n of canh.T.M.npcs) n.nhan.hidden = true;
   else veNhanNguoi();
@@ -1578,9 +1602,22 @@ function veHtml() {
     // Chữ ngay dưới mái cổng (nhìn thấy cả khi camera dừng mép trên), đè vào bảng gỗ trống của cổng.
     const c = congNha.vung, p = canh.raManHinh(c.x + c.w / 2, congNha.bang ? congNha.bang[1] + congNha.bang[3] : c.y - 6);
     nhanCongNha.textContent = congNha.nhan;
-    datCho(nhanCongNha, p.x, Math.max(p.y, 70 * k));
+    const q = giuNhanCong(p.x, Math.max(p.y, 70 * k), nhanCongNha);
+    datCho(nhanCongNha, q.x, q.y);
   }
   if (DEV) veDev();
+}
+// Nhãn cổng bị kẹp vào mép màn (cổng ở ngoài khung nhìn) thì giữ trọn chữ trong màn, và hạ xuống dưới khối HUD góc trái trên
+// (thẻ người chơi, hàng nút vuông) cho khỏi bị thẻ che mất nửa chữ. Khối HUD đo lại khi đổi cỡ màn.
+let hudTrai = null;
+addEventListener('resize', () => { hudTrai = null; });
+function giuNhanCong(x, y, el) {
+  const dpr = window.devicePixelRatio || 1;
+  const w = (el._dn?.w || 0) / dpr, h = (el._dn?.h || 0) / dpr;
+  x = Math.min(Math.max(x, w / 2 + 4), window.innerWidth - w / 2 - 4);
+  hudTrai ||= [...document.querySelectorAll('#hud .the-nguoi-choi, #hud .nut-vuong')].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+  for (const r of hudTrai) if (x + w / 2 > r.left && x - w / 2 < r.right && y > r.top && y - h < r.bottom) y = r.bottom + h + 4;
+  return { x, y };
 }
 
 // Nhãn tên trên đầu gọn, không chồng: NPC chỉ hiện tên ("!" khi NPC có việc cho mình ở chuỗi người mới, vai khi lại gần); người
