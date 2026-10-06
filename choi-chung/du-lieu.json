@@ -65,15 +65,13 @@
   },
   "kinhTe": {
     "khoa": ["xu", "cap", "kn", "knMax", "soMoi", "vatLieu", "canCo", "capCan", "skinCo", "doCo", "daMo", "moiMo", "kyLuc", "soCon", "dotBien", "gio", "gioToiDa", "demDanhHieu", "nha", "noiThatCo", "beCa", "donHang", "doUong", "thuCung", "xe", "nguoiMoi", "buoiDau", "kheNut", "viecNgay", "soCaNhan", "danhHieuCo", "mapDaDen", "thiCau"],
-    "mapMo": ["ben-ong-ba", "pho-cau-son", "doi-thong-thac-bac"],
     "toiThieuGiay": { "rac": 1.2, "thuong": 1.5, "kha": 2.8, "hiem": 3.2, "quy": 3.2, "huyen-thoai": 6, "than-thoai": 7.5 },
     "veHetGiay": 180,
     "veMoiPhut": 10,
     "veCachGiay": 2,
     "lenhMoi10Giay": 40,
     "nhap": { "xuGoc": 1000, "xuMoiGio": 4000, "xuToiDa": 200000, "soToiDa": 999, "capMoiPhut": 0.2 },
-    "thuNhat": { "toiDa": 3, "saiGiay": 3 },
-    "khoaNgoaiTuyen": "xom-cau:choi:ngoai-tuyen"
+    "thuNhat": { "toiDa": 3, "saiGiay": 3 }
   },
   "vanHanh": {
     "loiGomGiay": 5,

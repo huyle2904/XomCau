@@ -10,6 +10,7 @@ const { BAC_CA, HIEM_HON, KEO, MU_CM, QUANG, RAC_HIEM, TAY_KHONG } = await nap('
 const { DIEM_HIEM, KN_HIEM, TRONG_SO } = await nap('game/bac-hiem.js');
 const { luotTroiDoi } = await nap('game/troi-doi.js');
 const D = JSON.parse(fs.readFileSync(path.join(GOC, 'choi-chung/du-lieu.json'), 'utf8'));
+const { DUONG } = await nap('game/du-lieu.js'); // map đang mở: DUONG.maps (nguồn duy nhất), máy chủ dùng làm kinhTe.mapMo
 
 // như su-kien.js trangThai (không có ?suKien)
 const trangThaiSk = (sk, t) => {
@@ -29,5 +30,5 @@ for (const map of D.troiDoi.map) {
 }
 process.stdout.write(JSON.stringify({
   hang: { BAC_CA, HIEM_HON, KEO_CAP_THEM: KEO.capThem, MU_CM, QUANG_HIEM_HON: QUANG.hiemHon, RAC_HIEM, TAY_KHONG_RAC: TAY_KHONG.rac, DIEM_HIEM, KN_HIEM, TRONG_SO },
-  troiDoi, tu: k0 * O, den: (k1 + 1) * O,
+  troiDoi, tu: k0 * O, den: (k1 + 1) * O, mapMo: Object.keys(DUONG.maps),
 }));

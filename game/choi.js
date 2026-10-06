@@ -1077,6 +1077,7 @@ G.ket({
     linkMoi: () => choiChung?.linkMoi() || { link: taoLinkMoi({ map: canh.T.M?.nha ? 'ben-ong-ba' : canh.T.M?.id || S.map, ten: S.ten }), map: canh.T.M?.nha ? 'ben-ong-ba' : canh.T.M?.id || S.map },
     choiLai: async () => {
       daVao = false;
+      if (kinhTe.bat) await kinhTe.lenh('kt_choi_lai', { p_khu: kinhTe.khu }, { baoLoi: false }); // kinh tế máy chủ về như người mới
       await luuMay?.xoa(); // xoá cả bản trên máy chủ (mất mạng thì lần mở sau bản mới đè lên)
       localStorage.removeItem(KHOA_LUU);
       location.reload();

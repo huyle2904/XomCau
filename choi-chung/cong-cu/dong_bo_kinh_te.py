@@ -87,7 +87,9 @@ def main() -> None:
         "viec": viec(npc),
         "hang": luat["hang"],
         **{f"vp.{k}": v for k, v in vp.items()},
-        **{k: cc[k] for k in ("suKien", "conNuoc", "troiDoi", "leHoi", "kinhTe")},
+        **{k: cc[k] for k in ("suKien", "conNuoc", "troiDoi", "leHoi")},
+        # map đang mở lấy từ DUONG.maps của game/du-lieu.js (xuat_luat.mjs), không ghi tay lần nữa trong JSON
+        "kinhTe": {**cc["kinhTe"], "mapMo": luat["mapMo"]},
     }
     cau = "".join(f"insert into public.kt_du_lieu (khoa, du) values ('{k}', {jsonb(v)}) "
                   "on conflict (khoa) do update set du = excluded.du, luc = now();\n" for k, v in du.items())
