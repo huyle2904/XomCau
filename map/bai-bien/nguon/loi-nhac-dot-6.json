@@ -1,0 +1,14 @@
+[
+ {
+  "ten": "quan-hai-san",
+  "subject": "A cheerful seaside seafood shack: wide open front under a straw thatched roof on wooden posts, a long straight counter across the front with glass seafood tanks (fish, crabs, shrimp), stacked ice boxes at the side, a blank wooden signboard centered on the roof edge (no text), a row of wooden stools in front.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Front-facing orthographic top-down 3/4 view like classic 2D Pokemon / RPG Maker towns: facade faces the camera straight on, all horizontal edges perfectly horizontal, vertical edges perfectly vertical, roof seen from slightly above, NO isometric, NO diagonal angle, NO perspective. Match the outline weight, shading and palette of the beach map in Image 3.",
+  "composition": "Single object only, centered, front view facing the camera straight on (front-facing orthographic 3/4 top-down like 2D Pokemon / RPG Maker), fully inside the frame with a small even margin (the object fills about 85% of the image), no ground patch under it, no cast shadow, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1536x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien/xem/map-toan-canh.png"
+  ]
+ }
+]

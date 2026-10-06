@@ -148,11 +148,12 @@ def da_giac_tu_ras(ras, lo=True, eps=0.8):
 
 
 def chieu_bong(a, neo, dai, ss=4):
-    """Bóng chiếu của vật xuống đất: điểm cao v trên neo rơi về (x + v*dai, neo + v*dai*0.45). Chiếu ở lưới mịn ss lần rồi
-    thu về để mép bóng không bậc thang; trả alpha bóng cùng gốc toạ độ với ảnh vật."""
+    """Bóng chiếu của vật cao (cây) xuống đất, đổ gần thẳng xuống dưới như nhà chính diện: điểm cao v trên neo rơi về
+    (x + v*dai*0.3, neo + v*dai*0.45). Chiếu ở lưới mịn ss lần rồi thu về để mép bóng không bậc thang; trả alpha bóng cùng
+    gốc toạ độ với ảnh vật."""
     al = (cv2.resize(a[..., 3], None, fx=ss, fy=ss, interpolation=cv2.INTER_LINEAR) > 0.5).astype(np.float32)
     ny = neo[1] * ss
-    sx, sy = dai, dai * 0.45
+    sx, sy = dai * 0.3, dai * 0.45
     h, w = al.shape
     W = int(w + h * sx + 4 * ss) // ss * ss
     H = int(ny + (ny + 4) * sy + 4 * ss) // ss * ss
@@ -464,6 +465,21 @@ def main():
         ox, oy = int(round(vv["x"] * K - neo[0])), int(round(vv["y"] * K - neo[1]))
         if b.get("kieu") == "chieu":
             dan_max(bong, chieu_bong(a, neo, b.get("dai", 0.6)) * 0.5, ox, oy)
+        elif b.get("kieu") == "duoi":
+            # nhà, quầy, ghế vẽ chính diện: dải bóng bo góc ngay dưới chân, rộng bằng phần đặc ở đáy hình, sâu `cao` ô
+            al = a[..., 3] > 0.5
+            ys_, xs_ = np.nonzero(al)
+            day = ys_.max()
+            o_ = xs_[ys_ >= day - max(3, 0.08 * (day - ys_.min()))]
+            x0, x1 = ox + o_.min() + 2 * K, ox + o_.max() - 2 * K
+            y0, y1 = int(vv["y"] * K - 3 * K), int(vv["y"] * K + b.get("cao", 8) * K)
+            r = min(6 * K, (y1 - y0) / 2)
+            qx0, qx1, qy0, qy1 = max(0, x0 - 4), min(PW, x1 + 4), max(0, y0 - 4), min(PH, y1 + 4)
+            xx, yy = X[qy0:qy1, qx0:qx1], Y[qy0:qy1, qx0:qx1]
+            dxr = np.maximum(np.maximum(x0 + r - xx, xx - (x1 - r)), 0)
+            dyr = np.maximum(np.maximum(y0 + r - yy, yy - (y1 - r)), 0)
+            sd = np.sqrt(dxr ** 2 + dyr ** 2) - r
+            bong[qy0:qy1, qx0:qx1] = np.maximum(bong[qy0:qy1, qx0:qx1], mc.mep(sd, 1.2) * 0.45)
         elif b.get("kieu") == "elip":
             rx, ry = b["r"]
             cx, cy = (vv["x"] + b.get("dx", 0)) * K, vv["y"] * K

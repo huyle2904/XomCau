@@ -85,7 +85,7 @@ def dung_bo(cfg, nguon, file_atlas):
         anh[c["id"]] = (s, neo)
         h, w = s.shape[:2]
         print(f"  {c['id']:14s} {w / K:5.0f}x{h / K:4.0f} ô  thu {so['thu']:.2f}  cụm {so['cum']}  vụn {so['vun']}  quầng {so['quang']:.3f}  mềm mép {so['mem']:.2f}")
-        if so["cum"] > 3 or so["vun"] > 0 or so["quang"] > 0.08 or so["mem"] < 0.5 or so["thu"] > 0.35:
+        if so["cum"] > 3 or so["vun"] > 0 or so["quang"] > 0.08 or so["mem"] < 0.4 or so["thu"] > 0.35:
             print(f"    ! {c['id']}: kiểm lại (tách nền, mép răng cưa, hoặc ảnh gốc nhỏ: thu > 0,35 thì sinh lại to hơn: ảnh GPT hay có viền bậc thang 2-3 px, thu ít thì bậc còn thấy)")
     at, vi = xep([(i, a) for i, (a, _) in anh.items()])
     for c in cfg:

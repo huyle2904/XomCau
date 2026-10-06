@@ -154,8 +154,8 @@
       "mo": true,
       "neoDay": 4,
       "bong": {
-        "kieu": "chieu",
-        "dai": 0.3
+        "kieu": "duoi",
+        "cao": 10
       }
     }
   ],
@@ -172,7 +172,7 @@
     { "id": "choi-nghi", "x": 600, "y": 560, "lat": true },
     { "id": "cot-den", "x": 668, "y": 580 },
     { "id": "cot-den", "x": 668, "y": 742 },
-    { "id": "ghe-da", "x": 630, "y": 660 },
+    { "id": "ghe-da", "x": 612, "y": 660 },
     { "id": "choi-la", "x": 1140, "y": 330 },
     { "id": "ghe-bo", "x": 1184, "y": 344 },
     { "id": "ghe-bo", "x": 1206, "y": 360 },
