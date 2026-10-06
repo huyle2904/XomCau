@@ -1,9 +1,11 @@
 """So phân bố chọn loài của máy chủ (rieng.kt_chon_loai) với game/luat-cau.js chonLoai, và gieo đủ mọi map, loại nước.
 
 Mỗi ngữ cảnh (map, loại nước, mồi, quăng đẹp, trời đổi) bốc N lần ở mỗi bên; báo khoảng cách biến thiên toàn phần (TVD) và
-lệch lớn nhất của từng loài. Hai bên cùng luật thì TVD chỉ là nhiễu bốc mẫu (khoảng 0,02 với N = 20000).
+lệch lớn nhất của một loài tính theo độ lệch chuẩn của bốc mẫu (z). Hai bên cùng luật thì z thường dưới 3 (nhiều ngữ cảnh, nhiều
+loài nên đôi lúc gần 4 là nhiễu); lệch luật thật cho z lớn và lặp lại khi chạy lại ngữ cảnh đó với N lớn hơn.
 Rồi gọi rieng.kt_gieo ở mọi map, mọi loại nước (giờ máy chủ, không vé): loài trả về phải thuộc map hoặc lễ, không null.
-Chạy lại sau khi sửa luật ở game/luat-cau.js hay migration kinh tế. Chạy: python choi-chung/cong-cu/thu_kinh_te.py [N]
+Chạy lại sau khi sửa luật ở game/luat-cau.js hay migration kinh tế.
+Chạy: python choi-chung/cong-cu/thu_kinh_te.py [N] [lọc tên ngữ cảnh]
 """
 from __future__ import annotations
 
@@ -19,24 +21,32 @@ from supabase_quan_tri import sql  # noqa: E402
 JS = str(CHOI_CHUNG / "cong-cu" / "thu_kinh_te.mjs")
 
 
+def chay(*args: str, vao: str | None = None) -> str:
+    return subprocess.run(["node", JS, *args], input=vao, capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+
 def main() -> None:
     n = int(sys.argv[1]) if len(sys.argv) > 1 else 20000
-    ngu = json.loads(subprocess.run(["node", JS, "ngu-canh"], capture_output=True, text=True, encoding="utf-8", check=True).stdout)
-    js = json.loads(subprocess.run(["node", JS, "js", str(n)], input=json.dumps(ngu), capture_output=True, text=True,
-                                   encoding="utf-8", check=True).stdout)
+    loc = sys.argv[2] if len(sys.argv) > 2 else ""
+    ngu = [c for c in json.loads(chay("ngu-canh")) if loc in c["ten"]]
+    js = json.loads(chay("js", str(n), vao=json.dumps(ngu)))
     xau = 0
     for c in ngu:
-        q = (f"select x, count(*) so from (select rieng.kt_chon_loai($j${json.dumps(c['ds'])}$j$::jsonb, "
-             f"{('$j$' + json.dumps(c['moi']) + '$j$::jsonb') if c['moi'] else 'null'}, $j${json.dumps(c['can'])}$j$::jsonb, "
-             f"{'true' if c['dep'] else 'false'}) x from generate_series(1, {n})) y group by x")
+        moi = f"$j${json.dumps(c['moi'])}$j$::jsonb" if c["moi"] else "null"
+        q = (f"select x, count(*) so from (select rieng.kt_chon_loai($j${json.dumps(c['ds'])}$j$::jsonb, {moi}, "
+             f"$j${json.dumps(c['can'])}$j$::jsonb, {'true' if c['dep'] else 'false'}) x from generate_series(1, {n})) y group by x")
         sv = {r["x"]: r["so"] for r in sql(q)}
         a = js[c["ten"]]
         ids = set(a) | set(sv)
         tvd = sum(abs(a.get(i, 0) - sv.get(i, 0)) for i in ids) / (2 * n)
-        lech = max(ids, key=lambda i: abs(a.get(i, 0) - sv.get(i, 0)))
-        dat = tvd < 0.03
+        zi = {i: abs(a.get(i, 0) - sv.get(i, 0)) / max(1, a.get(i, 0) + sv.get(i, 0)) ** 0.5 for i in ids}
+        lech = max(ids, key=zi.get)
+        dat = zi[lech] < 4.5
         xau += not dat
-        print(f"{'OK ' if dat else 'LECH'} {c['ten']:<44} TVD {tvd:.3f}  lệch nhất {lech}: JS {a.get(lech, 0)} / SQL {sv.get(lech, 0)}")
+        print(f"{'OK ' if dat else 'LECH'} {c['ten']:<44} TVD {tvd:.3f}  z lớn nhất {zi[lech]:.1f} "
+              f"({lech}: JS {a.get(lech, 0)} / SQL {sv.get(lech, 0)})")
+    if loc:
+        sys.exit(1 if xau else 0)
     sv_loai = json.loads((SINH_VAT / "du-lieu.json").read_text(encoding="utf-8"))
     nuoc_map = sql("select du from public.kt_du_lieu where khoa = 'nuocMap'")[0]["du"]
     for m, ds in nuoc_map.items():

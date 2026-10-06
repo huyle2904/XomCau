@@ -137,8 +137,8 @@ export function taoKinhTe({ D, S, G, khu, tat = false, thongBao = () => {}, khiA
     apLai: () => anhCuoi && ap(anhCuoi),
     batHien: () => { hien = true; },
     // khoá kinh tế (ảnh cuối của máy chủ) bỏ khỏi ban_luu: chỉ khi cả khu that đã bật (ban_luu dùng chung mọi khu; bỏ sớm thì
-    // bản main ở khu that thấy mất xu, cá của tài khoản vừa thử khu thu)
-    boKhoa: () => (bat && khuBat.includes('that') && anhCuoi ? Object.keys(anhCuoi) : []),
+    // bản main ở khu that thấy mất xu, cá của tài khoản vừa thử khu thu). Khoá trộn (GOP_NONG) giữ lại: trong đó có phần chỉ máy giữ.
+    boKhoa: () => (bat && khuBat.includes('that') && anhCuoi ? Object.keys(anhCuoi).filter((k) => !GOP_NONG.includes(k)) : []),
     // kiểm tra tự động: thời gian các lệnh gần nhất
     thongKe: () => {
       const ms = doDo.map(([, m]) => m).sort((a, b) => a - b);
