@@ -445,7 +445,9 @@ const veLai = () => mo(dangMoTen, tham);
 export function capNhatHud() {
   $('#ten-toi').textContent = S.ten;
   $('#danh-hieu-toi').textContent = S.danhHieu;
-  $('#so-xu').textContent = so(S.xu);
+  const soXu = $('#so-xu');
+  soXu.textContent = so(S.xu);
+  soXu.classList.toggle('dai', S.xu >= 1_000_000); // từ 7 chữ số (1.000.000) thu chữ một nấc cho vừa ô
   $('#so-moi-hud').textContent = S.soMoi[S.moi];
   $('#so-moi-nut').textContent = S.soMoi[S.moi];
   const moi = MOI.find((m) => m.id === S.moi);

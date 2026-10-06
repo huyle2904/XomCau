@@ -1384,9 +1384,12 @@ document.addEventListener('pointerover', (e) => {
   const el = e.target.closest('[data-chu-thich]');
   if (!el || e.pointerType === 'touch') return;
   const r = el.getBoundingClientRect();
+  // nút HUD trên (bảng 8 nút, thẻ người chơi, hàng chip) thì chú thích nằm dưới nút, không đè ô xu hay hàng trên
+  const duoi = !!el.closest('.bang-menu, .the-nguoi-choi, .dong-cho-o');
   chuThich.innerHTML = el.dataset.chuThich;
+  chuThich.classList.toggle('duoi', duoi);
   chuThich.style.left = `${(r.left + r.width / 2) / k}px`;
-  chuThich.style.top = `${r.top / k}px`;
+  chuThich.style.top = `${(duoi ? r.bottom : r.top) / k}px`;
   chuThich.hidden = false;
 });
 document.addEventListener('pointerout', (e) => {
