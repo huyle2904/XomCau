@@ -1,5 +1,6 @@
 // Đường chạy và dữ liệu JSON của game: mỗi loại dữ liệu có đúng một nguồn.
 //   npc/du-lieu.json       NPC: tên, bộ đồ, vai, chợ, lời thoại (npc/README.md)
+//   npc/nguoi-cau.json     người câu đặt sẵn mỗi map: tên kiểu tài khoản thật, danh hiệu, bộ đồ, chỗ đứng gần (npc/README.md)
 //   vat-pham/du-lieu.json  cần, skin, mồi, vật liệu, giá và phát hành đồ mặc, bạn đồng hành (vat-pham/README.md)
 //   sinh-vat/du-lieu.json  mọi sinh vật: tên, độ hiếm, map, nước, cm, giá, hành vi, câu meme (sinh-vat/README.md)
 //   gui/du-lieu.json       mẹo (màn tải, màn xe buýt), số đo ảnh màn tải (gui/README.md)
@@ -65,10 +66,10 @@ async function docJson(tuGame) {
 }
 
 let da = null;
-// { npc, vatPham, sinhVat }: đọc một lần, các nơi gọi dùng chung
+// { npc, nguoiCau, vatPham, sinhVat }: đọc một lần, các nơi gọi dùng chung
 export function taiDuLieu() {
-  da ||= Promise.all([docJson('../npc/du-lieu.json'), docJson('../vat-pham/du-lieu.json'), docJson('../sinh-vat/du-lieu.json')])
-    .then(([npc, vatPham, sinhVat]) => ({ npc, vatPham, sinhVat }));
+  da ||= Promise.all([docJson('../npc/du-lieu.json'), docJson('../npc/nguoi-cau.json'), docJson('../vat-pham/du-lieu.json'), docJson('../sinh-vat/du-lieu.json')])
+    .then(([npc, nguoiCau, vatPham, sinhVat]) => ({ npc, nguoiCau, vatPham, sinhVat }));
   return da;
 }
 

@@ -53,7 +53,7 @@ import { baoLoi, batVanHanh, daVaoGame, xongTai } from './van-hanh.js';
 import { taoQuaTang } from './qua-tang.js';
 import { Rectangle } from './vendor/pixi-8.21.0.min.js';
 
-const { npc: NPC, vatPham: VP } = await taiDuLieu();
+const { npc: NPC, nguoiCau: NGUOI_CAU, vatPham: VP } = await taiDuLieu();
 
 const query = new URLSearchParams(location.search);
 const DEV = query.get('dev') === '1';
@@ -254,17 +254,24 @@ function chonNguoiGia(M, def) {
 }
 
 // ---------- người câu giả trên map lưới ô ----------
-// Không tham số: NGUOI_MAC_DINH người đứng câu (như bản cũ). ?nguoi=N: khoảng một nửa đứng câu rải dọc bờ, cách nhau khoảng
-// 46 ô (tối thiểu hạ dần nếu bờ không đủ chỗ), số còn lại đi lại giữa các điểm đến (sân, lối, quán). Mỗi người một rig,
-// tóc, bộ đồ và tên riêng.
+// Không tham số: người câu đặt sẵn của map (npc/nguoi-cau.json: tên kiểu tài khoản thật, danh hiệu, nhãn như người chơi thật) đứng
+// câu; map không có danh sách thì NGUOI_MAC_DINH người tên dân xóm. ?nguoi=N: N người tên dân xóm, khoảng một nửa đứng câu rải dọc
+// bờ, cách nhau khoảng 46 ô (tối thiểu hạ dần nếu bờ không đủ chỗ), số còn lại đi lại giữa các điểm đến (sân, lối, quán). Mỗi người
+// một rig, tóc, bộ đồ và tên riêng.
 const NGUOI_MAC_DINH = 4;
 const KHOANG_CACH_CAU = 46;
 // Bộ đồ người câu giả: mọi món của rig đã phát hành (vat-pham/du-lieu.json `do`: món `phatHanh: false` là đồ riêng của
-// NPC, người giả không mặc); nón có thể không đội; mặt: một nửa theo tóc (null), còn lại bốc đều các gương mặt.
-const doNguoi = () => ({
-  ...Object.fromEntries(O_DO.map((o) => [o, [...(o === 'non' ? [null] : []), ...rig.tuDo[o].map((m) => m.id).filter((id) => VP.do[id]?.phatHanh !== false)]])),
-  mat: [...rig.guongMat.map(() => null), ...rig.guongMat.map((m) => m.id)],
-});
+// NPC, người giả không mặc), trừ món riêng của người câu đặt sẵn (bộ Luffy, người nhện ở bến đá; món mặc định vẫn bốc);
+// nón có thể không đội; mặt: một nửa theo tóc (null), còn lại bốc đều các gương mặt.
+const doDatSan = () => new Set(Object.values(NGUOI_CAU.map || {}).flat().flatMap((d) => Object.entries(d.tp || {}))
+  .filter(([o, id]) => o !== 'mat' && !Object.values(rig.macDinh).some((m) => m[o] === id)).map(([, id]) => id));
+const doNguoi = () => {
+  const rieng = doDatSan();
+  return {
+    ...Object.fromEntries(O_DO.map((o) => [o, [...(o === 'non' ? [null] : []), ...rig.tuDo[o].map((m) => m.id).filter((id) => VP.do[id]?.phatHanh !== false && !rieng.has(id))]])),
+    mat: [...rig.guongMat.map(() => null), ...rig.guongMat.map((m) => m.id)],
+  };
+};
 // Tên người câu giả kiểu dân xóm (xưng hô + tên gọi ở nhà), không hậu tố vùng miền, không danh hiệu, nhãn mờ như nhãn NPC
 // (lớp `gia`): người chơi thật có tên tự đặt kèm danh hiệu nên không lẫn với người câu giả (tai-lieu/danh-gia/choi-thu-02.md).
 const XUNG_NGUOI = ['Cô', 'Chú', 'Bác', 'Dì', 'Thím', 'Anh', 'Chị', 'Bé', 'Cậu', 'Mợ'];
@@ -303,13 +310,20 @@ function taoHoSoNguoi(n, rng) {
   }
   return ra;
 }
+// hồ sơ người câu đặt sẵn: nhãn như người chơi thật (`nhuThat`); bộ đồ, cần thiếu thì lấy từ hồ sơ bốc ngẫu nhiên (không trùng bộ)
+function hoSoDatSan(ds, rng) {
+  const ngau = taoHoSoNguoi(ds.length, rng);
+  return ds.map((d, i) => ({ ten: d.ten, danhHieu: d.danhHieu || '', nhuThat: true, tp: d.tp || ngau[i].tp, kieuCan: d.can || ngau[i].kieuCan }));
+}
 
 // Chỗ người câu giả không đứng câu, không lấy làm điểm đến: chỗ xuất hiện (spawn, cổng) và vùng hướng dẫn người mới (điểm và
 // NPC đích của chuỗi Ông Ba ở map này, nhiem-vu.js), để người mới tới bến đá, quán nước không thấy một đám người đứng sẵn.
+// Người câu đặt sẵn có `gan` được đứng trong vùng hướng dẫn (người dùng đặt ở bến đá), vẫn tránh chỗ xuất hiện.
 const XA_CHO_XUAT_HIEN = 90; // ô
 const XA_HUONG_DAN = 130; // ô: bến đá trước cây gạo rộng khoảng 200 ô, chừa thêm một thân người mỗi bên
-function vungTranh(M, def) {
-  const ds = [def.spawn, ...(def.cong || []).map((c) => c.spawn)].filter(Boolean).map((p) => ({ x: p.x, y: p.y, r: XA_CHO_XUAT_HIEN }));
+const vungXuatHien = (def) => [def.spawn, ...(def.cong || []).map((c) => c.spawn)].filter(Boolean).map((p) => ({ x: p.x, y: p.y, r: XA_CHO_XUAT_HIEN }));
+function vungHuongDan(M, def) {
+  const ds = [];
   for (const v of NV.CHUOI) {
     const d = v.dich;
     if (d?.diem && (!d.map || d.map === M.id)) ds.push({ x: d.diem[0], y: d.diem[1], r: XA_HUONG_DAN });
@@ -318,6 +332,7 @@ function vungTranh(M, def) {
   }
   return ds;
 }
+const vungTranh = (M, def) => [...vungXuatHien(def), ...vungHuongDan(M, def)];
 const trongVungTranh = (ds, x, y) => ds.some((p) => Math.hypot(p.x - x, p.y - y) < p.r);
 
 // điểm đến của người đi lại: trước mặt NPC, trước các vật trong DIEM_DEN, vài chỗ đi được xa nước, trừ vùng tránh;
@@ -342,39 +357,55 @@ function diemDiLai(M, def, rng) {
 
 function chonNguoiGiaO(M, def) {
   const rng = taoNgauNhien((Math.random() * 2 ** 32) >>> 0);
-  const tong = NGUOI > 0 ? NGUOI : NGUOI_MAC_DINH;
+  const datSan = NGUOI > 0 ? null : NGUOI_CAU.map?.[M.id];
+  const tong = datSan ? datSan.length : NGUOI > 0 ? NGUOI : NGUOI_MAC_DINH;
   const soCau = NGUOI > 0 ? Math.ceil(tong / 2) : tong;
   const soDi = tong - soCau;
-  const tranh = [...(def.npc || []).map((p) => ({ x: p.x, y: p.y, r: 60 })), ...vungTranh(M, def)];
+  const hoSo = datSan ? hoSoDatSan(datSan, rng) : taoHoSoNguoi(tong, rng);
+  const gan = datSan ? datSan.map((d) => d.gan) : [];
+  const npc = (def.npc || []).map((p) => ({ x: p.x, y: p.y, r: 60 }));
+  const xuatHien = vungXuatHien(def);
+  const huongDan = vungHuongDan(M, def);
   // hình người (ô quanh chân) đè hình vật map: đứng sau vật (vật vẽ đè lên người) hoặc trước vật thấp (chó nằm, chõng, ghế: người che
   // mất vật) thì bỏ; đứng trước vật cao (cây, nhà) thì được
   const deVat = (x, y) => M.vats.some(({ y: vy, anh: [a, b, c, d] }) => x - 17 < c && a < x + 17 && y - 58 < d && b < y && (y <= vy || d - b <= 64));
-  // chỗ đứng câu: đi được, cách mép nước 3-22 ô (câu được từ 30 ô), xa NPC, chỗ xuất hiện, vùng hướng dẫn, không đè vật
-  const ung = [];
+  // chỗ đứng câu: đi được, cách mép nước 3-22 ô (câu được từ 30 ô), xa NPC, chỗ xuất hiện, không đè vật; `ung` thêm ngoài vùng hướng
+  // dẫn, `ungGan` (người có `gan`) được trong vùng hướng dẫn
+  const ung = [], ungGan = [];
   for (let y = 6; y < M.cao; y += 6) {
     for (let x = 6; x < M.rong; x += 6) {
       const d = M.nuocO.khoangCach(x, y);
       if (d < 3 || d > 22 || !M.vaCham.chanDiDuoc(x, y)) continue;
-      if (!trongVungTranh(tranh, x, y) && !deVat(x, y)) ung.push({ x, y });
+      if (trongVungTranh(npc, x, y) || trongVungTranh(xuatHien, x, y) || deVat(x, y)) continue;
+      ungGan.push({ x, y });
+      if (!trongVungTranh(huongDan, x, y)) ung.push({ x, y });
     }
   }
   ung.sort(() => rng() - 0.5);
-  const chon = [];
+  const cho = new Array(soCau).fill(null);
+  const xaCho = (c, kc) => cho.every((p) => !p || Math.hypot(p.x - c.x, p.y - c.y) >= kc);
+  gan.slice(0, soCau).forEach((g, i) => {
+    if (!g) return;
+    const kcG = (c) => Math.hypot(c.x - g[0], c.y - g[1]);
+    for (const c of [...ungGan].sort((a, b) => kcG(a) - kcG(b))) {
+      if (!xaCho(c, KHOANG_CACH_CAU)) continue;
+      if ((cho[i] = cauCa.datNguoiGiaO(M, c.x, c.y, rng))) break;
+    }
+  });
+  const conTrong = () => cho.findIndex((d, i) => !d && !gan[i]);
   for (const kc of [KHOANG_CACH_CAU, 38, 30, 22, 14]) {
     for (const c of ung) {
-      if (chon.length >= soCau) break;
-      if (chon.some((p) => Math.hypot(p.x - c.x, p.y - c.y) < kc)) continue;
-      const d = cauCa.datNguoiGiaO(M, c.x, c.y, rng);
-      if (d) chon.push(d);
+      const i = conTrong();
+      if (i < 0) break;
+      if (xaCho(c, kc)) cho[i] = cauCa.datNguoiGiaO(M, c.x, c.y, rng);
     }
-    if (chon.length >= soCau) break;
+    if (conTrong() < 0) break;
   }
-  const hoSo = taoHoSoNguoi(chon.length + soDi, rng);
-  const ra = chon.map((d, i) => ({ id: `nguoi-${i}`, ...hoSo[i], ...d, gia: true }));
+  const ra = cho.flatMap((d, i) => (d ? [{ id: `nguoi-${i}`, ...hoSo[i], ...d, gia: true }] : []));
   const diem = soDi ? diemDiLai(M, def, rng) : [];
   for (let i = 0; i < soDi && diem.length; i++) {
     const p = diem[Math.floor(rng() * diem.length)];
-    ra.push({ id: `nguoi-di-${i}`, ...hoSo[chon.length + i], x: p.x, y: p.y, huong: 'xuong', gia: true, di: true, diem });
+    ra.push({ id: `nguoi-di-${i}`, ...hoSo[soCau + i], x: p.x, y: p.y, huong: 'xuong', gia: true, di: true, diem });
   }
   return ra;
 }
@@ -481,7 +512,8 @@ const canh = await taoCanh({
   ghiLoi,
   heSoNhan: () => k,
   coDieuKhien,
-  taoNhanNpc: (n) => (n.laNpc ? taoTen(n.ten || n.id, '', 'npc') : n.dong ? taoTen(n.ten, n.vai, 'npc') : n.gia ? taoTen(n.ten, '', 'gia') : taoTen(n.ten, n.danhHieu)),
+  // người câu đặt sẵn (`nhuThat`) mang nhãn như người chơi thật; người câu giả tên dân xóm nhãn mờ `gia`
+  taoNhanNpc: (n) => (n.laNpc ? taoTen(n.ten || n.id, '', 'npc') : n.dong ? taoTen(n.ten, n.vai, 'npc') : n.gia && !n.nhuThat ? taoTen(n.ten, '', 'gia') : taoTen(n.ten, n.danhHieu)),
   themNguoi: (M, def) => (MAP_NHA[M.id] ? [] : M.o ? chonNguoiGiaO(M, def) : chonNguoiGia(M, def)), // trong nhà không có người câu giả
   npcThem: (M, def) => npcThu(M, def),
   capNhatNguoi: (n, dt, thay) => (n.dong ? npcDong.capNhatNguoi(n, dt, thay) : n.that ? choiChung.capNhatNguoi(n, dt, thay) : cauCa.capNhatNguoi(n, dt, thay)),
@@ -1635,7 +1667,7 @@ function giuNhanCong(x, y, el) {
 }
 
 // Nhãn tên trên đầu gọn, không chồng: NPC chỉ hiện tên ("!" khi NPC có việc cho mình ở chuỗi người mới, vai khi lại gần); người
-// câu giả chỉ hiện tên khi lại gần, người chơi thật (choi-chung.js) ở xa vẫn hiện. Tên mình không bao giờ bị ẩn (chỉ nhường chỗ
+// câu giả tên dân xóm chỉ hiện tên khi lại gần, người chơi thật (choi-chung.js) và người câu đặt sẵn (`nhuThat`) ở xa vẫn hiện. Tên mình không bao giờ bị ẩn (chỉ nhường chỗ
 // cho thước lực, bảng kéo lúc câu): chồng lên nhãn NPC thì đẩy lên trên nhãn NPC; nhãn người khác chồng lên nhãn đã đặt (NPC,
 // tên mình, rồi người gần trước) thì ẩn, kể cả người thật đứng chồng lên nhau ở chỗ xuất hiện. Vị trí nhãn lấy từ
 // canh.datNhanMan (el._dn: x, y, w, h px thiết bị) vừa đặt trong khung này.
@@ -1650,7 +1682,7 @@ function veNhanNguoi() {
     if (n.laNpc) {
       const vai = d < GAN_VAI * u ? NPC[n.id]?.vai : '';
       datChu(n.nhan, `<span class="chu-ten">${n.ten}</span>${NV.coViecVoi(n.id) || donHang?.coViec(n.id) ? '<span class="cham-npc">!</span>' : ''}${vai ? `<small>${vai}</small>` : ''}`);
-    } else if (!n.that && !n.dong && d > GAN_TEN * u) {
+    } else if (!n.that && !n.nhuThat && !n.dong && d > GAN_TEN * u) {
       n.nhan.hidden = true;
       continue;
     }

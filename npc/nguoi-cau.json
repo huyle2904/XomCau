@@ -1,0 +1,19 @@
+{
+ "ghiChu": "Người câu đặt sẵn mỗi map (npc/README.md mục nguoi-cau.json): tên kiểu tài khoản người chơi thật, danh hiệu, bộ đồ tp (thiếu thì bốc bộ đồ đã phát hành), cần, gan [x, y] đứng câu ở chỗ hợp lệ gần điểm đó nhất.",
+ "map": {
+  "ben-ong-ba": [
+   {"ten": "namtran1", "danhHieu": "Trùm Bến Cây Gạo", "tp": {"toc": "toc-ngan", "ao": "ao-luffy", "quan": "quan-luffy", "dep": "dep-rom-vang", "non": "mu-rom-luffy", "mat": "ngau"}, "can": "can-may", "gan": [700, 628]},
+   {"ten": "miumiu", "danhHieu": "Bạn Câu Chí Cốt", "tp": {"toc": "toc-ngan", "ao": "do-nguoi-nhen", "quan": "quan-dui-xanh", "dep": "dep-lao-xanh", "non": "mu-nguoi-nhen", "mat": "nam"}, "can": "skin-can-neon", "gan": [935, 628]}
+  ],
+  "pho-cau-son": [
+   {"ten": "cauconca", "danhHieu": "Tay Câu Phố Hồ"},
+   {"ten": "abcxyz", "danhHieu": "Tay Câu Mới"},
+   {"ten": "danhdaden", "danhHieu": "Khắc Tinh Cá Chép"}
+  ],
+  "doi-thong-thac-bac": [
+   {"ten": "thuanrua", "danhHieu": "Thánh Câu Rác"},
+   {"ten": "W4ve", "danhHieu": "Dân Khắp Xóm"},
+   {"ten": "TaoNe", "danhHieu": "Tay Câu Mới"}
+  ]
+ }
+}

@@ -15,6 +15,7 @@ Luật hình ảnh chung ở `AGENTS.md`.
 | --- | --- |
 | `du-lieu.json` | Nguồn duy nhất của thông tin NPC: tên, bộ đồ, vai, lời nói chuyện, cửa hàng, nhiệm vụ NPC giao (chuỗi người mới, việc ngày). |
 | `npc-dong.json` | NPC động: tên, vai, bộ đồ, kiểu hành vi, lịch, câu nói, thông số chích điện và nước động, tuyến xe máy mỗi map. Bỏ một nhân vật thì xoá đúng một mục trong `nhanVat`. |
+| `nguoi-cau.json` | Người câu đặt sẵn mỗi map (`map.<id map>`: danh sách): `ten` kiểu tài khoản người chơi thật, `danhHieu` (tên một danh hiệu có thật), `tp` (bộ đồ đủ ô cả `mat`; thiếu thì bốc bộ đồ đã phát hành, trừ món riêng trong `tp` của người khác ở file này), `can`, `gan` `[x, y]` (đứng câu ở chỗ hợp lệ gần điểm đó nhất, được vào vùng hướng dẫn bến đá). Nhãn trên đầu như người chơi thật (tên trắng, danh hiệu vàng, ở xa vẫn hiện); câu cá, báo cá như người câu giả; mỗi người chơi thật cùng map thay một người. Hiện có: Bến Cây Gạo namtran1 (bộ Luffy), miumiu (đồ người nhện) hai bên bến đá; Phố Cầu Son cauconca, abcxyz, danhdaden; Đồi Thông Thác Bạc thuanrua, W4ve, TaoNe. |
 | `map/<id>/<id>.json`, mục `npc` | Chỗ đứng: `id`, `x`, `y`, `huong`, `viec`. Không ghi tên hay bộ đồ ở đây. |
 | `nhan-vat/du-lieu.json` | Danh mục đồ mặc được (id, tên tóc, áo, quần, dép, nón) và gương mặt để chọn bộ đồ. |
 | `vat-pham/du-lieu.json`, mục `do` | Món nào chưa phát hành (`phatHanh: false`) thì người chơi và người câu giả không mặc; NPC vẫn mặc. |
