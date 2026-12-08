@@ -79,7 +79,7 @@ if (MEM) document.body.classList.add('mem-ui');
 if (DEMO) document.body.classList.add('demo-ui');
 // map nhà riêng theo cấp (vat-pham/du-lieu.json `nha`): cảnh nạp được nhưng không ở Bản đồ, link mời (du-lieu.js mapNha)
 const MAP_NHA = Object.fromEntries((VP.nha || []).map((n) => [n.map, DUONG.mapNha(n.map)]));
-const KHOA_LUU = DEMO ? 'xom-cau:demo:v1' : MEM ? 'xom-cau:choi:mem' : 'xom-cau:choi:v1';
+const KHOA_LUU = DEMO ? 'xom-cau:demo:v2' : MEM ? 'xom-cau:choi:mem' : 'xom-cau:choi:v1';
 const ICON = DUONG.icon;
 const $ = (s) => document.querySelector(s);
 const chon1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
@@ -146,7 +146,7 @@ if (DEMO && luu) {
   if (S.danhHieu === 'Novice Fisher' || S.danhHieu === 'Tay Câu Mới') S.danhHieu = tr('Novice Fisher', 'Tay Câu Mới');
 }
 if (MEM && !luu) {
-  const macDinh = { toc: 'toc-ngan', ao: 'ao-luffy', quan: 'quan-luffy', dep: 'dep-rom-vang', non: 'mu-rom-luffy', mat: 'nam' };
+  const macDinh = { toc: 'toc-ngan', ao: 'ao-ba-lo-trang', quan: 'quan-dui-xanh', dep: 'dep-rom-vang', non: null, mat: 'nam' };
   // Mở sẵn bộ trang phục mềm tiêu biểu, toàn bộ thú cưng mềm và xe mềm để thử ngay
   const doThu = [
     'toc-ngan', 'toc-duoi-ngua', 'toc-mai-bang', 'toc-xoan',

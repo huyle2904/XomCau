@@ -91,11 +91,12 @@ def tach_3_huong(ten_file: str) -> dict[str, np.ndarray]:
         nw, nh = round(cw * sc), CAO_GOC
         im_r = np.array(M.thu_premul(crop, nw, nh))
         cv = np.zeros((CAN_H, CAN_W, 4), dtype=np.uint8)
-        # Căn giữa theo trọng tâm ngang của phần thân/chân (y 45%..95%) để không bị đuôi tóc lệch tâm
-        m_than = im_r[int(nh * 0.45):int(nh * 0.95), :, 3] > 20
-        xs_t = np.where(m_than.any(0))[0]
+        # Căn giữa ngang theo dải cổ chân/bàn chân (y 85%..96%) để đuôi tóc hay váy xoè không làm lệch ngang 3 phom
+        m_chan = im_r[int(nh * 0.85):int(nh * 0.96), :, 3] > 20
+        xs_t = np.where(m_chan.any(0))[0]
         cx_crop = int(round(0.5 * (xs_t.min() + xs_t.max()))) if len(xs_t) else nw // 2
-        dx = AX_GOC - cx_crop
+        target_cx = (AX_GOC - 7) if hg == "trai" else AX_GOC
+        dx = target_cx - cx_crop
         dy = AY_GOC - nh
         sx0, sx1 = max(0, -dx), min(nw, CAN_W - dx)
         sy0, sy1 = max(0, -dy), min(nh, CAN_H - dy)
@@ -117,14 +118,14 @@ def to_hsv_mask_recolor(
     out = rgba.copy()
     rgb = rgba[..., :3]
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV).astype(np.float32)
-    # Không đụng pixel viền tối (V < 95) hoặc trong suốt
+    # Không đụng pixel viền tối #3F2E2B (luma < 62) hoặc trong suốt; vẫn đổi màu nếp gấp vải tối
     luma = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
-    m = mask & (rgba[..., 3] > 15) & (luma > 88)
+    m = mask & (rgba[..., 3] > 15) & (luma > 64)
     if not m.any():
         return out
     # Mở rộng mượt nhẹ ở mép vùng vải để không lộ viền màu cũ
-    w = ndimage.gaussian_filter(m.astype(np.float32), 0.7)
-    w = np.clip(w, 0.0, 1.0) * (luma > 82) * (rgba[..., 3] > 10)
+    w = ndimage.gaussian_filter(m.astype(np.float32), 0.8)
+    w = np.clip(w, 0.0, 1.0) * (luma > 60) * (rgba[..., 3] > 10)
     h2, s2, v2 = hsv[..., 0].copy(), hsv[..., 1].copy(), hsv[..., 2].copy()
     if hue_target is not None:
         h2 = np.full_like(h2, hue_target % 180.0)
@@ -159,9 +160,16 @@ def la_toc_nau(rgb: np.ndarray) -> np.ndarray:
 
 
 def la_ao_do_gile(rgb: np.ndarray) -> np.ndarray:
-    """Áo gile đỏ san hô (nam-chuan), không bao giờ bắt nhầm da tay."""
+    """Áo gile đỏ san hô (nam-chuan, kể cả nếp gấp tối ở cổ/vai), không bắt nhầm da tay hay áo thun kem."""
     r, g, b = rgb[..., 0].astype(int), rgb[..., 1].astype(int), rgb[..., 2].astype(int)
-    return (r > 170) & (g < 130) & (b < 115) & (r - g > 68) & (r - b > 82) & (~la_da(rgb))
+    base = (r > 120) & (g < 140) & (b < 125) & (r - g > 38) & (r - b > 48) & (~la_da(rgb))
+    return base
+
+
+def la_ao_thun_kem(rgb: np.ndarray) -> np.ndarray:
+    """Vùng vải áo thun kem/trắng (không bắt da hay viền nâu)."""
+    r, g, b = rgb[..., 0].astype(int), rgb[..., 1].astype(int), rgb[..., 2].astype(int)
+    return (r > 175) & (g > 160) & (b > 125) & (r - b < 85) & (~la_da(rgb))
 
 
 def la_quan_jean(rgb: np.ndarray) -> np.ndarray:
@@ -267,67 +275,74 @@ def tao_dau_troc_va_toc(views_nam: dict, views_nu: dict, views_khoac: dict):
             res_len[yy > Y_CO + 18, 3] = 0
             dau_troc[hg] = res_len
         elif hg == "xuong":
-            # Đầu trọc mặt trước: giữ nguyên đường cằm, má, tai thật từ nam-chuan, vẽ sọ tròn mịn phía trên trán,
-            # xoá mắt/mày/miệng bằng inpaint da mịn để lắp mọi biểu cảm không bao giờ bị bóng ma!
+            # Đầu trọc mặt trước SẠCH TUYỆT ĐỐI: chỉ giữ da đầu/má/tai/cằm và cổ da trơn — TUYỆT ĐỐI không dính cổ áo gile hay sừng tóc trên tai!
             rgb = img[..., :3].copy()
             a = img[..., 3].copy()
             cx, cy = AX_GOC, Y0_GOC + 198
-            cranium = (((xx - cx) / 102.0) ** 2 + ((yy - cy) / 104.0) ** 2) <= 1.0
-            is_hair = la_toc_nau(rgb) & (yy < Y_CO - 5)
-            face_box = (xx >= cx - 86) & (xx <= cx + 86) & (yy >= Y0_GOC + 144) & (yy <= Y0_GOC + 278)
-            skin_px = la_da(rgb) & (a > 120) & (yy > Y0_GOC + 135) & (yy < Y_CO + 10)
+            cranium = (((xx - cx) / 100.0) ** 2 + ((yy - cy) / 103.0) ** 2) <= 1.0
+            jaw = (((xx - cx) / 96.0) ** 2 + ((yy - (Y0_GOC + 224)) / 80.0) ** 2) <= 1.0
+            ear_l = (((xx - (cx - 101)) / 22.0) ** 2 + ((yy - (Y0_GOC + 226)) / 27.0) ** 2) <= 1.0
+            ear_r = (((xx - (cx + 101)) / 22.0) ** 2 + ((yy - (Y0_GOC + 226)) / 27.0) ** 2) <= 1.0
+            neck_plug = (np.abs(xx - cx) <= 24) & (yy >= Y_CO - 14) & (yy <= Y_CO + 34)
+            skin_px = la_da(rgb) & (a > 120) & (yy > Y0_GOC + 145) & (yy < Y_CO - 4)
             skin_med = np.median(rgb[skin_px], axis=0).astype(np.uint8)
+            skin_shade = np.clip(skin_med.astype(int) - np.array([20, 26, 22]), 0, 255).astype(np.uint8)
             out = np.zeros((H, W, 4), dtype=np.uint8)
-            lower_face = head_mask & (yy >= Y0_GOC + 182) & (yy <= Y_CO + 16) & (~is_hair)
-            lower_face &= ~((yy > Y0_GOC + 248) & (np.abs(xx - cx) > 74))
-            keep_base = cranium | lower_face
-            neck_plug = (np.abs(xx - cx) <= 26) & (yy >= Y_CO - 10) & (yy <= Y_CO + 34)
-            keep_base |= neck_plug
+            keep_base = cranium | jaw | ear_l | ear_r | neck_plug
             out[keep_base, :3] = skin_med
             out[keep_base, 3] = 255
-            ear_region = head_mask & (yy >= Y0_GOC + 190) & (yy <= Y0_GOC + 266) & (np.abs(xx - cx) >= 88) & (np.abs(xx - cx) <= 135) & (~is_hair)
-            out[ear_region] = img[ear_region]
-            chin_band = head_mask & (yy >= Y0_GOC + 276) & (yy <= Y_CO + 20) & (np.abs(xx - cx) <= 84) & (~is_hair)
-            out[chin_band] = img[chin_band]
-            out[neck_plug & (yy >= Y_CO + 2), :3] = np.clip(skin_med.astype(int) - np.array([18, 22, 18]), 0, 255).astype(np.uint8)
-            smooth_face = face_box & cranium & (yy < Y0_GOC + 276)
-            out[smooth_face, :3] = skin_med
-            out[smooth_face, 3] = 255
+            # Đổ bóng cằm & cổ dịu cel-shaded đồng tông
+            out[(jaw | cranium) & (yy > Y0_GOC + 286), :3] = skin_shade
+            out[neck_plug & (yy >= Y_CO - 2), :3] = skin_shade
+            # Chép nét hốc tai trong mượt từ ảnh gốc (chỉ bên trong ellipse tai, bỏ sừng tóc ngoài)
+            ear_inner = (
+                ((((xx - (cx - 100)) / 15.0) ** 2 + ((yy - (Y0_GOC + 228)) / 18.0) ** 2) <= 1.0)
+                | ((((xx - (cx + 100)) / 15.0) ** 2 + ((yy - (Y0_GOC + 228)) / 18.0) ** 2) <= 1.0)
+            ) & (a > 120) & (~la_toc_nau(rgb))
+            out[ear_inner, :3] = rgb[ear_inner]
             out = M.lam_muot_mep(out, sigma=0.7, doc=0.4)
             out = M.gia_co_vien(out, do_day=6.5)
             pad = int(np.ceil(6.5)) + 3
             res_x = out[pad:pad + H, pad:pad + W]
-            # Cắt bỏ đúng nét viền ngang dưới đáy neck_plug, giữ đủ 26 px da cổ để khi đầu giật lên (cắn) vẫn kín hoàn toàn
-            res_x[yy > Y_CO + 26, 3] = 0
+            # Cắt bỏ đúng nét viền ngang dưới đáy neck_plug, giữ đủ 24 px da cổ sạch (0 pixel cổ áo đỏ!)
+            res_x[yy > Y_CO + 24, 3] = 0
             dau_troc[hg] = res_x
         else:  # trai
+            # Đầu trọc hướng ngang SẠCH TUYỆT ĐỐI: giữ dáng trán/mũi/má/cằm thật (<= Y_CO - 2), bỏ hoàn toàn sừng tóc trán, nét tóc trong mặt và cổ áo gile!
             rgb = img[..., :3].copy()
             a = img[..., 3].copy()
             cx_h, cy_h = AX_GOC - 8, Y0_GOC + 198
             cranium = (((xx - cx_h) / 96.0) ** 2 + ((yy - cy_h) / 102.0) ** 2) <= 1.0
             is_hair = la_toc_nau(rgb) & (yy < Y_CO - 2)
-            skin_px = la_da(rgb) & (a > 120) & (yy > Y0_GOC + 140) & (yy < Y_CO + 10)
+            is_cloth = la_ao_do_gile(rgb) | ((yy >= Y_CO - 6) & la_ao_thun_kem(rgb))
+            skin_px = la_da(rgb) & (a > 120) & (yy > Y0_GOC + 145) & (yy < Y_CO - 4)
             skin_med = np.median(rgb[skin_px], axis=0).astype(np.uint8)
+            skin_shade = np.clip(skin_med.astype(int) - np.array([20, 26, 22]), 0, 255).astype(np.uint8)
             out = np.zeros((H, W, 4), dtype=np.uint8)
-            face_real = head_mask & (yy >= Y0_GOC + 148) & (yy <= Y_CO + 16) & (xx <= AX_GOC + 60) & (~is_hair)
-            face_real &= ~((xx > AX_GOC + 30) & (yy > Y0_GOC + 245))
-            neck_plug = (xx >= AX_GOC - 36) & (xx <= AX_GOC + 20) & (yy >= Y_CO - 12) & (yy <= Y_CO + 34)
+            # Chỉ lấy đúng biên mặt mũi/má/cằm phía trước (y từ 198 tới Y_CO - 2, bỏ hoàn toàn lông mày/sừng tóc ở trán)
+            row_nose = np.where((la_da(rgb) & (a > 120))[Y0_GOC + 220])[0]
+            nose_x = int(row_nose.min()) if len(row_nose) else AX_GOC - 110
+            face_real = head_mask & (yy >= Y0_GOC + 200) & (yy <= Y_CO - 2) & (xx <= AX_GOC + 44) & (~is_hair) & (~is_cloth)
+            face_real &= ~((xx > AX_GOC + 24) & (yy > Y0_GOC + 245))
+            face_real &= ~((yy < Y0_GOC + 216) & (xx < nose_x + 14) & la_vien(rgb))
+            neck_plug = (xx >= AX_GOC - 26) & (xx <= AX_GOC + 16) & (yy >= Y_CO - 14) & (yy <= Y_CO + 34)
             keep = cranium | face_real | neck_plug
+            keep = ndimage.binary_fill_holes(keep)
+            keep = ndimage.binary_opening(keep, iterations=2)
+            keep = ndimage.binary_closing(keep, iterations=2)
             out[keep, :3] = skin_med
             out[keep, 3] = 255
-            out[face_real] = img[face_real]
-            row_nose = np.where(face_real[Y0_GOC + 220])[0]
-            nose_x = int(row_nose.min()) if len(row_nose) else AX_GOC - 110
-            erase_eye = (xx >= nose_x + 22) & (xx <= nose_x + 98) & (yy >= Y0_GOC + 148) & (yy <= Y0_GOC + 266) & face_real
-            erase_mouth = (xx >= nose_x + 12) & (xx <= nose_x + 62) & (yy >= Y0_GOC + 236) & (yy <= Y0_GOC + 272) & face_real
-            erase = (erase_eye | erase_mouth) & (~(la_vien(rgb) & (xx < nose_x + 18)))
-            out[erase, :3] = skin_med
-            out[neck_plug & (yy >= Y_CO + 2), :3] = np.clip(skin_med.astype(int) - np.array([18, 22, 18]), 0, 255).astype(np.uint8)
+            # Tô bóng cằm dưới & cổ
+            out[keep & (yy > Y0_GOC + 286) & (yy <= Y_CO + 2), :3] = skin_shade
+            out[neck_plug & (yy >= Y_CO - 2), :3] = skin_shade
+            # Chép hốc tai sạch ở hướng ngang (chỉ giữ vùng da/bóng tai trong, bỏ nét tóc ngoài)
+            ear_side = ((((xx - (AX_GOC + 24)) / 15.0) ** 2 + ((yy - (Y0_GOC + 230)) / 18.0) ** 2) <= 1.0) & (a > 120) & (~la_toc_nau(rgb)) & (~la_vien(rgb))
+            out[ear_side, :3] = rgb[ear_side]
             out = M.lam_muot_mep(out, sigma=0.7, doc=0.4)
             out = M.gia_co_vien(out, do_day=6.5)
             pad = int(np.ceil(6.5)) + 3
             res_t = out[pad:pad + H, pad:pad + W]
-            res_t[yy > Y_CO + 26, 3] = 0
+            res_t[yy > Y_CO + 24, 3] = 0
             dau_troc[hg] = res_t
 
     # --- 2. Tách tóc cực sạch từ 3 nguồn thật (nam, nữ đuôi ngựa, bob mái bằng) ---
@@ -710,22 +725,27 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
                 pant_near = ndimage.binary_dilation(pant_near, iterations=5) & (~la_da(rgb)) & (yy >= Y_EO - 14)
             else:
                 pant_near = np.zeros_like(a)
-            vest_skirt = la_ao_do_gile(rgb) | la_vay_xanh(rgb)
+            # Loại rìa vạt gile đỏ / váy xanh khỏi tay để khi giơ cá không dính mẩu vạt, NHƯNG giữ nguyên toàn bộ tay áo thun kem!
+            r_c, g_c, b_c = rgb[..., 0].astype(int), rgb[..., 1].astype(int), rgb[..., 2].astype(int)
+            gile_strict = (r_c > 170) & (g_c < 130) & (b_c < 115) & (r_c - g_c > 68) & (r_c - b_c > 82) & (~la_da(rgb))
+            vest_skirt = gile_strict | la_vay_xanh(rgb)
             if vest_skirt.any():
-                vest_skirt = ndimage.binary_dilation(vest_skirt, iterations=6) & (~la_da(rgb))
+                vest_skirt = ndimage.binary_dilation(vest_skirt, iterations=4) & (~la_da(rgb)) & (~la_ao_thun_kem(rgb))
             m_tay_a = body_m & (yy <= Y0_GOC + 568) & (xx <= x_cut_l[:, None]) & (~hair_big) & (~pant_near) & (~vest_skirt)
             m_tay_b = body_m & (yy <= Y0_GOC + 568) & (xx >= x_cut_r[:, None]) & (~hair_big) & (~pant_near) & (~vest_skirt)
-            # Giữ thành phần lớn nhất cho mỗi tay (bỏ mẩu rác)
+            # Giữ thành phần lớn (tay áo + cẳng tay) cho mỗi tay, chỉ bỏ mẩu vụn < 900 px
             for tag, m_arm, kx in (("tayA", m_tay_a, AX_GOC - 82), ("tayB", m_tay_b, AX_GOC + 82)):
                 lb, nb = ndimage.label(m_arm)
                 if nb > 1:
                     sz = ndimage.sum_labels(np.ones_like(m_arm, int), lb, range(1, nb + 1))
-                    m_arm = lb == (1 + int(np.argmax(sz)))
+                    keep_ids = [i for i, s in enumerate(sz, 1) if s >= 900]
+                    if not keep_ids:
+                        keep_ids = [1 + int(np.argmax(sz))]
+                    m_arm = np.isin(lb, keep_ids)
                 arm_im = np.zeros_like(img)
-                # Mép cắt mềm nhẹ dọc ranh vai để lồng dưới thân
                 arm_im[m_arm] = img[m_arm]
-                # Thêm đĩa khớp tròn quanh vai (lấp kín khe nách khi giơ tay ±95°)
-                arm_im = _them_dia_khop(arm_im, kx, Y_VAI, r=36, y_min_cap=Y0_GOC + 325)
+                # Thêm đĩa khớp tròn quanh vai (giấu gọn dưới vai khi đứng, vẫn lấp kín khe nách khi giơ tay ±80°)
+                arm_im = _them_dia_khop(arm_im, kx, Y_VAI + 4, r=32, y_min_cap=Y0_GOC + 342)
                 parts[hg][tag] = arm_im
             # Với váy hướng sau (`len`), tay trái (tayA) bị đuôi tóc che góc vai -> lật đối xứng tay phải (tayB) sạch 100%!
             if la_vay and hg == "len":
@@ -783,9 +803,17 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
                 ("chanA", "depA", xx <= AX_GOC + 2, AX_GOC - 52),
                 ("chanB", "depB", xx >= AX_GOC - 2, AX_GOC + 52),
             ):
-                mc = m_lower & cond_x & (yy <= Y_CO_CHAN + 26)
+                # Giữ chân sạch tới cổ chân (Y_CO_CHAN - 2), rồi kéo da cẳng chân thẳng xuống Y_CO_CHAN + 22
+                # để khi đổi dép/giày (sandal <-> sneaker) tuyệt đối không thò quai hay lưỡi giày cũ!
+                y_clean = Y_CO_CHAN - 4
+                mc = m_lower & cond_x & (yy <= y_clean)
                 c_im = np.zeros_like(img)
                 c_im[mc] = img[mc]
+                # Chép hàng cổ chân da sạch (y_clean - 6 .. y_clean - 2) nối xuống y_clean + 24
+                ref_row = c_im[y_clean - 4]
+                if (ref_row[..., 3] > 20).any():
+                    for yy_f in range(y_clean + 1, min(H, Y_CO_CHAN + 22)):
+                        c_im[yy_f] = ref_row
                 # Nếu là váy (chân trần dưới váy), kéo dài nhẹ phần đùi da lên 35 px phía sau chân váy để bước không hở!
                 if la_vay:
                     c_im = _them_dia_khop(c_im, kx_h, Y0_GOC + 578, r=36, y_min_cap=Y0_GOC + 530)
@@ -793,8 +821,8 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
                     c_im = _them_dia_khop(c_im, kx_h, Y_HONG, r=42, y_min_cap=Y_EO - 18)
                 parts[hg][tag_c] = c_im
 
-                # Dép / giày riêng (`y >= Y_CO_CHAN`)
-                md = m_lower & cond_x & (yy >= Y_CO_CHAN - 2)
+                # Dép / giày riêng (`y >= Y_CO_CHAN - 4`, đè gọn lên cổ chân trần)
+                md = m_lower & cond_x & (yy >= Y_CO_CHAN - 4)
                 d_im = np.zeros_like(img)
                 d_im[md] = img[md]
                 parts[hg][tag_d] = d_im
@@ -871,7 +899,8 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
 
             # --- 3. Chân gần (`chanGan`), Chân xa (`chanXa`) và Dép (`depGan`, `depXa`) ---
             y_chan_top = (Y0_GOC + 575) if la_vay else (Y_EO - 12)
-            m_leg = a & (yy >= y_chan_top) & (yy <= Y_CO_CHAN + 26)
+            y_clean = Y_CO_CHAN - 4
+            m_leg = a & (yy >= y_chan_top) & (yy <= y_clean)
             # Xoá bàn tay gần nếu thò xuống vùng quần short (y < Y0+565)
             leg_rgb = rgb.copy()
             hand_on_pant = m_tay & m_leg
@@ -883,6 +912,11 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
             leg_im = np.zeros_like(img)
             leg_im[m_leg, :3] = leg_rgb[m_leg]
             leg_im[m_leg, 3] = img[m_leg, 3]
+            # Kéo cổ chân trần xuống Y_CO_CHAN + 22 để mọi đôi dép/giày đè sạch không lộ lưỡi giày cũ
+            ref_row = leg_im[y_clean - 4]
+            if (ref_row[..., 3] > 20).any():
+                for yy_f in range(y_clean + 1, min(H, Y_CO_CHAN + 22)):
+                    leg_im[yy_f] = ref_row
             leg_im = _them_dia_khop(leg_im, bcx, Y0_GOC + (578 if la_vay else 518), r=44, y_min_cap=Y_EO - 22)
             parts[hg]["chanGan"] = leg_im
 
@@ -890,7 +924,7 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
             leg_xa[..., :3] *= TOI_XA
             parts[hg]["chanXa"] = np.clip(leg_xa, 0, 255).astype(np.uint8)
 
-            m_dep = a & (yy >= Y_CO_CHAN - 2)
+            m_dep = a & (yy >= Y_CO_CHAN - 4)
             dep_im = np.zeros_like(img)
             dep_im[m_dep] = img[m_dep]
             parts[hg]["depGan"] = dep_im
@@ -899,6 +933,78 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
             parts[hg]["depXa"] = np.clip(dep_xa, 0, 255).astype(np.uint8)
 
     return parts
+
+
+def tao_ao_thun_co_ban(p_nam: dict[str, dict[str, np.ndarray]]) -> dict[str, dict[str, np.ndarray]]:
+    """Tạo bộ áo thun cộc tay trơn (màu kem #FAF0D4, đổ bóng cel-shaded) ngay trên phom p_nam khớp 100% từng pixel.
+    Dùng làm thân nền mặc định & các biến thể áo thun cộc tay sạch, không cổ gile, không cộm khi mặc đồ đè lên."""
+    p_thun = {hg: {} for hg in HUONG}
+    cream_main = np.array([249, 240, 214], dtype=np.uint8)
+    cream_shade = np.array([228, 210, 174], dtype=np.uint8)
+    ink_col = np.array([63, 46, 43], dtype=np.uint8)
+
+    for hg in HUONG:
+        # Tay ngắn đã là tay áo thun kem sẵn từ p_nam! Chỉ xoá vệt đỏ gile (nếu còn sót) ở sát vai
+        for k_b, arr in p_nam[hg].items():
+            if k_b != "than":
+                cp = arr.copy()
+                red_s = (cp[..., 3] > 20) & la_ao_do_gile(cp[..., :3])
+                if red_s.any():
+                    cp[red_s, :3] = cream_main
+                p_thun[hg][k_b] = cp
+
+        # Thân áo thun cộc tay trơn: giữ đúng đường viền ngoài & cổ tròn sạch sẽ của p_nam["than"], thay ruột gile bằng vải thun kem
+        than = p_nam[hg]["than"].copy()
+        H, W = than.shape[:2]
+        yy, xx = np.mgrid[0:H, 0:W]
+        a = than[..., 3] > 20
+        # Thu gọn nhẹ mặt nạ thân 7 px vào trong để bảo toàn trọn vẹn viền ngoài #3F2E2B của thân áo
+        interior = ndimage.binary_erosion(a, iterations=7)
+        dist_edge = ndimage.distance_transform_edt(a)
+        if hg == "xuong":
+            # Làm phẳng vai trên: bỏ 2 mấu cổ gile gồ nhẹ trên vai (trên Y_CO + 18 ở sát cổ)
+            # Cổ áo thun tròn đều mượt bằng bán nguyệt chuẩn ngay dưới cổ
+            collar_oval = (((xx - AX_GOC) / 38.0) ** 2 + ((yy - (Y_CO + 6)) / 30.0) ** 2) <= 1.0
+            collar_ring = ((((xx - AX_GOC) / 44.0) ** 2 + ((yy - (Y_CO + 6)) / 36.0) ** 2) <= 1.0) & (~collar_oval)
+            skin_px = a & (yy <= Y_CO + 26) & (np.abs(xx - AX_GOC) <= 30) & la_da(than[..., :3])
+            skin_col = np.median(than[skin_px, :3], axis=0).astype(np.uint8) if skin_px.any() else np.array([232, 148, 82], dtype=np.uint8)
+            fill = interior & (~collar_oval) & (~collar_ring)
+            than[fill, :3] = cream_main
+            # Đổ bóng cel-shaded gọn ở rìa phải (ánh sáng trên trái), dưới cổ áo và sát gấu áo
+            shade_m = fill & (
+                (yy >= Y_EO - 20)
+                | ((xx > AX_GOC + 44) & (dist_edge < 22))
+                | ((((xx - AX_GOC) / 50.0) ** 2 + ((yy - (Y_CO + 8)) / 42.0) ** 2) <= 1.0)
+            )
+            than[shade_m, :3] = cream_shade
+            # Cổ tròn áo thun: da cổ bên trong + viền cổ tròn sắc nét
+            than[collar_oval & interior, :3] = skin_col
+            than[collar_ring & interior, :3] = ink_col
+            # Xoá hoàn toàn mọi pixel đỏ gile bám ở biên trên vai
+            edge_red = a & (~interior) & la_ao_do_gile(than[..., :3])
+            than[edge_red, :3] = cream_shade
+        elif hg == "trai":
+            fill = interior
+            than[fill, :3] = cream_main
+            xs_b = np.where(a[Y0_GOC + 440])[0]
+            bcx = int(0.5 * (xs_b.min() + xs_b.max())) if len(xs_b) else AX_GOC
+            shade_m = fill & ((yy >= Y_EO - 20) | ((xx > bcx + 22) & (dist_edge < 28)))
+            than[shade_m, :3] = cream_shade
+            edge_red = a & (~interior) & la_ao_do_gile(than[..., :3])
+            than[edge_red, :3] = cream_shade
+        else:  # len (lưng áo thun trơn sạch)
+            fill = interior
+            than[fill, :3] = cream_main
+            shade_m = fill & ((yy >= Y_EO - 20) | ((xx > AX_GOC + 44) & (dist_edge < 24)))
+            than[shade_m, :3] = cream_shade
+            # Viền cổ áo sau mềm nhẹ
+            back_collar = fill & (yy >= Y_CO + 4) & (yy <= Y_CO + 14) & (np.abs(xx - AX_GOC) <= 38)
+            than[back_collar, :3] = cream_shade
+            edge_red = a & (~interior) & la_ao_do_gile(than[..., :3])
+            than[edge_red, :3] = cream_shade
+
+        p_thun[hg]["than"] = than
+    return p_thun
 
 
 def dong_goi(anh: dict[str, Image.Image], ds: list[str], canh: int = 2048, dem: int = 6):
@@ -935,8 +1041,9 @@ def dung():
     dau_troc, toc_map, mat_map = tao_dau_troc_va_toc(v_nam, v_nu, v_khoac)
     non_map = tao_non()
 
-    print("3. Tách xương thân, tay, chân, quần, dép của 3 phom chuẩn...")
+    print("3. Tách xương thân, tay, chân, quần, dép của 3 phom chuẩn + áo thun cộc tay nền...")
     p_nam = _cat_bo_hinh(v_nam, la_vay=False)
+    p_thun = tao_ao_thun_co_ban(p_nam)
     p_nu = _cat_bo_hinh(v_nu, la_vay=True)
     p_khoac = _cat_bo_hinh(v_khoac, la_vay=False)
 
@@ -963,23 +1070,26 @@ def dung():
         "tiLeAnh": round(TI_LE_ANH, 6),
         "huong": {},
         "macDinh": {
-            "nam": {"toc": "toc-ngan", "ao": "ao-luffy", "quan": "quan-luffy", "dep": "dep-rom-vang", "non": None},
-            "nu": {"toc": "toc-duoi-ngua", "ao": "vay-hoa", "quan": "quan-dui-xanh", "dep": "dep-rom-vang", "non": None},
+            "nam": {"toc": "toc-ngan", "ao": "ao-ba-lo-trang", "quan": "quan-dui-xanh", "dep": "dep-rom-vang", "non": None},
+            "nu": {"toc": "toc-duoi-ngua", "ao": "ao-ba-lo-trang", "quan": "quan-dui-xanh", "dep": "dep-rom-vang", "non": None},
         },
         "luffy": {"toc": "toc-ngan", "ao": "ao-luffy", "quan": "quan-luffy", "dep": "dep-rom-vang", "non": "mu-rom-luffy"},
     }
 
     # --- Cấu hình biến thể màu áo, quần, dép ---
-    # Gile (phom nam): (id, hue, sat_scale, val_scale, sat_set)
+    # Áo thun cộc tay cơ bản (mặc định sạch, không cổ gile, tôn đồ khi thay): (id, hue, sat_scale, val_scale, sat_set)
+    AO_THUN = [
+        ("ao-ba-lo-trang",    None,  1.00, 1.00, None),   # áo thun kem mặc định
+        ("ao-ba-lo-xanh",    104.0,  1.00, 0.90, 138.0),  # áo thun xanh trời
+        ("ao-thun-ca",        88.0,  1.00, 0.88, 135.0),  # áo thun xanh ngọc biển
+        ("ao-so-mi-hoa-vang", 22.0,  1.00, 0.96, 150.0),  # áo thun vàng nắng
+        ("ao-thun-xam",      110.0,  1.00, 0.56, 30.0),   # áo thun xám than
+    ]
+    # Áo gile (phom nam): (id, hue, sat_scale, val_scale, sat_set)
     AO_GILE = [
-        ("ao-luffy",          None,  1.00, 1.00, None),   # đỏ san hô gốc
-        ("ao-gile-cau",       46.0,  0.52, 0.86, None),   # xanh rêu câu cá
-        ("ao-ba-lo-trang",   100.0,  0.55, 1.02, None),   # xanh da trời dịu
-        ("ao-ba-lo-xanh",    108.0,  0.80, 0.78, None),   # xanh hải quân
-        ("ao-thun-ca",        92.0,  0.75, 0.96, None),   # xanh ngọc biển
-        ("ao-so-mi-hoa-vang", 22.0,  0.95, 1.05, None),   # vàng nắng ấm
-        ("ao-kiem-lam",       55.0,  0.60, 0.74, None),   # xanh rừng kiểm lâm
-        ("ao-thun-xam",      110.0,  0.18, 0.68, 28.0),   # xám than ấm
+        ("ao-luffy",          None,  1.00, 1.00, None),   # gile đỏ san hô gốc
+        ("ao-gile-cau",       46.0,  0.55, 0.86, None),   # gile xanh rêu câu cá
+        ("ao-kiem-lam",       55.0,  0.62, 0.74, None),   # gile xanh rừng
     ]
     # Váy yếm (phom nữ, che: ["quan"])
     AO_VAY = [
@@ -1035,18 +1145,18 @@ def dung():
         ban_tay = pt_than(AX_GOC - 2, Y0_GOC + 518) if nghieng else pt_than(AX_GOC + 132, Y0_GOC + 508)
         dinh_dau = [0.0, round(((Y0_GOC + 25) - ay_dau) * S_DAU * TI_LE_ANH, 4)]
 
-        # Xương cơ sở (thân nền dùng bộ mặc định; đầu dùng đầu trọc mịn; chân nền là chân trần từ nữ để váy lộ chân đẹp)
+        # Xương cơ sở: thân & tay dùng áo thun cộc tay trơn (p_thun), đầu trọc sạch không dính cổ áo, chân trần từ p_nu đã căn chuẩn
         xuong = {}
         xuong["dau"] = {"khop": pt_than(AX_GOC, Y_CO + 4), **them_manh(f"than/dau-{hg}", dau_troc[hg], la_dau=True, vien=2.5)}
-        xuong["than"] = {"khop": pt_than(AX_GOC, Y_HONG), **them_manh(f"than/than-{hg}", p_nam[hg]["than"], vien=2.5)}
+        xuong["than"] = {"khop": pt_than(AX_GOC, Y_HONG), **them_manh(f"than/than-{hg}", p_thun[hg]["than"], vien=2.5)}
         if nghieng:
-            xuong["tayGan"] = {"khop": pt_than(AX_GOC + 2, Y_VAI), **them_manh(f"than/tayGan-{hg}", p_nam[hg]["tayGan"], vien=2.5)}
-            xuong["tayXa"] = {"khop": pt_than(AX_GOC + 2, Y_VAI), **them_manh(f"than/tayXa-{hg}", p_nam[hg]["tayXa"], vien=2.5)}
+            xuong["tayGan"] = {"khop": pt_than(AX_GOC + 2, Y_VAI), **them_manh(f"than/tayGan-{hg}", p_thun[hg]["tayGan"], vien=2.5)}
+            xuong["tayXa"] = {"khop": pt_than(AX_GOC + 2, Y_VAI), **them_manh(f"than/tayXa-{hg}", p_thun[hg]["tayXa"], vien=2.5)}
             xuong["chanGan"] = {"khop": pt_than(AX_GOC, Y_HONG), **them_manh(f"than/chanGan-{hg}", p_nu[hg]["chanGan"], vien=2.5)}
             xuong["chanXa"] = {"khop": pt_than(AX_GOC, Y_HONG), **them_manh(f"than/chanXa-{hg}", p_nu[hg]["chanXa"], vien=2.5)}
         else:
-            xuong["tayA"] = {"khop": pt_than(AX_GOC - 82, Y_VAI), **them_manh(f"than/tayA-{hg}", p_nam[hg]["tayA"], vien=2.5)}
-            xuong["tayB"] = {"khop": pt_than(AX_GOC + 82, Y_VAI), **them_manh(f"than/tayB-{hg}", p_nam[hg]["tayB"], vien=2.5)}
+            xuong["tayA"] = {"khop": pt_than(AX_GOC - 82, Y_VAI), **them_manh(f"than/tayA-{hg}", p_thun[hg]["tayA"], vien=2.5)}
+            xuong["tayB"] = {"khop": pt_than(AX_GOC + 82, Y_VAI), **them_manh(f"than/tayB-{hg}", p_thun[hg]["tayB"], vien=2.5)}
             xuong["chanA"] = {"khop": pt_than(AX_GOC - 52, Y_HONG), **them_manh(f"than/chanA-{hg}", p_nu[hg]["chanA"], vien=2.5)}
             xuong["chanB"] = {"khop": pt_than(AX_GOC + 52, Y_HONG), **them_manh(f"than/chanB-{hg}", p_nu[hg]["chanB"], vien=2.5)}
 
@@ -1094,14 +1204,24 @@ def dung():
             ]
             do_h["non"][id_n] = {"dau": m_n, "dinh": dinh_n, "tocHien": toc_hien, "che": [], "anNen": []}
 
-        # Áo (3 phom chuẩn + biến thể màu sạch)
+        # Áo (áo thun cộc tay cơ bản + 3 phom gile/váy/khoác + biến thể màu sạch)
         tay_keys = ("tayGan", "tayXa") if nghieng else ("tayA", "tayB")
+        for id_ao, hue, ss, vs, sset in AO_THUN:
+            mon = {"che": [], "anNen": ["than", *tay_keys]}
+            for k_b in ("than", *tay_keys):
+                src = p_thun[hg][k_b]
+                if hue is not None:
+                    src = to_hsv_mask_recolor(src, la_ao_thun_kem(src[..., :3]), hue, ss, vs, sset)
+                mon[k_b] = them_manh(f"ao/{id_ao}-{hg}-{k_b}", src, vien=2.5)
+            do_h["ao"][id_ao] = mon
+
         for id_ao, hue, ss, vs, sset in AO_GILE:
             mon = {"che": [], "anNen": ["than", *tay_keys]}
             for k_b in ("than", *tay_keys):
                 src = p_nam[hg][k_b]
                 if hue is not None:
-                    src = to_hsv_mask_recolor(src, la_ao_do_gile(src[..., :3]), hue, ss, vs, sset)
+                    m_gile = ndimage.binary_dilation(la_ao_do_gile(src[..., :3]), iterations=2) & (~la_da(src[..., :3])) & (~la_ao_thun_kem(src[..., :3]))
+                    src = to_hsv_mask_recolor(src, m_gile, hue, ss, vs, sset)
                 mon[k_b] = them_manh(f"ao/{id_ao}-{hg}-{k_b}", src, vien=2.5)
             do_h["ao"][id_ao] = mon
 
@@ -1250,11 +1370,11 @@ def ghep_preview(rig: dict, anh: dict[str, Image.Image], hg: str, tp: dict, mat:
 def ve_anh_soat(rig: dict, anh: dict[str, Image.Image]) -> None:
     """Xuất nhan-vat/xem/soat-rig-mem.png: 5 bộ đồ tiêu biểu x 3 hướng + hàng 7 biểu cảm."""
     bos = [
-        ("Luffy / Mũ rơm",   {"toc": "toc-ngan", "ao": "ao-luffy", "quan": "quan-luffy", "dep": "dep-rom-vang", "non": "mu-rom-luffy"}),
-        ("Nam Câu Cá",       {"toc": "toc-ngan", "ao": "ao-gile-cau", "quan": "quan-short-kaki", "dep": "dep-rom-vang", "non": "mu-tai-beo"}),
+        ("Mặc định (Thun)",  {"toc": "toc-ngan", "ao": "ao-ba-lo-trang", "quan": "quan-dui-xanh", "dep": "dep-rom-vang", "non": None}),
+        ("Áo Thun + Kaki",   {"toc": "toc-ngan", "ao": "ao-ba-lo-xanh", "quan": "quan-short-kaki", "dep": "giay-the-thao", "non": "mu-tai-beo"}),
         ("Nữ Váy Yếm",       {"toc": "toc-duoi-ngua", "ao": "vay-hoa", "quan": "quan-dui-xanh", "dep": "dep-lao-hong", "non": None}),
         ("Bob Áo Khoác",     {"toc": "toc-mai-bang", "ao": "ao-khoac-gio", "quan": "quan-short-kaki", "dep": "giay-the-thao", "non": "mu-luoi-trai-xanh"}),
-        ("Mũ Len & Váy Hồng",{"toc": "toc-xoan", "ao": "vay-yem-hong", "quan": "quan-dui-xanh", "dep": "giay-the-thao", "non": "mu-len"}),
+        ("Gile & Mũ Rơm",    {"toc": "toc-xoan", "ao": "ao-gile-cau", "quan": "quan-luffy", "dep": "dep-rom-vang", "non": "mu-rom-luffy"}),
     ]
     from PIL import ImageFont
     try:
@@ -1273,7 +1393,7 @@ def ve_anh_soat(rig: dict, anh: dict[str, Image.Image]) -> None:
 
     # Hàng biểu cảm (2 cột bên phải, 7 biểu cảm)
     bcs = ["binh-thuong", "chop-mat", "vui", "tap-trung", "ngac-nhien", "keo", "buon"]
-    tp_ex = {"toc": "toc-ngan", "ao": "ao-luffy", "quan": "quan-luffy", "dep": "dep-rom-vang", "non": None}
+    tp_ex = {"toc": "toc-ngan", "ao": "ao-ba-lo-trang", "quan": "quan-dui-xanh", "dep": "dep-rom-vang", "non": None}
     for idx, bc in enumerate(bcs):
         col = 5 + (idx % 2)
         row = idx // 2
