@@ -49,10 +49,10 @@ NGUONG_DEN = 56.0  # độ sáng dưới mức này được nâng về nâu tha
 LUM = np.array([0.299, 0.587, 0.114], np.float32)
 
 NGUON_VAT_PHAM = {  # id -> (ảnh trong vat-pham/nguon, số cột, số hàng, ô đếm trái sang phải, trên xuống)
-    "can-tre": ("sheet-can-cau.webp", 3, 2, 0), "can-may": ("sheet-can-cau.webp", 3, 2, 1),
-    "can-nam-cham": ("sheet-can-cau.webp", 3, 2, 2), "can-khuong-tu-nha": ("sheet-can-cau.webp", 3, 2, 3),
-    "skin-can-neon": ("sheet-can-cau.webp", 3, 2, 4), "skin-can-xuong-kraken": ("sheet-can-cau.webp", 3, 2, 5),
-    # thú cưng, xe: ảnh thẻ dựng từ khung pixel B (vat-pham/cong-cu/dung_thu_cung.py, dung_xe.py), không ở đây
+    "can-tre": ("sheet-can-cau-mem.webp", 3, 2, 0), "can-may": ("sheet-can-cau-mem.webp", 3, 2, 1),
+    "can-nam-cham": ("sheet-can-cau-mem.webp", 3, 2, 2), "can-khuong-tu-nha": ("sheet-can-cau-mem.webp", 3, 2, 3),
+    "skin-can-neon": ("sheet-can-cau-mem.webp", 3, 2, 4), "skin-can-xuong-kraken": ("sheet-can-cau-mem.webp", 3, 2, 5),
+    # thú cưng, xe: ảnh thẻ dựng từ khung mềm (vat-pham/cong-cu/dung_mem_vp.py), không ở đây
 }
 
 
@@ -159,9 +159,15 @@ def thu_canh(rgb: np.ndarray, al: np.ndarray, keo_doc: float, rong: float) -> Im
 
 
 def bong(the: Image.Image) -> Image.Image:
+    # Làm mượt bậc thang viền bóng (cho Sổ cá 2D mềm không lộ răng cưa pixel)
+    al = np.array(the)[..., 3].astype(np.float32) / 255.0
+    pad = 8
+    al_p = np.pad(al, ((pad, pad), (pad, pad)), mode="constant", constant_values=0.0)
+    al_s = ndimage.gaussian_filter(al_p, sigma=2.4)
+    al_m = np.clip((al_s - 0.5) / 0.24 + 0.5, 0.0, 1.0)[pad:-pad, pad:-pad]
     a = np.zeros((the.height, the.width, 4), np.uint8)
     a[..., :3] = MAU_BONG[:3]
-    a[..., 3] = np.rint(np.array(the)[..., 3].astype(np.float32) * MAU_BONG[3] / 255).astype(np.uint8)
+    a[..., 3] = np.rint(al_m * MAU_BONG[3]).astype(np.uint8)
     return Image.fromarray(a, "RGBA")
 
 
@@ -244,7 +250,7 @@ def anh_xem() -> None:
         r, c = divmod(i, cot)
         nen.alpha_composite(o_xem(ten, chu, phan), (6 + c * (O_W + 6), y + r * (O_H + 6)))
     y += so_hang_sv * (O_H + 6) + 4
-    d.text((12, y + 6), "Vật phẩm (vat-pham/nguon/sheet-can-cau.webp)", fill=CHU, font=font(22))
+    d.text((12, y + 6), "Vật phẩm (vat-pham/nguon/sheet-can-cau-mem.webp)", fill=CHU, font=font(22))
     y += 40
     for i, (ten, chu, phan) in enumerate(hang_vp):
         r, c = divmod(i, cot)

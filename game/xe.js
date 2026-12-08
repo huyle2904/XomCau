@@ -3,6 +3,7 @@
 // Trạng thái S.xe = { co: id đã mua, dang: id đang chọn, cuoi: đang cưỡi } phải có trong datNguoiMoi trước napS; cưỡi giữ qua
 // đổi map (cổng, xe buýt) và tải lại trang. Không DOM: GUI ở xe-gui.js, hình ở xe-ve.js.
 import { DUONG } from './du-lieu.js';
+import { fmtNum, tXe, tr } from './i18n.js';
 import { XeVe, taiXe } from './xe-ve.js';
 
 // thông số va chạm, tốc độ của một xe cho canh.datXe (hopNho: hộp nhỏ nhất theo từng trục, dùng cho lưới tìm đường)
@@ -58,7 +59,7 @@ export function taoXe({ S, VP, canh, nv, bao, doi, dangCau }) {
       if (so !== lan) return;
       t.cuoi = false;
       canh.datXe(null);
-      bao('Chưa tải được hình xe, thử lại sau nha.');
+      bao(tr('Could not load vehicle graphic, please try again.', 'Chưa tải được hình xe, thử lại sau nha.'));
       doi();
       throw e;
     }
@@ -70,13 +71,14 @@ export function taoXe({ S, VP, canh, nv, bao, doi, dangCau }) {
     const t = trangThai();
     if (!du || co(id)) return false;
     if (S.xu < du.gia) {
-      bao(`Chưa đủ xu: cần ${du.gia.toLocaleString('vi-VN')} xu.`);
+      bao(tr(`Not enough coins: need ${fmtNum(du.gia)} coins.`, `Chưa đủ xu: cần ${du.gia.toLocaleString('vi-VN')} xu.`));
       return false;
     }
     S.xu -= du.gia;
     t.co.push(id);
     t.dang = id;
-    bao(`Đã mua <b>${du.ten}</b>! ${window.matchMedia('(pointer: coarse)').matches ? 'Chạm <b>nút xe</b> trên màn' : 'Bấm <b>X</b> hoặc nút xe'} để lên xe.`);
+    const tenXe = tXe(du.id, 'ten', du.ten);
+    bao(tr(`Purchased <b>${tenXe}</b>! Press <b>X</b> or the ride button to hop on.`, `Đã mua <b>${du.ten}</b>! ${window.matchMedia('(pointer: coarse)').matches ? 'Chạm <b>nút xe</b> trên màn' : 'Bấm <b>X</b> hoặc nút xe'} để lên xe.`));
     doi();
     return true;
   }
@@ -95,27 +97,27 @@ export function taoXe({ S, VP, canh, nv, bao, doi, dangCau }) {
     const t = trangThai();
     const du = dangChon();
     if (!du) {
-      bao(`Chưa có xe. Ghé <b>chị Hai</b> ở showroom xe Phố Cầu Son nha!`);
+      bao(tr('No vehicle yet. Open Rides from your Wardrobe to pick one!', `Chưa có xe. Ghé <b>chị Hai</b> ở showroom xe Phố Cầu Son nha!`));
       return false;
     }
     if (t.cuoi) return true;
     if (canh.T.chuyen || !canh.T.M) return false;
     if (dangCau()) {
-      bao('Cất cần rồi mới lên xe được.');
+      bao(tr('Reel in your rod before hopping on!', 'Cất cần rồi mới lên xe được.'));
       return false;
     }
     if (!canh.T.M.o) {
-      bao('Chỗ này chưa chạy xe được.');
+      bao(tr('Vehicles cannot be ridden here.', 'Chỗ này chưa chạy xe được.'));
       return false;
     }
     const so = thongSoXe(du);
     if (!canh.xeVua(nv.x, nv.y, so)) {
       const p = !daDat && canh.choXe(nv.x, nv.y, so);
       if (!p || !canh.diToiDiem(p.x, p.y, () => len(true))) {
-        bao('Chỗ này chật quá, ra chỗ rộng hơn rồi lên xe nha.');
+        bao(tr('Too tight here — step into an open area to ride!', 'Chỗ này chật quá, ra chỗ rộng hơn rồi lên xe nha.'));
         return false;
       }
-      bao(`Dắt ${du.ten.toLowerCase()} ra chỗ rộng...`);
+      bao(tr(`Walking ${tXe(du.id, 'ten', du.ten)} to open space...`, `Dắt ${du.ten.toLowerCase()} ra chỗ rộng...`));
       return false;
     }
     t.cuoi = true;

@@ -13,24 +13,45 @@ import { dangKyPixel } from './loc-pixel.js';
 const S = PX_O / 2; // px thế giới mỗi px sprite (2 px sprite mỗi ô)
 const TAU = Math.PI * 2;
 
-// Atlas của một xe, tải một lần cho mọi người cưỡi xe đó. `du`: mục trong khoá `xe`; `goc`: url gốc repo (DUONG.goc).
+// Atlas của một xe, tải một lần cho mọi người cưỡi xe đó. Khi bật bản mềm (body.mem-ui), tự động tải atlas mềm từ
+// vat-pham/anh/xe-mem/xe-mem.json (lọc tuyến tính có mipmap, mượt không bám lưới pixel).
 const daTai = new Map();
+let metaMem = null;
+const layMetaMem = (goc) => (metaMem ||= fetch(new URL('vat-pham/anh/xe-mem/xe-mem.json', goc).href, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
+
 export function taiXe(du, goc) {
-  let p = daTai.get(du.id);
+  const mem = typeof document !== 'undefined' && document.body?.classList.contains('mem-ui');
+  const khoa = `${mem ? 'm:' : ''}${du.id}`;
+  let p = daTai.get(khoa);
   if (!p) {
     p = (async () => {
+      const mm = mem ? await layMetaMem(goc) : null;
+      const xm = mm?.xe?.[du.id];
+      if (xm) {
+        const t = await Assets.load(new URL(xm.anh, goc).href);
+        t.source.scaleMode = 'linear';
+        t.source.autoGenerateMipmaps = true;
+        const tex = new Map();
+        const cat = (k) => {
+          const kk = k.join();
+          if (!tex.has(kk)) tex.set(kk, new Texture({ source: t.source, frame: new Rectangle(k[0], k[1], k[2], k[3]) }));
+          return tex.get(kk);
+        };
+        const duMem = { ...du, anNguoi: xm.anNguoi, huong: xm.huong, mem: true, s: PX_O / (mm.pxMoiO || 4) };
+        return { du: duMem, cat };
+      }
       const t = await Assets.load(new URL(du.anh, goc).href);
       dangKyPixel(t.source);
       const tex = new Map();
       const cat = (k) => {
-        const khoa = k.join();
-        if (!tex.has(khoa)) tex.set(khoa, new Texture({ source: t.source, frame: new Rectangle(k[0], k[1], k[2], k[3]) }));
-        return tex.get(khoa);
+        const kk = k.join();
+        if (!tex.has(kk)) tex.set(kk, new Texture({ source: t.source, frame: new Rectangle(k[0], k[1], k[2], k[3]) }));
+        return tex.get(kk);
       };
-      return { du, cat };
+      return { du: { ...du, mem: false, s: S }, cat };
     })();
-    p.catch(() => daTai.delete(du.id)); // tải hỏng thì lần sau tải lại
-    daTai.set(du.id, p);
+    p.catch(() => daTai.delete(khoa)); // tải hỏng thì lần sau tải lại
+    daTai.set(khoa, p);
   }
   return p;
 }
@@ -45,14 +66,16 @@ const sprite = (t, k, cha) => {
 export class XeVe {
   constructor({ du, cat }) {
     this.id = du.id;
+    this.mem = !!du.mem;
+    this.s = du.s || S;
     this.anNguoi = !!du.anNguoi;
     this.dap = !!du.nguoiLai?.dap; // đường mềm của người lái (NPC động mặc đồ chưa có pixel) đọc dap, chom
     this.chom = du.nguoiLai?.chom ?? 0;
-    this.pha = du.pha;
+    this.pha = du.pha || 8;
     this.sau = new Container();
     this.truoc = new Container();
-    this.sau.scale.set(S);
-    this.truoc.scale.set(S);
+    this.sau.scale.set(this.s);
+    this.truoc.scale.set(this.s);
     this.bo = {};
     for (const [hg, d] of Object.entries(du.huong)) {
       const g = new Container();
@@ -61,20 +84,20 @@ export class XeVe {
       sprite(cat(d.sau), d.sau, g);
       if (d.truoc) sprite(cat(d.truoc), d.truoc, gt);
       // mỗi bánh: sprite mảnh lớp sau (và lớp trước nếu bánh lấn vào lớp trước) đổi texture theo pha
-      const banh = d.banh.map((b) => ({
-        r: b.r * S,
+      const banh = (d.banh || []).map((b) => ({
+        r: b.r * this.s,
         lop: [[b.sau, g], [b.truoc, gt]].filter(([k]) => k).map(([k, cha]) => ({ k, sp: sprite(cat(k[0]), k[0], cha), tex: k.map(cat) })),
       }));
       this.sau.addChild(g);
       this.truoc.addChild(gt);
       const [w] = d.co;
-      const rx = 0.42 * w * S;
+      const rx = 0.42 * w * this.s;
       const thang = hg === 'xuong' || hg === 'len';
       this.bo[hg] = {
         g, gt, banh,
-        ngoi: [d.ngoi[0] * S, d.ngoi[1] * S],
-        tay: d.tay ? [d.tay[0] * S, d.tay[1] * S] : null,
-        dinh: [(d.sau[4] + w / 2) * S, d.sau[5] * S],
+        ngoi: [d.ngoi[0] * this.s, d.ngoi[1] * this.s],
+        tay: d.tay ? [d.tay[0] * this.s, d.tay[1] * this.s] : null,
+        dinh: [(d.sau[4] + w / 2) * this.s, d.sau[5] * this.s],
         bong: { rx, ry: thang ? 0.34 * rx : Math.max(4.5, 0.17 * rx) },
       };
     }
@@ -100,7 +123,7 @@ export class XeVe {
     this.huong = huong;
     const b = this.#b;
     b.g.visible = b.gt.visible = true;
-    const sx = laPhai(huong) ? -S : S;
+    const sx = laPhai(huong) ? -this.s : this.s;
     this.sau.scale.x = this.truoc.scale.x = sx;
     this.bong = b.bong;
     this.#banh();
@@ -132,9 +155,13 @@ export class XeVe {
   #ap() {
     const b = this.#b;
     const nv = this.sau.parent;
-    if (nv) {
+    if (this.mem) {
+      // bản mềm: di chuyển mượt + nhún nhẹ khi xe lăn bánh
+      this.lech.x = 0;
+      this.lech.y = -Math.abs(Math.sin(this.quang * 0.045)) * 1.4;
+    } else if (nv) {
       const sc = Math.abs(nv.scale.x) || 1;
-      const nua = S * sc;
+      const nua = this.s * sc;
       this.lech.x = (Math.round(nv.x / nua) * nua - nv.x) / sc;
       this.lech.y = (Math.round(nv.y / nua) * nua - nv.y) / sc;
     }

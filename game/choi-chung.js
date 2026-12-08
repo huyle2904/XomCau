@@ -5,8 +5,9 @@
 import { Sprite } from './vendor/pixi-8.21.0.min.js';
 import { taoMang } from './mang.js';
 import { taoLocChat } from './loc-chat.js';
-import { DUONG } from './du-lieu.js';
+import { DUONG, srcIcon } from './du-lieu.js';
 import { HIEM } from './bac-hiem.js';
+import { DEMO, tEmote, tr } from './i18n.js';
 import { huongTheo8, laHuong, laTrai } from './hinh-hoc.js';
 import { TOC_DO_O } from './hinh-hoc-o.js';
 import { MOC_THA_PHAO, O_TP, TOC_DO } from './rig-nhan-vat.js';
@@ -39,7 +40,7 @@ export async function taoChoiChung(g) {
   // Tách môi trường thử khỏi dữ liệu game thật, không tách người chơi thành phòng.
   const local = ['127.0.0.1', 'localhost', ''].includes(location.hostname);
   const khu = local ? (query.get('khu') === 'that' ? 'that' : 'thu') : 'that';
-  const tat = query.get('mang') === '0';
+  const tat = DEMO || query.get('mang') === '0';
   const loc = taoLocChat(D.tuCam);
   const BC = new Map(D.bieuCam.map((b) => [b.id, b]));
   const $ = (s) => document.querySelector(s);
@@ -434,7 +435,8 @@ export async function taoChoiChung(g) {
     const M = canh.T.M;
     if (!M) return;
     const el = $('#so-nguoi');
-    if (el) el.textContent = `${M.npcs.filter((n) => (n.gia || n.that) && !n.an && !n.roi).length + 1} ${M.def?.nha ? 'người' : 'người câu'}`;
+    const soNg = M.npcs.filter((n) => (n.gia || n.that) && !n.an && !n.roi).length + 1;
+    if (el) el.textContent = `${soNg} ${M.def?.nha ? tr('guests', 'người') : tr(soNg === 1 ? 'angler' : 'anglers', 'người câu')}`;
   }
 
   // ---------- trạng thái mạng (HUD) ----------
@@ -519,7 +521,10 @@ export async function taoChoiChung(g) {
   const nutBc = $('#nut-bieu-cam');
   const bangBc = $('#bang-bieu-cam');
   if (bangBc) {
-    bangBc.innerHTML = D.bieuCam.map((b, i) => `<button class="o-bieu-cam" data-bieu-cam="${b.id}" data-chu-thich="${b.ten} (phím ${i + 1})"><img class="px" src="${DUONG.icon}${b.icon}-40.png" data-icon="${b.icon}" data-co="40" alt=""><span class="ten">${b.ten}</span><span class="phim">${i + 1}</span></button>`).join('');
+    bangBc.innerHTML = D.bieuCam.map((b, i) => {
+      const tenBc = tEmote(b.id, b.ten);
+      return `<button class="o-bieu-cam" data-bieu-cam="${b.id}" data-chu-thich="${tenBc} (${tr('Key', 'phím')} ${i + 1})"><img class="px min" src="${srcIcon(b.icon, 40)}" data-icon="${b.icon}" data-co="40" alt=""><span class="ten">${tenBc}</span><span class="phim">${i + 1}</span></button>`;
+    }).join('');
     g.khopPixel(bangBc);
     bangBc.addEventListener('click', (e) => {
       const b = e.target.closest('[data-bieu-cam]');
@@ -557,7 +562,7 @@ export async function taoChoiChung(g) {
     bongBc.get(ai)?.el.remove();
     const el = document.createElement('div');
     el.className = 'bong-bieu-cam';
-    el.innerHTML = e === 'khoe-ca' && ca ? `<img class="anh-ca" src="${DUONG.sinhVat.the}${ca[0]}.webp" alt="">` : `<img class="px" src="${DUONG.icon}${b.icon}-40.png" data-icon="${b.icon}" data-co="40" alt="">`;
+    el.innerHTML = e === 'khoe-ca' && ca ? `<img class="anh-ca" src="${DUONG.sinhVat.the}${ca[0]}.webp" alt="">` : `<img class="px min" src="${srcIcon(b.icon, 40)}" data-icon="${b.icon}" data-co="40" alt="">`;
     g.lopCanh.appendChild(el);
     g.khopPixel(el);
     bongBc.set(ai, { el, het: performance.now() + D.bieuCamHienGiay * 1000 });

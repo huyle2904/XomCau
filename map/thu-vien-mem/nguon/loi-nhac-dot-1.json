@@ -1,0 +1,35 @@
+[
+ {
+  "ten": "dua",
+  "subject": "A single tall coconut palm tree leaning slightly to the right: curved ringed light-brown trunk, a big crown of glossy green feather-shaped fronds seen from above at 3/4 angle, a cluster of green and yellow coconuts under the crown.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark.",
+  "composition": "Single object only, centered, fully inside the frame with a generous empty margin on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1024x1536",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp"
+  ]
+ },
+ {
+  "ten": "thuyen-go",
+  "subject": "A Vietnamese wooden fishing boat (ghe) floating, seen at 3/4 from above showing the open deck inside: long hull with upturned bow and stern, hull painted blue with a red band and a painted eye on the bow, wooden plank deck, a small coil of rope and a wooden oar inside. Side view pointing left, about 2.5 times longer than wide.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark.",
+  "composition": "Single object only, centered, fully inside the frame with a generous empty margin on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1536x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp"
+  ]
+ },
+ {
+  "ten": "thung-noi",
+  "subject": "A round Vietnamese basket boat (thung chai) floating, seen from a high 3/4 angle so we look into it: woven bamboo bowl coated in dark brown resin with a lighter woven rim, a wooden oar resting across it and a small coil of rope inside.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark.",
+  "composition": "Single object only, centered, fully inside the frame with a generous empty margin on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp"
+  ]
+ }
+]

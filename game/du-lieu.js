@@ -5,16 +5,25 @@
 //   sinh-vat/du-lieu.json  mọi sinh vật: tên, độ hiếm, map, nước, cm, giá, hành vi, câu meme (sinh-vat/README.md)
 //   gui/du-lieu.json       mẹo (màn tải, màn xe buýt), số đo ảnh màn tải (gui/README.md)
 // Đường tính từ file này (game/) nên trang ở thư mục nào cũng đúng.
+import { tMap, tr } from './i18n.js';
+
 const url = (tuGame) => new URL(tuGame, import.meta.url).href;
 
 // tên map (id trùng thư mục trong map/); dùng cho Bản đồ, Sổ cá, màn xe buýt, thông báo cổng và trang xem sinh vật. Ao Làng, Bờ
 // Sông là map cũ tạm gác (không có trong `DUONG.maps`, dữ liệu giữ trong map/ để làm lại).
 // tên game người chơi thấy (thẻ share, lời mời, quà); id, khoá lưu, tên miền vẫn là xom-cau
-export const TEN_GAME = 'Khe Nứt Thủy Cung';
+export const TEN_GAME = tr('Aqua Rift', 'Khe Nứt Thủy Cung');
 
 export const TEN_MAP = {
-  'ben-ong-ba': 'Bến Cây Gạo', 'pho-cau-son': 'Phố Cầu Son', 'doi-thong-thac-bac': 'Đồi Thông Thác Bạc', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông',
-  nha: 'Nhà riêng', // nhà riêng (nha.js): S.map trong nhà, cổng Xóm Nhà ở Bến Cây Gạo
+  'ben-ong-ba': tMap('ben-ong-ba', 'Bến Cây Gạo'),
+  'pho-cau-son': tMap('pho-cau-son', 'Phố Cầu Son'),
+  'doi-thong-thac-bac': tMap('doi-thong-thac-bac', 'Đồi Thông Thác Bạc'),
+  'ao-lang': tMap('ao-lang', 'Ao Làng'),
+  'bo-song': tMap('bo-song', 'Bờ Sông'),
+  nha: tMap('nha', 'Nhà riêng'),
+  'lang-coi-xay': tMap('lang-coi-xay', 'Làng Cối Xay Nước'),
+  'thi-tran-ben-song': tMap('thi-tran-ben-song', 'Thị Trấn Bên Sông'),
+  'bai-bien': tMap('bai-bien', 'Bãi Biển'),
 };
 
 export const DUONG = {
@@ -27,6 +36,7 @@ export const DUONG = {
   npcDong: url('../npc/npc-dong.json'), // NPC động: nhân vật mạng chế, chích điện, bị công an dí (npc/README.md mục NPC động)
   rig: url('../nhan-vat/anh/rig.json'), // cá trong cảnh (`ca`); nhân vật pixel B ở pixel/rig-pixel.json cạnh nó (nhan-vat/README.md)
   anhCa: url('../sinh-vat/anh/canh/'), // sinh vật giơ trên tay, diễn viên mềm (rig.json trường ca)
+  rigMem: url('../nhan-vat/anh/mem/rig-mem.json'), // bản thử mềm ?mem=1: rig ghép mảnh 3 hướng (nhan-vat/cong-cu/dung_mem.py)
   // sinh vật trong GUI: ảnh thẻ nét `the` và bóng mục chưa mở `theBong` (sinh-vat/cong-cu/xuat_the.py)
   sinhVat: { the: url('../sinh-vat/anh/the/'), theBong: url('../sinh-vat/anh/the-bong/') },
   vatPham: { the: url('../vat-pham/anh/the/'), theBong: url('../vat-pham/anh/the-bong/') },
@@ -34,12 +44,19 @@ export const DUONG = {
   // map/bo-song đóng băng, đang ẩn: thêm lại một dòng `{ json }` là map cũ chạy lại được)
   maps: {
     'ben-ong-ba': { json: url('../map/ben-ong-ba/ben-ong-ba.json'), vat: url('../map/ben-ong-ba/vat.json') },
-    'pho-cau-son': { json: url('../map/pho-cau-son/pho-cau-son.json'), vat: url('../map/pho-cau-son/vat.json') },
+    // mem: nền mềm và lớp che của bản thử ?mem=1 (map/cong-cu/dung_pho_mem.py)
+    'pho-cau-son': { json: url('../map/pho-cau-son/pho-cau-son.json'), vat: url('../map/pho-cau-son/vat.json'), mem: url('../map/pho-cau-son/nen-mem/mem.json') },
     'doi-thong-thac-bac': { json: url('../map/doi-thong-thac-bac/doi-thong-thac-bac.json'), vat: url('../map/doi-thong-thac-bac/vat.json') },
   },
   // map nhà riêng theo cấp (`nha[].map` của vat-pham/du-lieu.json, map lưới ô ở map/<id>/): không nằm trong `maps` (không ở Bản đồ,
   // không link mời, không đọc NPC); choi.js ghép vào map của cảnh
   mapNha: (id) => ({ json: url(`../map/${id}/${id}.json`), vat: url(`../map/${id}/vat.json`) }),
+  // map thử chỉ mở trong ?mem=1 (choi.js MAP_THU): không ở Bản đồ, không link mời, không đọc NPC; `ca`: chưa có cá riêng (cá biển,
+  // cá làng chọn sau) nên mượn cá của map:loại nước này (như ?caMap)
+  mapThuMem: {
+    'bai-bien': { json: url('../map/bai-bien/bai-bien.json'), vat: url('../map/bai-bien/vat.json'), ca: 'pho-cau-son:song' },
+    'lang-coi-xay': { json: url('../map/lang-coi-xay/lang-coi-xay.json'), vat: url('../map/lang-coi-xay/vat.json'), ca: 'ben-ong-ba:song' },
+  },
   vatCu: url('../map/vat-cu/atlas.json'), // thư viện vật của map cũ
   thuVien: url('../map/thu-vien/vat.json'), // thư viện vật chung (map/README.md mục 14.1): game lấy vật trang trí lễ từ đây
 };
@@ -50,6 +67,13 @@ export const DUONG = {
 export const ICON_MIN = new Set([
   'gio-ca', 'can-cau', 'tu-do', 'so-ca', 'cho', 'ban-do', 'viec', 'cai-dat', 'thong-tin', 'chat', 'xe',
   'moi-giun', 'moi-tep', 'moi-cam', 'moi-banh-mi', 'moi-dau',
+  'xu', 'ngoc-trai', 'loa-phuong', 'thung-da', 'cup', 'vay-ca', 'day-cuoc', 'phieu-giam-gia', 'ho-so', 'khoe', 'sao', 'thu', 'tui',
+  'noi-npc', 'noi-nhanh',
+  'bc-vay-tay', 'bc-cuoi', 'bc-tim', 'bc-wow', 'bc-buon', 'bc-khoe-ca',
+  'num-ti-ha-ba', 'manh-mai-da', 'hat-gao-than', 'vay-bong-vang', 'vay-rong-chep', 'bot-thac-bac', 'rau-thuong-luong',
+  'nha', 'trang-tri', 'tv',
+  'troi-sam', 'troi-mua', 'troi-xoay', 'troi-suong', 'troi-giong',
+  'uong-tra-da', 'uong-ca-phe-sua-da', 'uong-nuoc-mia', 'uong-rau-ma', 'uong-sinh-to-bo',
 ]);
 export const srcIcon = (ten, co) => (ICON_MIN.has(ten) ? `${DUONG.iconMin}${ten}.webp` : `${DUONG.icon}${ten}-${co}.png`);
 // <img> icon cỡ co px thiết kế (24 đi kèm chữ, 40 nút, dòng, tiêu đề, 64 ô lớn); khopPixel (choi.js) đặt lại cỡ theo thiết bị

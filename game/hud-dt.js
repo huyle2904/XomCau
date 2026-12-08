@@ -6,6 +6,7 @@
 // - Bảng Thông tin: mỗi chip đang hiện của .dong-cho-o (trừ chip map, chip mạng) và mỗi ly của #hang-do-uong là một dòng:
 //   icon, chữ của chip (đếm ngược do module của chip cập nhật), một câu giải thích; bấm dòng là bấm chip gốc.
 import { DUONG, anhIcon } from './du-lieu.js';
+import { tr } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 
@@ -58,10 +59,10 @@ export function taoHudDt({ khopPixel, laDienThoai }) {
       const mt = moTa(c);
       return `<button class="dong-tt ${c.classList.contains('bat') ? 'bat' : ''}" data-i="${i}"><span class="dau">${icon}${chu}</span>${mt ? `<small>${mt}</small>` : ''}</button>`;
     });
-    const html = dong.join('') || '<p class="meme">Map này đang yên ả, chưa có sự kiện gì.</p>';
+    const html = dong.join('') || `<p class="meme">${tr('Calm waters — no active map events right now.', 'Map này đang yên ả, chưa có sự kiện gì.')}</p>`;
     if (bang._html !== html) {
       bang._html = html;
-      bang.innerHTML = `<b class="tieu-de">Đang có ở map</b>${html}`;
+      bang.innerHTML = `<b class="tieu-de">${tr('Map Status', 'Đang có ở map')}</b>${html}`;
       khopPixel(bang);
     }
   }

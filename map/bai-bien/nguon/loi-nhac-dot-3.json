@@ -1,0 +1,71 @@
+[
+ {
+  "ten": "hai-dang",
+  "subject": "A coastal lighthouse, tall and slender: round tapering tower in bold red and white horizontal bands, round gallery with white railing near the top, glass lantern room glowing warm yellow, red dome roof with a small ball finial, small arched wooden door and two small arched windows, on a short round grey stone base. The lighthouse must fill almost the full height of the tall image.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Match the approved beach map in Image 3 exactly (same outline weight, shading and palette).",
+  "composition": "Single object only, centered, fully inside the frame with a small even margin (the object fills about 85% of the image height) on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1024x1536",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien-thu/xem/khung-thu.png"
+  ]
+ },
+ {
+  "ten": "quan-hai-san",
+  "subject": "A cheerful seaside seafood shack: wide open front under a straw thatched roof on wooden posts, a long counter with glass seafood tanks (fish, crabs, shrimp), stacked ice boxes, a blank wooden signboard on the roof edge (no text), a few wooden stools in front, seen from a high 3/4 angle.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture. Match the approved beach map in Image 3 exactly (same outline weight, shading and palette).",
+  "composition": "Single object only, centered, fully inside the frame with a small even margin (the object fills about 85% of the image height) on every side, seen from a high 3/4 top-down camera like the map in Image 1 (we see its top and its front face), no ground patch under it, no cast shadow, no reflection, on a solid flat pure magenta #FF00FF background filling the whole image (no gradient).",
+  "image_size": "1536x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien-thu/xem/khung-thu.png"
+  ]
+ },
+ {
+  "ten": "van-duong",
+  "subject": "Seaside promenade path of light beige and warm grey rounded paving stones (cobblestones) of mixed sizes set in pale sand joints, worn and friendly, calm low contrast, even coverage.",
+  "style": "Hand-painted cel-shaded ground texture for a cute chibi casual mobile game (Avatar TeaMobi style), same warm bright sunny palette and drawing manner as Image 1 but high-resolution clean illustration with crisp details, NOT pixel art, no pixel grid, no dithering, not photographic, no text. Match the ground textures of the approved beach map in Image 2. Generic, no specific country or culture.",
+  "composition": "Seamless tileable texture, seen straight from above (orthographic top-down), fills the whole square edge to edge with even density, no focal point, no objects, no cast shadows, no border, no vignette, no lighting gradient across the image.",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien-thu/xem/khung-thu.png"
+  ]
+ },
+ {
+  "ten": "van-da-ghenh",
+  "subject": "Flat walkable top of a dark coastal rock shelf: smooth dark grey-brown rock slabs (around #6E6660) with lighter grey worn tops, cracks between slabs, a few small tide pools of turquoise water and tiny patches of green algae, calm and even.",
+  "style": "Hand-painted cel-shaded ground texture for a cute chibi casual mobile game (Avatar TeaMobi style), same warm bright sunny palette and drawing manner as Image 1 but high-resolution clean illustration with crisp details, NOT pixel art, no pixel grid, no dithering, not photographic, no text. Match the ground textures of the approved beach map in Image 2. Generic, no specific country or culture.",
+  "composition": "Seamless tileable texture, seen straight from above (orthographic top-down), fills the whole square edge to edge with even density, no focal point, no objects, no cast shadows, no border, no vignette, no lighting gradient across the image.",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien-thu/xem/khung-thu.png"
+  ]
+ },
+ {
+  "ten": "van-go",
+  "subject": "Wooden pier deck: long weathered brown wooden planks (around #A66E3C) running horizontally across the image, thin dark gaps between planks, small nail dots at plank ends, gentle 2-tone shading per plank, even coverage.",
+  "style": "Hand-painted cel-shaded ground texture for a cute chibi casual mobile game (Avatar TeaMobi style), same warm bright sunny palette and drawing manner as Image 1 but high-resolution clean illustration with crisp details, NOT pixel art, no pixel grid, no dithering, not photographic, no text. Match the ground textures of the approved beach map in Image 2. Generic, no specific country or culture.",
+  "composition": "Seamless tileable texture, seen straight from above (orthographic top-down), fills the whole square edge to edge with even density, no focal point, no objects, no cast shadows, no border, no vignette, no lighting gradient across the image.",
+  "image_size": "1024x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien-thu/xem/khung-thu.png"
+  ]
+ },
+ {
+  "ten": "decal-ran-san-ho",
+  "subject": "A sheet of 12 separate shallow-reef decals seen from directly above, laid out in a 4x3 grid with wide empty gaps: row 1 four coral clusters (pink branching coral, orange brain coral, purple fan coral, yellow staghorn coral); row 2 four more coral clusters of mixed colors and a sea anemone; row 3 two clumps of green sea grass, one group of small sea stones with algae, one giant clam. Each item flat, thin dark-brown outline, 2-3 tone cel shading, as if seen through clear water.",
+  "style": "Cute chibi casual mobile game prop in exactly the same art style as the character in Image 2 and the map in Image 1: thick even dark-brown outline (#3F2E2B), flat colors with 2-3 tone cel shading, light from the top-left, warm bright saturated daytime colors, chunky rounded readable shapes, high-resolution clean illustration with crisp edges, no dithering, no pixel grid, no photo texture, no text, no watermark. Generic, no specific country or culture.",
+  "composition": "Top-down view, items separated by wide empty gaps, no cast shadows, on a solid flat pure green #00FF00 background filling the whole image (no gradient).",
+  "image_size": "1536x1024",
+  "input": [
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/tai-lieu/anh-chuan/nen-avatar-style-goc.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/nhan-vat/nguon/mem/luffy-3-huong.webp",
+   "C:/Users/Administrator/orca/workspaces/XomCau/map-bien-mem/map/bai-bien-thu/xem/khung-thu.png"
+  ]
+ }
+]
