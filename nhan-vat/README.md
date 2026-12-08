@@ -241,3 +241,15 @@ Mỗi NPC động một bộ theo phong cách riêng (`npc/npc-dong.json`); ản
 
 - Gương mặt NPC (`mat` trong `tp`): Cụ ông cho Ông Ba, cụ Tám, cụ Chín, ông Tư, bác Lâm; Cụ bà cho bà Năm, bà Sáu; Giang hồ cho Anh Bảnh, Anh Lê Phú, Tư Chích, Ba Chọi, bác Huấn; còn lại Tươi, Xinh.
 - Bình ắc quy của Tư Chích: hướng xuống thấy hai quai đen qua vai; hướng lên thấy bình xám đậm, hai cọc và dây đỏ; hướng nghiêng bình nằm sau lưng.
+
+## Nhân vật 2D vẽ mềm (Hướng A — Đợt 1)
+
+Chạy mặc định trên nhánh `feat/huong-a-dot-1` (tắt về pixel cũ bằng `?mem=0`). Không dùng Spine; dựng rig lắp mảnh tuyến tính có mipmap (`game/rig-mem.js`, `anh/mem/rig-mem.json`, `atlas-0.png`, `atlas-1.png`) với tỷ lệ chibi ~1,7 đầu, viền nâu đậm `#3F2E2B` đồng bộ Bãi Biển, LUT nắng ấm và bóng đất 2 lớp `multiply` (`game/canh.js`).
+
+- **Nguồn vẽ mới (`nguon/mem/`)**: 3 sheet nhân vật 3 hướng (`nam-chuan-3-huong.jpg`, `nu-chuan-3-huong.jpg`, `ao-khoac-3-huong.jpg`), 1 sheet 6 biểu cảm có tròng mắt nâu vàng + chấm sáng (`bieu-cam-6.jpg`) và 1 sheet 4 nón tách rời 3 hướng (`non-4-mau.jpg`).
+- **Pipeline xử lý mềm (`cong-cu-chung/xu_ly_mem.py`)**: tách nền sạch, khử quầng viền, xoá chấm vụn, làm mượt mép alpha, gia cố viền `#3F2E2B`, áp LUT nắng ấm, thu nhỏ premultiplied alpha và kiểm tra chất lượng mảnh tự động.
+- **Lệnh dựng lại**:
+  - Nhân vật mềm: `python nhan-vat/cong-cu/dung_mem.py` -> ghi `anh/mem/` (392 mảnh, 0 cảnh báo vụn) và ảnh duyệt `xem/soat-rig-mem.png`.
+  - Thú cưng & xe mềm: `python vat-pham/cong-cu/dung_mem_vp.py` -> ghi `vat-pham/anh/thu-cung-mem/`, `vat-pham/anh/xe-mem/`, cập nhật 12 ảnh thẻ mượt và ảnh duyệt `vat-pham/xem/soat-thu-xe-mem.png`.
+  - Icon GUI mềm: `python gui/cong-cu/lam_icon.py` -> ghi đủ 57 icon 160x160 `.webp` vào `gui/anh/icon/` và ảnh duyệt `gui/xem/xem-icon.png`.
+  - Trang kiểm tra tư thế rig: `nhan-vat/xem/mem.html?k=2`.

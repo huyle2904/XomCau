@@ -34,7 +34,7 @@ from scipy import ndimage
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "cong-cu-chung"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from duong_dan import GUI  # noqa: E402
-from lam_icon_px import VIEN  # noqa: E402
+from lam_icon_px import DO_UONG, VE_NHA, VE_TROI, VIEN, ve_do_uong  # noqa: E402
 
 NGUON = GUI / "nguon"
 RA = GUI / "anh" / "icon"
@@ -47,6 +47,8 @@ TAM = {
     "sheet-icon-2.webp": (4, 3, ["tu-do", "ban-do", "moi-cam", "moi-tep", "moi-banh-mi", "vay-ca", "day-cuoc", "phieu-giam-gia", "ho-so", "khoe", "sao", "thu"]),
     "sheet-icon-min.webp": (4, 4, ["gio-ca", "can-cau", "tu-do", "so-ca", "cho", "ban-do", "viec", "cai-dat",
                                    "thong-tin", "chat", "xe", "moi-giun", "moi-cam", "moi-tep", "moi-banh-mi", "moi-dau"]),
+    "sheet-bieu-cam.webp": (3, 2, ["bc-vay-tay", "bc-cuoi", "bc-tim", "bc-wow", "bc-buon", "bc-khoe-ca"]),
+    "sheet-ky-vat.webp": (4, 2, ["num-ti-ha-ba", "manh-mai-da", "hat-gao-than", "vay-bong-vang", "vay-rong-chep", "bot-thac-bac", "rau-thuong-luong"]),
 }
 NEN_TRANG = {"sheet-icon-min.webp"}
 NGUONG_TRANG = 236  # kênh màu nhỏ nhất từ mức này trở lên là trắng (nền)
@@ -147,7 +149,30 @@ def noi_npc(f: np.ndarray) -> np.ndarray:
     return f
 
 
-PHAI_SINH = {"noi-npc": ("chat", noi_npc)}
+def noi_nhanh_min(f: np.ndarray) -> np.ndarray:
+    """Bóng chat mịn giữ nguyên nền kem + ba chấm tròn nâu than ở giữa thân bóng."""
+    f = f.copy()
+    rgb, al = f[..., :3], f[..., 3]
+    sang = rgb @ np.array([0.299, 0.587, 0.114], np.float32)
+    ruot = (al > 0.5) & (sang > 0.6)
+    rong = ruot.sum(1)
+    than = np.nonzero(rong >= 0.6 * rong.max())[0]
+    cy = (than.min() + than.max() + 1) / 2
+    xs = np.nonzero(ruot[than].any(0))[0]
+    cx = (xs.min() + xs.max() + 1) / 2
+    d, k = (xs.max() - xs.min()) / 10.8, 4
+    h, w_ = al.shape
+    mat_na = Image.new("L", (w_ * k, h * k), 0)
+    ve = ImageDraw.Draw(mat_na)
+    for i in (-1, 0, 1):
+        x, y, r = (cx + 2 * d * i) * k, cy * k, 0.6 * d * k
+        ve.ellipse([x - r, y - r, x + r, y + r], fill=255)
+    cham = np.asarray(mat_na.resize((w_, h), Image.Resampling.BOX), np.float32)[..., None] / 255
+    rgb[:] = rgb * (1 - cham) + np.array(VIEN, np.float32) / 255 * cham
+    return f
+
+
+PHAI_SINH = {"noi-npc": ("chat", noi_npc), "noi-nhanh": ("chat", noi_nhanh_min)}
 
 
 def bo_nen_trang(rgb: np.ndarray, lo: list[tuple[float, float, float, float]]) -> np.ndarray:
@@ -190,9 +215,15 @@ def lam_icon() -> dict[str, Image.Image]:
             a = np.asarray(anh.convert("RGBA"))
         for i, t in enumerate(ten):
             s = lam_sach(a, o_cua(i))
-            khung[t] = s if tam in NEN_TRANG else lam_muot(s)
+            khung[t] = s if tam == "sheet-icon-min.webp" else lam_muot(s)
     for t, f in ICON_LE.items():
         khung[t] = lam_muot(lam_sach(np.asarray(Image.open(NGUON / f).convert("RGBA"))))
+    # Các icon vẽ vector 400x400 mịn (đồ uống, nhà riêng, thời tiết): thu trực tiếp sang icon mịn không qua pixel hoá
+    for t in DO_UONG:
+        khung[f"uong-{t}"] = np.asarray(ve_do_uong(t), np.float32) / 255.0
+    for t, ve_fn in {**VE_NHA, **VE_TROI}.items():
+        if t not in khung:
+            khung[t] = np.asarray(ve_fn(), np.float32) / 255.0
     for t, (goc, ve) in PHAI_SINH.items():
         khung[t] = ve(khung[goc])
     ra = {t: dong_goi(f) for t, f in khung.items()}

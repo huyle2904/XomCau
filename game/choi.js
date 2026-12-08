@@ -65,16 +65,16 @@ const NGUOI = Math.max(0, Math.min(80, Math.floor(Number(query.get('nguoi')) || 
 const NPC_THU = (query.get('npcThu') || '').split(',').filter((id) => NPC[id]);
 // ?caMap=<map>[:<loại nước>]: câu ở map nào cũng ra cá của map đó (và loại nước đó), để thử mồi, cá của map khác hay map chưa vào
 // game (vd ?caMap=doi-thong-thac-bac:vuc-thac cho mồi dâu với cá hồi vân, cá tầm)
-// map thử ?mem=1&map=bai-bien chưa có cá biển: mượn cá theo `ca` của DUONG.mapThuMem khi không có ?caMap
-const CA_EP = /^([a-z0-9-]+)(?::([a-z0-9-]+))?$/.exec(query.get('caMap') || (query.get('mem') === '1' && DUONG.mapThuMem[query.get('map')]?.ca) || '');
+// Bản Hướng A (2D vẽ mềm): mặc định bật MEM = true và vào thẳng Bãi Biển mềm; dùng ?mem=0 để chạy lại bản pixel cũ.
+const MEM = query.get('mem') !== '0';
+const MAP_YEU_CAU = query.get('map') || (MEM ? 'bai-bien' : '');
+const CA_EP = /^([a-z0-9-]+)(?::([a-z0-9-]+))?$/.exec(query.get('caMap') || (MEM && DUONG.mapThuMem[MAP_YEU_CAU]?.ca) || '');
 // ?nha=1: vào thẳng nhà riêng của mình (có nhà rồi) thay vì map đã lưu
 const VAO_NHA = query.get('nha') === '1';
 // ?than=meowa: chỉ để thử, người chơi dùng bộ thân Meowa (nhan-vat/anh/pixel/meowa/: đứng 5 hướng, đi trái, xuống-trái), người khác
 // giữ bộ chuẩn; không đổi bản lưu
 const THAN_THU = query.get('than') === 'meowa' ? 'meowa' : null;
-// ?mem=1: bản thử nhân vật, map mềm (rig-mem.js, nền mềm Phố Cầu Son); bản lưu riêng, lần đầu vào thẳng Phố mặc bộ Luffy, bỏ hướng
-// dẫn, có cần và mồi để câu ngay. Không có tham số thì game y như cũ.
-const MEM = query.get('mem') === '1';
+if (MEM) document.body.classList.add('mem-ui');
 // map nhà riêng theo cấp (vat-pham/du-lieu.json `nha`): cảnh nạp được nhưng không ở Bản đồ, link mời (du-lieu.js mapNha)
 const MAP_NHA = Object.fromEntries((VP.nha || []).map((n) => [n.map, DUONG.mapNha(n.map)]));
 const KHOA_LUU = MEM ? 'xom-cau:choi:mem' : 'xom-cau:choi:v1';
@@ -141,25 +141,37 @@ if (luuMay) batVanHanh({ D: luuMay.duLieu, S, G, layMap: () => canh.T.M?.id || S
 if (luuMay) luu = await luuMay.lucDau(luu);
 if (luu) G.napS(luu);
 if (MEM && !luu) {
-  const luffy = { toc: 'toc-ngan', ao: 'ao-luffy', quan: 'quan-luffy', dep: 'dep-rom-vang', non: 'mu-rom-luffy', mat: 'nam' };
-  for (const id of Object.values(luffy)) S.doCo.add(id);
-  Object.assign(S, { ten: 'Luffy Mềm', map: 'pho-cau-son', viTri: null, moDau: 'bo-qua', trangPhuc: luffy, xu: 5000 });
+  const macDinh = { toc: 'toc-ngan', ao: 'ao-luffy', quan: 'quan-luffy', dep: 'dep-rom-vang', non: 'mu-rom-luffy', mat: 'nam' };
+  // Mở sẵn bộ trang phục mềm tiêu biểu, 2 thú cưng mềm và 2 xe mềm để thử ngay trên Bãi Biển
+  const doThu = [
+    'toc-ngan', 'toc-duoi-ngua', 'toc-mai-bang', 'toc-xoan',
+    'ao-luffy', 'ao-gile-cau', 'ao-ba-lo-trang', 'ao-ba-lo-xanh', 'ao-thun-ca', 'vay-hoa', 'vay-yem-hong', 'ao-khoac-gio', 'ao-khoac-da-ngoai',
+    'quan-luffy', 'quan-dui-xanh', 'quan-short-kaki', 'quan-jean',
+    'dep-rom-vang', 'dep-lao-xanh', 'dep-lao-hong', 'giay-the-thao',
+    'mu-rom-luffy', 'mu-rom', 'mu-tai-beo', 'mu-luoi-trai-xanh', 'mu-luoi-trai-reu', 'mu-len',
+  ];
+  for (const id of doThu) S.doCo.add(id);
+  S.thuCung.co = ['meo-muop', 'cho-vang'];
+  S.thuCung.dang = 'meo-muop';
+  S.thuCung.doAn = 10;
+  S.xe.co = ['xe-dap', 'xe-may'];
+  Object.assign(S, { ten: 'Tay Câu Bờ Biển', map: 'bai-bien', viTri: null, moDau: 'bo-qua', trangPhuc: macDinh, xu: 50000 });
 }
-// ?mem=1&bo=nhen: bản thử mặc bộ người nhện mềm (đồ liền thân + mũ trùm) thay bộ Luffy
-if (MEM && query.get('bo') === 'nhen') {
-  const nhen = { toc: 'toc-ngan', ao: 'do-nguoi-nhen', quan: 'quan-dui-xanh', dep: 'giay-the-thao', non: 'mu-nguoi-nhen', mat: 'nam' };
-  for (const id of Object.values(nhen)) S.doCo.add(id);
-  Object.assign(S, { ten: 'Người Nhện', trangPhuc: nhen });
+// ?bo=nu hoặc ?bo=khoac: vào nhanh các phom nhân vật mềm tiêu biểu
+if (MEM && query.get('bo') === 'nu') {
+  Object.assign(S, { ten: 'Cô Gái Bãi Biển', trangPhuc: { toc: 'toc-duoi-ngua', ao: 'vay-hoa', quan: 'quan-dui-xanh', dep: 'dep-lao-hong', non: null, mat: 'nu' } });
+} else if (MEM && query.get('bo') === 'khoac') {
+  Object.assign(S, { ten: 'Thợ Câu Gió', trangPhuc: { toc: 'toc-mai-bang', ao: 'ao-khoac-gio', quan: 'quan-short-kaki', dep: 'giay-the-thao', non: 'mu-luoi-trai-xanh', mat: 'nam' } });
 }
 if (MEM && !luu) {
   S.canCo.add(S.can);
   for (const k of Object.keys(S.soMoi)) S.soMoi[k] = 99;
-  luu = {}; // như bản lưu cũ đã qua chuỗi người mới: vào thẳng map bằng màn xe buýt
+  luu = {}; // như bản lưu cũ đã qua chuỗi người mới: vào thẳng map
 }
-// ?mem=1&map=bai-bien: mở map mềm nét Bãi Biển (DUONG.mapThuMem) thay cho Phố
-const MAP_THU = MEM && DUONG.mapThuMem[query.get('map')] ? query.get('map') : null;
-const MAP_MEM = MAP_THU || 'pho-cau-son';
-if (MEM && S.map !== MAP_MEM) Object.assign(S, { map: MAP_MEM, viTri: null }); // bản thử luôn mở ở Phố hoặc map thử
+// Map mềm mặc định là Bãi Biển (hoặc ?map=lang-coi-xay / ?map=pho-cau-son)
+const MAP_THU = MEM && DUONG.mapThuMem[MAP_YEU_CAU] ? MAP_YEU_CAU : null;
+const MAP_MEM = MAP_THU || (query.get('map') && DUONG.maps[query.get('map')] ? query.get('map') : 'bai-bien');
+if (MEM && S.map !== MAP_MEM) Object.assign(S, { map: MAP_MEM, viTri: null });
 // ?xu=N chỉ khi chạy máy làm game (localhost): đặt xu để thử mua đồ, xe, nhà
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && query.has('xu')) S.xu = Math.max(0, Math.floor(Number(query.get('xu')) || 0));
 // map của bản lưu không còn trong game (Ao Làng, Bờ Sông tạm gác): về spawn Bến Cây Gạo, xu, cá, đồ giữ nguyên; 'nha' là nhà riêng
@@ -285,10 +297,23 @@ const NGUOI_MAC_DINH = 4;
 const KHOANG_CACH_CAU = 46;
 // Bộ đồ người câu giả: mọi món của rig đã phát hành (vat-pham/du-lieu.json `do`: món `phatHanh: false` là đồ riêng của
 // NPC, người giả không mặc); nón có thể không đội; mặt: một nửa theo tóc (null), còn lại bốc đều các gương mặt.
-const doNguoi = () => ({
-  ...Object.fromEntries(O_DO.map((o) => [o, [...(o === 'non' ? [null] : []), ...rig.tuDo[o].map((m) => m.id).filter((id) => VP.do[id]?.phatHanh !== false)]])),
-  mat: [...rig.guongMat.map(() => null), ...rig.guongMat.map((m) => m.id)],
-});
+const doNguoi = () => {
+  if (canh.rigMem) {
+    const doM = canh.rigMem.huong.xuong.do;
+    return {
+      toc: ['toc-ngan', 'toc-duoi-ngua', 'toc-mai-bang', 'toc-xoan'].filter((id) => doM.toc[id]),
+      ao: ['ao-luffy', 'ao-gile-cau', 'ao-ba-lo-trang', 'ao-ba-lo-xanh', 'ao-thun-ca', 'vay-hoa', 'vay-yem-hong', 'ao-khoac-gio', 'ao-khoac-da-ngoai'].filter((id) => doM.ao[id]),
+      quan: ['quan-luffy', 'quan-short-kaki', 'quan-jean', 'quan-dui-do'].filter((id) => doM.quan[id]),
+      dep: ['dep-rom-vang', 'dep-lao-xanh', 'dep-lao-hong', 'giay-the-thao'].filter((id) => doM.dep[id]),
+      non: [null, null, 'mu-rom-luffy', 'mu-rom', 'mu-tai-beo', 'mu-luoi-trai-xanh', 'mu-len'].filter((id) => !id || doM.non[id]),
+      mat: [null],
+    };
+  }
+  return {
+    ...Object.fromEntries(O_DO.map((o) => [o, [...(o === 'non' ? [null] : []), ...rig.tuDo[o].map((m) => m.id).filter((id) => VP.do[id]?.phatHanh !== false)]])),
+    mat: [...rig.guongMat.map(() => null), ...rig.guongMat.map((m) => m.id)],
+  };
+};
 // Tên người câu giả kiểu dân xóm (xưng hô + tên gọi ở nhà), không hậu tố vùng miền, không danh hiệu, nhãn mờ như nhãn NPC
 // (lớp `gia`): người chơi thật có tên tự đặt kèm danh hiệu nên không lẫn với người câu giả (tai-lieu/danh-gia/choi-thu-02.md).
 const XUNG_NGUOI = ['Cô', 'Chú', 'Bác', 'Dì', 'Thím', 'Anh', 'Chị', 'Bé', 'Cậu', 'Mợ'];
@@ -1049,6 +1074,7 @@ function baoViec(kieu, du = {}) {
 amThanh.datCaiDat(S.caiDat);
 G.ket({
   rig,
+  rigMem: canh.rigMem,
   nv,
   goi: {
     khopPixel,

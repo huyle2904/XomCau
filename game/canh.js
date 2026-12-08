@@ -199,10 +199,10 @@ export async function taoCanh(tuyChon) {
   const lopPhu = new Graphics(); // lớp phủ trên mọi thứ trong cảnh (trời đổi: sầm, mưa, sương, chớp), móc themVePhu
   theGioi.addChild(lopNen, gopNuoc, gonSong, lopY, lopPhu, vienDat, lopGoLoi, diemChanGoLoi);
 
-  // Bóng dưới chân diễn viên mềm (người chơi, NPC, người câu giả, người chơi thật): elip mềm cùng lớp mịn với người (lọc tuyến
-  // tính, đi theo người từng px thiết bị, không bám lưới ô), viền mờ dần, hoà màu với nền bằng blend multiply (nền tối đi mà
-  // vẫn giữ sắc của đất, cỏ, đá thay vì phủ một lớp xám), sắc nâu than ấm (AGENTS.md mục 3: không đen tuyền). Cỡ theo đơn vị
-  // rig: rộng hơn hai bàn chân một chút.
+  // Bóng 2 lớp dưới chân diễn viên (người chơi, NPC, người câu giả):
+  // - Khi rigMem bật: lớp 1 là bóng tiếp xúc đậm (contact AO) sát hai bàn chân + lớp 2 là bóng đổ nghiêng xuống dưới-phải
+  //   cùng chiều nắng của hải đăng, cây dừa trên map Bãi Biển (blend multiply, sắc nâu than ấm, không đen tuyền).
+  // - Bản pixel cũ giữ elip mềm gọn.
   const BONG = { rx: 27, ry: 8.5, y: 0.5, mau: '84, 60, 50', dung: [[0, 0.95], [0.5, 0.88], [0.78, 0.45], [1, 0]] };
   const texBong = (() => {
     const w = 256;
@@ -220,16 +220,65 @@ export async function taoCanh(tuyChon) {
     t.source.scaleMode = 'linear';
     return t;
   })();
+  // Bóng 2 lớp hòa nhập ánh nắng map vẽ mềm (contact shadow + directional cast shadow nghiêng sang phải-dưới ~18 độ)
+  const BONG_MEM = { w: 120, h: 42, ax: 0.27, ay: 0.52, y: 1.5 };
+  const texBongMem = (() => {
+    const cw = 320, ch = 112;
+    const c = document.createElement('canvas');
+    c.width = cw;
+    c.height = ch;
+    const g = c.getContext('2d');
+    const cx = cw * BONG_MEM.ax;
+    const cy = ch * BONG_MEM.ay;
+    // Lớp 1: bóng đổ nghiêng mềm xuống dưới-phải (trùng góc nắng bản đồ Bãi Biển)
+    g.save();
+    g.translate(cx + 58, cy + 8);
+    g.rotate(0.16);
+    g.scale(1, 0.36);
+    const gCast = g.createRadialGradient(0, 0, 8, 0, 0, 128);
+    gCast.addColorStop(0, 'rgba(68, 52, 46, 0.34)');
+    gCast.addColorStop(0.55, 'rgba(68, 52, 46, 0.20)');
+    gCast.addColorStop(1, 'rgba(68, 52, 46, 0)');
+    g.fillStyle = gCast;
+    g.beginPath();
+    g.arc(0, 0, 128, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    // Lớp 2: bóng tiếp xúc đậm sát đế dép (ambient occlusion giúp nhân vật bám chặt nền cát/đá)
+    g.save();
+    g.translate(cx, cy);
+    g.scale(1, 0.34);
+    const gAo = g.createRadialGradient(0, 0, 4, 0, 0, 66);
+    gAo.addColorStop(0, 'rgba(54, 38, 32, 0.68)');
+    gAo.addColorStop(0.55, 'rgba(60, 44, 36, 0.48)');
+    gAo.addColorStop(0.85, 'rgba(68, 50, 42, 0.16)');
+    gAo.addColorStop(1, 'rgba(68, 50, 42, 0)');
+    g.fillStyle = gAo;
+    g.beginPath();
+    g.arc(0, 0, 66, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    const t = Texture.from(c);
+    t.source.scaleMode = 'linear';
+    return t;
+  })();
   // bản thử mềm (o.rigMem, ?mem=1): mọi người vẽ bằng rig mềm (rig-mem.js), cùng API
   function taoNhanVat(tp, px = rig.pixel) {
     const n = rigMem ? new NhanVatMem(rigMem, tp) : new NhanVat(rig, tp, px);
     n.lopMin = MIN;
     n.removeChildAt(0).destroy();
-    const bong = new Sprite(texBong);
-    bong.anchor.set(0.5);
-    bong.width = BONG.rx * 2;
-    bong.height = BONG.ry * 2;
-    bong.position.set(0, BONG.y);
+    const bong = new Sprite(rigMem ? texBongMem : texBong);
+    if (rigMem) {
+      bong.anchor.set(BONG_MEM.ax, BONG_MEM.ay);
+      bong.width = BONG_MEM.w;
+      bong.height = BONG_MEM.h;
+      bong.position.set(0, BONG_MEM.y);
+    } else {
+      bong.anchor.set(0.5);
+      bong.width = BONG.rx * 2;
+      bong.height = BONG.ry * 2;
+      bong.position.set(0, BONG.y);
+    }
     bong.blendMode = 'multiply';
     n.addChildAt(bong, 0);
     return n;
@@ -2172,7 +2221,7 @@ export async function taoCanh(tuyChon) {
   }
 
   return {
-    app, rig, atlas, T, nv, lopY, theGioi, min: MIN, layMap, napMap, kh, datCamera, raManHinh, datNhan, datNhanMan, veNhan,
+    app, rig, rigMem, atlas, T, nv, lopY, theGioi, min: MIN, layMap, napMap, kh, datCamera, raManHinh, datNhan, datNhanMan, veNhan,
     capNhat, ve, veTheGioi, phim, diToi, diToiDiem, datViTri, datGocNhin, datGocTuDo, goLoi, batDauChuyen,
     laNuocCua, trenNuoc, khoangCachNuoc, ganNuoc, diemDungCau, khitNguoiThat, choTrong, npcTai, gonNuoc, veVongPixel, veCongPixel, chanDiDuoc,
     themNguoiThat, boNguoi, datTrangTri, texBong, // texBong: bóng mềm dưới chân diễn viên mềm (thú cưng dùng chung)

@@ -59,6 +59,13 @@ export const DUONG = {
 export const ICON_MIN = new Set([
   'gio-ca', 'can-cau', 'tu-do', 'so-ca', 'cho', 'ban-do', 'viec', 'cai-dat', 'thong-tin', 'chat', 'xe',
   'moi-giun', 'moi-tep', 'moi-cam', 'moi-banh-mi', 'moi-dau',
+  'xu', 'ngoc-trai', 'loa-phuong', 'thung-da', 'cup', 'vay-ca', 'day-cuoc', 'phieu-giam-gia', 'ho-so', 'khoe', 'sao', 'thu', 'tui',
+  'noi-npc', 'noi-nhanh',
+  'bc-vay-tay', 'bc-cuoi', 'bc-tim', 'bc-wow', 'bc-buon', 'bc-khoe-ca',
+  'num-ti-ha-ba', 'manh-mai-da', 'hat-gao-than', 'vay-bong-vang', 'vay-rong-chep', 'bot-thac-bac', 'rau-thuong-luong',
+  'nha', 'trang-tri', 'tv',
+  'troi-sam', 'troi-mua', 'troi-xoay', 'troi-suong', 'troi-giong',
+  'uong-tra-da', 'uong-ca-phe-sua-da', 'uong-nuoc-mia', 'uong-rau-ma', 'uong-sinh-to-bo',
 ]);
 export const srcIcon = (ten, co) => (ICON_MIN.has(ten) ? `${DUONG.iconMin}${ten}.webp` : `${DUONG.icon}${ten}-${co}.png`);
 // <img> icon cỡ co px thiết kế (24 đi kèm chữ, 40 nút, dòng, tiêu đề, 64 ô lớn); khopPixel (choi.js) đặt lại cỡ theo thiết bị

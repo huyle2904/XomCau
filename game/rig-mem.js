@@ -15,7 +15,7 @@ const THU_TU_LOP = ['quan', 'ao', 'dep', 'mat', 'toc', 'non']; // thứ tự v�
 const DO = Math.PI / 180;
 const NHIP_DI = (220 / (135 / 1.7)) * 0.75; // chu kỳ bước mỗi giây, như rig pixel
 const GOC_TAY = 60; // độ: tay xoay tối đa (giơ cá được GOC_GIO)
-const GOC_GIO = 95;
+const GOC_GIO = 80;
 const GOC_CHAN = 26;
 
 // 4 hướng vẽ: chéo xuống, chéo lên vẽ bằng hướng ngang
@@ -28,7 +28,7 @@ const TU_THE_CAN = {
   len: { tay: { nghi: -6, vung: -16, tha: -10 }, can: { nghi: -76, vung: 58, tha: -86 }, keo: 8 },
 };
 
-// rig-mem.json + atlas; rig.anh(khoá) là texture của một mảnh.
+// rig-mem.json + atlas; rig.anh(khoá) là texture của một mảnh; rig.anhNguon(khoá) trả { img, x, y, w, h } cho Canvas2D (GUI).
 export async function taiRigMem(url) {
   const rig = await (await fetch(url, { cache: 'no-cache' })).json();
   const goc = new URL('.', new URL(url, location.href));
@@ -53,6 +53,72 @@ export async function taiRigMem(url) {
   return rig;
 }
 
+// Vẽ nhân vật mềm (khung đứng) ra Canvas2D siêu nét cho GUI (thẻ người chơi, Tủ đồ, chân dung NPC, thẻ share).
+// Trả { cv, ax, ay, lat, pxO }: đơn vị px canvas = `pxO` mỗi ô map (mặc định 4 px/ô -> người cao ~228 px, sắc nét ở DPR 3).
+const O_RIG = 1672 / 960; // đơn vị rig mỗi ô map (~1.7417)
+export function anhMem(rig, tp, huong = 'xuong', mat = 'binh-thuong', pxO = 4) {
+  const hg = huongVeMem(huongVe(huong));
+  const h = rig.huong[hg];
+  const tl = rig.tiLeAnh;
+  const sc = pxO / O_RIG; // px canvas mỗi đơn vị rig
+  const W = Math.round(120 * pxO);
+  const H = Math.round(118 * pxO);
+  const ax = Math.round(W / 2);
+  const ay = Math.round(H - 12 * pxO);
+  const cv = document.createElement('canvas');
+  cv.width = W;
+  cv.height = H;
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = 'high';
+  const md = rig.macDinh.nam;
+  const mon = {};
+  for (const o of O_DO) {
+    const id = tp?.[o];
+    mon[o] = (id && h.do[o]?.[id]) || (o === 'non' ? null : h.do[o]?.[md[o]]);
+  }
+  const che = new Map();
+  const anNen = new Set();
+  for (const o of O_DO) for (const c of mon[o]?.che || []) che.set(c, tp?.[o]);
+  for (const o of O_DO) if (!che.has(o)) for (const ten of mon[o]?.anNen || []) anNen.add(ten);
+
+  const veManh = (p, clipPoly = null, dx = 0, dy = 0) => {
+    const k = rig.khung[p.anh];
+    if (!k) return;
+    const src = rig.nguon[k[0]]?.resource;
+    if (!src) return;
+    g.save();
+    if (clipPoly) {
+      g.beginPath();
+      clipPoly.forEach(([px, py], idx) => (idx ? g.lineTo(ax + (px + dx) * sc, ay + (py + dy) * sc) : g.moveTo(ax + (px + dx) * sc, ay + (py + dy) * sc)));
+      g.closePath();
+      g.clip();
+    }
+    g.drawImage(src, k[1], k[2], k[3], k[4], ax + (p.x + dx) * sc, ay + (p.y + dy) * sc, k[3] * tl * sc, k[4] * tl * sc);
+    g.restore();
+  };
+
+  for (const ten of h.thuTu) {
+    const p = h.xuong[ten];
+    const ox = hg === 'trai' && ten === 'chanXa' ? -2.8 : 0;
+    const oy = hg === 'trai' && ten === 'chanXa' ? -2.0 : 0;
+    if (p.anh && !anNen.has(ten)) veManh(p, null, ox, oy);
+    for (const o of THU_TU_LOP) {
+      if (o === 'mat') {
+        if (ten === 'dau' && !che.has('mat') && h.mat) {
+          const m = h.mat[mat] || h.mat['binh-thuong'];
+          if (m) veManh(m);
+        }
+        continue;
+      }
+      if (che.has(o) || !mon[o] || !mon[o][ten]) continue;
+      const clip = o === 'toc' && mon.non?.tocHien && !che.has('toc') ? mon.non.tocHien : null;
+      veManh(mon[o][ten], clip, ox, oy);
+    }
+  }
+  return { cv, ax, ay, lat: laPhai(huong), pxO };
+}
+
 const manhCua = (mon) => Object.entries(mon).filter(([, p]) => p && p.anh);
 const em = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 const tron = (a, b, t) => a + (b - a) * t;
@@ -64,7 +130,7 @@ const DIEM_A = new Point();
 const DIEM_B = new Point();
 
 function tuTheRong() {
-  return { than: { dx: 0, dy: 0, xoay: 0 }, dau: { dx: 0, dy: 0, xoay: 0 }, tayCam: 0, tayKia: 0, chan1: { xoay: 0, dy: 0 }, chan2: { xoay: 0, dy: 0 }, can: null, cong: 0 };
+  return { than: { dx: 0, dy: 0, xoay: 0, sx: 1, sy: 1 }, dau: { dx: 0, dy: 0, xoay: 0 }, tayCam: 0, tayKia: 0, chan1: { xoay: 0, dy: 0 }, chan2: { xoay: 0, dy: 0 }, can: null, cong: 0 };
 }
 
 export class NhanVatMem extends Container {
@@ -213,6 +279,9 @@ export class NhanVatMem extends Container {
       b.che.clear();
       for (const o of O_DO) {
         for (const c of mon[o]?.che || []) b.che.set(c, this.trangPhuc[o]);
+      }
+      for (const o of O_DO) {
+        if (b.che.has(o)) continue;
         for (const ten of mon[o]?.anNen || []) anNen.add(ten);
       }
       for (const [ten, x] of Object.entries(b.xuong)) {
@@ -261,7 +330,7 @@ export class NhanVatMem extends Container {
     if (trangThai === this.trangThai) return;
     this.trangThai = trangThai;
     this.tTrangThai = 0;
-    this.matTuDong = { can: 'ngac-nhien', gioCa: 'vui' }[trangThai] || 'binh-thuong';
+    this.matTuDong = { cho: 'tap-trung', can: 'ngac-nhien', keo: 'keo', gioCa: 'vui' }[trangThai] || 'binh-thuong';
     this.#doiMat();
   }
 
@@ -294,32 +363,47 @@ export class NhanVatMem extends Container {
       this.tDi += dt;
       const ph = this.tDi * Math.PI * 2 * NHIP_DI;
       const s = Math.sin(ph);
-      tt.than.dy = -1.1 * Math.abs(Math.cos(ph));
-      tt.dau.dy = -0.2 * Math.abs(Math.cos(ph));
+      const nhun = Math.abs(Math.cos(ph));
+      tt.than.dy = -1.4 * nhun;
+      tt.than.sy = 1 + 0.018 * (nhun - 0.5);
+      tt.than.sx = 1 - 0.012 * (nhun - 0.5);
+      tt.dau.dy = -0.35 * nhun;
+      tt.dau.xoay = (hg === 'trai' ? 1.5 : 2.2) * s;
       if (hg === 'trai') {
-        tt.chan1.xoay = 24 * s;
-        tt.chan2.xoay = -24 * s;
+        tt.chan1.xoay = 22 * s;
+        tt.chan2.xoay = -22 * s;
         tt.tayCam = -20 * s;
         tt.tayKia = 20 * s;
       } else {
-        tt.than.dx = 0.45 * s;
-        tt.chan1.dy = -2.2 * Math.max(0, s);
-        tt.chan2.dy = -2.2 * Math.max(0, -s);
-        tt.chan1.xoay = -3 * Math.max(0, s);
-        tt.chan2.xoay = 3 * Math.max(0, -s);
-        tt.tayCam = 7 * s;
-        tt.tayKia = 7 * s;
+        tt.than.dx = 0.5 * s;
+        tt.chan1.dy = -2.4 * Math.max(0, s);
+        tt.chan2.dy = -2.4 * Math.max(0, -s);
+        tt.chan1.xoay = -3.2 * Math.max(0, s);
+        tt.chan2.xoay = 3.2 * Math.max(0, -s);
+        tt.tayCam = 8 * s;
+        tt.tayKia = 8 * s;
       }
     } else {
       this.tDi = 0;
-      tt.than.dy = 0.5 * tho;
-      tt.dau.dy = 0.25 * tho;
-      tt.tayCam = 1.2 * tho;
-      tt.tayKia = -1.2 * tho;
+      tt.than.dy = 0.55 * tho;
+      tt.than.sy = 1 + 0.011 * tho;
+      tt.than.sx = 1 - 0.007 * tho;
+      tt.dau.dy = 0.3 * tho;
+      tt.tayCam = 1.4 * tho;
+      tt.tayKia = -1.4 * tho;
     }
     let gocTay = GOC_TAY;
     if (this.xe) {
-      // bản thử: không câu trên xe
+      // tư thế ngồi xe: chân gập nhẹ về trước, tay đưa ra trước cầm lái
+      if (hg === 'trai') {
+        tt.tayCam = 42;
+        tt.tayKia = 34;
+        tt.chan1.xoay = 22;
+        tt.chan2.xoay = 16;
+      } else {
+        tt.tayCam = -14 * giang;
+        tt.tayKia = 14 * giang;
+      }
     } else if (this.trangThai === 'quang' || this.trangThai === 'nap') {
       const { vung, tha, ve } = THOI_QUANG;
       const tq = this.trangThai === 'nap' ? Math.min(t, vung) : t;
@@ -336,24 +420,30 @@ export class NhanVatMem extends Container {
         const giat = Math.sin(t * 38) * 2.5;
         tt.tayCam += giat;
         tt.can += giat;
-        tt.dau.dy -= 1.2;
+        tt.dau.dy -= 1.4;
+        tt.than.sy = 1.03;
+        tt.than.sx = 0.98;
       }
     } else if (this.trangThai === 'keo') {
-      // cangDay (cau-ca.js): cần cong và tay run theo lực căng; người câu giả theo dangKeo
+      // cangDay (cau-ca.js): cần cong, tay run và đổi nét mặt gắng sức theo lực căng
       const cang = this.cangDay ?? (this.dangKeo ? 0.7 : 0.15);
+      this.matTuDong = this.dangKeo || cang > 0.45 ? 'keo' : 'tap-trung';
       const run = 1 + 2.2 * Math.max(0, cang - 0.7);
       const giat = this.dangKeo ? Math.sin(t * 30) * 3.5 * run : Math.sin(t * 8) * 1.5 * run;
       tt.tayCam = tc.tay.nghi - (this.dangKeo ? 10 : 4) + giat;
       tt.can = tc.can.nghi + tc.keo + giat;
       tt.cong = Math.min(1.2, 0.3 + cang);
       if (hg === 'trai') tt.than.xoay = this.dangKeo ? 6 : 3;
+      tt.dau.xoay = this.dangKeo ? (hg === 'trai' ? 3 : Math.sin(t * 24) * 2.5) : 0;
     } else if (this.trangThai === 'gioCa') {
       gocTay = GOC_GIO;
-      tt.than.dy += t < 0.5 ? -3.2 * Math.abs(Math.sin(t * Math.PI * 2)) : 0;
-      // đầu chibi to: hướng ngang đưa tay ra trước; hướng thẳng giang tay lên hai bên đầu
+      const nhay = t < 0.5 ? Math.abs(Math.sin(t * Math.PI * 2)) : 0;
+      tt.than.dy += -3.6 * nhay;
+      tt.than.sy = 1 + 0.04 * nhay;
+      tt.than.sx = 1 - 0.025 * nhay;
       if (hg === 'trai') {
-        tt.tayCam = -80;
-        tt.tayKia = -70;
+        tt.tayCam = 72;
+        tt.tayKia = 62;
       } else {
         tt.tayCam = -GOC_GIO * giang;
         tt.tayKia = GOC_GIO * giang;
@@ -389,6 +479,7 @@ export class NhanVatMem extends Container {
     const x = b.xuong;
     b.nhom.position.set(b.hong.x + tt.than.dx, b.hong.y + tt.than.dy);
     b.nhom.rotation = tt.than.xoay * DO;
+    b.nhom.scale.set(tt.than.sx ?? 1, tt.than.sy ?? 1);
     x.dau.position.set(x.dau.khopGoc.x + tt.dau.dx, x.dau.khopGoc.y + tt.dau.dy);
     x.dau.rotation = tt.dau.xoay * DO;
     x[b.ten.tayCam].rotation = tt.tayCam * DO;
@@ -398,8 +489,8 @@ export class NhanVatMem extends Container {
     c1.rotation = tt.chan1.xoay * DO;
     c1.y = c1.khopGoc.y + tt.chan1.dy;
     c2.rotation = tt.chan2.xoay * DO;
-    c2.y = c2.khopGoc.y + tt.chan2.dy;
-    if (hg === 'trai') c2.x = c2.khopGoc.x - (this.trangThai === 'di' ? 0 : 2.6);
+    c2.y = c2.khopGoc.y + tt.chan2.dy + (hg === 'trai' && this.trangThai !== 'di' ? -2.0 : 0);
+    if (hg === 'trai') c2.x = c2.khopGoc.x - (this.trangThai === 'di' ? 0.6 : 2.8);
     const can = b.can;
     can.visible = tt.can !== null;
     if (can.visible) {

@@ -27,18 +27,37 @@ const O_PX = 0.5; // ô mỗi px sprite
 export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }) {
   const dsPet = new Map(VP.banDongHanh.map((p) => [p.id, p]));
   const tocXe = new Map((VP.xe || []).map((x) => [x.id, x.tocDo])); // chủ đang cưỡi xe (NhanVat.xe của xe-ve.js): thú chạy theo kịp
-  const url = (file) => new URL(`../vat-pham/${file}`, import.meta.url).href;
-  for (const p of dsPet.values()) if (!p.anh) throw new Error(`Chưa dựng ảnh thú cưng ${p.id}: chạy vat-pham/cong-cu/dung_thu_cung.py`);
-  const atlas = await Assets.load([...dsPet.values()].map((p) => url(p.anh)));
-  // tex[id][tư thế][hướng vẽ] = { t, k: [x, y, w, h, ox, oy] } (ox, oy: góc khung so với neo, px sprite)
+  const mem = !!canh.rigMem;
+  let oPx = O_PX;
   const tex = {};
-  for (const p of dsPet.values()) {
-    const src = atlas[url(p.anh)].source;
-    dangKyPixel(src);
-    tex[p.id] = {};
-    for (const [tt, hs] of Object.entries(p.khung)) {
-      tex[p.id][tt] = {};
-      for (const [h, k] of Object.entries(hs)) tex[p.id][tt][h] = { t: new Texture({ source: src, frame: new Rectangle(k[0], k[1], k[2], k[3]) }), k };
+  if (mem) {
+    const meta = await (await fetch(new URL('../vat-pham/anh/thu-cung-mem/thu-cung-mem.json', import.meta.url).href, { cache: 'no-cache' })).json();
+    oPx = 1 / (meta.pxMoiO || 4);
+    const urls = [...dsPet.keys()].map((id) => new URL(`../${meta.loai[id].anh}`, import.meta.url).href);
+    const atlas = await Assets.load(urls);
+    for (const p of dsPet.values()) {
+      const m = meta.loai[p.id];
+      const src = atlas[new URL(`../${m.anh}`, import.meta.url).href].source;
+      src.scaleMode = 'linear';
+      src.autoGenerateMipmaps = true;
+      tex[p.id] = {};
+      for (const [tt, hs] of Object.entries(m.khung)) {
+        tex[p.id][tt] = {};
+        for (const [h, k] of Object.entries(hs)) tex[p.id][tt][h] = { t: new Texture({ source: src, frame: new Rectangle(k[0], k[1], k[2], k[3]) }), k };
+      }
+    }
+  } else {
+    const url = (file) => new URL(`../vat-pham/${file}`, import.meta.url).href;
+    for (const p of dsPet.values()) if (!p.anh) throw new Error(`Chưa dựng ảnh thú cưng ${p.id}: chạy vat-pham/cong-cu/dung_thu_cung.py`);
+    const atlas = await Assets.load([...dsPet.values()].map((p) => url(p.anh)));
+    for (const p of dsPet.values()) {
+      const src = atlas[url(p.anh)].source;
+      dangKyPixel(src);
+      tex[p.id] = {};
+      for (const [tt, hs] of Object.entries(p.khung)) {
+        tex[p.id][tt] = {};
+        for (const [h, k] of Object.entries(hs)) tex[p.id][tt][h] = { t: new Texture({ source: src, frame: new Rectangle(k[0], k[1], k[2], k[3]) }), k };
+      }
     }
   }
   const actors = new Map();
@@ -77,7 +96,7 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
       };
       actors.set(key, q);
       // cỡ bóng theo bề ngang lúc ngồi hướng xuống (1 lần mỗi con)
-      q.rongBong = dsPet.get(pet.id).khung.ngoi.xuong[2] * O_PX * 0.78;
+      q.rongBong = (tex[pet.id].ngoi.xuong.k[2]) * oPx * 0.85;
     }
     q.nv = nv;
     const ten = String(pet.ten || '').slice(0, 16);
@@ -182,8 +201,8 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
     const { t, k: [, , w, hh, ox, oy] } = tex[q.id][tuThe][hg];
     q.sprite.texture = t;
     q.sprite.anchor.set(-ox / w, -oy / hh);
-    q.sprite.scale.set(O_PX * k * (lat ? -1 : 1), O_PX * k);
-    q.cao = hh * O_PX * k;
+    q.sprite.scale.set(oPx * k * (lat ? -1 : 1), oPx * k);
+    q.cao = hh * oPx * k;
     q.bong.width = q.rongBong * k;
     q.bong.height = (q.rongBong * k) / 3;
   }
@@ -290,10 +309,16 @@ export async function taoThuCungCanh({ canh, VP, lopNhan, hienTen = () => true }
         if (q.viec.con <= 0) q.viec = null;
       }
       datKhung(q, tuThe, q.h, k);
-      // neo, nhấc theo lưới nửa ô (1 px sprite); bóng mềm giữ vị trí thật
-      const nua = O_PX * k;
-      const rx = Math.round(x / nua) * nua, ry = Math.round(y / nua) * nua;
-      q.sprite.position.set(rx - x, ry - y + Math.round(nhac / nua) * nua);
+      if (mem) {
+        // bản mềm: di chuyển mượt theo toạ độ thực + nhún nhẹ khi bước
+        const buocNhun = q.di ? -Math.abs(Math.sin(q.buoc / (BUOC_CHAN * k) * Math.PI)) * 2.2 * k : 0;
+        q.sprite.position.set(0, nhac + buocNhun);
+      } else {
+        // neo, nhấc theo lưới nửa ô (1 px sprite); bóng mềm giữ vị trí thật
+        const nua = O_PX * k;
+        const rx = Math.round(x / nua) * nua, ry = Math.round(y / nua) * nua;
+        q.sprite.position.set(rx - x, ry - y + Math.round(nhac / nua) * nua);
+      }
       q.sprite.alpha = alpha;
       q.bong.visible = alpha > 0.5 && !(q.viec?.nuoc);
       q.root.alpha = n.alpha ?? 1;

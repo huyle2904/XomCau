@@ -1,0 +1,462 @@
+/* Khe Nứt Thủy Cung — Bộ GUI 2D vẽ mềm (Hướng A, AGENTS.md mục 8).
+   Bật khi `body.mem-ui` (mặc định của nhánh vẽ mềm; `?mem=0` giữ nguyên gui-pixel.css cũ).
+   Phong cách: khung gỗ sồi ấm, giấy kem nắng, ruy băng đỏ hải đăng, viền nâu đậm #3F2E2B mượt, bo góc tự nhiên,
+   chữ vector sắc nét, 100% không border-image pixel, không clip-path bậc thang, không image-rendering: pixelated. */
+
+body.mem-ui {
+  --vien: #3f2e2b;
+  --vien-nhe: #5c4239;
+  --go-sang: #d89854;
+  --go-giua: #b87338;
+  --go-dam: #7a4724;
+  --giay-sang: #fff9eb;
+  --giay-giua: #f7e9ca;
+  --giay-dam: #e2cca0;
+  --vang-sang: #ffe488;
+  --vang-giua: #f5bf45;
+  --vang-dam: #c78b1f;
+  --do-sang: #ea614b;
+  --do-giua: #d1402e;
+  --do-dam: #97261c;
+  --xanh-sang: #69cf5c;
+  --xanh-giua: #47ad42;
+  --xanh-dam: #2c7a2d;
+  --ngoc-sang: #5dd8d0;
+  --ngoc-giua: #26a8a8;
+  --ngoc-dam: #166a74;
+  --bong-mem: 0 4px 12px rgba(42, 26, 20, 0.24), 0 2px 0 rgba(63, 46, 43, 0.35);
+  --bong-nut: 0 3px 0 #3f2e2b, 0 5px 10px rgba(42, 26, 20, 0.22);
+  --tv1: 0 1px 0 rgba(63, 46, 43, 0.9), 1px 0 0 rgba(63, 46, 43, 0.7), -1px 0 0 rgba(63, 46, 43, 0.7), 0 -1px 0 rgba(63, 46, 43, 0.7);
+  --tv1b: 0 1.5px 0 #3f2e2b, 1px 0 0 #3f2e2b, -1px 0 0 #3f2e2b, 0 -1px 0 #3f2e2b, 0 2.5px 4px rgba(42, 26, 20, 0.35);
+  --tv2b: 0 2px 0 #3f2e2b, 1.5px 0 0 #3f2e2b, -1.5px 0 0 #3f2e2b, 0 -1.5px 0 #3f2e2b, 0 4px 8px rgba(42, 26, 20, 0.38);
+  --tv2r: 0 2px 0 #6e1a12, 1.5px 0 0 #6e1a12, -1.5px 0 0 #6e1a12, 0 -1.5px 0 #6e1a12, 0 4px 8px rgba(42, 26, 20, 0.35);
+}
+
+/* Toàn bộ ảnh, icon, canvas trong GUI vẽ mềm dùng lọc mịn mượt */
+body.mem-ui .px,
+body.mem-ui img,
+body.mem-ui canvas,
+body.mem-ui .canh-tai,
+body.mem-ui .logo-anh,
+body.mem-ui .lop-xe,
+body.mem-ui .be-canvas,
+body.mem-ui .mui-ten {
+  image-rendering: auto !important;
+}
+
+/* ---------- Khung gỗ, bảng giấy, hộp thoại ---------- */
+body.mem-ui .k-go,
+body.mem-ui .bang-ben {
+  border: 2.5px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, #fff9ec 0%, #f5e5c3 100%) !important;
+  box-shadow: inset 0 0 0 4px #d49451, inset 0 0 0 6px rgba(122, 71, 36, 0.35), 0 8px 24px rgba(42, 26, 20, 0.34), 0 4px 0 #3f2e2b !important;
+  filter: none !important;
+  padding: 16px;
+}
+
+body.mem-ui .k-go-mong,
+body.mem-ui .bang-giay,
+body.mem-ui .bao-ca,
+body.mem-ui .dien-thoai .luoi-menu {
+  border: 2.5px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 16px !important;
+  background: linear-gradient(180deg, #fff8e7 0%, #f3e2be 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.78), inset 0 -3px 0 rgba(166, 110, 60, 0.25), 0 4px 14px rgba(42, 26, 20, 0.25), 0 3px 0 #3f2e2b !important;
+  filter: none !important;
+}
+
+body.mem-ui .k-tre,
+body.mem-ui .hop-thoai {
+  border: 3px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, #fffaf0 0%, #f4e4c1 100%) !important;
+  box-shadow: inset 0 0 0 5px #cf8f4a, inset 0 0 0 7px rgba(122, 71, 36, 0.32), 0 14px 36px rgba(42, 26, 20, 0.42), 0 5px 0 #3f2e2b !important;
+  filter: none !important;
+  padding: 18px 20px;
+}
+
+/* ---------- Thẻ giấy kem, thẻ vàng nổi bật, thẻ tối, thẻ đỏ, thẻ ngọc ---------- */
+body.mem-ui :is(.k-giay, .hop, .o-vat, .dong-hang, .o-do, .the-vung, .tin-loa, .dong-moi, .o-nhap, .dong-viec, .o-bieu-cam, .o-noi-nhanh, .the-nguoi-khac .ca-dep, .bang-thi-cau li, .dong-tt, .o-mat, .o-so div, .danh-hieu, .o-chat input, .khoe .o-link input, .nha .o-link input) {
+  border: 2px solid #593e33 !important;
+  border-image: none !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #fffbf0 0%, #f5e7c9 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.8), 0 2px 0 rgba(63, 46, 43, 0.22) !important;
+  clip-path: none !important;
+}
+
+body.mem-ui :is(.k-vang, .dong-moi.bat, .nang-cap, .o-chat input:focus, .o-vat.bat, .the-chao .loi-moi, .o-nhap:focus, .o-mat.bat, .dong-hang.bat, .o-do.bat, .moc-so-ca .moc.cho-nhan, .ket-qua-doi, .khoe .loi-chup, .the-vung.dang-o, .tin-loa.dang, .dong-viec.bat, .danh-hieu.bat, .o-bieu-cam:hover, .o-noi-nhanh:hover, .bang-thi-cau li.toi, .dong-tt.bat) {
+  border: 2.5px solid #9b5e10 !important;
+  border-image: none !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #fff5c8 0%, #fce08c 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.85), 0 2px 0 rgba(122, 71, 36, 0.32) !important;
+  clip-path: none !important;
+}
+
+body.mem-ui :is(.k-toi, .bang-tin p, .goi-y, .chu-thich, .tien, .logo-phu, .nhan-bang, .thong-bao) {
+  border: 2px solid #2b1d19 !important;
+  border-image: none !important;
+  border-radius: 11px !important;
+  background: linear-gradient(180deg, rgba(63, 46, 43, 0.92) 0%, rgba(44, 31, 28, 0.94) 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 210, 0.16), 0 3px 10px rgba(30, 18, 14, 0.3) !important;
+  color: var(--chu-sang);
+}
+
+body.mem-ui :is(.k-do, .loa-bang, .dau-loa) {
+  border: 2.5px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 14px !important;
+  background: linear-gradient(180deg, #e55844 0%, #c63727 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 224, 155, 0.45), inset 0 0 0 2px rgba(246, 204, 98, 0.65), 0 4px 12px rgba(42, 26, 20, 0.3), 0 3px 0 #3f2e2b !important;
+  filter: none !important;
+  color: #fff9eb;
+}
+
+body.mem-ui :is(.k-nhan, .chip-thong-tin, .o-bieu-cam .phim, .o-noi-nhanh .phim) {
+  border: 2px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg, #8c5934 0%, #683e22 100%) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255, 232, 195, 0.3), 0 2px 0 rgba(63, 46, 43, 0.35) !important;
+  padding: 3px 8px;
+}
+
+body.mem-ui :is(.khung-ngoc, .chip-thong-tin.ngoc, .ket-qua .ruy-ngoc small, .ket-qua .dong-ky-vat) {
+  border: 2.5px solid #d4a63a !important;
+  border-image: none !important;
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #2fb3b4 0%, #197882 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 3px 10px rgba(20, 92, 102, 0.35) !important;
+  color: #fff9ec;
+}
+
+/* ---------- Ruy băng tiêu đề mượt ---------- */
+body.mem-ui .ruy {
+  border: 2.5px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 999px !important;
+  padding: 6px 26px !important;
+  background: linear-gradient(180deg, #e75c46 0%, #be3223 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 224, 150, 0.5), 0 3px 0 #3f2e2b, 0 6px 14px rgba(42, 26, 20, 0.28) !important;
+}
+
+body.mem-ui .ket-qua .tx-ruy-ngoc {
+  border: 2.5px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 999px !important;
+  padding: 6px 24px !important;
+  background: linear-gradient(180deg, #3ac3c0 0%, #18838d 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #3f2e2b !important;
+}
+
+/* ---------- Nút chính / phụ / xanh / đỏ / đóng ---------- */
+body.mem-ui :is(.nut-chinh, .nut-phu, .nut-xanh, .nut-do) {
+  border: 2.5px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 13px !important;
+  padding: 8px 16px !important;
+  box-shadow: inset 0 2.5px 0 rgba(255, 255, 255, 0.42), inset 0 -3px 0 rgba(63, 46, 43, 0.22), 0 3px 0 #3f2e2b !important;
+  transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.08s ease;
+}
+body.mem-ui .nut-chinh { background: linear-gradient(180deg, #ffab4c 0%, #e47427 100%) !important; color: #fff; }
+body.mem-ui .nut-phu   { background: linear-gradient(180deg, #fff9eb 0%, #ecd9b2 100%) !important; color: var(--vien); }
+body.mem-ui .nut-xanh  { background: linear-gradient(180deg, #6bd15e 0%, #3ea13d 100%) !important; color: #fff; }
+body.mem-ui .nut-do    { background: linear-gradient(180deg, #ec5f4a 0%, #c43627 100%) !important; color: #fff; }
+
+body.mem-ui :is(.nut-chinh, .nut-phu, .nut-xanh, .nut-do):active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(63, 46, 43, 0.25), 0 1px 0 #3f2e2b !important;
+  padding: 8px 16px !important;
+}
+
+body.mem-ui .nut-dong {
+  border: 2.5px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 50% !important;
+  width: 38px;
+  height: 38px;
+  right: -12px;
+  top: -12px;
+  padding: 0 0 2px !important;
+  background: linear-gradient(180deg, #f06550 0%, #c53426 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.42), 0 3px 0 #3f2e2b, 0 4px 10px rgba(42, 26, 20, 0.3) !important;
+}
+body.mem-ui .nut-dong:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #3f2e2b !important;
+}
+
+/* ---------- Chip nhỏ, phím tắt ---------- */
+body.mem-ui :is(.chip, .phim, .loa-bang .choang, .ruy-bang span) {
+  border: 2px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 10px !important;
+  padding: 4px 10px !important;
+  background: linear-gradient(180deg, #fff9ec 0%, #eedbb7 100%) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.72), 0 2px 0 #3f2e2b !important;
+  color: var(--vien);
+  transition: transform 0.08s ease, filter 0.1s ease;
+}
+body.mem-ui :is(.chip.bat, .ruy-bang span) {
+  background: linear-gradient(180deg, #ffe580 0%, #f0b537 100%) !important;
+  color: var(--vien);
+}
+body.mem-ui :is(.chip.dong, .ruy-bang span.do, .mo-dau .nhan-ke) {
+  background: linear-gradient(180deg, #ed624d 0%, #c63628 100%) !important;
+  color: #fff;
+}
+body.mem-ui .chip:active {
+  transform: translateY(1.5px);
+  box-shadow: 0 0.5px 0 #3f2e2b !important;
+  padding: 4px 10px !important;
+}
+
+/* ---------- Ô gỗ HUD: Avatar, nút menu, chat, biểu cảm, loa, nút điện thoại ---------- */
+body.mem-ui :is(.anh-dai-dien, .nut-icon .o, .nut-loa, .nut-bieu-cam, .the-nguoi-khac .o-anh, .nv-chon, .dien-thoai .nut-tui, .dien-thoai .nut-chat, .nut-vuong) {
+  border: 2.5px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 13px !important;
+  background: linear-gradient(180deg, #f3d7a4 0%, #d49c59 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 250, 232, 0.65), inset 0 -2.5px 0 rgba(122, 71, 36, 0.35), 0 3px 0 #3f2e2b !important;
+  filter: none !important;
+}
+body.mem-ui .anh-dai-dien {
+  width: 68px;
+  height: 68px;
+  padding: 0 !important;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 50% 35%, #b5e7fb 0%, #7cc8e8 62%, #e5c68b 100%) !important;
+  overflow: visible;
+}
+body.mem-ui .anh-dai-dien img,
+body.mem-ui .anh-dai-dien canvas {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: 50% 24%;
+  position: static !important;
+  transform: none !important;
+  clip-path: none !important;
+  border-radius: 10px;
+}
+body.mem-ui .the-nguoi-choi {
+  padding: 8px 14px 8px 10px !important;
+}
+body.mem-ui .dien-thoai .the-nguoi-choi {
+  padding: 5px 10px 5px 6px !important;
+}
+body.mem-ui .dien-thoai .anh-dai-dien {
+  width: 52px;
+  height: 52px;
+}
+body.mem-ui .nhan-cap {
+  left: -14px;
+  bottom: -14px;
+  width: 42px;
+  height: 42px;
+  background: url(../gui/anh/icon/sao.webp) center / 42px 42px no-repeat !important;
+}
+body.mem-ui .dien-thoai .nhan-cap {
+  left: -12px;
+  bottom: -12px;
+  width: 36px;
+  height: 36px;
+  background-size: 36px 36px !important;
+}
+/* Bảng menu góc trên phải: khoảng thở thoáng, nhãn đậm dễ đọc không đè viền ô */
+body.mem-ui .bang-menu {
+  padding: 10px !important;
+  gap: 10px;
+}
+body.mem-ui .dien-thoai .bang-menu {
+  padding: 0 !important;
+  border: 0 !important;
+  background: none !important;
+  box-shadow: none !important;
+}
+body.mem-ui .dien-thoai .luoi-menu {
+  padding: 10px !important;
+}
+body.mem-ui .luoi-menu {
+  gap: 8px 6px;
+}
+body.mem-ui .nut-icon {
+  gap: 5px;
+}
+body.mem-ui .nut-icon .o {
+  width: 62px;
+  height: 56px;
+  padding-bottom: 0;
+}
+body.mem-ui .nut-icon .ten {
+  color: var(--vien);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+  font-size: 12.5px;
+  line-height: 1.15;
+}
+/* Mũi tên vàng mượt trên đầu người chơi & NPC đang nhắm (thay SVG crispEdges bậc thang) */
+body.mem-ui .ten-nv.toi::after,
+body.mem-ui .ten-nv.nham::after {
+  width: 18px;
+  height: 12px;
+  margin: 2px auto 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 16'%3E%3Cpath d='M3 2.5 L21 2.5 Q22.5 2.5 21.5 4 L13 14 Q12 15.2 11 14 L2.5 4 Q1.5 2.5 3 2.5 Z' fill='%23ffd659' stroke='%233f2e2b' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat !important;
+  filter: drop-shadow(0 1.5px 2px rgba(42, 26, 20, 0.35));
+}
+/* Nút trang trí / TV trong nhà dùng icon mềm */
+body.mem-ui .nut-trang-tri { --icon-nut: url(../gui/anh/icon/trang-tri.webp); }
+body.mem-ui .nut-trang-tri.tv { --icon-nut: url(../gui/anh/icon/tv.webp); }
+body.mem-ui :is(.nv-chon.bat, .dien-thoai.mo-tui .nut-tui, .nut-vuong.bat, .dien-thoai.mo-giao-tiep .nut-giao-tiep) {
+  background: linear-gradient(180deg, #ffe98e 0%, #f0b537 100%) !important;
+  border-color: #7c470b !important;
+}
+body.mem-ui :is(.nut-icon:active .o, .nut-loa:active, .nut-bieu-cam:active, .dien-thoai .nut-tui:active, .dien-thoai .nut-chat:active, .nut-vuong:active) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #3f2e2b !important;
+}
+
+/* ---------- Huy hiệu số đếm & chấm đỏ ---------- */
+body.mem-ui :is(.cham-do, .dem, .ten-nv .cham-npc, .dong-viec .so-buoc) {
+  border: 2px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 999px !important;
+  padding: 0 6px !important;
+  min-width: 22px;
+  height: 22px;
+  background: linear-gradient(180deg, #f05d49 0%, #c63022 100%) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.4), 0 2px 0 #3f2e2b !important;
+}
+body.mem-ui :is(.dem, .ten-nv .cham-npc, .dong-viec .so-buoc) {
+  background: linear-gradient(180deg, #ffe788 0%, #eeb134 100%) !important;
+  color: var(--vien) !important;
+}
+
+/* ---------- Thanh tiến độ & thanh lực câu mượt ---------- */
+body.mem-ui :is(.thanh, .thuoc-luc .ranh, .bang-keo .ranh) {
+  border: 2px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #4b362f 0%, #342420 100%) !important;
+  padding: 2px !important;
+  height: 18px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+}
+body.mem-ui :is(.thanh > i, .thuoc-luc .ranh > i, .bang-keo .ranh > i) {
+  border-radius: 999px !important;
+  height: 100% !important;
+  background: linear-gradient(180deg, #ffe784 0%, #f1b030 100%) !important;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55) !important;
+}
+body.mem-ui :is(.thanh.xanh > i, .thuoc-luc .ranh > i, .bang-keo .ranh > i) {
+  background: linear-gradient(180deg, #7be06b 0%, #43ad43 100%) !important;
+}
+body.mem-ui :is(.thanh > i, .thuoc-luc .ranh > i.vang, .bang-keo .ranh > i.vang) {
+  background: linear-gradient(180deg, #ffe784 0%, #f1b030 100%) !important;
+}
+body.mem-ui :is(.thanh.do > i, .thuoc-luc .ranh > i.do, .bang-keo .ranh > i.do) {
+  background: linear-gradient(180deg, #f36a55 0%, #cc3628 100%) !important;
+}
+
+/* ---------- Nút Câu tròn & nút Mồi / Xe tròn mượt ---------- */
+body.mem-ui .nut-cau {
+  width: 88px;
+  height: 88px;
+  padding: 50px 0 0;
+  border: 3.5px solid var(--vien) !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 36% 28%, #ffc874 0%, #ef8435 65%, #c9571d 100%) !important;
+  box-shadow: inset 0 4px 0 rgba(255, 252, 232, 0.58), inset 0 -5px 0 rgba(122, 46, 16, 0.35), 0 0 0 3px #f6d06b, 0 0 0 5.5px #3f2e2b, 0 7px 18px rgba(42, 26, 20, 0.4) !important;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+body.mem-ui .nut-cau::before {
+  left: 20px;
+  top: 7px;
+  width: 42px;
+  height: 42px;
+  filter: drop-shadow(0 2px 2px rgba(42, 26, 20, 0.35));
+}
+body.mem-ui #nut.mo,
+body.mem-ui .nut-trang-tri.bat {
+  background: radial-gradient(circle at 36% 28%, #c9a67a 0%, #99744d 68%, #6d4f33 100%) !important;
+}
+body.mem-ui #nut.gap {
+  background: radial-gradient(circle at 36% 28%, #ff7b66 0%, #dc3a2a 68%, #9e2017 100%) !important;
+}
+body.mem-ui #nut.keo {
+  background: radial-gradient(circle at 36% 28%, #8be579 0%, #48b247 68%, #2a7c2d 100%) !important;
+}
+body.mem-ui .nut-cau:active {
+  transform: translateY(3px) scale(0.97);
+}
+
+body.mem-ui .nut-tron-phu {
+  border: 3px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 38% 30%, #fffdf5 0%, #f5e3bc 70%, #d8bc86 100%) !important;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.8), 0 3px 0 #3f2e2b, 0 5px 12px rgba(42, 26, 20, 0.28) !important;
+}
+body.mem-ui .nut-tron-phu.bat {
+  background: radial-gradient(circle at 38% 30%, #fff1a8 0%, #f2bd42 75%, #c78b1f 100%) !important;
+}
+
+/* ---------- Bóng nói, bóng biểu cảm mượt ---------- */
+body.mem-ui :is(.bong-noi, .loi-noi, .bong-bieu-cam, .cham-than) {
+  border: 2.5px solid var(--vien) !important;
+  border-image: none !important;
+  border-radius: 14px !important;
+  background: #fffaf0 !important;
+  box-shadow: 0 4px 12px rgba(42, 26, 20, 0.22), 0 2px 0 #3f2e2b !important;
+}
+body.mem-ui :is(.bong-noi, .loi-noi, .cham-than)::after {
+  content: "";
+  width: 12px;
+  height: 12px;
+  left: 50%;
+  bottom: -8px;
+  margin-left: -6px;
+  background: #fffaf0 !important;
+  border-right: 2.5px solid var(--vien) !important;
+  border-bottom: 2.5px solid var(--vien) !important;
+  transform: rotate(45deg) !important;
+}
+body.mem-ui :is(.cho, .noi-npc, .viec, .doi-rac) .loi-ba .loi-noi::after {
+  left: -8px;
+  top: 22px;
+  bottom: auto;
+  margin-left: 0;
+  border: 0 !important;
+  border-left: 2.5px solid var(--vien) !important;
+  border-bottom: 2.5px solid var(--vien) !important;
+  transform: rotate(45deg) !important;
+}
+
+/* ---------- Xoá hoàn toàn clip-path bậc thang (--goc-px) trên thẻ cá, khung hiếm, tủ đồ ---------- */
+body.mem-ui :is(.nhan-hiem, .bao-ca .khung-anh, .o-vat .anh, .o-vat .cham, .khung-hiem, .the-ca, .the-ca .nhan, .the-ca .khoi, .the-ca .dong span, .dong-hang .khung-nho, .tag-do, .trung-bay .khung-can, .xem-nv, .o-do canvas, .o-db, .the-vung .canh, .tin-loa .hieu-luc, .bang-vang .hang, .ban-dong-hanh .khung-nho, .the-nguoi-khac .ca-dep .khung-anh, .bang-thi-cau .hang, .hoi-ket-ban .o-anh, .bao-cao .o-chon, .mo-dau .chan-dung canvas, .dong-viec .anh-npc canvas, :is(.cho, .noi-npc, .viec, .doi-rac) .loi-ba canvas) {
+  clip-path: none !important;
+  border-radius: 10px !important;
+}
+body.mem-ui .nhan-hiem {
+  border-radius: 999px !important;
+  padding: 4px 10px !important;
+}
+
+/* Cần đi cảm ứng (joystick) vẽ mềm mượt trên điện thoại */
+body.mem-ui .can-di {
+  border: 3px solid var(--vien) !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle, rgba(247, 233, 202, 0.55) 0%, rgba(198, 131, 68, 0.65) 100%) !important;
+  box-shadow: inset 0 2px 6px rgba(63, 46, 43, 0.25), 0 4px 12px rgba(42, 26, 20, 0.3) !important;
+}
+body.mem-ui .can-di i {
+  border: 2.5px solid var(--vien) !important;
+  border-radius: 50% !important;
+  background: radial-gradient(circle at 35% 30%, #ff856c 0%, #d43c2b 75%) !important;
+  box-shadow: 0 3px 6px rgba(42, 26, 20, 0.38) !important;
+}

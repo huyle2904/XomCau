@@ -28,6 +28,7 @@
 <link rel="stylesheet" href="game/nha.css">
 <link rel="stylesheet" href="game/mo-dau.css">
 <link rel="stylesheet" href="game/ung-dung/khung-chay.css">
+<link rel="stylesheet" href="game/gui-mem.css">
 <link rel="preload" href="gui/anh/man-tai/nen.png" as="image">
 <link rel="preload" href="gui/anh/man-tai/logo.png" as="image">
 </head>
@@ -79,11 +80,11 @@
 
     <nav class="bang-menu bang-giay">
       <div class="tui-tien">
-        <span class="tien" data-chu-thich="Xu"><img class="px" src="gui/anh/icon-px/xu-40.png" data-icon="xu" data-co="40" alt=""><b id="so-xu" class="tx-so tx-vang">0</b></span>
+        <span class="tien" data-chu-thich="Xu"><img class="px min" src="gui/anh/icon/xu.webp" width="40" height="40" data-icon="xu" data-co="40" alt=""><b id="so-xu" class="tx-so tx-vang">0</b></span>
         <button class="tien" data-mo="moi" data-chu-thich="Mồi đang dùng, bấm để đổi"><img class="px min" id="icon-moi-hud" src="gui/anh/icon/moi-giun.webp" width="40" height="40" data-icon="moi-giun" data-co="40" alt=""><b id="so-moi-hud" class="tx-so">0</b></button>
       </div>
       <!-- điện thoại: 8 nút gom vào nút Túi (ô gỗ), bấm thì bảng .luoi-menu bật ra (lớp #gui.mo-tui, gui-man.js) -->
-      <button class="nut-tui" id="nut-tui" aria-label="Túi" aria-expanded="false"><img class="px" src="gui/anh/icon-px/tui-40.png" data-icon="tui" data-co="40" alt=""><span class="cham-do" id="cham-tui" hidden>!</span></button>
+      <button class="nut-tui" id="nut-tui" aria-label="Túi" aria-expanded="false"><img class="px min" src="gui/anh/icon/tui.webp" width="40" height="40" data-icon="tui" data-co="40" alt=""><span class="cham-do" id="cham-tui" hidden>!</span></button>
       <div class="luoi-menu">
         <button class="nut-icon" data-mo="gio-ca" data-chu-thich="Giỏ cá (B)"><span class="o"><img class="px min" src="gui/anh/icon/gio-ca.webp" width="40" height="40" data-icon="gio-ca" data-co="40" alt=""></span><span class="ten vien-chu">Giỏ cá</span><span class="dem" id="dem-gio"></span></button>
         <button class="nut-icon" data-mo="can-cau" data-chu-thich="Cần câu và skin (R)"><span class="o"><img class="px min" src="gui/anh/icon/can-cau.webp" width="40" height="40" data-icon="can-cau" data-co="40" alt=""></span><span class="ten vien-chu">Cần câu</span></button>
@@ -98,7 +99,7 @@
     <div class="bao-ca" id="bao-ca" hidden></div>
 
     <!-- loa phường: giữ tin mới nhất, bấm mở lịch sử; tin mới thay nội dung, không tự thu (gui-man.js) -->
-    <button class="nut-loa" id="nut-loa" data-mo="loa-phuong" data-chu-thich="Loa phường (L)" aria-label="Loa phường"><img class="px" src="gui/anh/icon-px/loa-phuong-40.png" data-icon="loa-phuong" data-co="40" alt=""><span class="cham-do" id="so-loa"></span></button>
+    <button class="nut-loa" id="nut-loa" data-mo="loa-phuong" data-chu-thich="Loa phường (L)" aria-label="Loa phường"><img class="px min" src="gui/anh/icon/loa-phuong.webp" width="40" height="40" data-icon="loa-phuong" data-co="40" alt=""><span class="cham-do" id="so-loa"></span></button>
     <button class="loa-bang" id="loa-bang" data-mo="loa-phuong" aria-label="Tin loa phường mới nhất, mở lịch sử" hidden></button>
     <div class="thong-bao" id="thong-bao" hidden></div>
 
@@ -106,10 +107,10 @@
     <button class="nut-chat nut-giao-tiep" id="nut-giao-tiep" aria-label="Chat, biểu cảm, nói nhanh" aria-expanded="false"><img class="px min" src="gui/anh/icon/chat.webp" width="40" height="40" data-icon="chat" data-co="40" alt=""></button>
     <button class="nut-chat" id="nut-chat" aria-label="Chat"><img class="px min" src="gui/anh/icon/chat.webp" width="40" height="40" data-icon="chat" data-co="40" alt=""></button>
     <!-- biểu cảm: nút ô gỗ, bảng 6 biểu cảm (phím 1-6 trên máy tính); thẻ người khác khi bấm vào người (choi-chung.js) -->
-    <button class="nut-bieu-cam" id="nut-bieu-cam" aria-label="Biểu cảm" data-chu-thich="Biểu cảm (phím 1 tới 6)"><img class="px" src="gui/anh/icon-px/bc-cuoi-40.png" data-icon="bc-cuoi" data-co="40" alt=""></button>
+    <button class="nut-bieu-cam" id="nut-bieu-cam" aria-label="Biểu cảm" data-chu-thich="Biểu cảm (phím 1 tới 6)"><img class="px min" src="gui/anh/icon/bc-cuoi.webp" width="40" height="40" data-icon="bc-cuoi" data-co="40" alt=""></button>
     <div class="bang-bieu-cam bang-giay" id="bang-bieu-cam" hidden></div>
     <!-- câu nói nhanh: nút ô gỗ cạnh nút biểu cảm, bảng câu ngắn gửi như chat (phím Q, rồi 1-9, 0; noi-nhanh.js) -->
-    <button class="nut-bieu-cam nut-noi-nhanh" id="nut-noi-nhanh" aria-label="Câu nói nhanh" data-chu-thich="Câu nói nhanh (phím Q)" hidden><img class="px" src="gui/anh/icon-px/noi-nhanh-40.png" data-icon="noi-nhanh" data-co="40" alt=""></button>
+    <button class="nut-bieu-cam nut-noi-nhanh" id="nut-noi-nhanh" aria-label="Câu nói nhanh" data-chu-thich="Câu nói nhanh (phím Q)" hidden><img class="px min" src="gui/anh/icon/noi-nhanh.webp" width="40" height="40" data-icon="noi-nhanh" data-co="40" alt=""></button>
     <div class="bang-noi-nhanh bang-giay" id="bang-noi-nhanh" hidden></div>
     <div class="the-nguoi-khac bang-giay" id="the-nguoi-khac" hidden></div>
     <!-- bảng Thi câu Hồ Son: 3 người dẫn đầu cả map, đếm ngược, kết quả (su-kien.js) -->

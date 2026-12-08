@@ -1,7 +1,15 @@
 # Trạng thái dự án (bàn giao giữa các phiên)
 
-Cập nhật lần cuối: 2026-10-06, SV, FX1, FX2 đã nghiệm thu chung, gộp `main` và deploy.
+Cập nhật lần cuối: 2026-12-08, hoàn thành **Đợt 1 Hướng A (2D Vẽ Mềm)** trên nhánh cục bộ `feat/huong-a-dot-1` (tách từ `origin/huyle2904/map-bien-mem`, chưa push/deploy).
 Main cập nhật file này cuối mỗi phiên và ở mỗi mốc.
+
+## 0A. Mốc Đợt 1 Hướng A — Vertical Slice 2D Vẽ Mềm (`feat/huong-a-dot-1`)
+
+- **Pipeline ảnh mềm chuẩn (`cong-cu-chung/xu_ly_mem.py`)**: tách nền, khử quầng trắng, bỏ chấm vụn, làm mượt mép, gia cố viền `#3F2E2B`, LUT nắng ấm, thu nhỏ premultiplied alpha.
+- **Nhân vật 2D vẽ mềm không Spine (`nhan-vat/cong-cu/dung_mem.py`, `game/rig-mem.js`, `game/canh.js`)**: 3 phom vẽ mới 3 hướng (nam gile, nữ váy yếm, bob áo khoác gió + giày thể thao) cùng biến thể màu, 8 tóc, 6 nón, 7 biểu cảm tự động (`binh-thuong`, `chop-mat`, `vui`, `tap-trung`, `ngac-nhien`, `keo`, `buon`), 392 mảnh sạch (0 cảnh báo vụn), nhịp thở + co giãn bước đi + tư thế ngồi xe + lệch bước 3/4, `anhMem()` vẽ chân dung/Tủ đồ nét trên Canvas2D, bóng đất 2 lớp `multiply` khớp Bãi Biển.
+- **Thú cưng & xe mềm (`vat-pham/cong-cu/dung_mem_vp.py`, `game/thu-cung-canh.js`, `game/xe-ve.js`)**: khôi phục & nâng cấp đủ 4 thú cưng (72 khung) và 8 xe (138 khung) lọc tuyến tính có mipmap + 12 ảnh thẻ mượt.
+- **GUI & Icon 100% vẽ mềm (`game/gui-mem.css`, `game/gui-co.js`, `gui/cong-cu/lam_icon.py`, `index.html`)**: đủ 57/57 icon mượt `.webp` 160px, giao diện giấy kem/gỗ ấm bo tròn không còn viền/mũi tên/huy hiệu pixel bậc thang; bật mặc định trên nhánh này (`?mem=0` giữ bản pixel cũ).
+- **Nghiệm thu Chrome thật (CDP)**: đã kiểm tra PC 1568×712 DPR 1,25, zoom 200%, Tủ đồ, Xe máy mềm, Cần câu, Giơ cá, Thẻ báo cá, Sổ cá, Rig Pose Matrix (`mem.html?k=2`) và Điện thoại ngang 844×390 DPR 3 (`?bo=nu`); `xomCau.logLoi = []`, không lỗi JS hay tài nguyên game 4xx. Chờ người dùng duyệt bản cục bộ trước khi push/deploy hoặc sang Đợt 2 (sinh vật, NPC & các map tiếp theo).
 
 ## 0. Mốc 2026-10-06: phát hành SV, FX1, FX2
 

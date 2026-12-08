@@ -12,6 +12,7 @@ import { KEO } from './luat-cau.js';
 import { DUONG, TEN_GAME, TEN_MAP, anhIcon, taiDuLieu, taiNpcMap } from './du-lieu.js';
 import { heSoGui } from './gui-co.js';
 import { anhPixel } from './rig-nhan-vat.js';
+import { anhMem } from './rig-mem.js';
 import * as NV from './nhiem-vu.js';
 import * as DH from './danh-hieu.js';
 import { dungThe } from './the-share.js';
@@ -110,7 +111,15 @@ function nguoiBanDo(id) {
   return ds.length ? `Mua của ${ds.map(([k, n]) => `<b>${n.ten}</b> (${TEN_MAP[NPC_MAP[k]]})`).join(' hoặc ')}` : 'Mua ở chợ';
 }
 const TEN_O = { toc: 'Tóc', ao: 'Áo', quan: 'Quần', dep: 'Dép', non: 'Nón', mat: 'Mặt' };
-const MAT = [['', 'Tự động'], ['binh-thuong', 'Bình thường'], ['vui', 'Vui'], ['ngac-nhien', 'Ngạc nhiên']];
+const MAT = [
+  ['', 'Tự động'],
+  ['binh-thuong', 'Bình thường'],
+  ['vui', 'Vui'],
+  ['tap-trung', 'Tập trung'],
+  ['ngac-nhien', 'Ngạc nhiên'],
+  ['keo', 'Gắng sức'],
+  ['buon', 'Buồn'],
+];
 
 // Trạng thái người chơi: game gọi datNguoiMoi() rồi napS(bản lưu) trước khi dùng.
 export const S = {};
@@ -282,23 +291,25 @@ const VUNG_CAT = { toan: [-44, -86, 44, 8, 2], dau: [-27, -79, 27, -25, 1], mat:
 let R = null; // { rig, nv, goi }
 
 export function anhXem(tp, { huong = 'xuong', mat = 'binh-thuong', cat = 'toan', vao = null } = {}) {
-  const pxa = anhPixel(R.rig, tp, huong, mat);
-  const [x0, y0, x1, y1, kMacDinh] = VUNG_CAT[cat];
+  const mem = !!R.rigMem;
+  const pxa = mem ? anhMem(R.rigMem, tp, huong, mat, 4) : anhPixel(R.rig, tp, huong, mat);
+  const pxO = mem ? pxa.pxO : 2;
+  const [x0, y0, x1, y1, kMacDinh] = mem && cat === 'dau' ? [-25, -72, 25, -22, 1.5] : VUNG_CAT[cat];
   const ra = vao || document.createElement('canvas');
   const kHien = Number(ra.dataset.kHien) || kMacDinh; // data-k-hien: cỡ hiện khác mặc định của vùng cắt
   const pxGui = heSoGui() * (window.devicePixelRatio || 1); // px thiết bị mỗi px GUI
   ra.width = Math.max(1, Math.round((x1 - x0) * kHien * pxGui));
   ra.height = Math.max(1, Math.round((y1 - y0) * kHien * pxGui));
   const o2 = ra.getContext('2d');
-  const moiPx = ra.width / ((x1 - x0) * 2);
-  o2.imageSmoothingEnabled = !(moiPx >= 2 || Math.abs(moiPx - Math.round(moiPx)) < 0.01);
+  const moiPx = ra.width / ((x1 - x0) * pxO);
+  o2.imageSmoothingEnabled = mem ? true : !(moiPx >= 2 || Math.abs(moiPx - Math.round(moiPx)) < 0.01);
   o2.imageSmoothingQuality = 'high';
   if (pxa.lat) {
     o2.translate(ra.width, 0);
     o2.scale(-1, 1);
   }
-  const sx = pxa.lat ? pxa.cv.width - (pxa.ax + x1 * 2) : pxa.ax + x0 * 2;
-  o2.drawImage(pxa.cv, sx, pxa.ay + y0 * 2, (x1 - x0) * 2, (y1 - y0) * 2, 0, 0, ra.width, ra.height);
+  const sx = pxa.lat ? pxa.cv.width - (pxa.ax + x1 * pxO) : pxa.ax + x0 * pxO;
+  o2.drawImage(pxa.cv, sx, pxa.ay + y0 * pxO, (x1 - x0) * pxO, (y1 - y0) * pxO, 0, 0, ra.width, ra.height);
   ra.dataset.min = '1';
   ra.style.width = `${ra.width / pxGui}px`;
   ra.style.height = `${ra.height / pxGui}px`;
@@ -307,9 +318,19 @@ export function anhXem(tp, { huong = 'xuong', mat = 'binh-thuong', cat = 'toan',
   return ra;
 }
 
-// Người chơi pixel cho cảnh mẫu của thẻ loa (người câu bị giật mình): khung đứng hướng xuống-trái, mặt ngạc nhiên, cắt 88 x 140 px
-// sprite quanh neo (1 px = 1 px sprite; the-share.js phóng nguyên lần).
+// Người chơi cho cảnh mẫu của thẻ loa (người câu bị giật mình): khung đứng hướng xuống-trái, mặt ngạc nhiên.
 function anhNvThe() {
+  if (R.rigMem) {
+    const p = anhMem(R.rigMem, S.trangPhuc, 'xuong-trai', 'ngac-nhien', 4);
+    const cv = document.createElement('canvas');
+    cv.width = 176;
+    cv.height = 280;
+    const g = cv.getContext('2d');
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(p.cv, p.ax - 88, p.ay - 272, 176, 280, 0, 0, 176, 280);
+    return cv;
+  }
   const p = anhPixel(R.rig, S.trangPhuc, 'xuong-trai', 'ngac-nhien');
   const cv = document.createElement('canvas');
   cv.width = 88;
@@ -1671,7 +1692,7 @@ function veTuDo() {
     luoi = R.rig.guongMat.map((m) => `<button class="o-do ${dang === m.id ? 'bat' : ''}" data-guong="${m.id}">${canvasNv({ ...tp, mat: m.id }, 'mat', `${coO('mat')} data-mat="${S.mat || 'binh-thuong'}"`)}<b>${m.ten}</b></button>`).join('')
       + `<div class="hang-bieu-cam"><span>Biểu cảm</span>${MAT.map(([id, ten]) => `<button class="chip ${S.mat === id ? 'bat' : ''}" data-mat="${id}">${ten}</button>`).join('')}</div>`;
   } else {
-    const ds = R.rig.tuDo[o].filter((m) => phatHanh(m.id));
+    const ds = R.rig.tuDo[o].filter((m) => phatHanh(m.id) && (!R.rigMem || R.rigMem.huong.xuong.do[o]?.[m.id]));
     luoi = (o === 'non' ? `<button class="o-do khong ${tp.non ? '' : 'bat'}" data-do="">Không đội</button>` : '')
       + ds.map((m) => {
         const co = S.doCo.has(m.id);

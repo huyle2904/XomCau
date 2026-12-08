@@ -47,6 +47,14 @@ function datVienChu(gui, n, d) {
   const kieu = gui.style;
   kieu.setProperty('--d', px(1));
   kieu.setProperty('--w1', px(w));
+  if (document.body?.classList.contains('mem-ui')) {
+    kieu.setProperty('--tv1', '0 1px 0 var(--vien), 1px 0 0 var(--vien), -1px 0 0 var(--vien), 0 -1px 0 var(--vien)');
+    kieu.setProperty('--tv1b', '0 1.5px 0 var(--vien), 1px 0 0 var(--vien), -1px 0 0 var(--vien), 0 -1px 0 var(--vien), 0 2.5px 4px rgba(42,26,20,0.32)');
+    kieu.setProperty('--tv2b', '0 2px 0 var(--vien), 1.5px 0 0 var(--vien), -1.5px 0 0 var(--vien), 0 -1.5px 0 var(--vien), 0 3.5px 6px rgba(42,26,20,0.35)');
+    kieu.setProperty('--tv2r', '0 2px 0 #6e1a12, 1.5px 0 0 #6e1a12, -1.5px 0 0 #6e1a12, 0 -1.5px 0 #6e1a12, 0 3.5px 6px rgba(42,26,20,0.35)');
+    kieu.setProperty('--tv4b', '0 3px 0 var(--vien), 2px 0 0 var(--vien), -2px 0 0 var(--vien), 0 -2px 0 var(--vien), 0 5px 10px rgba(42,26,20,0.4)');
+    return;
+  }
   kieu.setProperty('--tv1', bong(w));
   kieu.setProperty('--tv1b', bong(w, 'var(--vien)'));
   kieu.setProperty('--tv2b', bong(2 * w, 'var(--vien)'));
