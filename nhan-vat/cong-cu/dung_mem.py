@@ -250,88 +250,72 @@ def tao_dau_troc_va_toc(views_nam: dict, views_nu: dict, views_khoac: dict):
         # Lấy vùng đầu (trên Y_CO + 18 px cổ)
         head_mask = (img[..., 3] > 15) & (yy < Y_CO + 22)
         if hg == "len":
-            # Hướng sau: đầu trọc tròn đơn giản làm nền dưới tóc
+            # Hướng sau: đầu trọc tròn đơn giản làm nền dưới tóc (cổ ngắn gọn, không viền ngang đáy cổ để không đè lên cổ áo)
             cv = np.zeros((H, W, 4), dtype=np.uint8)
             cx, cy = AX_GOC, Y0_GOC + 195
             el = (((xx - cx) / 100.0) ** 2 + ((yy - cy) / 102.0) ** 2) <= 1.0
-            # Tai hai bên
             ear_l = (((xx - (cx - 102)) / 24.0) ** 2 + ((yy - (cy + 30)) / 30.0) ** 2) <= 1.0
             ear_r = (((xx - (cx + 102)) / 24.0) ** 2 + ((yy - (cy + 30)) / 30.0) ** 2) <= 1.0
-            neck = (np.abs(xx - cx) <= 28) & (yy >= cy + 85) & (yy <= Y_CO + 34)
+            neck = (np.abs(xx - cx) <= 26) & (yy >= cy + 85) & (yy <= Y_CO + 26)
             shape = el | ear_l | ear_r | neck
-            # Tô da ấm mịn + bóng dưới + viền nâu đậm
             cv[shape] = [245, 168, 96, 255]
             cv[shape & (yy > cy + 68)] = [225, 140, 74, 255]
             cv = M.gia_co_vien(cv, do_day=6.5)
             pad = int(np.ceil(6.5)) + 3
-            dau_troc[hg] = cv[pad:pad + H, pad:pad + W]
+            res_len = cv[pad:pad + H, pad:pad + W]
+            # Cắt bỏ đúng dải viền ngang dưới đáy cổ (chừa đủ cổ 18px để cắn/nhún không hở và không đè vệt đen lên cổ áo khoác)
+            res_len[yy > Y_CO + 18, 3] = 0
+            dau_troc[hg] = res_len
         elif hg == "xuong":
             # Đầu trọc mặt trước: giữ nguyên đường cằm, má, tai thật từ nam-chuan, vẽ sọ tròn mịn phía trên trán,
             # xoá mắt/mày/miệng bằng inpaint da mịn để lắp mọi biểu cảm không bao giờ bị bóng ma!
             rgb = img[..., :3].copy()
             a = img[..., 3].copy()
-            # Vùng sọ + mặt + tai
             cx, cy = AX_GOC, Y0_GOC + 198
             cranium = (((xx - cx) / 102.0) ** 2 + ((yy - cy) / 104.0) ** 2) <= 1.0
-            # Giữ phần da mặt & tai từ ảnh gốc (loại tóc nâu bên ngoài)
             is_hair = la_toc_nau(rgb) & (yy < Y_CO - 5)
-            # Xoá mắt, mày, miệng, má hồng trong hộp mặt để thành nền da trơn hoàn toàn
             face_box = (xx >= cx - 86) & (xx <= cx + 86) & (yy >= Y0_GOC + 144) & (yy <= Y0_GOC + 278)
             skin_px = la_da(rgb) & (a > 120) & (yy > Y0_GOC + 135) & (yy < Y_CO + 10)
             skin_med = np.median(rgb[skin_px], axis=0).astype(np.uint8)
-            # Nền sọ trên (lấp vùng tóc bên trong cranium)
             out = np.zeros((H, W, 4), dtype=np.uint8)
-            # Lấy nửa dưới mặt + tai thật từ ảnh gốc (y >= Y0_GOC + 185, bỏ tóc sau gáy ngoài tai)
-            lower_face = head_mask & (yy >= Y0_GOC + 182) & (yy <= Y_CO + 24) & (~is_hair)
-            # Bỏ mảng tóc nhỏ dưới tai (y > Y0_GOC + 250 và |x - cx| > 68)
+            lower_face = head_mask & (yy >= Y0_GOC + 182) & (yy <= Y_CO + 16) & (~is_hair)
             lower_face &= ~((yy > Y0_GOC + 248) & (np.abs(xx - cx) > 74))
-            # Bỏ phần tóc lấp ló hai bên má
             keep_base = cranium | lower_face
-            # Nối thêm cổ kéo xuống sâu 28 px để xoay/nghiêng đầu không bao giờ hở cổ
-            neck_plug = (np.abs(xx - cx) <= 27) & (yy >= Y_CO - 10) & (yy <= Y_CO + 34)
+            neck_plug = (np.abs(xx - cx) <= 26) & (yy >= Y_CO - 10) & (yy <= Y_CO + 34)
             keep_base |= neck_plug
-            # Điền màu da chuẩn + bóng nhẹ dưới cằm & cổ
             out[keep_base, :3] = skin_med
             out[keep_base, 3] = 255
-            # Giữ lại tai và viền dưới cằm sắc nét từ ảnh gốc
             ear_region = head_mask & (yy >= Y0_GOC + 190) & (yy <= Y0_GOC + 266) & (np.abs(xx - cx) >= 88) & (np.abs(xx - cx) <= 135) & (~is_hair)
             out[ear_region] = img[ear_region]
-            # Giữ viền cằm & bóng cổ thật
             chin_band = head_mask & (yy >= Y0_GOC + 276) & (yy <= Y_CO + 20) & (np.abs(xx - cx) <= 84) & (~is_hair)
             out[chin_band] = img[chin_band]
-            # Bóng cổ tối nhẹ dưới cằm
             out[neck_plug & (yy >= Y_CO + 2), :3] = np.clip(skin_med.astype(int) - np.array([18, 22, 18]), 0, 255).astype(np.uint8)
-            # Đảm bảo mặt trong hoàn toàn trơn mịn (tô màu da mịn trên face_box trừ vùng sát cằm)
             smooth_face = face_box & cranium & (yy < Y0_GOC + 276)
             out[smooth_face, :3] = skin_med
             out[smooth_face, 3] = 255
-            # Bọc viền nâu đậm mượt quanh sọ trọc (đồng đều nét với tai/cằm)
             out = M.lam_muot_mep(out, sigma=0.7, doc=0.4)
             out = M.gia_co_vien(out, do_day=6.5)
             pad = int(np.ceil(6.5)) + 3
-            dau_troc[hg] = out[pad:pad + H, pad:pad + W]
+            res_x = out[pad:pad + H, pad:pad + W]
+            # Cắt bỏ đúng nét viền ngang dưới đáy neck_plug, giữ đủ 26 px da cổ để khi đầu giật lên (cắn) vẫn kín hoàn toàn
+            res_x[yy > Y_CO + 26, 3] = 0
+            dau_troc[hg] = res_x
         else:  # trai
             rgb = img[..., :3].copy()
             a = img[..., 3].copy()
-            # Đầu trọc hướng ngang (nhìn sang trái): giữ đường mũi, má, cằm, tai thật từ nam-chuan, xoá mắt/miệng/má hồng
             cx_h, cy_h = AX_GOC - 8, Y0_GOC + 198
             cranium = (((xx - cx_h) / 96.0) ** 2 + ((yy - cy_h) / 102.0) ** 2) <= 1.0
             is_hair = la_toc_nau(rgb) & (yy < Y_CO - 2)
             skin_px = la_da(rgb) & (a > 120) & (yy > Y0_GOC + 140) & (yy < Y_CO + 10)
             skin_med = np.median(rgb[skin_px], axis=0).astype(np.uint8)
             out = np.zeros((H, W, 4), dtype=np.uint8)
-            face_real = head_mask & (yy >= Y0_GOC + 148) & (yy <= Y_CO + 22) & (xx <= AX_GOC + 60) & (~is_hair)
-            # Bỏ phần tóc gáy phía sau tai
+            face_real = head_mask & (yy >= Y0_GOC + 148) & (yy <= Y_CO + 16) & (xx <= AX_GOC + 60) & (~is_hair)
             face_real &= ~((xx > AX_GOC + 30) & (yy > Y0_GOC + 245))
-            neck_plug = (xx >= AX_GOC - 38) & (xx <= AX_GOC + 22) & (yy >= Y_CO - 12) & (yy <= Y_CO + 34)
+            neck_plug = (xx >= AX_GOC - 36) & (xx <= AX_GOC + 20) & (yy >= Y_CO - 12) & (yy <= Y_CO + 34)
             keep = cranium | face_real | neck_plug
             out[keep, :3] = skin_med
             out[keep, 3] = 255
-            # Giữ sống mũi, cằm, tai từ ảnh gốc
             out[face_real] = img[face_real]
-            # Xoá mắt, mày, má hồng, miệng trong vùng mặt hướng ngang để lắp biểu cảm sạch
-            # Dùng tọa độ từ nam-v1-grid: mắt/mày/má/miệng nằm trong vùng gần mũi (chừa viền mũi bên trái)
-            # Tìm mép trái mặt tại y = Y0_GOC + 220 (đầu mũi)
             row_nose = np.where(face_real[Y0_GOC + 220])[0]
             nose_x = int(row_nose.min()) if len(row_nose) else AX_GOC - 110
             erase_eye = (xx >= nose_x + 22) & (xx <= nose_x + 98) & (yy >= Y0_GOC + 148) & (yy <= Y0_GOC + 266) & face_real
@@ -342,7 +326,9 @@ def tao_dau_troc_va_toc(views_nam: dict, views_nu: dict, views_khoac: dict):
             out = M.lam_muot_mep(out, sigma=0.7, doc=0.4)
             out = M.gia_co_vien(out, do_day=6.5)
             pad = int(np.ceil(6.5)) + 3
-            dau_troc[hg] = out[pad:pad + H, pad:pad + W]
+            res_t = out[pad:pad + H, pad:pad + W]
+            res_t[yy > Y_CO + 26, 3] = 0
+            dau_troc[hg] = res_t
 
     # --- 2. Tách tóc cực sạch từ 3 nguồn thật (nam, nữ đuôi ngựa, bob mái bằng) ---
     def tach_toc_tu(views: dict, y_max_extra: int = 335, giu_no: bool = False) -> dict[str, np.ndarray]:
@@ -365,31 +351,36 @@ def tao_dau_troc_va_toc(views_nam: dict, views_nu: dict, views_khoac: dict):
                     r, g, b = rgb[..., 0].astype(int), rgb[..., 1].astype(int), rgb[..., 2].astype(int)
                     no_hong = a & (yy > Y0_GOC + 225) & (yy < Y0_GOC + 325) & (r > 190) & (g < 145) & (b < 145) & (r - g > 65)
                     hair_core |= no_hong
-                # Bỏ chấm nhỏ (mắt/mày bên dưới mái): chỉ giữ thành phần lớn liên thông với đỉnh tóc!
-                # Nới hair_core 11 px để kéo theo nét viền nâu đậm #3F2E2B bám sát lọn tóc và tóc mái
+                # Bỏ tuyệt đối 2 tròng mắt nâu & bóng cổ: chỉ giữ khối tóc chính lớn (>= 4500 px) + lọn tóc gáy sau tai ở hướng xuống!
                 lbl, n = ndimage.label(hair_core)
                 if n > 0:
                     sz = ndimage.sum_labels(np.ones_like(hair_core, int), lbl, range(1, n + 1))
-                    # Giữ các mảng tóc đủ lớn (> 400 px, bỏ mắt/mày/lông mi rời)
                     giu = np.zeros(n + 1, bool)
                     for i, s in enumerate(sz, 1):
-                        if s >= 450:
+                        if s >= 4500:
                             giu[i] = True
+                        elif hg == "xuong" and s >= 250:
+                            ys_c, xs_c = np.where(lbl == i)
+                            # Chỉ giữ lọn tóc gáy nằm phía dưới tai & ngoài rìa má (không bao giờ lấy mắt/mày/bóng cổ)
+                            if ys_c.min() >= Y0_GOC + 245 and abs(float(xs_c.mean()) - AX_GOC) >= 68:
+                                giu[i] = True
                     hair_core = giu[lbl]
-                # Kéo viền nâu #3F2E2B liền kề tóc (hạn chế không kéo nhầm viền mắt/mũi ở hướng ngang)
+                # Kéo viền nâu #3F2E2B liền kề tóc (tuyệt đối không kéo nhầm viền mắt/mày/mũi!)
                 if hg == "trai":
                     fm = a & (yy >= Y0_GOC + 160) & (yy <= Y0_GOC + 270) & la_da(rgb)
                     xs_f = np.where(fm[Y0_GOC + 220])[0]
                     nx_l = int(xs_f.min()) if len(xs_f) else AX_GOC - 100
-                    cam_mat = (xx < nx_l + 64) & (yy > Y0_GOC + 158) & (yy < Y0_GOC + 295)
+                    cam_mat = (xx < nx_l + 68) & (yy > Y0_GOC + 158) & (yy < Y0_GOC + 295)
                     hair_core &= (~cam_mat)
                     vien_ke = ndimage.binary_dilation(hair_core, iterations=6) & la_vien(rgb) & a & (yy < Y0_GOC + y_max_extra) & (~cam_mat)
                 else:
-                    vien_ke = ndimage.binary_dilation(hair_core, iterations=7) & la_vien(rgb) & a & (yy < Y0_GOC + y_max_extra)
+                    # Vùng cấm tuyệt đối quanh 2 mắt/lông mày ở hướng chính diện
+                    cam_mat = (yy >= Y0_GOC + 168) & (yy <= Y0_GOC + 252) & (np.abs(xx - AX_GOC) <= 82)
+                    hair_core &= (~cam_mat)
+                    vien_ke = ndimage.binary_dilation(hair_core, iterations=7) & la_vien(rgb) & a & (yy < Y0_GOC + y_max_extra) & (~cam_mat)
                 hair = hair_core | vien_ke
                 hair = ndimage.binary_fill_holes(hair) & a & (~la_da(rgb))
-                if hg == "trai":
-                    hair &= (~cam_mat)
+                hair &= (~cam_mat)
                 # Tránh ăn xuống cổ áo nếu tóc ngắn
                 if not giu_no and y_max_extra <= 350:
                     hair &= (yy < Y_CO + 18)
@@ -474,9 +465,10 @@ def tao_dau_troc_va_toc(views_nam: dict, views_nu: dict, views_khoac: dict):
         sy0, sy1 = max(0, -dy), min(nh, CAN_H - dy)
         cv[dy + sy0:dy + sy1, dx + sx0:dx + sx1] = hr[sy0:sy1, sx0:sx1]
 
-        # Chỉ giữ vùng nét mặt trong hộp mặt (giữa hai tai, dưới mái tóc, trên đường cằm)
+        # Chỉ giữ vùng nét mặt trong elip mặt sạch (bỏ hoàn toàn viền cằm/má ngoài để không dính vệt xám ở ngac-nhien!)
         yy, xx = np.mgrid[0:CAN_H, 0:CAN_W]
-        face_roi = (xx >= ref_cx - 92) & (xx <= ref_cx + 92) & (yy >= Y0_GOC + 150) & (yy <= Y0_GOC + 276)
+        face_oval = (((xx - ref_cx) / 80.0) ** 2 + ((yy - (Y0_GOC + 216)) / 60.0) ** 2) <= 1.0
+        face_roi = face_oval & (yy >= Y0_GOC + 152) & (yy <= Y0_GOC + 270)
         rgb = cv[..., :3].astype(np.float32)
         rgb_u8 = cv[..., :3]
         # Màu da nền trung vị trong vùng mũi/má giữa
@@ -485,13 +477,12 @@ def tao_dau_troc_va_toc(views_nam: dict, views_nu: dict, views_khoac: dict):
         dist_skin = np.sqrt(((rgb - skin_ref) ** 2).sum(-1))
         a_feat = np.clip((dist_skin - 24.0) / 30.0, 0.0, 1.0)
         # Loại bỏ tóc mái nâu của chính đầu này mà KHÔNG ăn vào lông mày/mắt (lớp tóc vẽ đè trên mat nên trán luôn kín!)
-        self_hair = la_toc_nau(rgb_u8) & (yy < Y0_GOC + 188)
-        # Chỉ trừ đúng mảng màu tóc nâu (không nới xuống dưới vào lông mày)
-        hair_block = self_hair | ((t_nam["xuong"][..., 3] > 210) & (yy < Y0_GOC + 168))
-        # Giọt mồ hôi xanh dương ở biểu cảm kéo vẫn được giữ
+        self_hair = la_toc_nau(rgb_u8) & (yy < Y0_GOC + 184)
+        hair_block = self_hair | ((t_nam["xuong"][..., 3] > 210) & (yy < Y0_GOC + 166))
+        # Giọt mồ hôi xanh dương ở biểu cảm kéo vẫn được giữ kể cả sát mép phải má
         r_c, g_c, b_c = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-        sweat = (b_c > r_c + 25) & (b_c > 155) & (yy >= Y0_GOC + 165) & (yy <= Y0_GOC + 250)
-        a_feat = np.where(face_roi & (~hair_block | sweat), a_feat, 0.0)
+        sweat = (b_c > r_c + 25) & (b_c > 155) & (yy >= Y0_GOC + 165) & (yy <= Y0_GOC + 250) & (xx >= ref_cx + 55) & (xx <= ref_cx + 96)
+        a_feat = np.where((face_roi & (~hair_block)) | sweat, a_feat, 0.0)
         out = np.zeros((CAN_H, CAN_W, 4), dtype=np.uint8)
         out[..., :3] = np.clip(rgb, 0, 255).astype(np.uint8)
         out[..., 3] = np.clip(a_feat * 255.0, 0, 255).astype(np.uint8)
@@ -537,46 +528,48 @@ def tao_dau_troc_va_toc(views_nam: dict, views_nu: dict, views_khoac: dict):
     mat_trai_bt[..., 3] = np.clip(a_s * 255.0, 0, 255).astype(np.uint8)
     mat["trai"]["binh-thuong"] = mat_trai_bt
 
-    # Vẽ các biểu cảm hướng ngang sắc nét bằng Pillow supersampled ngay vị trí mắt/miệng ngang
+    # Vẽ các biểu cảm hướng ngang mượt 4x supersampled (khử răng cưa hoàn toàn, đồng nét bieu-cam-6)
     ex_cx, ex_cy = nose_x + 48, Y0_GOC + 206
-    mx_cx, mx_cy = nose_x + 26, Y0_GOC + 252
+    mx_cx, mx_cy = nose_x + 28, Y0_GOC + 250
+    SS = 4
     for bc in ("chop-mat", "vui", "tap-trung", "ngac-nhien", "keo", "buon"):
         cv_s = Image.new("RGBA", (CAN_W, CAN_H), (0, 0, 0, 0))
-        # Giữ má hồng từ bình thường
         blush = mat_trai_bt.copy()
-        blush[(yy < Y0_GOC + 224) | (yy > Y0_GOC + 252) | (xx < nose_x + 42), 3] = 0
+        blush[(yy < Y0_GOC + 224) | (yy > Y0_GOC + 250) | (xx < nose_x + 44) | (xx > nose_x + 92), 3] = 0
         cv_s.alpha_composite(Image.fromarray(blush, "RGBA"))
-        dr = ImageDraw.Draw(cv_s)
+        hi = Image.new("RGBA", (CAN_W * SS, CAN_H * SS), (0, 0, 0, 0))
+        dr = ImageDraw.Draw(hi)
         ink = (63, 46, 43, 255)
+        sx = lambda v: int(round(v * SS))
         if bc == "chop-mat":
-            dr.arc([ex_cx - 18, ex_cy - 10, ex_cx + 18, ex_cy + 14], 200, 340, fill=ink, width=7)
-            dr.arc([ex_cx - 16, ex_cy - 44, ex_cx + 16, ex_cy - 22], 205, 335, fill=ink, width=6)
-            dr.arc([mx_cx - 14, mx_cy - 12, mx_cx + 18, mx_cy + 8], 10, 140, fill=ink, width=6)
+            dr.arc([sx(ex_cx - 18), sx(ex_cy - 10), sx(ex_cx + 18), sx(ex_cy + 14)], 200, 340, fill=ink, width=7 * SS)
+            dr.arc([sx(ex_cx - 16), sx(ex_cy - 44), sx(ex_cx + 16), sx(ex_cy - 22)], 205, 335, fill=ink, width=6 * SS)
+            dr.arc([sx(mx_cx - 14), sx(mx_cy - 12), sx(mx_cx + 16), sx(mx_cy + 8)], 15, 145, fill=ink, width=6 * SS)
         elif bc == "vui":
-            dr.arc([ex_cx - 18, ex_cy - 14, ex_cx + 18, ex_cy + 14], 195, 345, fill=ink, width=8)
-            dr.arc([ex_cx - 16, ex_cy - 44, ex_cx + 16, ex_cy - 22], 200, 340, fill=ink, width=6)
-            dr.chord([mx_cx - 10, mx_cy - 12, mx_cx + 22, mx_cy + 14], 0, 180, fill=(216, 98, 92, 255), outline=ink, width=5)
+            dr.arc([sx(ex_cx - 18), sx(ex_cy - 14), sx(ex_cx + 18), sx(ex_cy + 14)], 195, 345, fill=ink, width=8 * SS)
+            dr.arc([sx(ex_cx - 16), sx(ex_cy - 44), sx(ex_cx + 16), sx(ex_cy - 22)], 200, 340, fill=ink, width=6 * SS)
+            dr.chord([sx(mx_cx - 8), sx(mx_cy - 10), sx(mx_cx + 22), sx(mx_cy + 12)], 0, 180, fill=(216, 98, 92, 255), outline=ink, width=5 * SS)
         elif bc == "ngac-nhien":
-            # Mắt mở to sáng
-            dr.ellipse([ex_cx - 18, ex_cy - 24, ex_cx + 18, ex_cy + 20], fill=(255, 248, 236, 255), outline=ink, width=5)
-            dr.ellipse([ex_cx - 14, ex_cy - 16, ex_cx + 10, ex_cy + 14], fill=(92, 54, 34, 255))
-            dr.ellipse([ex_cx - 10, ex_cy - 11, ex_cx - 1, ex_cy - 2], fill=(255, 250, 240, 255))
-            dr.arc([ex_cx - 16, ex_cy - 52, ex_cx + 16, ex_cy - 30], 200, 340, fill=ink, width=6)
-            dr.ellipse([mx_cx - 6, mx_cy - 10, mx_cx + 14, mx_cy + 12], fill=(216, 98, 92, 255), outline=ink, width=5)
+            dr.ellipse([sx(ex_cx - 17), sx(ex_cy - 23), sx(ex_cx + 17), sx(ex_cy + 19)], fill=(255, 248, 236, 255), outline=ink, width=6 * SS)
+            dr.ellipse([sx(ex_cx - 13), sx(ex_cy - 15), sx(ex_cx + 10), sx(ex_cy + 13)], fill=(92, 54, 34, 255))
+            dr.ellipse([sx(ex_cx - 10), sx(ex_cy - 11), sx(ex_cx - 1), sx(ex_cy - 2)], fill=(255, 250, 240, 255))
+            dr.arc([sx(ex_cx - 15), sx(ex_cy - 50), sx(ex_cx + 15), sx(ex_cy - 28)], 200, 340, fill=ink, width=6 * SS)
+            dr.ellipse([sx(mx_cx - 4), sx(mx_cy - 9), sx(mx_cx + 12), sx(mx_cy + 11)], fill=(216, 98, 92, 255), outline=ink, width=5 * SS)
         elif bc == "keo":
-            dr.line([(ex_cx - 14, ex_cy - 12), (ex_cx + 14, ex_cy), (ex_cx - 14, ex_cy + 12)], fill=ink, width=8, joint="curve")
-            dr.line([(ex_cx - 18, ex_cy - 32), (ex_cx + 14, ex_cy - 22)], fill=ink, width=7)
-            dr.rounded_rectangle([mx_cx - 8, mx_cy - 8, mx_cx + 22, mx_cy + 8], radius=5, fill=(255, 248, 236, 255), outline=ink, width=5)
-            # Giọt mồ hôi xanh
-            dr.polygon([(ex_cx + 42, ex_cy - 36), (ex_cx + 52, ex_cy - 12), (ex_cx + 32, ex_cy - 12)], fill=(122, 206, 244, 255))
-            dr.ellipse([ex_cx + 32, ex_cy - 22, ex_cx + 52, ex_cy - 2], fill=(122, 206, 244, 255), outline=ink, width=4)
+            dr.line([(sx(ex_cx - 13), sx(ex_cy - 11)), (sx(ex_cx + 13), sx(ex_cy)), (sx(ex_cx - 13), sx(ex_cy + 11))], fill=ink, width=7 * SS, joint="curve")
+            dr.line([(sx(ex_cx - 17), sx(ex_cy - 32)), (sx(ex_cx + 14), sx(ex_cy - 22))], fill=ink, width=6 * SS)
+            dr.rounded_rectangle([sx(mx_cx - 6), sx(mx_cy - 7), sx(mx_cx + 22), sx(mx_cy + 8)], radius=5 * SS, fill=(255, 248, 236, 255), outline=ink, width=5 * SS)
+            # Giọt mồ hôi xanh mềm, kích thước vừa phải
+            dr.polygon([(sx(ex_cx + 38), sx(ex_cy - 34)), (sx(ex_cx + 47), sx(ex_cy - 12)), (sx(ex_cx + 29), sx(ex_cy - 12))], fill=(122, 206, 244, 255))
+            dr.ellipse([sx(ex_cx + 29), sx(ex_cy - 20), sx(ex_cx + 47), sx(ex_cy - 2)], fill=(122, 206, 244, 255), outline=ink, width=4 * SS)
         elif bc == "tap-trung":
             cv_s.alpha_composite(Image.fromarray(mat_trai_bt, "RGBA"))
-            dr.line([(ex_cx - 18, ex_cy - 30), (ex_cx + 16, ex_cy - 20)], fill=ink, width=7)
+            dr.line([(sx(ex_cx - 17), sx(ex_cy - 30)), (sx(ex_cx + 16), sx(ex_cy - 20))], fill=ink, width=6 * SS)
         else:  # buon
             cv_s.alpha_composite(Image.fromarray(mat_trai_bt, "RGBA"))
-            dr.line([(ex_cx - 16, ex_cy - 24), (ex_cx + 16, ex_cy - 36)], fill=ink, width=6)
-            dr.ellipse([ex_cx - 8, ex_cy + 14, ex_cx + 8, ex_cy + 28], fill=(132, 214, 248, 255), outline=ink, width=3)
+            dr.line([(sx(ex_cx - 16), sx(ex_cy - 24)), (sx(ex_cx + 16), sx(ex_cy - 36))], fill=ink, width=6 * SS)
+            dr.ellipse([sx(ex_cx - 7), sx(ex_cy + 14), sx(ex_cx + 7), sx(ex_cy + 27)], fill=(132, 214, 248, 255), outline=ink, width=3 * SS)
+        cv_s.alpha_composite(M.thu_premul(hi, CAN_W, CAN_H))
         mat["trai"][bc] = np.array(cv_s)
 
     return dau_troc, toc, mat
@@ -691,22 +684,18 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
         rgb = img[..., :3]
 
         if hg in ("xuong", "len"):
-            # --- 1. Tách 2 tay (tayA bên trái, tayB bên phải) theo đường nách chéo sạch ---
-            # Ranh vai -> nách: ở Y_VAI - 38 (394) là x = AX ± 76, ở Y_VAI + 68 (500) là x = AX ± 82
-            # Dò chính xác vị trí lõm nách trên thân (y từ Y0+390 tới Y0+465)
+            # --- 1. Tách 2 tay (tayA bên trái, tayB bên phải) theo đúng ranh nách -> khe trắng giữa tay và thân ---
+            # Trên cả 3 phom (nam/nu/khoac), vai ở AX ± 74 (dy<=380), rồi tay xoè A-pose nên khe nách mở từ ±74 (dy=380) ra ±118 (dy=510).
+            # Nhờ vậy tuyệt đối không cắt dính vạt áo gile/váy/khoác vào cánh tay khi giơ cá ±80°!
             body_m = a & (yy >= Y_CO)
-            x_cut_l = np.full(H, AX_GOC - 78, dtype=np.float32)
-            x_cut_r = np.full(H, AX_GOC + 78, dtype=np.float32)
-            # Nối chéo từ vai (AX ± 75, Y0+315) xuống hông tay (AX ± 85, Y0+455)
-            t_lin = np.clip((np.arange(H) - (Y0_GOC + 315)) / 140.0, 0.0, 1.0)
-            x_cut_l = AX_GOC - (74.0 + 10.0 * t_lin)
-            x_cut_r = AX_GOC + (74.0 + 10.0 * t_lin)
+            t_arm = np.clip((np.arange(H) - (Y0_GOC + 380)) / 130.0, 0.0, 1.0)
+            x_cut_l = AX_GOC - (74.0 + 44.0 * t_arm)
+            x_cut_r = AX_GOC + (74.0 + 44.0 * t_arm)
 
             # Vùng trên eo (áo + tay), bỏ đuôi tóc rủ xuống vai
             y_ao_bot = (Y0_GOC + 610) if la_vay else (Y_EO + 10)
             # Lưu ý tóc đuôi ngựa nữ ở phía phải (xuong) hoặc trái (len) nằm trong y 300..430: loại phần tóc nâu rời khỏi tay!
             hair_ex = la_toc_nau(rgb) & (yy < Y0_GOC + 445)
-            # Không loại viền áo, chỉ loại khối tóc lớn nằm sát cổ/vai trên
             lbl_h, nh = ndimage.label(hair_ex)
             if nh > 0:
                 sz_h = ndimage.sum_labels(np.ones_like(hair_ex, int), lbl_h, range(1, nh + 1))
@@ -715,14 +704,17 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
             else:
                 hair_big = np.zeros_like(a)
 
-            # Loại hoàn toàn rìa quần jean/kaki (và nét viền liền kề quần) ở dưới eo để khi giơ tay không dính vệt ống quần
+            # Loại hoàn toàn rìa quần jean/kaki và vạt gile đỏ / váy xanh khỏi tay để khi giơ cá không dính mẩu áo/quần
             pant_near = (la_quan_jean(rgb) | la_kaki(rgb)) & (yy >= Y_EO - 12)
             if not la_vay and pant_near.any():
                 pant_near = ndimage.binary_dilation(pant_near, iterations=5) & (~la_da(rgb)) & (yy >= Y_EO - 14)
             else:
                 pant_near = np.zeros_like(a)
-            m_tay_a = body_m & (yy <= Y0_GOC + 568) & (xx <= x_cut_l[:, None]) & (~hair_big) & (~pant_near)
-            m_tay_b = body_m & (yy <= Y0_GOC + 568) & (xx >= x_cut_r[:, None]) & (~hair_big) & (~pant_near)
+            vest_skirt = la_ao_do_gile(rgb) | la_vay_xanh(rgb)
+            if vest_skirt.any():
+                vest_skirt = ndimage.binary_dilation(vest_skirt, iterations=6) & (~la_da(rgb))
+            m_tay_a = body_m & (yy <= Y0_GOC + 568) & (xx <= x_cut_l[:, None]) & (~hair_big) & (~pant_near) & (~vest_skirt)
+            m_tay_b = body_m & (yy <= Y0_GOC + 568) & (xx >= x_cut_r[:, None]) & (~hair_big) & (~pant_near) & (~vest_skirt)
             # Giữ thành phần lớn nhất cho mỗi tay (bỏ mẩu rác)
             for tag, m_arm, kx in (("tayA", m_tay_a, AX_GOC - 82), ("tayB", m_tay_b, AX_GOC + 82)):
                 lb, nb = ndimage.label(m_arm)
@@ -842,6 +834,8 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
             m_tay = ndimage.binary_fill_holes(m_tay) & a
             tay_im = np.zeros_like(img)
             tay_im[m_tay] = img[m_tay]
+            # Thêm đĩa vai tròn cho tay gần/xa để khi xoay giơ cá hoặc vung cần không bị cắt phẳng góc vai
+            tay_im = _them_dia_khop(tay_im, bcx, Y_VAI, r=28, y_min_cap=Y0_GOC + 332)
             parts[hg]["tayGan"] = tay_im
 
             # Tay xa (`tayXa`): bản tối nhẹ của tay gần (vẽ sau thân)
@@ -862,16 +856,14 @@ def _cat_bo_hinh(views: dict[str, np.ndarray], la_vay: bool = False) -> dict[str
                 m_than &= (~hair_big)
             if not la_vay:
                 m_than &= ~((la_quan_jean(rgb) | la_kaki(rgb)) & (yy >= Y_EO - 14))
-            # Bỏ phần bàn tay thò ra dưới gấu áo (nếu m_tay đi xuống dưới y_ao_bot)
+            # Bỏ phần bàn tay thò ra dưới gấu áo và lấp phẳng bằng vải áo (loại sạch pixel da tay để không bị lem vàng lên áo)
             than_rgb = rgb.copy()
-            # Vùng cần lấp trên thân = vùng của tay gần nằm BÊN TRONG biên thân (không lấp ra ngoài áo)
-            than_erode = ndimage.binary_erosion(m_than, iterations=7)
-            inpaint_m = m_tay & than_erode
+            than_erode = ndimage.binary_erosion(m_than, iterations=6)
+            skin_arm = la_da(rgb) & (yy >= Y_CO + 24) & m_than
+            inpaint_m = (m_tay | skin_arm) & than_erode
             if inpaint_m.any():
-                # Bỏ cả nét viền tay bên trong thân để lấp phẳng theo màu vải áo quanh đó
-                inpaint_u8 = ndimage.binary_dilation(inpaint_m, iterations=3).astype(np.uint8) * 255
-                inpaint_u8 &= (than_erode.astype(np.uint8) * 255)
-                than_rgb = cv2.inpaint(than_rgb, inpaint_u8, 12, cv2.INPAINT_TELEA)
+                inpaint_u8 = (ndimage.binary_dilation(inpaint_m, iterations=8) & than_erode).astype(np.uint8) * 255
+                than_rgb = cv2.inpaint(than_rgb, inpaint_u8, 16, cv2.INPAINT_TELEA)
             than_im = np.zeros_like(img)
             than_im[m_than, :3] = than_rgb[m_than]
             than_im[m_than, 3] = img[m_than, 3]

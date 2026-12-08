@@ -446,6 +446,20 @@ body.mem-ui .nhan-hiem {
   border-radius: 999px !important;
   padding: 4px 10px !important;
 }
+/* Tủ đồ & Hồ sơ: giữ đúng tỉ lệ khung ảnh nhân vật mềm, không co méo hay răng cưa */
+body.mem-ui .xem-nv canvas {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+body.mem-ui .xem-nv .ten-bo {
+  max-width: 118px;
+}
+body.mem-ui .o-do canvas {
+  width: 68px !important;
+  height: 68px !important;
+  object-fit: contain;
+}
 
 /* Cần đi cảm ứng (joystick) vẽ mềm mượt trên điện thoại */
 body.mem-ui .can-di {
@@ -459,4 +473,101 @@ body.mem-ui .can-di i {
   border-radius: 50% !important;
   background: radial-gradient(circle at 35% 30%, #ff856c 0%, #d43c2b 75%) !important;
   box-shadow: 0 3px 6px rgba(42, 26, 20, 0.38) !important;
+}
+
+/* ---------- Màn tải 2D mềm (không nền & logo pixel cũ) ---------- */
+body.mem-ui #dang-tai .canh-tai {
+  background:
+    radial-gradient(circle at 50% 34%, rgba(255, 240, 188, 0.52) 0%, rgba(255, 240, 188, 0) 44%),
+    linear-gradient(180deg, #56c2eb 0%, #8de0f5 38%, #f6e0a8 62%, #3cbbf0 66%, #1f87b8 100%) !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+body.mem-ui .logo-mem {
+  margin: 0;
+  font: 900 72px/1.05 var(--font-tieu-de);
+  letter-spacing: 0.04em;
+  color: #ffe372;
+  text-shadow:
+    0 5px 0 #3f2e2b,
+    3px 0 0 #3f2e2b,
+    -3px 0 0 #3f2e2b,
+    0 -3px 0 #3f2e2b,
+    0 10px 24px rgba(42, 26, 20, 0.35);
+  text-align: center;
+}
+body.mem-ui .gon .logo-mem,
+body.mem-ui .dien-thoai .logo-mem {
+  font-size: 46px;
+}
+body.mem-ui .the-vung .canh img.map-preview {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+body.mem-ui .chip-lang,
+body.mem-ui .chip-lang-dt {
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+body.mem-ui .chip-lang-dt {
+  display: none;
+  height: 44px;
+  min-width: 44px;
+  padding: 0 10px !important;
+  font-size: 13px;
+}
+body.mem-ui .dien-thoai .chip-lang-dt {
+  display: inline-grid;
+  place-items: center;
+}
+
+/* ---------- Chế độ Demo gọn sạch (recruiter showcase: tập trung đi bộ, thay đồ, câu cá, thú cưng, xe, đổi map) ---------- */
+body.demo-ui #nut-loa,
+body.demo-ui #loa-bang,
+body.demo-ui #bang-viec,
+body.demo-ui #chip-mang,
+body.demo-ui #chip-ban,
+body.demo-ui #chip-su-kien,
+body.demo-ui #chip-con-nuoc,
+body.demo-ui #chip-troi-doi,
+body.demo-ui #chip-cau-cung,
+body.demo-ui #nut-chat,
+body.demo-ui #o-chat,
+body.demo-ui #nut-noi-nhanh,
+body.demo-ui #nut-giao-tiep,
+body.demo-ui .luoi-menu [data-mo="cho"],
+body.demo-ui .luoi-menu [data-mo="nhiem-vu"],
+body.demo-ui .hang-nut-dt [data-mo="nhiem-vu"],
+body.demo-ui #nut-thong-tin {
+  display: none !important;
+}
+body.demo-ui .luoi-menu {
+  grid-template-columns: repeat(3, 1fr) !important;
+}
+body.demo-ui .dien-thoai #nut-bieu-cam {
+  display: grid !important;
+  left: calc(var(--at) + 10px) !important;
+  bottom: calc(var(--ad) + 10px) !important;
+}
+body.demo-ui .ban-do .than-hop {
+  grid-template-columns: repeat(2, 1fr) !important;
+}
+body.demo-ui .the-vung .canh {
+  height: 168px !important;
+  padding: 0 !important;
+  overflow: hidden;
+}
+body.demo-ui #phu {
+  background: linear-gradient(180deg, #56c2eb 0%, #8de0f5 45%, #f6e0a8 75%, #3cbbf0 100%) !important;
+}
+body.demo-ui #phu .xe-chu.tren {
+  top: 38% !important;
+}
+body.demo-ui #phu .xe-chu.duoi {
+  top: 56% !important;
+  bottom: auto !important;
 }

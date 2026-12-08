@@ -51,6 +51,7 @@ import { taoNhaGui } from './nha-gui.js';
 import { amTv, taoTv } from './tv.js';
 import { baoLoi, batVanHanh, daVaoGame, xongTai } from './van-hanh.js';
 import { taoQuaTang } from './qua-tang.js';
+import { AMBIENT_NAMES_EN, DEMO, DEMO_POOLS, IS_EN, LOADING_TIPS_EN, MEM, setLang, tThu, tr } from './i18n.js';
 import { Rectangle } from './vendor/pixi-8.21.0.min.js';
 
 const { npc: NPC, vatPham: VP } = await taiDuLieu();
@@ -65,19 +66,20 @@ const NGUOI = Math.max(0, Math.min(80, Math.floor(Number(query.get('nguoi')) || 
 const NPC_THU = (query.get('npcThu') || '').split(',').filter((id) => NPC[id]);
 // ?caMap=<map>[:<loại nước>]: câu ở map nào cũng ra cá của map đó (và loại nước đó), để thử mồi, cá của map khác hay map chưa vào
 // game (vd ?caMap=doi-thong-thac-bac:vuc-thac cho mồi dâu với cá hồi vân, cá tầm)
-// Bản Hướng A (2D vẽ mềm): mặc định bật MEM = true và vào thẳng Bãi Biển mềm; dùng ?mem=0 để chạy lại bản pixel cũ.
-const MEM = query.get('mem') !== '0';
-const MAP_YEU_CAU = query.get('map') || (MEM ? 'bai-bien' : '');
-const CA_EP = /^([a-z0-9-]+)(?::([a-z0-9-]+))?$/.exec(query.get('caMap') || (MEM && DUONG.mapThuMem[MAP_YEU_CAU]?.ca) || '');
+// Bản Hướng A (2D vẽ mềm): mặc định bật MEM = true và DEMO = true (EN, vào thẳng Bãi Biển); dùng ?mem=0 để chạy lại bản pixel cũ.
+const MAP_QUERY = query.get('map') || '';
+const MAP_YEU_CAU = MAP_QUERY || (MEM ? 'bai-bien' : '');
+const CA_EP = /^([a-z0-9-]+)(?::([a-z0-9-]+))?$/.exec(query.get('caMap') || (!DEMO && MEM && DUONG.mapThuMem[MAP_YEU_CAU]?.ca) || '');
 // ?nha=1: vào thẳng nhà riêng của mình (có nhà rồi) thay vì map đã lưu
 const VAO_NHA = query.get('nha') === '1';
 // ?than=meowa: chỉ để thử, người chơi dùng bộ thân Meowa (nhan-vat/anh/pixel/meowa/: đứng 5 hướng, đi trái, xuống-trái), người khác
 // giữ bộ chuẩn; không đổi bản lưu
 const THAN_THU = query.get('than') === 'meowa' ? 'meowa' : null;
 if (MEM) document.body.classList.add('mem-ui');
+if (DEMO) document.body.classList.add('demo-ui');
 // map nhà riêng theo cấp (vat-pham/du-lieu.json `nha`): cảnh nạp được nhưng không ở Bản đồ, link mời (du-lieu.js mapNha)
 const MAP_NHA = Object.fromEntries((VP.nha || []).map((n) => [n.map, DUONG.mapNha(n.map)]));
-const KHOA_LUU = MEM ? 'xom-cau:choi:mem' : 'xom-cau:choi:v1';
+const KHOA_LUU = DEMO ? 'xom-cau:demo:v1' : MEM ? 'xom-cau:choi:mem' : 'xom-cau:choi:v1';
 const ICON = DUONG.icon;
 const $ = (s) => document.querySelector(s);
 const chon1 = (ds) => ds[Math.floor(Math.random() * ds.length)];
@@ -131,18 +133,21 @@ let xe = null;
 let nha = null;
 let nhaGui = null;
 let tv = null;
-// lưu đám mây (luu-may.js): có phiên đăng nhập thì đọc bản trên máy chủ trước khi nạp (lấy bản của tài khoản, gộp khi máy và máy
-// chủ khác nhau, bản cũ chỉ ở máy thì đẩy lên sau khi vào game); ?mang=0 thì chỉ lưu máy như cũ
-const luuMay = query.get('mang') === '0' ? null : await taoLuuMay({ G, S, khoaLuu: KHOA_LUU }).catch((e) => {
+// lưu đám mây (luu-may.js): có phiên đăng nhập thì đọc bản trên máy chủ trước khi nạp; ở chế độ DEMO hoặc ?mang=0 chỉ lưu máy
+const luuMay = (DEMO || query.get('mang') === '0') ? null : await taoLuuMay({ G, S, khoaLuu: KHOA_LUU }).catch((e) => {
   console.info('[xomCau lưu mây] tắt:', e?.message || e);
   return null;
 });
 if (luuMay) batVanHanh({ D: luuMay.duLieu, S, G, layMap: () => canh.T.M?.id || S.map });
 if (luuMay) luu = await luuMay.lucDau(luu);
 if (luu) G.napS(luu);
+if (DEMO && luu) {
+  if (S.ten === 'Sunny Angler' || S.ten === 'Tay Câu Bờ Biển') S.ten = tr('Sunny Angler', 'Tay Câu Bờ Biển');
+  if (S.danhHieu === 'Novice Fisher' || S.danhHieu === 'Tay Câu Mới') S.danhHieu = tr('Novice Fisher', 'Tay Câu Mới');
+}
 if (MEM && !luu) {
   const macDinh = { toc: 'toc-ngan', ao: 'ao-luffy', quan: 'quan-luffy', dep: 'dep-rom-vang', non: 'mu-rom-luffy', mat: 'nam' };
-  // Mở sẵn bộ trang phục mềm tiêu biểu, 2 thú cưng mềm và 2 xe mềm để thử ngay trên Bãi Biển
+  // Mở sẵn bộ trang phục mềm tiêu biểu, toàn bộ thú cưng mềm và xe mềm để thử ngay
   const doThu = [
     'toc-ngan', 'toc-duoi-ngua', 'toc-mai-bang', 'toc-xoan',
     'ao-luffy', 'ao-gile-cau', 'ao-ba-lo-trang', 'ao-ba-lo-xanh', 'ao-thun-ca', 'vay-hoa', 'vay-yem-hong', 'ao-khoac-gio', 'ao-khoac-da-ngoai',
@@ -151,26 +156,39 @@ if (MEM && !luu) {
     'mu-rom-luffy', 'mu-rom', 'mu-tai-beo', 'mu-luoi-trai-xanh', 'mu-luoi-trai-reu', 'mu-len',
   ];
   for (const id of doThu) S.doCo.add(id);
-  S.thuCung.co = ['meo-muop', 'cho-vang'];
+  S.thuCung.co = DEMO ? ['meo-muop', 'cho-vang', 'vit-con', 'ga-con'] : ['meo-muop', 'cho-vang'];
   S.thuCung.dang = 'meo-muop';
-  S.thuCung.doAn = 10;
-  S.xe.co = ['xe-dap', 'xe-may'];
-  Object.assign(S, { ten: 'Tay Câu Bờ Biển', map: 'bai-bien', viTri: null, moDau: 'bo-qua', trangPhuc: macDinh, xu: 50000 });
+  S.thuCung.doAn = 20;
+  S.xe.co = DEMO ? ['xe-dap', 'xe-cub', 'xe-may', 'xe-sh', 'vf3', 'sieu-xe'] : ['xe-dap', 'xe-may'];
+  S.xe.dang = 'xe-may';
+  S.vatLieu['vay-ca'] = 10;
+  S.mapDaDen = new Set(['bai-bien', 'lang-coi-xay']);
+  Object.assign(S, {
+    ten: tr('Sunny Angler', 'Tay Câu Bờ Biển'),
+    danhHieu: tr('Novice Fisher', 'Tay Câu Mới'),
+    map: 'bai-bien',
+    viTri: null,
+    moDau: 'bo-qua',
+    trangPhuc: macDinh,
+    xu: 50000,
+  });
 }
 // ?bo=nu hoặc ?bo=khoac: vào nhanh các phom nhân vật mềm tiêu biểu
 if (MEM && query.get('bo') === 'nu') {
-  Object.assign(S, { ten: 'Cô Gái Bãi Biển', trangPhuc: { toc: 'toc-duoi-ngua', ao: 'vay-hoa', quan: 'quan-dui-xanh', dep: 'dep-lao-hong', non: null, mat: 'nu' } });
+  Object.assign(S, { ten: tr('Beach Angler', 'Cô Gái Bãi Biển'), trangPhuc: { toc: 'toc-duoi-ngua', ao: 'vay-hoa', quan: 'quan-dui-xanh', dep: 'dep-lao-hong', non: null, mat: 'nu' } });
 } else if (MEM && query.get('bo') === 'khoac') {
-  Object.assign(S, { ten: 'Thợ Câu Gió', trangPhuc: { toc: 'toc-mai-bang', ao: 'ao-khoac-gio', quan: 'quan-short-kaki', dep: 'giay-the-thao', non: 'mu-luoi-trai-xanh', mat: 'nam' } });
+  Object.assign(S, { ten: tr('Breeze Angler', 'Thợ Câu Gió'), trangPhuc: { toc: 'toc-mai-bang', ao: 'ao-khoac-gio', quan: 'quan-short-kaki', dep: 'giay-the-thao', non: 'mu-luoi-trai-xanh', mat: 'nam' } });
 }
 if (MEM && !luu) {
   S.canCo.add(S.can);
   for (const k of Object.keys(S.soMoi)) S.soMoi[k] = 99;
   luu = {}; // như bản lưu cũ đã qua chuỗi người mới: vào thẳng map
 }
-// Map mềm mặc định là Bãi Biển (hoặc ?map=lang-coi-xay / ?map=pho-cau-son)
-const MAP_THU = MEM && DUONG.mapThuMem[MAP_YEU_CAU] ? MAP_YEU_CAU : null;
-const MAP_MEM = MAP_THU || (query.get('map') && DUONG.maps[query.get('map')] ? query.get('map') : 'bai-bien');
+// Map mềm mặc định là Bãi Biển (giữ map đã lưu khi người chơi đổi ngôn ngữ, hoặc tôn trọng ?map=...)
+const MAP_THU = MEM ? (DUONG.mapThuMem[MAP_YEU_CAU] ? MAP_YEU_CAU : 'bai-bien') : null;
+const MAP_MEM = MAP_QUERY && (DUONG.mapThuMem[MAP_QUERY] || DUONG.maps[MAP_QUERY])
+  ? MAP_QUERY
+  : (S.map && (DUONG.mapThuMem[S.map] || (!DEMO && DUONG.maps[S.map])) ? S.map : 'bai-bien');
 if (MEM && S.map !== MAP_MEM) Object.assign(S, { map: MAP_MEM, viTri: null });
 // ?xu=N chỉ khi chạy máy làm game (localhost): đặt xu để thử mua đồ, xe, nhà
 if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && query.has('xu')) S.xu = Math.max(0, Math.floor(Number(query.get('xu')) || 0));
@@ -261,6 +279,59 @@ function khopPixel(goc) {
 }
 khopPixel(gui);
 taoHudDt({ khopPixel, laDienThoai }); // HUD điện thoại gọn: nút gom giao tiếp, 3 nút vuông, bảng Thông tin
+function apNgonNguHud() {
+  const tip = (sel, en, vi) => {
+    const el = $(sel);
+    if (el) el.dataset.chuThich = tr(en, vi);
+  };
+  const aria = (sel, en, vi) => {
+    const el = $(sel);
+    if (el) el.setAttribute('aria-label', tr(en, vi));
+  };
+  const labelMenu = (mo, en, vi, tipEn, tipVi) => {
+    const btn = $(`.luoi-menu [data-mo="${mo}"]`);
+    if (!btn) return;
+    const t = btn.querySelector('.ten');
+    if (t) t.textContent = tr(en, vi);
+    btn.dataset.chuThich = tr(tipEn, tipVi);
+  };
+  tip('.the-nguoi-choi', 'Angler Profile (P)', 'Hồ sơ, danh hiệu, bảng vàng (P)');
+  tip('.nhan-cap', 'Level', 'Cấp độ');
+  tip('#chip-map', 'World Map — fast travel (M)', 'Bản đồ, đi nhanh tới map đã tới (M)');
+  tip('.tui-tien > .tien:first-child', 'Coins', 'Xu');
+  tip('.tui-tien [data-mo="moi"]', 'Active bait — click to switch', 'Mồi đang dùng, bấm để đổi');
+  aria('#nut-tui', 'Menu', 'Túi');
+  aria('#hang-nut-dt [data-mo="ban-do"]', 'World Map', 'Bản đồ');
+  labelMenu('gio-ca', 'Basket', 'Giỏ cá', 'Catch Basket (B)', 'Giỏ cá (B)');
+  labelMenu('can-cau', 'Rods', 'Cần câu', 'Rods & Skins (R)', 'Cần câu và skin (R)');
+  labelMenu('tu-do', 'Wardrobe', 'Tủ đồ', 'Wardrobe, Pets & Rides (T)', 'Tủ đồ (T)');
+  labelMenu('so-ca', 'Fish Dex', 'Sổ cá', 'Fish Dex (F)', 'Sổ cá (F)');
+  labelMenu('cho', 'Market', 'Chợ cá', 'Fish Market (H)', 'Chợ cá: ra người thu mua cá trong map (H)');
+  labelMenu('ban-do', 'Map', 'Bản đồ', 'World Map (M)', 'Bản đồ xóm (M)');
+  labelMenu('nhiem-vu', 'Quests', 'Việc', 'Quests (N)', 'Việc trong xóm (N)');
+  labelMenu('cai-dat', 'Settings', 'Cài đặt', 'Settings & Controls (Esc)', 'Cài đặt, góc nhìn (Esc)');
+  aria('#nut-bieu-cam', 'Emotes', 'Biểu cảm');
+  tip('#nut-bieu-cam', 'Emotes (keys 1–6)', 'Biểu cảm (phím 1 tới 6)');
+  tip('#nut-moi', 'Select bait', 'Chọn mồi câu');
+  aria('#nut-xe', 'Mount / dismount vehicle', 'Lên, xuống xe');
+  const chatIn = $('#chat-vao');
+  if (chatIn) chatIn.placeholder = tr('Say something...', 'Nói gì đó với cả xóm...');
+  const chatBtn = $('#o-chat button[type="submit"]');
+  if (chatBtn) chatBtn.textContent = tr('Send', 'Gửi');
+  const nutLang = $('#chip-lang');
+  if (nutLang) {
+    nutLang.textContent = IS_EN ? 'EN ▸ VI' : 'VI ▸ EN';
+    nutLang.dataset.chuThich = IS_EN ? 'Switch to Tiếng Việt' : 'Chuyển sang English';
+    nutLang.addEventListener('click', () => setLang(IS_EN ? 'vi' : 'en'));
+  }
+  const nutLangDt = $('#chip-lang-dt');
+  if (nutLangDt) {
+    nutLangDt.textContent = IS_EN ? 'EN' : 'VI';
+    nutLangDt.setAttribute('aria-label', IS_EN ? 'Switch to Tiếng Việt' : 'Chuyển sang English');
+    nutLangDt.addEventListener('click', () => setLang(IS_EN ? 'vi' : 'en'));
+  }
+}
+apNgonNguHud();
 window.addEventListener('gui-doi-co', () => {
   k = heSoGui();
   khopPixel(gui);
@@ -343,7 +414,15 @@ function taoHoSoNguoi(n, rng) {
   const ra = [];
   for (let i = 0; i < n; i++) {
     let ten;
-    do ten = `${chon(XUNG_NGUOI)} ${chon(TEN_RIENG)}`; while ((daTen.has(ten) || TEN_NPC.has(ten)) && daTen.size < XUNG_NGUOI.length * TEN_RIENG.length - TEN_NPC.size);
+    if (IS_EN) {
+      let thu = 0;
+      do {
+        ten = `${chon(AMBIENT_NAMES_EN)}${thu > AMBIENT_NAMES_EN.length ? ` ${i + 1}` : ''}`;
+        thu++;
+      } while (daTen.has(ten) && thu < 40);
+    } else {
+      do ten = `${chon(XUNG_NGUOI)} ${chon(TEN_RIENG)}`; while ((daTen.has(ten) || TEN_NPC.has(ten)) && daTen.size < XUNG_NGUOI.length * TEN_RIENG.length - TEN_NPC.size);
+    }
     daTen.add(ten);
     let tp;
     do tp = Object.fromEntries(Object.entries(bo).map(([o, ds]) => [o, chon(ds)])); while (daBo.has(JSON.stringify(tp)) && daBo.size < tongBo);
@@ -514,7 +593,7 @@ const canh = await taoCanh({
   san: $('#san'),
   lopNhan,
   phu: $('#phu'),
-  maps: { ...DUONG.maps, ...MAP_NHA, ...(MAP_THU && DUONG.mapThuMem) },
+  maps: { ...DUONG.maps, ...MAP_NHA, ...(MEM && DUONG.mapThuMem) },
   // cổng Xóm Nhà ở Bến Cây Gạo tới map ảo 'nha': nhà mình theo cấp (nha.js giaiDich), chưa có nhà thì báo
   mapAo: new Set(['nha']),
   giaiDich: (den) => nha?.giaiDich(den) ?? null,
@@ -584,6 +663,9 @@ const canh = await taoCanh({
   },
 });
 const { nv, rig } = canh;
+if (DEMO && canh.rigMem) {
+  for (const o of O_DO) for (const id of Object.keys(canh.rigMem.huong.xuong.do[o] || {})) S.doCo.add(id);
+}
 xomCau.canh = canh;
 tickerGame = canh.app.ticker;
 if (dangXoayDoc) tickerGame.stop();
@@ -625,6 +707,12 @@ function chonCa(mapId, nuocId, { gia = false, dep = false, phao = null } = {}) {
     const id = epCaTiep;
     epCaTiep = null;
     if (G.loai(id) && rig.ca[id]) return id;
+  }
+  if (DEMO && !query.get('caMap') && DEMO_POOLS[mapId]) {
+    const pool = G.LOAI.filter((l) => DEMO_POOLS[mapId].includes(l.id) && coAnhCa(l));
+    const moi = gia ? VP.moi[0] : moiDung();
+    const theoMoi = moi?.loai ? pool.map((l) => (moi.loai[l.id] ? { ...l, heSo: (l.heSo ?? 1) * moi.loai[l.id] } : l)) : pool;
+    return chonLoai(theoMoi, gia ? { moi, can: CAN_NGUOI_GIA_CHI_SO } : { moi, can: canDung(), dep });
   }
   if (CA_EP) [mapId, nuocId] = [CA_EP[1], CA_EP[2] ?? nuocId];
   // loài lễ (map 'le-hoi', le-hoi.js locLoai) ra ở mọi map trong dịp; chưa có lịch (mạng chưa về) thì chưa ra
@@ -676,9 +764,9 @@ cauCa = taoCauCa(canh, {
   heSoCho: (id, phao) => (suKien?.heSoCho(id, phao) ?? 1) * (cauCung?.heSo() ?? 1) * (quanNuoc?.heSo('cho') ?? 1) * (thuCung?.heSoCho() ?? 1) * (npcDong?.heSoCho(phao) ?? 1) * (troiDoi?.heSoCho() ?? 1),
   muCm: (nuocId, mu) => (conNuoc?.muCm(canh.T.M?.id, nuocId) ?? mu) * (quanNuoc?.heSo('muCm') ?? 1),
   lyDoKhongCau: () => {
-    if (canh.T.M?.nha) return 'Trong nhà không câu cá được, ra sông câu nha.';
-    if (!S.canCo.has(S.can)) return `Chưa có cần câu. Ra gặp <b>${NPC[NV.CHUOI.find((v) => v.thuong?.can)?.npc]?.ten || 'Ông Ba'}</b> nhận cần nha!`;
-    return S.gio.length >= S.gioToiDa ? 'Giỏ đầy rồi! Ra chợ bán bớt nha.' : null;
+    if (canh.T.M?.nha) return tr('Step outside to cast your line!', 'Trong nhà không câu cá được, ra sông câu nha.');
+    if (!S.canCo.has(S.can)) return tr('No fishing rod equipped.', `Chưa có cần câu. Ra gặp <b>${NPC[NV.CHUOI.find((v) => v.thuong?.can)?.npc]?.ten || 'Ông Ba'}</b> nhận cần nha!`);
+    return S.gio.length >= S.gioToiDa ? tr('Your basket is full! Open Basket (B) to sell or release fish.', 'Giỏ đầy rồi! Mở Giỏ cá (B) bán hoặc thả bớt nha.') : null;
   },
   truocCau: () => xe?.xuong(), // đang cưỡi xe: xuống xe rồi câu
   laNgoc: (id) => G.loai(id)?.nhom === 'khe-nut', // phao ngọc, chuông đồng lúc sinh vật khe nứt cắn
@@ -698,8 +786,8 @@ cauCa = taoCauCa(canh, {
     const kq = G.khiCauDuoc(id, cm);
     thuCung?.khiCauDuoc(id, cm); // mèo xin cá nhỏ sau khi cá đã vào giỏ
     if (!kq.moKetQua) G.baoCa(id, cm);
-    G.themTin('toi', `<b>Bạn</b> vừa câu được ${tenCa(id, cm)}${kq.kyLuc ? ' · <b>kỷ lục mới!</b>' : ''}`, { hiem: kq.l.hiem });
-    if (kq.lenCap) setTimeout(() => chuHud(`Lên <b>Cấp ${S.cap}</b> rồi!`), 400);
+    G.themTin('toi', tr(`<b>You</b> caught ${tenCa(id, cm)}${kq.kyLuc ? ' · <b>New Record!</b>' : ''}`, `<b>Bạn</b> vừa câu được ${tenCa(id, cm)}${kq.kyLuc ? ' · <b>kỷ lục mới!</b>' : ''}`), { hiem: kq.l.hiem });
+    if (kq.lenCap) setTimeout(() => chuHud(tr(`Level Up! Now <b>Lv.${S.cap}</b>!`, `Lên <b>Cấp ${S.cap}</b> rồi!`)), 400);
     if (LOA_DOC.includes(kq.l.hiem)) {
       // loa toàn xóm (loa-xom.js): gửi cho mọi phòng mọi map; không gửi được (ngoại tuyến) thì chỉ là loa của map mình
       const toanXom = !!loaXom?.gui(id, cm);
@@ -725,7 +813,7 @@ cauCa = taoCauCa(canh, {
   // người câu giả: bảng tin chỉ hiện cá từ Hiếm trở lên (G.themTin lọc), loa chỉ đọc cá Huyền Thoại trở lên
   khiNguoiDuoc: (n, id, cm) => {
     const l = G.loai(id);
-    G.themTin('nguoiGia', `<b>${n.ten}</b> vừa câu được ${tenCa(id, cm)}`, { hiem: l.hiem });
+    G.themTin('nguoiGia', tr(`<b>${n.ten}</b> caught ${tenCa(id, cm)}`, `<b>${n.ten}</b> vừa câu được ${tenCa(id, cm)}`), { hiem: l.hiem });
     if (LOA_DOC.includes(l.hiem)) G.docLoa(`<b>${n.ten}</b> vừa câu được <b>${l.ten}</b>${cm ? ` ${cm} cm` : ''} ở ${tenMap()}!`, { khoe: { ca: id } });
     suKien?.khiNguoiGiaDuoc(n, id, cm);
   },
@@ -805,7 +893,7 @@ function noi(ai, chu) {
 }
 
 // ---------- đi tới NPC, chợ, đổi map ----------
-const tenMap = () => canh.T.M?.ten || canh.T.M?.def.ten || ''; // nhà riêng: "Nhà của bạn", "Nhà <tên chủ>" (nha.js)
+const tenMap = () => (canh.T.M?.nha ? canh.T.M.ten : TEN_MAP[canh.T.M?.id]) || canh.T.M?.ten || canh.T.M?.def.ten || ''; // nhà riêng: "Nhà của bạn", "Nhà <tên chủ>" (nha.js)
 function diToiNpc(n, xong) {
   // đứng chéo trước mặt NPC (không che NPC và tên), quay mặt về NPC; số đo cũ (px) đổi sang đơn vị map.
   // Chỗ đứng không được nằm trong vùng cổng (map lưới ô): NPC đứng cạnh cổng như bác tài xe khách thì ghé mở hàng xong bị chở đi ngay.
@@ -841,12 +929,14 @@ function moCho(t = {}) {
 function diMap(id) {
   if (canh.T.chuyen) return;
   if (id === canh.T.M?.id) return;
-  const con = 30 - (performance.now() - tChuyenNhanh) / 1000;
-  if (con > 0) {
-    thongBao(`Đi nhanh lại được sau <b>${Math.ceil(con)} giây</b>`);
-    return;
+  if (!DEMO) {
+    const con = 30 - (performance.now() - tChuyenNhanh) / 1000;
+    if (con > 0) {
+      thongBao(tr(`Fast travel ready in <b>${Math.ceil(con)}s</b>`, `Đi nhanh lại được sau <b>${Math.ceil(con)} giây</b>`));
+      return;
+    }
+    tChuyenNhanh = performance.now();
   }
-  tChuyenNhanh = performance.now();
   canh.batDauChuyen({ map: id, nhanh: true });
 }
 function khiDoiMap(M) {
@@ -856,17 +946,18 @@ function khiDoiMap(M) {
   S.map = M.nha ? 'nha' : M.id;
   G.loaDoiMap(); // dải loa đang đọc tin của map cũ thì thu ngay, không để tin Bến Cây Gạo hiện ở Phố
   if (!M.nha) S.mapDaDen.add(M.id);
-  DH.xet(); // danh hiệu Dân Khắp Xóm
+  if (!DEMO) DH.xet(); // danh hiệu Dân Khắp Xóm
   $('#ten-map').textContent = tenMap() || M.id;
-  $('#so-nguoi').textContent = `${M.npcs.filter((n) => n.gia).length + 1} ${M.def?.nha ? 'người' : 'người câu'}`; // trong nhà không câu
+  const soNg = M.npcs.filter((n) => n.gia).length + 1;
+  $('#so-nguoi').textContent = `${soNg} ${M.def?.nha ? tr('guests', 'người') : tr(soNg === 1 ? 'angler' : 'anglers', 'người câu')}`;
   datThuCungMap(M); // thú của mình và của người câu giả trên map mới (người thật do choiChung đặt khi vào map chung)
   choiChung?.khiDoiMap(M); // vào map chung mới, bớt người câu giả khi có người thật
   amThanh.datMap(M.id);
   datTrangTriLe(); // trang trí lễ của map mới (chưa có lịch thì chưa đặt)
   if (daVao) {
-    const moTa = M.nha ? (M.nha.laChu ? 'Bấm <b>Trang trí</b> để bày đồ, <b>Nhà</b> để mở TV, mời bạn.' : 'Nhà bạn bè: chào chủ nhà một tiếng nha.') : M.def.moTa || G.VUNG.find((v) => v.id === M.id)?.mo || '';
+    const moTa = M.nha ? (M.nha.laChu ? 'Bấm <b>Trang trí</b> để bày đồ, <b>Nhà</b> để mở TV, mời bạn.' : 'Nhà bạn bè: chào chủ nhà một tiếng nha.') : G.VUNG.find((v) => v.id === M.id)?.mo || M.def.moTa || '';
     thongBao(`<b>${tenMap()}</b> · ${moTa}`);
-    setTimeout(() => S.map === (M.nha ? 'nha' : M.id) && G.docTinMap(), 3000); // loa đọc tin của map vừa tới (mỗi tin một lần mỗi phiên)
+    if (!DEMO) setTimeout(() => S.map === (M.nha ? 'nha' : M.id) && G.docTinMap(), 3000);
     G.capNhatViec();
     luuNgay();
   }
@@ -915,13 +1006,13 @@ function xeBuyt(pha, den) {
     phu.replaceChildren();
     return;
   }
-  const ten = den.ten || G.VUNG.find((v) => v.id === den.map)?.ten || TEN_MAP[den.map] || den.map; // den.ten: "nhà của bạn" (nha.js)
-  // vài loài của map đích người chơi đã mở trong sổ cá, chưa mở con nào thì một mẹo
+  const ten = den.ten || G.VUNG.find((v) => v.id === den.map)?.ten || TEN_MAP[den.map] || den.map;
   const ca = G.LOAI.filter((l) => l.vung === den.map && l.hiem !== 'rac' && S.daMo.has(l.id)).sort(() => Math.random() - 0.5).slice(0, 3);
-  const dong = ca.length && (Math.random() < 0.5 || !MEO_XE.length) ? `Cá ở đây: <b>${ca.map((l) => l.ten).join(', ')}</b>` : chon1(MEO_XE) || '';
+  const tips = IS_EN ? LOADING_TIPS_EN : MEO_XE;
+  const dong = ca.length && (Math.random() < 0.5 || !tips.length) ? `${tr('Catches here:', 'Cá ở đây:')} <b>${ca.map((l) => l.ten).join(', ')}</b>` : chon1(tips) || '';
   for (const bien of ['--d', '--w1', '--tv1', '--tv1b', '--tv2b']) phu.style.setProperty(bien, gui.style.getPropertyValue(bien));
-  phu.innerHTML = `<div class="xe-chu tren" style="zoom:${k}"><p class="tx-lon">Đang tới ${ten}...</p></div>
-    ${canhXe()}
+  phu.innerHTML = `<div class="xe-chu tren" style="zoom:${k}"><p class="tx-lon">${tr(`Traveling to ${ten}...`, `Đang tới ${ten}...`)}</p></div>
+    ${DEMO ? '' : canhXe()}
     <div class="xe-chu duoi" style="zoom:${k}"><p class="meo-xe k-toi">${dong}</p></div>`;
   phu.classList.add('chay');
 }
@@ -1028,13 +1119,15 @@ function vaoGame() {
   daVaoGame(); // thống kê: vao_game, nhịp phiên, fps
   quaTang?.batDau(); // quà, công tắc sự kiện, thông báo khoá từ trang quản trị
   if (!canh.T.M.nha) S.mapDaDen.add(canh.T.M.id);
-  DH.batDau(); // danh hiệu: bắt đầu xét (màn chào chưa tính)
+  if (!DEMO) DH.batDau(); // danh hiệu: bắt đầu xét (màn chào chưa tính)
   luuNgay();
-  setTimeout(() => G.docTinMap(), 1500);
-  const b = NV.buocHienTai();
-  if (b) G.themTin('heThong', `Chào <b>${S.ten}</b>! ${b.v.moTa}`);
+  if (!DEMO) {
+    setTimeout(() => G.docTinMap(), 1500);
+    const b = NV.buocHienTai();
+    if (b) G.themTin('heThong', `Chào <b>${S.ten}</b>! ${b.v.moTa}`);
+    moDau?.sauVaoGame();
+  }
   G.capNhatViec();
-  moDau?.sauVaoGame(); // người mới ở Bến Cây Gạo: Ông Ba kể chuyện khe nứt; bản lưu cũ: loa báo một lần
   choiChung?.batDau(); // nối mạng, vào map chung đang đứng
   // đẩy bản lưu lên máy chủ khi đổi map, bán cá, mỗi vài phút, khi tab ẩn; máy khác vừa ghi thì nạp bản đã gộp (giữ chỗ đứng)
   luuMay?.batDau({
@@ -1177,7 +1270,7 @@ function datThuCungMap(M) {
   for (const n of M.npcs) {
     if (!n.gia || Math.random() >= TY_LE_THU_GIA) continue;
     const p = VP.banDongHanh[Math.floor(Math.random() * VP.banDongHanh.length)];
-    thuCungCanh.dat(`gia-${n.id}`, { id: p.id, ten: p.ten.split(' ').slice(0, 2).join(' ') }, n.nv);
+    thuCungCanh.dat(`gia-${n.id}`, { id: p.id, ten: tThu(p.id, 'ten', p.ten).split(' ').slice(0, 2).join(' ') }, n.nv);
   }
 }
 if (canh.T.M) datThuCungMap(canh.T.M);
@@ -1193,7 +1286,7 @@ const nutXe = $('#nut-xe');
 function capNhatNutXe() {
   nutXe.hidden = !xe.dangChon();
   nutXe.classList.toggle('bat', xe.dangCuoi());
-  nutXe.dataset.chuThich = xe.dangCuoi() ? 'Xuống xe (X)' : 'Lên xe (X)';
+  nutXe.dataset.chuThich = xe.dangCuoi() ? tr('Dismount (X)', 'Xuống xe (X)') : tr('Ride Vehicle (X)', 'Lên xe (X)');
 }
 xe = taoXe({
   S, VP, canh, nv,
@@ -1260,6 +1353,10 @@ async function khoiDongChoiChung() {
     khiChat: (chu) => goiBong?.khiChat(chu), // câu gọi bống cạnh giếng (goi-bong.js)
   });
   xomCau.choiChung = choiChung;
+  if (DEMO) {
+    if (daVao) choiChung.batDau();
+    return;
+  }
   // sự kiện theo map, bảng cá to nhất hôm nay, thưởng câu cùng bạn và giao tiếp
   suKien = taoSuKien({
     D: choiChung.duLieu, G, S, canh, query, thongBao, chuBay, chuHud, khopPixel, amThanh, luuNgay,
@@ -1304,7 +1401,16 @@ const mapDau = linkMoi?.map || (vaoNhaDau ? nha.capNha(S.nha.cap).map : luu && S
 // map có `phienBan` (Phố Cầu Son vẽ lại 1659x948) thì bản lưu phải cùng phiên bản, không thì về spawn để khỏi đứng trong nước
 const phienBanDau = (await canh.layMap(mapDau).catch(() => null))?.phienBan;
 const viLuu = luu && S.viTri && (mapDau === S.map || (vaoNhaDau && S.map === 'nha')) && (canh.laMapO(mapDau) ? S.viTri.kieu === 'o' : !S.viTri.kieu) && (!phienBanDau || S.viTri.ban === phienBanDau) ? S.viTri : null;
-if (luu && S.ten) {
+if (DEMO) {
+  await canh.napMap(mapDau, viLuu, null);
+  xongManTai();
+  xongTai();
+  vaoGame();
+  thongBao(tr(
+    `Welcome to <b>${tenMap()}</b>! Click the water to fish, press <b>T</b> for Wardrobe, or <b>M</b> for World Map.`,
+    `Chào mừng tới <b>${tenMap()}</b>! Bấm mặt nước để câu cá, bấm <b>T</b> mở Tủ đồ, hoặc <b>M</b> mở Bản đồ.`,
+  ));
+} else if (luu && S.ten) {
   // người chơi cũ: vào thẳng map đã lưu bằng màn xe buýt (thay màn đang tải)
   xongManTai();
   xongTai();
@@ -1325,7 +1431,9 @@ if (luu && S.ten) {
 }
 
 // ---------- điều khiển ----------
-const PHIM_MO = { KeyB: 'gio-ca', KeyR: 'can-cau', KeyT: 'tu-do', KeyF: 'so-ca', KeyH: 'cho', KeyM: 'ban-do', KeyN: 'nhiem-vu', KeyL: 'loa-phuong', KeyP: 'ho-so' };
+const PHIM_MO = DEMO
+  ? { KeyB: 'gio-ca', KeyR: 'can-cau', KeyT: 'tu-do', KeyF: 'so-ca', KeyM: 'ban-do', KeyP: 'ho-so' }
+  : { KeyB: 'gio-ca', KeyR: 'can-cau', KeyT: 'tu-do', KeyF: 'so-ca', KeyH: 'cho', KeyM: 'ban-do', KeyN: 'nhiem-vu', KeyL: 'loa-phuong', KeyP: 'ho-so' };
 const PHIM_DI = new Set(['ArrowUp', 'KeyW', 'ArrowDown', 'KeyS', 'ArrowLeft', 'KeyA', 'ArrowRight', 'KeyD']);
 const oChat = $('#o-chat');
 function moChat() {
@@ -1354,7 +1462,7 @@ window.addEventListener('keydown', (e) => {
     else G.mo('cai-dat');
     return;
   }
-  if (e.code === 'Enter') {
+  if (e.code === 'Enter' && !DEMO) {
     moChat();
     e.preventDefault();
     return;
@@ -1482,24 +1590,35 @@ nhanCongNha.className = 'ten-nv vien-chu';
 nhanCongNha.hidden = true;
 lopCanh.append(nhanCongNha);
 const goiY = $('#goi-y');
-const NHAN_NUT = { khong: 'Câu', nap: 'Thả tay', quang: 'Chờ...', cho: 'Chờ...', can: 'Giật!', keo: 'Cuộn', len: 'Dính!', khoe: 'Dính!', dut: 'Đứt dây', song: 'Sổng mất' };
+const NHAN_NUT = {
+  khong: tr('Fish', 'Câu'),
+  nap: tr('Release!', 'Thả tay'),
+  quang: tr('Casting...', 'Chờ...'),
+  cho: tr('Waiting...', 'Chờ...'),
+  can: tr('Hook!', 'Giật!'),
+  keo: tr('Reel!', 'Cuộn'),
+  len: tr('Caught!', 'Dính!'),
+  khoe: tr('Caught!', 'Dính!'),
+  dut: tr('Snapped', 'Đứt dây'),
+  song: tr('Escaped', 'Sổng mất'),
+};
 const cham = window.matchMedia('(pointer: coarse)').matches;
 // Gợi ý dưới trái: đúng thiết bị (chạm hay phím), không nhắc tên NPC hay kiểu nước của map nào. Mỗi gợi ý tắt hẳn khi người chơi
 // đã làm được việc đó đủ số lần (S.daBiet, lưu: di khi tự đi, quang khi quăng, giat khi giật trúng, keo khi kéo cá lên), nên người
 // chơi quen thì dòng gợi ý trống; đứt dây, sổng cá vẫn nhắc vì là lời rút kinh nghiệm.
 const GOI_Y = {
-  di: cham ? '<b>Kéo cần</b> bên trái để đi' : '<b>WASD</b>, phím mũi tên hoặc <b>bấm đường</b> để đi',
-  xaNuoc: cham ? '<b>Lại gần mép nước</b> để câu · <b>chạm mặt nước</b> để tự ra mép nước' : '<b>Lại gần mép nước</b> để câu · <b>bấm mặt nước</b> để tự ra mép nước',
-  khong: cham ? 'Gần nước rồi: <b>giữ nút Câu</b> lấy đà, thả để quăng · chạm mặt nước để quăng tới đó' : 'Gần nước rồi: <b>giữ Space</b> hoặc nút tròn lấy đà, thả để quăng · <b>bấm mặt nước</b> để quăng tới đó',
-  nap: 'Thả tay khi vệt lực vào <b>vạch vàng</b>: quăng đẹp, cá cắn sớm, dễ ra cá xịn',
-  quang: 'Phao đang bay...',
-  cho: 'Phao nhấp là cá đang rỉa, <b>đừng giật</b>. Chờ phao <b>chìm hẳn</b> rồi giật!',
-  can: cham ? '<b>Cá cắn!</b> Chạm nút tròn để giật ngay!' : '<b>Cá cắn!</b> Bấm <b>Space</b> hoặc nút tròn để giật ngay!',
-  keo: cham ? '<b>Giữ chắc</b> khi dây xanh, <b>nhả tay</b> khi dây căng đỏ · cá giãy mà dây xanh vẫn giữ' : '<b>Giữ Space</b> hoặc nút tròn khi dây xanh, <b>nhả</b> khi dây căng đỏ · cá giãy mà dây xanh vẫn giữ',
-  len: 'Dính rồi! Cá tự vào <b>giỏ</b>.',
-  khoe: 'Dính rồi! Cá tự vào <b>giỏ</b>.',
-  dut: 'Đứt dây, mất mồi rồi. Lần sau thấy dây đỏ thì <b>nhả tay</b> nha.',
-  song: 'Cá sổng rồi. Đừng để <b>dây chùng</b> lâu quá.',
+  di: cham ? tr('<b>Drag joystick</b> on the left to walk · <b>tap water</b> to fish', '<b>Kéo cần</b> bên trái để đi') : tr('<b>WASD</b>, arrow keys, or <b>click ground</b> to walk · <b>click water</b> to fish', '<b>WASD</b>, phím mũi tên hoặc <b>bấm đường</b> để đi'),
+  xaNuoc: cham ? tr('<b>Walk near the water</b> or <b>tap the water</b> to cast', '<b>Lại gần mép nước</b> để câu · <b>chạm mặt nước</b> để tự ra mép nước') : tr('<b>Walk near the water</b> to fish · or <b>click the water</b> to walk over & cast', '<b>Lại gần mép nước</b> để câu · <b>bấm mặt nước</b> để tự ra mép nước'),
+  khong: cham ? tr('<b>Hold Fish</b> to charge cast, release on gold · or <b>tap water</b>', 'Gần nước rồi: <b>giữ nút Câu</b> lấy đà, thả để quăng · chạm mặt nước để quăng tới đó') : tr('Near water: <b>hold Space</b> (or Fish button) to cast · or <b>click water</b>', 'Gần nước rồi: <b>giữ Space</b> hoặc nút tròn lấy đà, thả để quăng · <b>bấm mặt nước</b> để quăng tới đó'),
+  nap: tr('Release inside the <b>gold zone</b> for a Perfect Cast & better catch odds!', 'Thả tay khi vệt lực vào <b>vạch vàng</b>: quăng đẹp, cá cắn sớm, dễ ra cá xịn'),
+  quang: tr('Casting line...', 'Phao đang bay...'),
+  cho: tr('Small nibbles are teases — wait until the bobber <b>sinks completely</b>, then hook!', 'Phao nhấp là cá đang rỉa, <b>đừng giật</b>. Chờ phao <b>chìm hẳn</b> rồi giật!'),
+  can: cham ? tr('<b>Bite!</b> Tap <b>Hook!</b> right now!', '<b>Cá cắn!</b> Chạm nút tròn để giật ngay!') : tr('<b>Bite!</b> Press <b>Space</b> or click <b>Hook!</b> right now!', '<b>Cá cắn!</b> Bấm <b>Space</b> hoặc nút tròn để giật ngay!'),
+  keo: cham ? tr('<b>Hold</b> while line is green, <b>release</b> when line turns red!', '<b>Giữ chắc</b> khi dây xanh, <b>nhả tay</b> khi dây căng đỏ · cá giãy mà dây xanh vẫn giữ') : tr('<b>Hold Space</b> (or button) while line is green, <b>release</b> when tension turns red!', '<b>Giữ Space</b> hoặc nút tròn khi dây xanh, <b>nhả</b> khi dây căng đỏ · cá giãy mà dây xanh vẫn giữ'),
+  len: tr('Caught! Added to your <b>Basket</b>.', 'Dính rồi! Cá tự vào <b>giỏ</b>.'),
+  khoe: tr('Caught! Added to your <b>Basket</b>.', 'Dính rồi! Cá tự vào <b>giỏ</b>.'),
+  dut: tr('Line snapped! Next time <b>release</b> when tension goes red.', 'Đứt dây, mất mồi rồi. Lần sau thấy dây đỏ thì <b>nhả tay</b> nha.'),
+  song: tr('The fish escaped! Keep reeling so the line stays taut.', 'Cá sổng rồi. Đừng để <b>dây chùng</b> lâu quá.'),
 };
 const BIET = { di: 1, quang: 3, giat: 3, keo: 3 }; // số lần làm được thì thôi nhắc
 const BUOC_BIET = { nap: 'quang', quang: 'quang', cho: 'giat', can: 'giat', keo: 'keo', len: 'keo', khoe: 'keo' };
@@ -1601,7 +1720,7 @@ function veHtml() {
     npcNoi?.nhan?.classList.add('nham');
     nhamCu = npcNoi;
   }
-  const nhan = npcNoi ? 'Nói' : NHAN_NUT[buoc];
+  const nhan = npcNoi ? tr('Talk', 'Nói') : NHAN_NUT[buoc];
   if (nut.textContent !== nhan) nut.textContent = nhan;
   nut.classList.toggle('noi', !!npcNoi);
   nut.classList.toggle('gap', buoc === 'can');

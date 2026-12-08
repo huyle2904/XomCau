@@ -56,10 +56,12 @@
       <button class="nut-vuong" data-mo="ban-do" aria-label="Bản đồ"><img class="px min" src="gui/anh/icon/ban-do.webp" width="32" height="32" data-icon="ban-do" data-co="32" alt=""></button>
       <button class="nut-vuong" data-mo="nhiem-vu" aria-label="Nhiệm vụ"><img class="px min" src="gui/anh/icon/viec.webp" width="32" height="32" data-icon="viec" data-co="32" alt=""><span class="cham-do" id="cham-viec-dt" hidden>!</span></button>
       <button class="nut-vuong" id="nut-thong-tin" aria-label="Thông tin sự kiện" aria-expanded="false"><img class="px min" src="gui/anh/icon/thong-tin.webp" width="32" height="32" data-icon="thong-tin" data-co="32" alt=""></button>
+      <button class="chip chip-lang-dt" id="chip-lang-dt" aria-label="Switch language">EN</button>
     </div>
     <div class="bang-thong-tin bang-giay" id="bang-thong-tin" hidden></div>
     <div class="dong-cho-o">
       <button class="chip" id="chip-map" data-mo="ban-do" data-chu-thich="Bản đồ, đi nhanh tới map đã tới (M)"><img class="px min" src="gui/anh/icon/ban-do.webp" width="24" height="24" data-icon="ban-do" data-co="24" alt=""><span id="ten-map">Bến Cây Gạo</span> <span class="nhat" id="so-nguoi"></span></button>
+      <button class="chip chip-lang" id="chip-lang" data-chu-thich="Switch language: English / Tiếng Việt">EN · VI</button>
       <!-- chơi chung: "Chơi chung · 3 người", "Đang nối...", "Ngoại tuyến" (choi-chung.js); mọi người cùng map thấy nhau, không chia phòng -->
       <button class="chip chip-mang" id="chip-mang" data-mo="ban-do" hidden></button>
       <!-- bạn bè: "Bạn bè · 2" (số bạn đang chơi), chấm đỏ khi có lời mời kết bạn (ban-be.js); bấm mở bảng Bạn bè -->
@@ -144,9 +146,12 @@
 <div id="dang-tai">
   <div class="canh-tai"></div>
   <div id="noi-tai">
-    <div class="logo-tai"><div class="logo"><img class="logo-anh" src="gui/anh/man-tai/logo.png" alt="Khe Nứt Thủy Cung"></div><div class="logo-phu">câu cá chill, đôi khi dính... <b>Thủy Cung</b></div></div>
+    <div class="logo-tai">
+      <div class="logo"><img class="logo-anh" src="gui/anh/man-tai/logo.png" alt="Khe Nứt Thủy Cung"><h1 class="logo-mem" hidden>AQUA RIFT</h1></div>
+      <div class="logo-phu">câu cá chill, đôi khi dính... <b>Thủy Cung</b></div>
+    </div>
     <div class="tai-duoi">
-      <p class="dong-tai"><span>Đang vào xóm câu...</span><span class="so-tai">0%</span></p>
+      <p class="dong-tai"><span id="chu-dang-tai">Đang vào xóm câu...</span><span class="so-tai">0%</span></p>
       <span class="thanh"><i></i></span>
       <p class="meo-tai k-toi" hidden></p>
     </div>

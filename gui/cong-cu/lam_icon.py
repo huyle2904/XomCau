@@ -47,17 +47,20 @@ TAM = {
     "sheet-icon-2.webp": (4, 3, ["tu-do", "ban-do", "moi-cam", "moi-tep", "moi-banh-mi", "vay-ca", "day-cuoc", "phieu-giam-gia", "ho-so", "khoe", "sao", "thu"]),
     "sheet-icon-min.webp": (4, 4, ["gio-ca", "can-cau", "tu-do", "so-ca", "cho", "ban-do", "viec", "cai-dat",
                                    "thong-tin", "chat", "xe", "moi-giun", "moi-cam", "moi-tep", "moi-banh-mi", "moi-dau"]),
-    "sheet-bieu-cam.webp": (3, 2, ["bc-vay-tay", "bc-cuoi", "bc-tim", "bc-wow", "bc-buon", "bc-khoe-ca"]),
+    "sheet-icon-min-2.webp": (4, 4, ["xu", "ngoc-trai", "loa-phuong", "sao",
+                                     "bc-vay-tay", "bc-cuoi", "bc-tim", "bc-wow",
+                                     "bc-buon", "bc-khoe-ca", "cup", "thung-da",
+                                     "vay-ca", "day-cuoc", "khoe", "thu"]),
     "sheet-ky-vat.webp": (4, 2, ["num-ti-ha-ba", "manh-mai-da", "hat-gao-than", "vay-bong-vang", "vay-rong-chep", "bot-thac-bac", "rau-thuong-luong"]),
 }
-NEN_TRANG = {"sheet-icon-min.webp"}
+NEN_TRANG = {"sheet-icon-min.webp", "sheet-icon-min-2.webp"}
 NGUONG_TRANG = 236  # kênh màu nhỏ nhất từ mức này trở lên là trắng (nền)
-LO_TRONG = {"can-cau", "cho", "cai-dat"}  # icon có khe kín nhìn xuyên qua (trắng kín trong ô là nền), xem bo_nen_trang
-LO_NHO = 200  # trắng kín nhỏ hơn (px nguồn) là vệt sáng của hình, không phải khe
+LO_TRONG = {"can-cau", "cho", "cai-dat", "xu", "cup", "thung-da", "day-cuoc"}  # icon có khe kín nhìn xuyên qua (trắng kín trong ô là nền), xem bo_nen_trang
+LO_NHO = 120  # trắng kín nhỏ hơn (px nguồn) là vệt sáng của hình, không phải khe
 ICON_LE = {"tui": "icon-tui.webp"}
 ALPHA_BUI, ALPHA_DAC = 14, 236  # alpha dưới mức bụi thành 0, trên mức đặc thành 255, ở giữa kéo giãn tuyến tính
 MANG_NHO = 120  # mảng liền nhỏ hơn (px ảnh nguồn) là hạt bụi
-MUOT_SIGMA, MUOT_DOC = 2.5, 0.22  # làm mờ Gauss (px nguồn, cỡ nửa bậc thang của tranh) và độ rộng dốc khi cắt lại
+MUOT_SIGMA, MUOT_DOC = 4.0, 0.22  # làm mờ Gauss (px nguồn, khử bậc thang tranh cũ) và độ rộng dốc khi cắt lại
 NET_TOI = 0.3  # độ sáng (0..1) dưới mức này là nét viền tối
 
 
@@ -215,7 +218,7 @@ def lam_icon() -> dict[str, Image.Image]:
             a = np.asarray(anh.convert("RGBA"))
         for i, t in enumerate(ten):
             s = lam_sach(a, o_cua(i))
-            khung[t] = s if tam == "sheet-icon-min.webp" else lam_muot(s)
+            khung[t] = s if tam in NEN_TRANG else lam_muot(s)
     for t, f in ICON_LE.items():
         khung[t] = lam_muot(lam_sach(np.asarray(Image.open(NGUON / f).convert("RGBA"))))
     # Các icon vẽ vector 400x400 mịn (đồ uống, nhà riêng, thời tiết): thu trực tiếp sang icon mịn không qua pixel hoá

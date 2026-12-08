@@ -4,18 +4,25 @@
 //   sinh-vat/du-lieu.json  mọi sinh vật: tên, độ hiếm, map, nước, cm, giá, hành vi, câu meme (sinh-vat/README.md)
 //   gui/du-lieu.json       mẹo (màn tải, màn xe buýt), số đo ảnh màn tải (gui/README.md)
 // Đường tính từ file này (game/) nên trang ở thư mục nào cũng đúng.
+import { tMap, tr } from './i18n.js';
+
 const url = (tuGame) => new URL(tuGame, import.meta.url).href;
 
 // tên map (id trùng thư mục trong map/); dùng cho Bản đồ, Sổ cá, màn xe buýt, thông báo cổng và trang xem sinh vật. Ao Làng, Bờ
 // Sông là map cũ tạm gác (không có trong `DUONG.maps`, dữ liệu giữ trong map/ để làm lại).
 // tên game người chơi thấy (thẻ share, lời mời, quà); id, khoá lưu, tên miền vẫn là xom-cau
-export const TEN_GAME = 'Khe Nứt Thủy Cung';
+export const TEN_GAME = tr('Aqua Rift', 'Khe Nứt Thủy Cung');
 
 export const TEN_MAP = {
-  'ben-ong-ba': 'Bến Cây Gạo', 'pho-cau-son': 'Phố Cầu Son', 'doi-thong-thac-bac': 'Đồi Thông Thác Bạc', 'ao-lang': 'Ao Làng', 'bo-song': 'Bờ Sông',
-  nha: 'Nhà riêng', // nhà riêng (nha.js): S.map trong nhà, cổng Xóm Nhà ở Bến Cây Gạo
-  // thế giới vẽ mềm (AGENTS.md mục 0, 7): map 1, map 2 (chưa dựng: cổng báo Sắp mở), Bãi Biển
-  'lang-coi-xay': 'Làng Cối Xay Nước', 'thi-tran-ben-song': 'Thị Trấn Bên Sông', 'bai-bien': 'Bãi Biển',
+  'ben-ong-ba': tMap('ben-ong-ba', 'Bến Cây Gạo'),
+  'pho-cau-son': tMap('pho-cau-son', 'Phố Cầu Son'),
+  'doi-thong-thac-bac': tMap('doi-thong-thac-bac', 'Đồi Thông Thác Bạc'),
+  'ao-lang': tMap('ao-lang', 'Ao Làng'),
+  'bo-song': tMap('bo-song', 'Bờ Sông'),
+  nha: tMap('nha', 'Nhà riêng'),
+  'lang-coi-xay': tMap('lang-coi-xay', 'Làng Cối Xay Nước'),
+  'thi-tran-ben-song': tMap('thi-tran-ben-song', 'Thị Trấn Bên Sông'),
+  'bai-bien': tMap('bai-bien', 'Bãi Biển'),
 };
 
 export const DUONG = {

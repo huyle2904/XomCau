@@ -10,14 +10,33 @@
 //   TONG_DAU) vì game tìm thêm việc dần nên số đã bắt đầu lúc đầu còn nhỏ; thanh chỉ tiến; 100% khi xongManTai().
 import { DUONG } from './du-lieu.js';
 import { datCoGui, trangThaiCoGui } from './gui-co.js';
+import { DEMO, IS_EN, LOADING_TIPS_EN, MEM, tr } from './i18n.js';
+
+if (MEM) document.body.classList.add('mem-ui');
+if (DEMO) document.body.classList.add('demo-ui');
+document.documentElement.lang = IS_EN ? 'en' : 'vi';
+document.title = tr('Aqua Rift — 2D Cozy Fishing Game', 'Khe Nứt Thủy Cung');
 
 const $ = (s) => document.querySelector(s);
 const tai = $('#dang-tai');
 const canh = $('#dang-tai .canh-tai');
 const logo = $('#dang-tai .logo-anh');
+const logoMem = $('#dang-tai .logo-mem');
+const logoPhu = $('#dang-tai .logo-phu');
+const chuDangTai = $('#chu-dang-tai');
 const thanh = $('#dang-tai .thanh > i');
 const soTai = $('#dang-tai .so-tai');
 const meoEl = $('#dang-tai .meo-tai');
+
+if (MEM && logoMem) {
+  logo.hidden = true;
+  logoMem.hidden = false;
+  logoMem.textContent = tr('AQUA RIFT', 'KHE NỨT THỦY CUNG');
+}
+if (logoPhu) logoPhu.innerHTML = tr('Cozy 2D Fishing · Walk, Dress Up &amp; <b>Cast Your Line</b>', 'câu cá chill, đôi khi dính... <b>Thủy Cung</b>');
+if (chuDangTai) chuDangTai.textContent = tr('Loading Sunny Beach...', 'Đang vào xóm câu...');
+const xoayP = document.querySelector('#man-xoay p');
+if (xoayP && IS_EN) xoayP.innerHTML = 'Rotate your device to <b>landscape</b> to play';
 
 let tong = 0;
 let xong = 0;
@@ -86,10 +105,12 @@ let henMeo = 0;
 duLieu.then((d) => {
   if (daXong) return;
   MT = d.manTai;
-  const anh = (f) => `url(${new URL(f, DUONG.goc).href})`;
-  canh.style.backgroundImage = anh(MT.nen.file);
-  datCanh();
-  const meo = d.meo || [];
+  if (!MEM) {
+    const anh = (f) => `url(${new URL(f, DUONG.goc).href})`;
+    canh.style.backgroundImage = anh(MT.nen.file);
+    datCanh();
+  }
+  const meo = IS_EN ? LOADING_TIPS_EN : (d.meo || []);
   if (!meo.length) return;
   let i = Math.floor(Math.random() * meo.length);
   const doi = () => {

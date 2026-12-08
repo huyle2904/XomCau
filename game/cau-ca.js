@@ -15,6 +15,7 @@ import { CHO, KEO, cuaSoGiat, lucNap, lucRia, taoTranKeo, thaQuang, thoiGianCho 
 import { MOC_THA_PHAO, THOI_QUANG } from './rig-nhan-vat.js';
 import { HUONG_VEC, TAM_QUANG, diemRoiPhao, huongRaNuoc, huongTheo8, laLen, laTrai } from './hinh-hoc.js';
 import * as HO from './hinh-hoc-o.js';
+import { tr } from './i18n.js';
 
 const BUOC_CO_PHAO = ['quang', 'cho', 'can', 'keo', 'dut', 'song'];
 const BUOC_CO_DAY = ['quang', 'cho', 'can', 'keo', 'song'];
@@ -217,7 +218,7 @@ export function taoCauCa(canh, moc) {
     }
     if (!ngam) {
       if (!canh.ganNuoc()) {
-        moc.thongBao('Lại gần nước để câu');
+        moc.thongBao(tr('Walk closer to the water to fish', 'Lại gần nước để câu'));
         return;
       }
       quang(null, KHONG_NAP);
@@ -229,7 +230,7 @@ export function taoCauCa(canh, moc) {
     }
     const p = canh.diemDungCau(ngam.x, ngam.y, true); // chỗ đó có người thật đứng thì đứng cạnh họ, không khít
     if (!p) {
-      moc.thongBao('Không tới gần chỗ nước đó được');
+      moc.thongBao(tr("Can't reach that water spot", 'Không tới gần chỗ nước đó được'));
       return;
     }
     canh.diToiDiem(p.x, p.y, () => quang(ngam, KHONG_NAP));
@@ -262,13 +263,13 @@ export function taoCauCa(canh, moc) {
       return;
     }
     if (!canh.ganNuoc()) {
-      moc.thongBao('Lại gần nước để câu');
+      moc.thongBao(tr('Walk closer to the water to fish', 'Lại gần nước để câu'));
       return;
     }
     if (laO()) {
       const v = vecQuangO(null);
       if (!v) {
-        moc.thongBao('Không có chỗ nước để quăng');
+        moc.thongBao(tr('No fishable water ahead', 'Không có chỗ nước để quăng'));
         return;
       }
       nv.datHuong(huongTheo8(v.vx, v.vy));
@@ -300,7 +301,7 @@ export function taoCauCa(canh, moc) {
       dich = diemRoiPhao(chan, huong, laNuoc, rng, ngam || { x: chan.x + hx * xa, y: chan.y + hy * xa });
     }
     if (!dich) {
-      moc.thongBao(laO() ? 'Không có chỗ nước để quăng' : 'Không có nước để quăng');
+      moc.thongBao(laO() ? tr('No fishable water there', 'Không có chỗ nước để quăng') : tr('No water to cast into', 'Không có nước để quăng'));
       // đang lấy đà thì cất cần; đang chờ mà bấm quăng sang chỗ không có nước thì giữ nguyên phao cũ
       if (cau.buoc === 'nap') ketThuc();
       return;
@@ -315,7 +316,7 @@ export function taoCauCa(canh, moc) {
     doiBuoc('quang', { luc, dep, ngam: !!ngam });
     cau.t = tVung;
     am('quang');
-    if (dep) chuTrenDau('<b>Quăng đẹp!</b>');
+    if (dep) chuTrenDau(tr('<b>Perfect Cast!</b>', '<b>Quăng đẹp!</b>'));
   }
 
   // Phao vừa rơi hoặc cá vừa bỏ đi: chọn con kế tiếp dưới phao, thời gian chờ, các lần rỉa, cửa sổ giật. Map không có loài nào
@@ -324,7 +325,7 @@ export function taoCauCa(canh, moc) {
     cau.loai = moc.chonCa(canh.T.M.id, cau.nuoc, { dep: cau.dep, phao: cau.phaoGoc });
     phao.ngoc = false;
     if (!cau.loai) {
-      moc.thongBao('Chỗ này chưa có cá nào');
+      moc.thongBao(tr('No fish biting in this spot yet', 'Chỗ này chưa có cá nào'));
       ketThuc({ lyDo: 'khongCa' });
       return false;
     }
@@ -351,7 +352,7 @@ export function taoCauCa(canh, moc) {
 
   // Giật khi phao chưa chìm hẳn: cá sợ bỏ đi, chờ con khác lâu hơn một chút.
   function giatSom() {
-    chuTrenDau('Giật sớm quá, cá sợ chạy rồi!');
+    chuTrenDau(tr('Pulled too early — scared it away!', 'Giật sớm quá, cá sợ chạy rồi!'));
     canh.gonNuoc(cau.phaoGoc.x, cau.phaoGoc.y, 1);
     if (!choCa(CHO.soThem)) return;
     cau.giatHut = 0.3;
@@ -437,7 +438,7 @@ export function taoCauCa(canh, moc) {
 
   function dutDay() {
     moc.matMoi?.();
-    chuTrenDau('<b>Đứt dây!</b> Mất cá, mất mồi');
+    chuTrenDau(tr('<b>Line snapped!</b> Lost fish & bait', '<b>Đứt dây!</b> Mất cá, mất mồi'));
     canh.gonNuoc(phao.x, phao.y, 1.4);
     am('dutDay');
     cau.tu = { x: phao.x, y: phao.y };
@@ -448,7 +449,7 @@ export function taoCauCa(canh, moc) {
   }
   function song() {
     moc.matMoi?.();
-    chuTrenDau('Dây chùng, <b>cá sổng mất rồi!</b>');
+    chuTrenDau(tr('Slack line — <b>it got away!</b>', 'Dây chùng, <b>cá sổng mất rồi!</b>'));
     canh.gonNuoc(phao.x, phao.y, 1.6);
     am('song');
     cau.tu = { x: phao.x, y: phao.y };
@@ -548,7 +549,7 @@ export function taoCauCa(canh, moc) {
       datPhao(phao, cau.phaoGoc.x + Math.sin(cau.t * 40) * 0.5 * P(), cau.phaoGoc.y);
       if ((cau.t * 4) % 1 < dt * 4) canh.gonNuoc(cau.phaoGoc.x, cau.phaoGoc.y, 0.8);
       if (cau.t > cau.cuaSo) {
-        chuTrenDau('Chậm tay, cá chạy mất rồi!');
+        chuTrenDau(tr('Too slow — it got away!', 'Chậm tay, cá chạy mất rồi!'));
         if (choCa()) {
           phao.chim = 0;
           nv.batDau('cho');
@@ -597,7 +598,7 @@ export function taoCauCa(canh, moc) {
         ca.rotation = 0;
         vaoGio();
         const c = cau.ca;
-        moc.chuBay(dich.x, dich.y - ca.height / 2 - 6, `+1 <b>${c.ten}</b> · ${cau.cm ? `${cau.cm} cm` : 'rác'}`, cau.cm ? '' : 'nhat');
+        moc.chuBay(dich.x, dich.y - ca.height / 2 - 6, `+1 <b>${c.ten}</b> · ${cau.cm ? `${cau.cm} cm` : tr('junk', 'rác')}`, cau.cm ? '' : 'nhat');
       }
     } else if (cau.buoc === 'khoe') {
       const tren = dauNguoi();
@@ -732,7 +733,7 @@ export function taoCauCa(canh, moc) {
         n.nv.batDau('cho');
         if (thay) {
           const d = n.nv.dinhDau(lopY);
-          moc.chuBay(d.x, d.y - 10 * u, 'Sổng rồi!', 'nhat');
+          moc.chuBay(d.x, d.y - 10 * u, tr('Escaped!', 'Sổng rồi!'), 'nhat');
         }
       } else if (kk >= 1) {
         const c = moc.texCa(id);

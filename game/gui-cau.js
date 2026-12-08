@@ -5,6 +5,7 @@
 // Khung, rãnh, vệt đầy là mảnh pixel bản cũ (gui/anh/khung: khung-go-mong, thanh, thanh-xanh, thanh-vang, thanh-do, gui-cau.css);
 // độ dài vệt và mốc vùng làm tròn về pixel nghệ thuật (2 px thiết kế) nên mép luôn trùng lưới pixel của khung.
 import { KEO, QUANG } from './luat-cau.js';
+import { tr } from './i18n.js';
 
 const O_THUOC = 40; // số pixel nghệ thuật trong rãnh thước lực
 const O_THANH = 56; // trong rãnh lực căng và tiến độ
@@ -32,8 +33,8 @@ function datMau(i, mau) {
 export function taoGuiCau(lop) {
   const thuoc = taoEl('thuoc-luc', '<span class="ranh"><b class="vung-dep"></b><i></i></span>');
   const bang = taoEl('bang-keo', `<b class="loi"></b><small class="ly-do"></small><span class="khung k-go-mong">
-    <span class="dong"><small>Dây</small><span class="ranh cang"><b class="vung-chung"></b><b class="vung-nguy"></b><i></i></span></span>
-    <span class="dong"><small>Cá</small><span class="ranh tien"><i></i></span></span></span>`);
+    <span class="dong"><small>${tr('Line', 'Dây')}</small><span class="ranh cang"><b class="vung-chung"></b><b class="vung-nguy"></b><i></i></span></span>
+    <span class="dong"><small>${tr('Fish', 'Cá')}</small><span class="ranh tien"><i></i></span></span></span>`);
   lop.append(thuoc, bang);
   const tin = taoEl('tin-cau khung k-go-mong', '<b></b><small></small>');
   document.getElementById('hud').append(tin);
@@ -56,7 +57,12 @@ export function taoGuiCau(lop) {
     thuoc,
     bang,
     veTin(buoc, tap) {
-      const ds = { nap: ['Thả ở vạch vàng', 'Lấy đà'], quang: ['Chờ phao', 'Đang quăng'], cho: ['Chờ phao chìm', tap ? 'Cá tập hiền' : 'Phao nhấp: chưa giật'], can: ['Giật ngay!', tap ? 'Cá tập cắn rồi' : 'Phao chìm rồi'] };
+      const ds = {
+        nap: [tr('Release on gold!', 'Thả ở vạch vàng'), tr('Charging', 'Lấy đà')],
+        quang: [tr('Casting...', 'Chờ phao'), tr('Line flying', 'Đang quăng')],
+        cho: [tr('Wait for bobber to sink', 'Chờ phao chìm'), tap ? tr('Friendly fish', 'Cá tập hiền') : tr('Nibbles: wait!', 'Phao nhấp: chưa giật')],
+        can: [tr('Hook now!', 'Giật ngay!'), tap ? tr('Fish biting!', 'Cá tập cắn rồi') : tr('Bobber sunk!', 'Phao chìm rồi')],
+      };
       const t = ds[buoc];
       tin.hidden = !t;
       if (!t) return;
@@ -80,9 +86,15 @@ export function taoGuiCau(lop) {
       iTien.style.width = px(oCua(T.tien, O_THANH));
       // Một luật theo lực dây, không đổi lời chỉ vì cá giãy.
       const nha = T.cang >= 0.7 && T.chung <= 0.15;
-      const chu = nha ? 'Nhả tay' : 'Giữ chắc';
+      const chu = nha ? tr('Release!', 'Nhả tay') : tr('Hold tight!', 'Giữ chắc');
       const pha = nha ? 'nguy' : T.chung > 0.15 ? 'chung' : '';
-      const ly = nha ? 'Dây căng' : T.chung > 0.15 ? 'Dây chùng' : T.pha === 'giay' ? 'Cá giãy · dây còn xanh' : 'Cuộn cá vào';
+      const ly = nha
+        ? tr('High tension!', 'Dây căng')
+        : T.chung > 0.15
+          ? tr('Slack line', 'Dây chùng')
+          : T.pha === 'giay'
+            ? tr('Struggling · line safe', 'Cá giãy · dây còn xanh')
+            : tr('Reeling in', 'Cuộn cá vào');
       if (loi.textContent !== chu) loi.textContent = chu;
       if (lyDo.textContent !== ly) lyDo.textContent = ly;
       bang.dataset.nha = String(nha);
